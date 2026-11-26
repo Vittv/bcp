@@ -1,4 +1,4 @@
-import type { TabId } from "./shellUtils";
+import type { TabId } from "./officeTabUtils";
 
 export function officeForHour(hour: number): TabId {
   if (hour < 12) return "morning";

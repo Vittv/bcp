@@ -1,8 +1,9 @@
 import type { CollectSection } from "./types";
 import { BCP1662_PROPER_COLLECTS } from "./vendor/bcp1662";
+import { BCP1662IE_PROPER_COLLECTS } from "./vendor/bcp1662ie";
 import { BCP1962_PROPER_COLLECTS } from "./vendor/bcp1962";
 
-export type OlderEdition = "1662" | "1962";
+export type OlderEdition = "1662" | "1962" | "1662ie";
 
 export type EditionCollect = {
   section: CollectSection;
@@ -87,9 +88,11 @@ function sectionFor(name: string): CollectSection {
 function sourceFor(
   edition: OlderEdition,
 ): Array<{ name: string; text: string }> {
-  return edition === "1662"
-    ? BCP1662_PROPER_COLLECTS.collects
-    : BCP1962_PROPER_COLLECTS.collects;
+  return edition === "1662ie"
+    ? BCP1662IE_PROPER_COLLECTS.collects
+    : edition === "1662"
+      ? BCP1662_PROPER_COLLECTS.collects
+      : BCP1962_PROPER_COLLECTS.collects;
 }
 
 export function collectsForEdition(edition: OlderEdition): EditionCollect[] {

@@ -32,6 +32,8 @@ export function TodayScreen({
     document.office.startsWith("evening");
   const showToc = useOfficeTocVisible(isDailyOffice, showSections);
 
+  // the incoming document is always the composed 1979 office; IE routes to its
+  // own renderer in pageChrome and must never land on this screen
   const inner = (
     <>
       <OfficeHeader

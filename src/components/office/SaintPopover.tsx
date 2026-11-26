@@ -6,9 +6,11 @@ import {
   useState,
 } from "react";
 import { Pressable, Text } from "react-native";
+import { useEdition } from "../../context/EditionContext";
 import { useNavigation } from "../../context/NavigationContext";
 import { feastBySlug } from "../../lib/calendar/feastsByTradition";
 import { sanctoraleBySlug } from "../../lib/calendar/sanctorale";
+import { traditionForEdition } from "../../lib/calendar/tradition";
 import { CHROME_FONT, HEADING_FONT } from "../../lib/fonts";
 import {
   defineThemedStyles,
@@ -44,6 +46,7 @@ export function SaintPopoverProvider({ children }: { children: ReactNode }) {
   const [slug, setSlug] = useState<string | null>(null);
   const { navigateTo } = useNavigation();
   const { setOpenSaint } = useReference();
+  const { edition } = useEdition();
 
   const openSaint = useCallback((s: string) => setSlug(s), []);
   const close = useCallback(() => setSlug(null), []);
@@ -88,7 +91,7 @@ export function SaintPopoverProvider({ children }: { children: ReactNode }) {
             return feast ? (
               <FeastCard
                 feast={feast}
-                tradition="tec"
+                tradition={traditionForEdition(edition)}
                 showTitle={false}
                 showLiturgy={false}
               />

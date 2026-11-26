@@ -10,6 +10,10 @@ describe("older-edition collects", () => {
   it("maps the 1662 and 1962 corpora onto the reference page sections", () => {
     expect(collectsForEdition("1662").length).toBe(99);
     expect(collectsForEdition("1962").length).toBe(107);
+    expect(collectsForEdition("1662ie").length).toBe(292);
+    expect(collectsForEdition("1662ie")[0].title).toBe(
+      "Last Wednesday before Advent",
+    );
     for (const edition of ["1662", "1962"] as const) {
       const all = collectsForEdition(edition);
       expect(all.every((c) => c.title.length > 0 && c.text.length > 0)).toBe(

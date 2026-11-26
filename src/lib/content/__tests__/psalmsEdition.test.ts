@@ -13,6 +13,16 @@ describe("edition psalms", () => {
     expect(editionPsalmNumbers("1662")).toHaveLength(150);
     expect(editionPsalmNumbers("1962")).toHaveLength(149);
     expect(editionPsalmNumbers("1962")).not.toContain(58);
+    expect(editionPsalmNumbers("1662ie")).toHaveLength(150);
+  });
+
+  test("reads IE psalm wording from the licensed table", () => {
+    const ie = editionPsalmPassage("1662ie", 95)?.verses[0]?.text;
+    const historical = editionPsalmPassage("1662", 95)?.verses[0]?.text;
+    expect(ie).toContain("let us sing unto the Lord ;");
+    expect(ie).not.toBe(historical);
+    expect(editionPsalmIncipit("1662ie", 1)).toMatch(/^Blessed is the man/);
+    expect(editionPsalmVerseCount("1662ie", 23)).toBeGreaterThan(0);
   });
 
   test("reads incipits and passages from the selected book", () => {

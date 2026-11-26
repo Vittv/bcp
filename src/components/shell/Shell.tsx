@@ -90,11 +90,13 @@ import {
   ensureSidebarAnimStyle,
   holyDayCountdown,
   IS_WEB,
+  is1662ieOfficeTab,
   is1662OfficeTab,
   is1962OfficeTab,
   isReferencePage,
   OFFICE_LABEL,
   OFFICE_LABEL_1662,
+  OFFICE_LABEL_1662IE,
   OFFICE_LABEL_1962,
   officeForHour,
   officeForHour1662,
@@ -152,7 +154,7 @@ export function Shell() {
   // on Today; stepping its prev/next/today never touches the global date
   const [lectionaryDate, setLectionaryDate] = useState<CalendarDate>(today);
   const [tab, setTab] = useState<TabId>(() =>
-    edition === "1662"
+    edition === "1662ie" || edition === "1662"
       ? officeForHour1662(new Date().getHours())
       : edition === "1962"
         ? officeForHour1962(new Date().getHours(), devotions)
@@ -364,6 +366,13 @@ export function Shell() {
       setTab("morning");
       return;
     }
+    if (edition === "1662ie") {
+      if (devotions) setDevotions(false);
+      if (!is1662ieOfficeTab(tab)) {
+        setTab(officeForHour1662(new Date().getHours()));
+      }
+      return;
+    }
     if (edition !== "1662" && edition !== "1962") return;
     if (edition === "1662" && devotions) {
       setDevotions(false);
@@ -436,13 +445,13 @@ export function Shell() {
   const seasonColor = colorFor(today());
   const slot = resolve(today());
   const cycleLabel =
-    edition === "1662"
+    edition === "1662ie" || edition === "1662"
       ? bcp1662CycleLabel(today())
       : edition === "1962"
         ? bcp1962CycleLabel(today())
         : null;
   const compactCycleLabel =
-    edition === "1662"
+    edition === "1662ie" || edition === "1662"
       ? bcp1662ShortCycleLabel(today())
       : edition === "1962"
         ? bcp1962ShortCycleLabel(today())
@@ -487,16 +496,18 @@ export function Shell() {
     today: {
       text: (() => {
         const currentTab =
-          edition === "1662"
+          edition === "1662ie" || edition === "1662"
             ? officeForHour1662(new Date().getHours())
             : edition === "1962"
               ? officeForHour1962(new Date().getHours(), devotions)
               : officeForHour(new Date().getHours());
-        return edition === "1662"
-          ? (OFFICE_LABEL_1662[currentTab] ?? OFFICE_LABEL[currentTab])
-          : edition === "1962"
-            ? (OFFICE_LABEL_1962[currentTab] ?? OFFICE_LABEL[currentTab])
-            : OFFICE_LABEL[currentTab];
+        return edition === "1662ie"
+          ? (OFFICE_LABEL_1662IE[currentTab] ?? OFFICE_LABEL[currentTab])
+          : edition === "1662"
+            ? (OFFICE_LABEL_1662[currentTab] ?? OFFICE_LABEL[currentTab])
+            : edition === "1962"
+              ? (OFFICE_LABEL_1962[currentTab] ?? OFFICE_LABEL[currentTab])
+              : OFFICE_LABEL[currentTab];
       })(),
     },
     saints: nextFeast
@@ -781,26 +792,32 @@ export function Shell() {
                           cycleLabel={cycleLabel}
                           compactCycleLabel={compactCycleLabel}
                           officeName={
-                            page === "today" && edition === "1662"
+                            page === "today" && edition === "1662ie"
                               ? tab === "morning"
-                                ? "Matins"
+                                ? "Morning Prayer"
                                 : tab === "evening"
-                                  ? "Evensong"
-                                  : (bcp1662TodayDoc?.officeName ??
-                                    document.officeName)
-                              : page === "today" &&
-                                  edition === "1962" &&
-                                  devotions
-                                ? "Family Prayers"
-                                : page === "today" && edition === "1962"
-                                  ? ({
-                                      morning: "Morning Prayer",
-                                      noonday: "Prayers at Mid-day",
-                                      evening: "Evening Prayer",
-                                      compline: "The Order for Compline",
-                                      litany: "The Litany",
-                                    }[tab] ?? "")
-                                  : document.officeName
+                                  ? "Evening Prayer"
+                                  : ""
+                              : page === "today" && edition === "1662"
+                                ? tab === "morning"
+                                  ? "Matins"
+                                  : tab === "evening"
+                                    ? "Evensong"
+                                    : (bcp1662TodayDoc?.officeName ??
+                                      document.officeName)
+                                : page === "today" &&
+                                    edition === "1962" &&
+                                    devotions
+                                  ? "Family Prayers"
+                                  : page === "today" && edition === "1962"
+                                    ? ({
+                                        morning: "Morning Prayer",
+                                        noonday: "Prayers at Mid-day",
+                                        evening: "Evening Prayer",
+                                        compline: "The Order for Compline",
+                                        litany: "The Litany",
+                                      }[tab] ?? "")
+                                    : document.officeName
                           }
                           scrollPct={scrollPct}
                           reading={

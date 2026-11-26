@@ -65,7 +65,7 @@ export function readingLabelFor(args: {
         ? OFFICE_NAMES[refOfficeId(openOffice ?? "morning", officeRite)]
         : page === "collects"
           ? (selectedCollect?.title ??
-            (edition === "1662" || edition === "1962"
+            (edition === "1662ie" || edition === "1662" || edition === "1962"
               ? firstCollectForEdition(edition).title
               : FIRST_COLLECT.title))
           : page === "saints"

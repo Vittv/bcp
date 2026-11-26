@@ -1,5 +1,25 @@
 import { describe, expect, test } from "bun:test";
-import { officeForHour1962 } from "../officeForHour";
+import { officeForHour1662, officeForHour1962 } from "../officeForHour";
+import { is1662ieOfficeTab, OFFICE_LABEL_1662IE } from "../officeTabUtils";
+
+describe("IE office tabs", () => {
+  test("offers only Morning and Evening Prayer", () => {
+    expect(is1662ieOfficeTab("morning")).toBe(true);
+    expect(is1662ieOfficeTab("evening")).toBe(true);
+    expect(is1662ieOfficeTab("noonday")).toBe(false);
+    expect(is1662ieOfficeTab("compline")).toBe(false);
+    expect(is1662ieOfficeTab("litany")).toBe(false);
+    expect(OFFICE_LABEL_1662IE).toEqual({
+      morning: "Morning",
+      evening: "Evening",
+    });
+  });
+
+  test("uses the two-office hour mapping", () => {
+    expect(officeForHour1662(13)).toBe("evening");
+    expect(officeForHour1662(22)).toBe("evening");
+  });
+});
 
 describe("officeForHour1962", () => {
   test("uses the full dayparts like the 1979 book", () => {

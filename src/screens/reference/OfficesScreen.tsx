@@ -371,6 +371,14 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
     );
   }
 
+  if (edition === "1662ie") {
+    return (
+      <Text style={{ opacity: 0.7 }}>
+        This office is not yet available in the 1662 International Edition.
+      </Text>
+    );
+  }
+
   if (base === "litany") {
     return (
       <LitanyView

@@ -8,6 +8,7 @@ import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { useViewport, WIDTH_COMPACT } from "../../lib/viewport";
 import { BarDropdown, type DropdownOption } from "./BarDropdown";
 import {
+  is1662ieOfficeTab,
   is1662OfficeTab,
   is1962OfficeTab,
   type TabId,
@@ -105,32 +106,38 @@ export function OfficeTabs({
   const { width } = useViewport();
   const tabs = useMemo(
     () =>
-      edition === "1962" && devotions
+      edition === "1662ie"
         ? ([
             { id: "morning", label: "Morning" },
             { id: "evening", label: "Evening" },
           ] as const)
-        : edition === "1662"
+        : edition === "1962" && devotions
           ? ([
-              { id: "morning", label: "Matins" },
-              { id: "evening", label: "Evensong" },
-              { id: "litany", label: "The Litany" },
+              { id: "morning", label: "Morning" },
+              { id: "evening", label: "Evening" },
             ] as const)
-          : edition === "1962"
+          : edition === "1662"
             ? ([
-                { id: "morning", label: "Morning" },
-                { id: "noonday", label: "Mid-day" },
-                { id: "evening", label: "Evening" },
-                { id: "compline", label: "Compline" },
+                { id: "morning", label: "Matins" },
+                { id: "evening", label: "Evensong" },
                 { id: "litany", label: "The Litany" },
               ] as const)
-            : devotions
-              ? TABS
-              : TABS_1979,
+            : edition === "1962"
+              ? ([
+                  { id: "morning", label: "Morning" },
+                  { id: "noonday", label: "Mid-day" },
+                  { id: "evening", label: "Evening" },
+                  { id: "compline", label: "Compline" },
+                  { id: "litany", label: "The Litany" },
+                ] as const)
+              : devotions
+                ? TABS
+                : TABS_1979,
     [devotions, edition],
   );
   useEffect(() => {
     if (
+      (edition === "1662ie" && !is1662ieOfficeTab(active)) ||
       (edition === "1662" && !is1662OfficeTab(active)) ||
       (edition === "1962" && !is1962OfficeTab(active)) ||
       (edition === "1962" &&
@@ -160,11 +167,12 @@ export function OfficeTabs({
           ? "Dev"
           : "Devotions";
   const showRite =
+    edition !== "1662ie" &&
     edition !== "1662" &&
     edition !== "1962" &&
     !devotions &&
     (active === "morning" || active === "evening");
-  const showDevotionsToggle = edition !== "1662";
+  const showDevotionsToggle = edition !== "1662ie" && edition !== "1662";
   return (
     <View style={[styles.bar, noSelect]}>
       <View style={[styles.tabsLeft, compact && styles.groupCompact]}>

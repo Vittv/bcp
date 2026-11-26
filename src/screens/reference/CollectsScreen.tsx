@@ -57,7 +57,7 @@ function sectionLabel(section: string): string {
 }
 
 function isOlderEdition(edition: string): edition is OlderEdition {
-  return edition === "1662" || edition === "1962";
+  return edition === "1662ie" || edition === "1662" || edition === "1962";
 }
 
 // a selection restored from history or the palette may belong to another

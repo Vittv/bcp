@@ -17,7 +17,7 @@ import {
 } from "../feastsByTradition";
 import { dayInfo } from "../observances";
 import { sanctoraleBySlug } from "../sanctorale";
-import { traditionForEdition } from "../tradition";
+import { isCalendarEdition, traditionForEdition } from "../tradition";
 import type { CalendarDate } from "../types";
 
 const at = (value: string): CalendarDate => {
@@ -30,6 +30,20 @@ describe("edition to tradition", () => {
     expect(traditionForEdition("1979")).toBe("tec");
     expect(traditionForEdition("1662")).toBe("coe");
     expect(traditionForEdition("1962")).toBe("acc");
+    expect(traditionForEdition("1662ie")).toBe("coe");
+  });
+
+  it("accepts the IE id from storage but rejects unknown ids", () => {
+    expect(isCalendarEdition("1662ie")).toBe(true);
+    expect(isCalendarEdition("ie1662")).toBe(false);
+    expect(isCalendarEdition(null)).toBe(false);
+  });
+
+  it("routes the IE calendar through the Church of England provider", () => {
+    const date = at("2026-11-18");
+    expect(calendarFor("coe").resolve(date)).toEqual(
+      calendarForEdition("1662ie").resolve(date),
+    );
   });
 
   it("resolves the same date through a provider and an edition", () => {

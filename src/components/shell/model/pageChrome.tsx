@@ -303,6 +303,16 @@ export function renderContent(ctx: ContentContext): ReactNode {
           />
         );
       }
+      if (edition === "1662ie") {
+        return (
+          <View>
+            <Text style={{ opacity: 0.7 }}>
+              This office is not yet available in the 1662 International
+              Edition.
+            </Text>
+          </View>
+        );
+      }
       return (
         <TodayScreen
           key={`${date.year}-${date.month}-${date.day}-${tab}-${rite}-${devotions ? "dev" : "full"}`}

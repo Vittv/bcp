@@ -21,6 +21,7 @@ import {
 import type { PsalterDay } from "../../lib/content/types";
 import { getBcp1662PsalmPassages } from "../../lib/content/vendor/bcp1662";
 import bcp1662PsalterCycle from "../../lib/content/vendor/bcp1662/psalter-cycle.json";
+import { getBcp1662iePsalmPassages } from "../../lib/content/vendor/bcp1662ie";
 import {
   getBcp1962PsalmPassages,
   getBcp1962WeekdayPsalms,
@@ -46,7 +47,7 @@ import { useIndexKeyboard } from "./useIndexKeyboard";
 // reading day 30 and February ending at 28 or 29. the 1962 weekday table keeps
 // its own 31st day, so its view selects the limit.
 function currentDay(edition: string, view: PsalterView): number {
-  if (edition === "1662") {
+  if (edition === "1662ie" || edition === "1662") {
     const d = today();
     return Math.min(Math.max(d.day, 1), 30);
   }
@@ -208,14 +209,14 @@ export function PsalterBar({ leading }: { leading?: ReactNode }) {
   const n = openPsalterDay ?? currentDay(edition, psalterView);
   const useTable = edition === "1962" && psalterView === "table";
   const dayCount =
-    edition === "1662"
+    edition === "1662ie" || edition === "1662"
       ? BCP1662_PSLATER_DAY_COUNT
       : useTable
         ? BCP1962_PSALTER_DAY_COUNT
         : PSALTER_DAY_COUNT;
   const row = useTable
     ? bcp1962PsalterDay(n)
-    : edition === "1662"
+    : edition === "1662ie" || edition === "1662"
       ? bcp1662PsalterDay(n)
       : psalterDay(n);
   let psalms = 0;
@@ -340,7 +341,7 @@ export function PsalterIndex({
   const { psalterView } = useReference();
   const hits = useMemo(
     () =>
-      edition === "1662"
+      edition === "1662ie" || edition === "1662"
         ? searchBcp1662PsalterDays(query)
         : edition === "1962" && psalterView === "table"
           ? searchBcp1962PsalterDays(query)
@@ -384,7 +385,8 @@ const PsalterDetailBody = memo(function PsalterDetailBody({
   edition: string;
   view: PsalterView;
 }) {
-  const is1662 = edition === "1662";
+  // the IE uses the 1662 appointment cycle with its own licensed psalm text
+  const is1662 = edition === "1662ie" || edition === "1662";
   const is1962 = edition === "1962";
   const useTable = is1962 && view === "table";
   const dayCount = is1662
@@ -491,7 +493,8 @@ function PsalterPortion({
   const heading = useSectionHeading();
   const styles = useThemedStyles(styleDef);
   if (citations.length === 0) return null;
-  const is1662 = edition === "1662";
+  // the IE uses the 1662 appointment cycle with its own licensed psalm text
+  const is1662 = edition === "1662ie" || edition === "1662";
   const is1962 = edition === "1962";
   return (
     <View>
@@ -503,11 +506,13 @@ function PsalterPortion({
           const parsed = parsePsalmCitation(citation);
           const passage = is1962
             ? getBcp1962PsalmPassages([citation])[0]
-            : is1662
-              ? getBcp1662PsalmPassages([citation])[0]
-              : parsed
-                ? psalmPassage(parsed)
-                : undefined;
+            : edition === "1662ie"
+              ? getBcp1662iePsalmPassages([citation])[0]
+              : is1662
+                ? getBcp1662PsalmPassages([citation])[0]
+                : parsed
+                  ? psalmPassage(parsed)
+                  : undefined;
           return (
             <View
               key={citation}

@@ -39,6 +39,7 @@ const PSALM_EDITION_LABEL: Record<CalendarEdition, string> = {
   "1979": "1979 BCP",
   "1662": "1662 BCP",
   "1962": "1962 BCP",
+  "1662ie": "1662 IE BCP",
 };
 
 function useEditionPsalms(n: number | null) {

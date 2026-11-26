@@ -24,53 +24,21 @@ export function historyLayer(): string | null {
   return typeof layer === "string" ? layer : null;
 }
 
-export type TabId = "morning" | "noonday" | "evening" | "compline" | "litany";
-
-// the sidebar's trailing info for the Today row mirrors the office tabs
-export const OFFICE_LABEL: Record<TabId, string> = {
-  morning: "Morning",
-  noonday: "Noonday",
-  evening: "Evening",
-  compline: "Compline",
-  litany: "The Litany",
-};
-
-export const OFFICE_LABEL_1662: Partial<Record<TabId, string>> = {
-  morning: "Matins",
-  evening: "Evensong",
-  litany: "The Litany",
-};
-
-export const OFFICE_LABEL_1962: Partial<Record<TabId, string>> = {
-  morning: "Morning",
-  noonday: "Mid-day",
-  evening: "Evening",
-  compline: "Compline",
-  litany: "The Litany",
-};
-
 export {
   officeForHour,
   officeForHour1662,
   officeForHour1962,
 } from "./officeForHour";
-
-// the 1662 book has Matins, Evensong and the Litany, no other daily offices
-export function is1662OfficeTab(tab: TabId): boolean {
-  return tab === "morning" || tab === "evening" || tab === "litany";
-}
-
-// the 1962 book has Morning and Evening Prayer, Prayers at Mid-day, Compline
-// and the Litany, with no 1979-only devotions
-export function is1962OfficeTab(tab: TabId): boolean {
-  return (
-    tab === "morning" ||
-    tab === "noonday" ||
-    tab === "evening" ||
-    tab === "compline" ||
-    tab === "litany"
-  );
-}
+export type { TabId } from "./officeTabUtils";
+export {
+  is1662ieOfficeTab,
+  is1662OfficeTab,
+  is1962OfficeTab,
+  OFFICE_LABEL,
+  OFFICE_LABEL_1662,
+  OFFICE_LABEL_1662IE,
+  OFFICE_LABEL_1962,
+} from "./officeTabUtils";
 
 // sidebar observance detail: the days until the next fixed feast ("today" on
 // a feast day), wrapping to the start of the table when the year ends

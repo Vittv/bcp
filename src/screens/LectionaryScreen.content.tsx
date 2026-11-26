@@ -108,7 +108,8 @@ function OfficeBlock({ office }: { office: LectionaryOffice }) {
 
 export function LectionaryScreen({ date }: { date: CalendarDate }) {
   const { edition } = useEdition();
-  if (edition === "1662") return <Lectionary1662Screen date={date} />;
+  if (edition === "1662ie" || edition === "1662")
+    return <Lectionary1662Screen date={date} />;
   if (edition === "1962") return <Lectionary1962Screen date={date} />;
   return <Lectionary1979Screen date={date} />;
 }

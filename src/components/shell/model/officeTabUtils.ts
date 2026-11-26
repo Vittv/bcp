@@ -1,0 +1,52 @@
+export type TabId = "morning" | "noonday" | "evening" | "compline" | "litany";
+
+// the sidebar's trailing info for the Today row mirrors the office tabs
+export const OFFICE_LABEL: Record<TabId, string> = {
+  morning: "Morning",
+  noonday: "Noonday",
+  evening: "Evening",
+  compline: "Compline",
+  litany: "The Litany",
+};
+
+export const OFFICE_LABEL_1662: Partial<Record<TabId, string>> = {
+  morning: "Matins",
+  evening: "Evensong",
+  litany: "The Litany",
+};
+
+export const OFFICE_LABEL_1962: Partial<Record<TabId, string>> = {
+  morning: "Morning",
+  noonday: "Mid-day",
+  evening: "Evening",
+  compline: "Compline",
+  litany: "The Litany",
+};
+
+// the IE serves only Morning and Evening Prayer, so its labels stay plain
+export const OFFICE_LABEL_1662IE: Partial<Record<TabId, string>> = {
+  morning: "Morning",
+  evening: "Evening",
+};
+
+// the 1662 book has Matins, Evensong and the Litany, no other daily offices
+export function is1662OfficeTab(tab: TabId): boolean {
+  return tab === "morning" || tab === "evening" || tab === "litany";
+}
+
+// the 1962 book has Morning and Evening Prayer, Prayers at Mid-day, Compline
+// and the Litany, with no 1979-only devotions
+export function is1962OfficeTab(tab: TabId): boolean {
+  return (
+    tab === "morning" ||
+    tab === "noonday" ||
+    tab === "evening" ||
+    tab === "compline" ||
+    tab === "litany"
+  );
+}
+
+// the IE has no authorized litany, mid-day, compline or devotions text
+export function is1662ieOfficeTab(tab: TabId): boolean {
+  return tab === "morning" || tab === "evening";
+}
