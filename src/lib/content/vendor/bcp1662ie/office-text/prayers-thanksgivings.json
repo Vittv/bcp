@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "edition": "1662ie",
+    "title": "1662 Book of Common Prayer, International Edition - Prayers and Thanksgivings",
+    "source": "https://ie.dailyoffice1662.com/mp.php?date=YYYY-MM-DD",
+    "retrieved": "2026-11-26",
+    "sources": [
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-11-25",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-11-29",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-11-30",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-01",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-02",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-03",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-04",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-05"
+    ],
+    "caveats": [
+      "Speaker attribution is inferred from the two-column versicle layout, not from markup.",
+      "Small caps spans in the psalter are preserved as plain text.",
+      "Scripture lessons are not part of this licensed shell and are not vendored."
+    ]
+  },
+  "rubric": "Upon several occasions, to be used before the two final Prayers of the Litany, or of Morning and Evening Prayer.",
+  "prayers": [
+    {
+      "id": "a-prayer-for-all-those-in-civil-authority",
+      "title": "A Prayer for All Those in Civil Authority",
+      "text": "Almighty God, whose kingdom is everlasting and power infinite: Have mercy upon this whole land, and so rule the hearts of all in authority, [ especially —,] that they, knowing whose ministers they are, may above all things seek thy honour and glory; and that we and all the people, duly considering whose authority they bear, may faithfully and obediently honour them, according to thy blessed word and ordinance, through Jesus Christ our Lord, who with thee and the Holy Ghost liveth and reigneth, ever one God, world without end. Amen."
+    },
+    {
+      "id": "a-prayer-for-the-clergy-and-people",
+      "title": "A Prayer for the Clergy and People",
+      "text": "Almighty and everlasting God, who alone workest great marvels: Send down upon our bishops and pastors, and all congregations committed to their charge, the healthful Spirit of thy grace; and that they may truly please thee, pour upon them the continual dew of thy blessing. Grant this, O Lord, for the honour of our advocate and mediator, Jesus Christ. Amen."
+    },
+    {
+      "id": "when-the-legislature-is-assembled",
+      "title": "When the Legislature Is Assembled",
+      "text": "Most gracious God, we humbly beseech thee, as for this nation in general, so especially for the legislature at this time assembled, that thou wouldest be pleased to direct and prosper all their consultations, to the advancement of thy glory; the good of thy church; and the safety, honour, and welfare of this people , that all things may be so ordered and settled by their endeavours, upon the best and surest foundations, that peace and happiness, truth and justice, religion and piety, may be established among us for all generations. These and all other necessaries, for them, for us, and thy whole church, we humbly beg in the name and mediation of Jesus Christ, our most blessed Lord and Saviour. Amen."
+    },
+    {
+      "id": "a-prayer-of-st-chrysostom",
+      "title": "A Prayer of St. Chrysostom",
+      "text": "Almighty God, who hast given us grace at this time with one accord to make our common supplications unto thee, and dost promise that when two or three are gathered together in thy name, thou wilt grant their requests: Fulfil now, O Lord, the desires and petitions of thy servants, as may be most expedient for them, granting us in this world knowledge of thy truth, and in the world to come life everlasting. Amen."
+    }
+  ],
+  "thanksgivings": [
+    {
+      "id": "general-thanksgiving",
+      "title": "A General Thanksgiving",
+      "text": "Almighty God, Father of all mercies, we, thine unworthy servants, do give thee most humble and hearty thanks for all thy goodness and loving-kindness to us and to all men. We bless thee for our creation, preservation, and all the blessings of this life, but above all, for thine inestimable love in the redemption of the world by our Lord Jesus Christ, for the means of grace, and for the hope of glory. And, we beseech thee, give us that due sense of all thy mercies, that our hearts may be unfeignedly thankful, and that we show forth thy praise, not only with our lips, but in our lives, by giving up ourselves to thy service, and by walking before thee in holiness and righteousness all our days, through Jesus Christ our Lord, to whom, with thee and the Holy Ghost, be all honour and glory, world without end. Amen."
+    }
+  ]
+}

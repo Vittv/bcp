@@ -79,6 +79,25 @@ This project is independent and is not endorsed by the Anglican Church of
 Canada. For the official publication, visit www.anglican.ca/texts. Provenance
 is in src/lib/content/vendor/bcp1962/PROVENANCE.md.
 
+1662 Book of Common Prayer, International Edition
+
+The IE Daily Office text in src/lib/content/vendor/bcp1662ie/ is copyrighted
+material. It is reproduced and distributed by permission from IVP Academic for
+non-commercial use in the free web and desktop builds of bcp. It is not covered
+by the MIT license that applies to the software. The full grant, its date, its
+scope, and the removal runbook are in the provenance note beside those files.
+The appointed lessons and psalm cycle come from the public-domain 1662 tables,
+and scripture is rendered from the KJV and KJVA modules already shipped.
+
+Required credit line:
+
+From The 1662 Book of Common Prayer: International Edition (IVP Academic, 2021). All rights to new material and updated language reserved. Churches and similar ministries are welcome to reproduce sections for use in bulletins or other resources for use in worship services provided they include a credit line. Please contact InterVarsity Press to request permission for all other uses, including all commercial uses: permissions@ivpress.com.
+
+Source link: https://www.ivpress.com/the-1662-book-of-common-prayer
+
+United Kingdom distribution rights are controlled by Crown copyright and are
+excluded from this permission. No geo-blocking is implemented.
+
 Fonts
 
 Crimson Pro, EB Garamond, Libron, Newsreader, Playfair Display, JetBrains Mono

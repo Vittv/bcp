@@ -1,0 +1,407 @@
+{
+  "meta": {
+    "edition": "1662ie",
+    "title": "1662 Book of Common Prayer, International Edition - Daily Office fixed texts",
+    "source": "https://ie.dailyoffice1662.com/mp.php?date=YYYY-MM-DD",
+    "retrieved": "2026-11-26",
+    "sources": [
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-11-25",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-11-29",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-11-30",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-01",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-02",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-03",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-04",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-05"
+    ],
+    "caveats": [
+      "Speaker attribution is inferred from the two-column versicle layout, not from markup.",
+      "Small caps spans in the psalter are preserved as plain text.",
+      "Scripture lessons are not part of this licensed shell and are not vendored."
+    ]
+  },
+  "common": {
+    "exhortation": "DEARLY beloved brethren, the Scripture moveth us in sundry places to acknowledge and confess our manifold sins and wickedness, and that we should not dissemble nor cloak them before the face of almighty God our heavenly Father, but confess them with a humble, lowly, penitent, and obedient heart, to the end that we may obtain forgiveness of the same, by his infinite goodness and mercy. And although we ought at all times humbly to acknowledge our sins before God, yet ought we most chiefly so to do, when we assemble and meet together to render thanks for the great benefits that we have received at his hands, to set forth his most worthy praise, to hear his most holy word, and to ask those things which are requisite and necessary, as well for the body as the soul. Wherefore I pray and beseech you, as many as are here present, to accompany me with a pure heart and humble voice, unto the throne of the heavenly grace, saying after me,",
+    "confession": "ALMIGHTY and most merciful Father,\nWe have erred and strayed from thy ways like lost sheep.\nWe have followed too much the devices and desires of our own hearts.\nWe have offended against thy holy laws.\nWe have left undone those things which we ought to have done;\nAnd we have done those things which we ought not to have done;\nAnd there is no health in us.\nBut thou, O Lord, have mercy upon us, miserable offenders.\nSpare thou those, O God, who confess their faults.\nRestore thou those who are penitent,\nAccording to thy promises declared unto mankind In Christ Jesu our Lord.\nAnd grant, O most merciful Father, for his sake,\nThat we may hereafter live a godly, righteous, and sober life,\nTo the glory of thy holy name.\nAmen.",
+    "absolution_priest": "ALMIGHTY God, the Father of our Lord Jesus Christ, who desireth not the death of a sinner, but rather that he may turn from his wickedness and live, and hath given power and commandment to his ministers to declare and pronounce to his people, being penitent, the absolution and remission of their sins: He pardoneth and absolveth all those who truly repent and unfeignedly believe his holy gospel; wherefore let us beseech him to grant us true repentance and his Holy Spirit, that those things may please him which we do at this present, and that the rest of our life hereafter may be pure and holy, so that at the last we may come to his eternal joy, through Jesus Christ our Lord. Amen.",
+    "lords_prayer": "Our Father, who art in heaven, Hallowed be thy name. Thy kingdom come. Thy will be done, On earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, As we forgive those who trespass against us. And lead us not into temptation, But deliver us from evil: For thine is the kingdom, the power, and the glory, for ever and ever. Amen.",
+    "lords_prayer_opening": "Our Father, who art in heaven, Hallowed be thy name. Thy kingdom come. Thy will be done, On earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, As we forgive those who trespass against us. And lead us not into temptation, But deliver us from evil. Amen.",
+    "apostles_creed": "I believe in God the Father almighty, Maker of heaven and earth; And in Jesus Christ his only Son our Lord, Who was conceived by the Holy Ghost, Born of the Virgin Mary, Suffered under Pontius Pilate, Was crucified, dead, and buried. He descended into hell. The third day he rose again from the dead. He ascended into heaven, And sitteth on the right hand of God the Father almighty. From thence he shall come to judge the quick and the dead. I believe in the Holy Ghost, The holy catholic church, The communion of saints, The forgiveness of sins, The resurrection of the body, And the life everlasting. Amen.",
+    "athanasian_creed": "Whosoever will be saved, * before all things it is necessary that he hold the catholic faith. Which faith, except every one do keep whole and undefiled, * without doubt he shall perish everlastingly. And the catholic faith is this: * That we worship one God in Trinity, and Trinity in Unity; Neither confounding the persons, * nor dividing the substance. For there is one person of the Father, another of the Son, * and another of the Holy Ghost. But the Godhead of the Father, of the Son, and of the Holy Ghost is all one; * the glory equal, the majesty coeternal. Such as the Father is, such is the Son, * and such is the Holy Ghost: The Father uncreated, the Son uncreated, * and the Holy Ghost uncreated; The Father incomprehensible, the Son incomprehensible, * and the Holy Ghost incomprehensible; The Father eternal, the Son eternal, * and the Holy Ghost eternal. And yet they are not three eternals, * but one eternal; As also there are not three incomprehensibles, nor three uncreated; * but one uncreated, and one incomprehensible. So likewise the Father is almighty, the Son almighty, * and the Holy Ghost almighty. And yet they are not three almighties, * but one almighty. So the Father is God, the Son is God, * and the Holy Ghost is God. And yet they are not three Gods, * but one God. So likewise the Father is Lord, the Son Lord, * and the Holy Ghost Lord. And yet not three Lords, * but one Lord. For like as we are compelled by the Christian verity * to acknowledge every person by himself to be God and Lord, So are we forbidden by the catholic religion * to say there are three Gods or three Lords. The Father is made of none, * neither created, nor begotten. The Son is of the Father alone, * not made, nor created, but begotten. The Holy Ghost is of the Father and of the Son, * neither made, nor created, nor begotten, but proceeding. So there is one Father, not three Fathers; one Son, not three Sons; * one Holy Ghost, not three Holy Ghosts. And in this Trinity none is before or after other; * none is greater or less than another; But the whole three persons are coeternal together * and coequal. So that in all things, as is aforesaid, * the Unity in Trinity and the Trinity in Unity is to be worshipped. He therefore that will be saved * must thus think of the Trinity. Furthermore, it is necessary to everlasting salvation * that he also believe rightly the incarnation of our Lord Jesus Christ. For the right faith is that we believe and confess * that our Lord Jesus Christ, the Son of God, is God and man; God, of the substance of the Father, begotten before the worlds; * and man, of the substance of his mother, born in the world; Perfect God and perfect man, * of a reasonable soul and human flesh subsisting; Equal to the Father as touching his Godhead, * and inferior to the Father as touching his manhood; Who although he is God and man, * yet he is not two, but one Christ; One, not by conversion of the Godhead into flesh, * but by taking of the manhood into God; One altogether, not by confusion of substance, * but by unity of person. For as the reasonable soul and flesh is one man, * so God and man is one Christ, Who suffered for our salvation, * descended into hell, rose again the third day from the dead. He ascended into heaven; he sitteth on the right hand of the Father, God almighty, * from whence he shall come to judge the quick and the dead, At whose coming all men shall rise again with their bodies, * and shall give account for their own works, And they that have done good shall go into life everlasting, * and they that have done evil, into everlasting fire. This is the catholic faith, * which except a man believe faithfully, he cannot be saved. Glory be to the Father, and to the Son, * and to the Holy Ghost; As it was in the beginning, is now, and ever shall be, * world without end. Amen.",
+    "grace": "The grace of our Lord Jesus Christ, and the love of God, and the fellowship of the Holy Ghost, be with us all evermore. Amen.",
+    "gloria_patri": "Glory be to the Father, and to the Son, * and to the Holy Ghost;\nAs it was in the beginning, is now, and ever shall be, * world without end. Amen.",
+    "openingSentences": [
+      {
+        "label": "General",
+        "text": "When the wicked man turneth away from his wickedness that he hath committed, and doeth that which is lawful and right, he shall save his soul alive.",
+        "citation": "Ezekiel 18:27."
+      },
+      {
+        "label": "General",
+        "text": "I acknowledge my transgressions, and my sin is ever before me.",
+        "citation": "Psalm 51:3."
+      },
+      {
+        "label": "General",
+        "text": "Repent ye, for the kingdom of heaven is at hand.",
+        "citation": "St. Matthew 3:2."
+      },
+      {
+        "label": "General",
+        "text": "I will arise and go to my father, and will say unto him, 'Father, I have sinned against heaven and before thee, and am no more worthy to be called thy son.'",
+        "citation": "St. Luke 15:18-19."
+      },
+      {
+        "label": "General",
+        "text": "Enter not into judgement with thy servant, O Lord, for in thy sight shall no man living be justified.",
+        "citation": "Psalm 143:2."
+      },
+      {
+        "label": "General",
+        "text": "If we say that we have no sin, we deceive ourselves, and the truth is not in us; but if we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness.",
+        "citation": "1 John 1:8-9."
+      },
+      {
+        "label": "General",
+        "text": "Hide thy face from my sins, and blot out all mine iniquities.",
+        "citation": "Psalm 51:9."
+      },
+      {
+        "label": "General",
+        "text": "The sacrifices of God are a broken spirit; a broken and a contrite heart, O God, thou wilt not despise.",
+        "citation": "Psalm 51:17."
+      },
+      {
+        "label": "General",
+        "text": "Rend your heart and not your garments, and turn unto the Lord your God, for he is gracious and merciful, slow to anger and of great kindness, and repenteth him of the evil.",
+        "citation": "Joel 2:13."
+      },
+      {
+        "label": "General",
+        "text": "To the Lord our God belong mercies and forgivenesses, though we have rebelled against him, neither have we obeyed the voice of the Lord our God, to walk in his laws which he set before us.",
+        "citation": "Daniel 9:9-10."
+      },
+      {
+        "label": "General",
+        "text": "O Lord , correct me, but with judgement; not in thine anger, lest thou bring me to nothing.",
+        "citation": "Jeremiah 10:24;"
+      }
+    ],
+    "suffrages": [
+      {
+        "speaker": "minister",
+        "text": "Lord, have mercy upon us."
+      },
+      {
+        "speaker": "people",
+        "text": "Christ, have mercy upon us."
+      },
+      {
+        "speaker": "minister",
+        "text": "Lord, have mercy upon us."
+      },
+      {
+        "speaker": "minister",
+        "text": "O Lord, show thy mercy upon us."
+      },
+      {
+        "speaker": "people",
+        "text": "And grant us thy salvation."
+      },
+      {
+        "speaker": "minister",
+        "text": "O Lord, save them that rule."
+      },
+      {
+        "speaker": "minister",
+        "text": "Endue thy ministers with righteousness."
+      },
+      {
+        "speaker": "people",
+        "text": "And bless thine inheritance."
+      },
+      {
+        "speaker": "minister",
+        "text": "Give peace in our time, O Lord."
+      },
+      {
+        "speaker": "people",
+        "text": "And take not thy Holy Spirit from us."
+      }
+    ],
+    "venite": {
+      "title": "Venite, exultemus Domino",
+      "rubric": "Psalm 95",
+      "text": "O come, let us sing unto the Lord ; * let us heartily rejoice in the strength of our salvation.\nLet us come before his presence with thanksgiving, * and show ourselves glad in him with psalms.\nFor the Lord is a great God, * and a great king above all gods.\nIn his hand are all the corners of the earth, * and the strength of the hills is his also.\nThe sea is his and he made it, * and his hands prepared the dry land.\nO come, let us worship and fall down, * and kneel before the Lord our maker.\nFor he is the Lord our God, * and we are the people of his pasture and the sheep of his hand.\nToday if ye will hear his voice – 'Harden not your hearts * as in the provocation, and as in the day of temptation in the wilderness,\nWhen your fathers tempted me, * proved me, and saw my works.\nForty years long was I grieved with this generation and said, * \"It is a people that do err in their hearts, for they have not known my ways\",\nUnto whom I sware in my wrath * that they should not enter into my rest.'"
+    },
+    "prayers": [
+      {
+        "id": "a-prayer-for-all-those-in-civil-authority",
+        "title": "A Prayer for All Those in Civil Authority",
+        "text": "Almighty God, whose kingdom is everlasting and power infinite: Have mercy upon this whole land, and so rule the hearts of all in authority, [ especially —,] that they, knowing whose ministers they are, may above all things seek thy honour and glory; and that we and all the people, duly considering whose authority they bear, may faithfully and obediently honour them, according to thy blessed word and ordinance, through Jesus Christ our Lord, who with thee and the Holy Ghost liveth and reigneth, ever one God, world without end. Amen."
+      },
+      {
+        "id": "a-prayer-for-the-clergy-and-people",
+        "title": "A Prayer for the Clergy and People",
+        "text": "Almighty and everlasting God, who alone workest great marvels: Send down upon our bishops and pastors, and all congregations committed to their charge, the healthful Spirit of thy grace; and that they may truly please thee, pour upon them the continual dew of thy blessing. Grant this, O Lord, for the honour of our advocate and mediator, Jesus Christ. Amen."
+      },
+      {
+        "id": "when-the-legislature-is-assembled",
+        "title": "When the Legislature Is Assembled",
+        "text": "Most gracious God, we humbly beseech thee, as for this nation in general, so especially for the legislature at this time assembled, that thou wouldest be pleased to direct and prosper all their consultations, to the advancement of thy glory; the good of thy church; and the safety, honour, and welfare of this people , that all things may be so ordered and settled by their endeavours, upon the best and surest foundations, that peace and happiness, truth and justice, religion and piety, may be established among us for all generations. These and all other necessaries, for them, for us, and thy whole church, we humbly beg in the name and mediation of Jesus Christ, our most blessed Lord and Saviour. Amen."
+      },
+      {
+        "id": "a-general-thanksgiving",
+        "title": "A General Thanksgiving",
+        "text": "Almighty God, Father of all mercies, we, thine unworthy servants, do give thee most humble and hearty thanks for all thy goodness and loving-kindness to us and to all men. We bless thee for our creation, preservation, and all the blessings of this life, but above all, for thine inestimable love in the redemption of the world by our Lord Jesus Christ, for the means of grace, and for the hope of glory. And, we beseech thee, give us that due sense of all thy mercies, that our hearts may be unfeignedly thankful, and that we show forth thy praise, not only with our lips, but in our lives, by giving up ourselves to thy service, and by walking before thee in holiness and righteousness all our days, through Jesus Christ our Lord, to whom, with thee and the Holy Ghost, be all honour and glory, world without end. Amen."
+      },
+      {
+        "id": "a-prayer-of-st-chrysostom",
+        "title": "A Prayer of St. Chrysostom",
+        "text": "Almighty God, who hast given us grace at this time with one accord to make our common supplications unto thee, and dost promise that when two or three are gathered together in thy name, thou wilt grant their requests: Fulfil now, O Lord, the desires and petitions of thy servants, as may be most expedient for them, granting us in this world knowledge of thy truth, and in the world to come life everlasting. Amen."
+      }
+    ]
+  },
+  "offices": [
+    {
+      "id": "morning",
+      "name": "The Order for Morning Prayer, Daily throughout the Year",
+      "openingVersicles": [
+        {
+          "speaker": "minister",
+          "text": "O Lord, open thou our lips."
+        },
+        {
+          "speaker": "people",
+          "text": "And our mouth shall show forth thy praise."
+        },
+        {
+          "speaker": "minister",
+          "text": "O God, make speed to save us."
+        },
+        {
+          "speaker": "people",
+          "text": "O Lord, make haste to help us."
+        },
+        {
+          "speaker": "minister",
+          "text": "Glory be to the Father, and to the Son, and to the Holy Ghost;"
+        },
+        {
+          "speaker": "people",
+          "text": "As it was in the beginning, is now, and ever shall be, world without end. Amen."
+        },
+        {
+          "speaker": "minister",
+          "text": "Praise ye the Lord."
+        },
+        {
+          "speaker": "people",
+          "text": "The Lord's name be praised."
+        }
+      ],
+      "preces": [
+        {
+          "speaker": "minister",
+          "text": "The Lord be with you."
+        },
+        {
+          "speaker": "people",
+          "text": "And with thy spirit."
+        },
+        {
+          "speaker": "minister",
+          "text": "Let us pray."
+        },
+        {
+          "speaker": "minister",
+          "text": "Lord, have mercy upon us."
+        },
+        {
+          "speaker": "people",
+          "text": "Christ, have mercy upon us."
+        },
+        {
+          "speaker": "minister",
+          "text": "Lord, have mercy upon us."
+        },
+        {
+          "speaker": "minister",
+          "text": "O Lord, show thy mercy upon us."
+        },
+        {
+          "speaker": "people",
+          "text": "And grant us thy salvation."
+        },
+        {
+          "speaker": "minister",
+          "text": "O Lord, save them that rule."
+        },
+        {
+          "speaker": "people",
+          "text": "And mercifully hear us when we call upon thee."
+        },
+        {
+          "speaker": "minister",
+          "text": "Endue thy ministers with righteousness."
+        },
+        {
+          "speaker": "people",
+          "text": "And make thy chosen people joyful."
+        },
+        {
+          "speaker": "minister",
+          "text": "O Lord, save thy people."
+        },
+        {
+          "speaker": "people",
+          "text": "And bless thine inheritance."
+        },
+        {
+          "speaker": "minister",
+          "text": "Give peace in our time, O Lord."
+        },
+        {
+          "speaker": "people",
+          "text": "Because there is none other that fighteth for us, but only thou, O God."
+        },
+        {
+          "speaker": "minister",
+          "text": "O God, make clean our hearts within us."
+        },
+        {
+          "speaker": "people",
+          "text": "And take not thy Holy Spirit from us."
+        }
+      ],
+      "canticles": {
+        "afterFirst": [
+          "te-deum"
+        ],
+        "afterSecond": [
+          "benedictus"
+        ]
+      }
+    },
+    {
+      "id": "evening",
+      "name": "The Order for Evening Prayer, Daily throughout the Year",
+      "openingVersicles": [
+        {
+          "speaker": "minister",
+          "text": "O Lord, open thou our lips."
+        },
+        {
+          "speaker": "people",
+          "text": "And our mouth shall show forth thy praise."
+        },
+        {
+          "speaker": "minister",
+          "text": "O God, make speed to save us."
+        },
+        {
+          "speaker": "people",
+          "text": "O Lord, make haste to help us."
+        },
+        {
+          "speaker": "minister",
+          "text": "Glory be to the Father, and to the Son, and to the Holy Ghost;"
+        },
+        {
+          "speaker": "people",
+          "text": "As it was in the beginning, is now, and ever shall be, world without end. Amen."
+        },
+        {
+          "speaker": "minister",
+          "text": "Praise ye the Lord."
+        },
+        {
+          "speaker": "people",
+          "text": "The Lord's name be praised."
+        }
+      ],
+      "preces": [
+        {
+          "speaker": "minister",
+          "text": "The Lord be with you."
+        },
+        {
+          "speaker": "people",
+          "text": "And with thy spirit."
+        },
+        {
+          "speaker": "minister",
+          "text": "Let us pray."
+        },
+        {
+          "speaker": "minister",
+          "text": "Lord, have mercy upon us."
+        },
+        {
+          "speaker": "people",
+          "text": "Christ, have mercy upon us."
+        },
+        {
+          "speaker": "minister",
+          "text": "Lord, have mercy upon us."
+        },
+        {
+          "speaker": "minister",
+          "text": "O Lord, show thy mercy upon us."
+        },
+        {
+          "speaker": "people",
+          "text": "And grant us thy salvation."
+        },
+        {
+          "speaker": "minister",
+          "text": "O Lord, save them that rule."
+        },
+        {
+          "speaker": "people",
+          "text": "And mercifully hear us when we call upon thee."
+        },
+        {
+          "speaker": "minister",
+          "text": "Endue thy ministers with righteousness."
+        },
+        {
+          "speaker": "people",
+          "text": "And make thy chosen people joyful."
+        },
+        {
+          "speaker": "minister",
+          "text": "O Lord, save thy people."
+        },
+        {
+          "speaker": "people",
+          "text": "And bless thine inheritance."
+        },
+        {
+          "speaker": "minister",
+          "text": "Give peace in our time, O Lord."
+        },
+        {
+          "speaker": "people",
+          "text": "Because there is none other that fighteth for us, but only thou, O God."
+        },
+        {
+          "speaker": "minister",
+          "text": "O God, make clean our hearts within us."
+        },
+        {
+          "speaker": "people",
+          "text": "And take not thy Holy Spirit from us."
+        }
+      ],
+      "canticles": {
+        "afterFirst": [
+          "magnificat"
+        ],
+        "afterSecond": [
+          "nunc-dimittis"
+        ]
+      }
+    }
+  ]
+}

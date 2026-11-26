@@ -1,0 +1,434 @@
+{
+  "meta": {
+    "edition": "1662ie",
+    "title": "1662 Book of Common Prayer, International Edition - The Litany",
+    "source": "https://ie.dailyoffice1662.com/mp.php?date=YYYY-MM-DD",
+    "retrieved": "2026-11-26",
+    "sources": [
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-11-25",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-11-29",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-11-30",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-01",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-02",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-03",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-04",
+      "https://ie.dailyoffice1662.com/mp.php?date=2026-12-05"
+    ],
+    "caveats": [
+      "Speaker attribution is inferred from the two-column versicle layout, not from markup.",
+      "Small caps spans in the psalter are preserved as plain text.",
+      "Scripture lessons are not part of this licensed shell and are not vendored.",
+      "Harvested for completeness; the app does not surface an IE litany."
+    ]
+  },
+  "lines": [
+    {
+      "kind": "supplication",
+      "text": "O God the Father of heaven, have mercy upon us miserable sinners."
+    },
+    {
+      "kind": "response",
+      "text": "O God the Father of heaven, have mercy upon us miserable sinners."
+    },
+    {
+      "kind": "supplication",
+      "text": "O God the Son, Redeemer of the world, have mercy upon us miserable sinners."
+    },
+    {
+      "kind": "response",
+      "text": "O God the Son, Redeemer of the world, have mercy upon us miserable sinners."
+    },
+    {
+      "kind": "supplication",
+      "text": "O God the Holy Ghost, proceeding from the Father and the Son, have mercy upon us miserable sinners."
+    },
+    {
+      "kind": "response",
+      "text": "O God the Holy Ghost, proceeding from the Father and the Son, have mercy upon us miserable sinners."
+    },
+    {
+      "kind": "supplication",
+      "text": "O holy, blessed, and glorious Trinity, three persons and one God, have mercy upon us miserable sinners."
+    },
+    {
+      "kind": "response",
+      "text": "O holy, blessed, and glorious Trinity, three persons and one God, have mercy upon us miserable sinners."
+    },
+    {
+      "kind": "supplication",
+      "text": "Remember not, Lord, our offences, nor the offences of our forefathers; neither take thou vengeance of our sins. Spare us, good Lord; spare thy people, whom thou hast redeemed with thy most precious blood, and be not angry with us for ever."
+    },
+    {
+      "kind": "response",
+      "text": "Spare us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "From all evil and mischief; from sin, from the crafts and assaults of the devil; from thy wrath, and from everlasting damnation,"
+    },
+    {
+      "kind": "response",
+      "text": "Good Lord, deliver us."
+    },
+    {
+      "kind": "supplication",
+      "text": "From all blindness of heart; from pride, vainglory, and hypocrisy; from envy, hatred, and malice, and all uncharitableness,"
+    },
+    {
+      "kind": "response",
+      "text": "Good Lord, deliver us."
+    },
+    {
+      "kind": "supplication",
+      "text": "From fornication, and all other deadly sin; and from all the deceits of the world, the flesh, and the devil,"
+    },
+    {
+      "kind": "response",
+      "text": "Good Lord, deliver us."
+    },
+    {
+      "kind": "supplication",
+      "text": "From lightning and tempest; from plague, pestilence, and famine; from battle and murder, and from sudden death,"
+    },
+    {
+      "kind": "response",
+      "text": "Good Lord, deliver us."
+    },
+    {
+      "kind": "supplication",
+      "text": "From all sedition, privy conspiracy, and rebellion; from all false doctrine, heresy, and schism; from hardness of heart, and contempt of thy word and commandment,"
+    },
+    {
+      "kind": "response",
+      "text": "Good Lord, deliver us."
+    },
+    {
+      "kind": "supplication",
+      "text": "By the mystery of thy holy incarnation; by thy holy nativity and circumcision; by thy baptism, fasting, and temptation,"
+    },
+    {
+      "kind": "response",
+      "text": "Good Lord, deliver us."
+    },
+    {
+      "kind": "supplication",
+      "text": "By thine agony and bloody sweat; by thy cross and passion; by thy precious death and burial; by thy glorious resurrection and ascension; and by the coming of the Holy Ghost,"
+    },
+    {
+      "kind": "response",
+      "text": "Good Lord, deliver us."
+    },
+    {
+      "kind": "supplication",
+      "text": "In all time of our tribulation, in all time of our wealth, in the hour of death, and in the day of judgement,"
+    },
+    {
+      "kind": "response",
+      "text": "Good Lord, deliver us."
+    },
+    {
+      "kind": "supplication",
+      "text": "We sinners do beseech thee to hear us, O Lord God, and that it may please thee to rule and govern thy holy church universal in the right way,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to rule the heart of thy servant, —, and all others in authority, that under them we may lead a quiet and peaceable life in all godliness and honesty,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to be their defender and keeper,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to endue the legislators , and the ministers of state , with grace, wisdom, and understanding,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to bless and keep the judges and magistrates , giving them grace to execute justice and to maintain truth,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to illuminate all bishops, priests, and deacons, with true knowledge and understanding of thy word; and that both by their preaching and living they may set it forth and show it accordingly,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to bless and keep all thy people,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to give to all nations unity, peace, and concord,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to give us a heart to love and dread thee, and diligently to live after thy commandments,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to give to all thy people increase of grace, to hear meekly thy word, and to receive it with pure affection, and to bring forth the fruits of the Spirit,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to bring into the way of truth all such as have erred and are deceived,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to strengthen such as do stand, and to comfort and help the weak-hearted, and to raise up those who fall, and finally to beat down Satan under our feet,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to succour, help, and comfort all who are in danger, necessity, and tribulation,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to preserve all who travel by land, by water, or by air; all women labouring with child, all sick persons, and young children, and to show thy pity upon all prisoners and captives,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to defend and provide for the fatherless children, and widows, and all who are desolate and oppressed,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to have mercy upon all men,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to forgive our enemies, persecutors, and slanderers, and to turn their hearts,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to give and preserve to our use the kindly fruits of the earth, so that in due time we may enjoy them,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "That it may please thee to give us true repentance; to forgive us all our sins, negligences, and ignorances; and to endue us with the grace of thy Holy Spirit, to amend our lives according to thy holy word,"
+    },
+    {
+      "kind": "response",
+      "text": "We beseech thee to hear us, good Lord."
+    },
+    {
+      "kind": "supplication",
+      "text": "Son of God, we beseech thee to hear us."
+    },
+    {
+      "kind": "response",
+      "text": "Son of God, we beseech thee to hear us."
+    },
+    {
+      "kind": "supplication",
+      "text": "O Lamb of God, that takest away the sins of the world,"
+    },
+    {
+      "kind": "response",
+      "text": "Grant us thy peace."
+    },
+    {
+      "kind": "supplication",
+      "text": "O Lamb of God, that takest away the sins of the world,"
+    },
+    {
+      "kind": "response",
+      "text": "Have mercy upon us."
+    },
+    {
+      "kind": "supplication",
+      "text": "O Christ, hear us."
+    },
+    {
+      "kind": "response",
+      "text": "O Christ, hear us."
+    },
+    {
+      "kind": "supplication",
+      "text": "Lord, have mercy upon us."
+    },
+    {
+      "kind": "response",
+      "text": "Lord, have mercy upon us."
+    },
+    {
+      "kind": "supplication",
+      "text": "Christ, have mercy upon us."
+    },
+    {
+      "kind": "response",
+      "text": "Christ, have mercy upon us."
+    },
+    {
+      "kind": "supplication",
+      "text": "Lord, have mercy upon us."
+    },
+    {
+      "kind": "response",
+      "text": "Lord, have mercy upon us."
+    },
+    {
+      "kind": "rubric",
+      "text": "Our Father, who art in heaven, Hallowed be thy name. Thy kingdom come. Thy will be done, On earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, As we forgive those who trespass against us. And lead us not into temptation, But deliver us from evil. Amen."
+    },
+    {
+      "kind": "supplication",
+      "text": "O Lord, deal not with us after our sins,"
+    },
+    {
+      "kind": "response",
+      "text": "Neither reward us after our iniquities."
+    },
+    {
+      "kind": "rubric",
+      "text": "Let us pray."
+    },
+    {
+      "kind": "supplication",
+      "text": "O God, merciful Father, who despisest not the sighing of a contrite heart, nor the desire of such as are sorrowful: Mercifully assist our prayers that we make before thee in all our troubles and adversities, whensoever they oppress us, and graciously hear us, that those evils which the craft and subtlety of the devil or man worketh against us be brought to nought, and by the providence of thy goodness they may be dispersed, that we thy servants, being hurt by no persecutions, may evermore give thanks unto thee in thy holy church, through Jesus Christ our Lord."
+    },
+    {
+      "kind": "response",
+      "text": "O Lord, arise, help us, and deliver us for thy name's sake."
+    },
+    {
+      "kind": "supplication",
+      "text": "O God, we have heard with our ears, and our fathers have declared unto us, the noble works that thou didst in their days, and in the old time before them."
+    },
+    {
+      "kind": "response",
+      "text": "O Lord, arise, help us, and deliver us for thine honour."
+    },
+    {
+      "kind": "supplication",
+      "text": "Glory be to the Father, and to the Son, and to the Holy Ghost;"
+    },
+    {
+      "kind": "response",
+      "text": "As it was in the beginning, is now, and ever shall be, world without end. Amen."
+    },
+    {
+      "kind": "supplication",
+      "text": "From our enemies defend us, O Christ."
+    },
+    {
+      "kind": "response",
+      "text": "Graciously look upon our afflictions."
+    },
+    {
+      "kind": "supplication",
+      "text": "Pitifully behold the sorrows of our hearts."
+    },
+    {
+      "kind": "response",
+      "text": "Mercifully forgive the sins of thy people."
+    },
+    {
+      "kind": "supplication",
+      "text": "Favourably with mercy hear our prayers."
+    },
+    {
+      "kind": "response",
+      "text": "O Son of David, have mercy upon us."
+    },
+    {
+      "kind": "supplication",
+      "text": "Both now and ever vouchsafe to hear us, O Christ."
+    },
+    {
+      "kind": "response",
+      "text": "Graciously hear us, O Christ; graciously hear us, O Lord Christ."
+    },
+    {
+      "kind": "supplication",
+      "text": "O Lord, let thy mercy be showed upon us,"
+    },
+    {
+      "kind": "response",
+      "text": "As we do put our trust in thee."
+    },
+    {
+      "kind": "rubric",
+      "text": "Let us pray."
+    },
+    {
+      "kind": "rubric",
+      "text": "We humbly beseech thee, O Father, mercifully to look upon our infirmities, and for the glory of thy name, turn from us all those evils that we most justly have deserved, and grant that in all our troubles we may put our whole trust and confidence in thy mercy, and evermore serve thee in holiness and pureness of living, to thy honour and glory, through our only mediator and advocate, Jesus Christ our Lord. Amen."
+    },
+    {
+      "kind": "rubric",
+      "text": "Almighty God, who hast given us grace at this time with one accord to make our common supplications unto thee, and dost promise that when two or three are gathered together in thy name, thou wilt grant their requests: Fulfil now, O Lord, the desires and petitions of thy servants, as may be most expedient for them, granting us in this world knowledge of thy truth, and in the world to come life everlasting. Amen."
+    },
+    {
+      "kind": "rubric",
+      "text": "The grace of our Lord Jesus Christ, and the love of God, and the fellowship of the Holy Ghost, be with us all evermore. Amen."
+    }
+  ]
+}
