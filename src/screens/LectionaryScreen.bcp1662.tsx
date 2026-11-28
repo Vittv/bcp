@@ -23,6 +23,7 @@ import { lectionaryStyles } from "./LectionaryScreen.styles";
 const IS_WEB = Platform.OS === "web";
 
 const OFFICE_LABEL = { morning: "Matins", evening: "Evensong" } as const;
+const OFFICE_LABEL_IE = { morning: "Morning", evening: "Evening" } as const;
 const LESSON_LABEL = ["First Lesson", "Second Lesson"];
 
 function LessonRow({
@@ -80,11 +81,13 @@ function PsalmsBlock({ refs }: { refs: string[] }) {
 
 function OfficeBlock({ office }: { office: Bcp1662ResolvedOffice }) {
   const heading = useSectionHeading();
+  const { edition } = useEdition();
+  const labels = edition === "1662ie" ? OFFICE_LABEL_IE : OFFICE_LABEL;
   const psalms = office.psalms?.map(String) ?? office.monthlyPsalms ?? [];
   return (
     <View>
       <StickyHeading sticky>
-        <Text style={heading}>{OFFICE_LABEL[office.office]}</Text>
+        <Text style={heading}>{labels[office.office]}</Text>
       </StickyHeading>
       <PsalmsBlock refs={psalms} />
       {office.lessons.map((lesson, i) => (

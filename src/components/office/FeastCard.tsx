@@ -47,6 +47,11 @@ const TEC_HOLY_DAY_LINK = {
   url: "https://www.episcopalchurch.org/wp-content/uploads/2019/11/bcp_compressed.pdf",
 };
 
+const IE_HOLY_DAY_LINK = {
+  label: "1662 International Edition Daily Office Lectionary, official PDF",
+  url: "https://www.ivpress.com/Media/Default/Content-Articles/1662-daily-office-lectionary.pdf",
+};
+
 const BOOK_LINK: Record<CalendarTradition, { label: string; url: string }> = {
   tec: {
     label: "The Episcopal Church Lesser Feasts and Fasts 2024, official PDF",
@@ -224,9 +229,11 @@ export function FeastCard({
     OLDER_FEAST_BIOS[feast.slug];
   const propers = showLiturgy ? propersForFeast(feast, tradition) : null;
   const link =
-    tradition === "tec" && feast.rank !== "lesser"
-      ? TEC_HOLY_DAY_LINK
-      : BOOK_LINK[tradition];
+    edition === "1662ie"
+      ? IE_HOLY_DAY_LINK
+      : tradition === "tec" && feast.rank !== "lesser"
+        ? TEC_HOLY_DAY_LINK
+        : BOOK_LINK[tradition];
   // lesser feasts keep the subheading voice; only holy days take the heading
   const titleStyle =
     feast.rank === "lesser"
