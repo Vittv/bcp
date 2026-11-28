@@ -158,6 +158,36 @@ describe("bcp1662ie composition", () => {
     }
   });
 
+  it("suggests Benedicite on the days the site appoints it", async () => {
+    const firstCanticle = async (date: {
+      year: number;
+      month: number;
+      day: number;
+    }) => {
+      const doc = await composeBcp1662ieOfficeForDate(date, "morning");
+      return doc.sections
+        .find((s) => s.key === "lessons")
+        ?.nodes.find((n) => n.kind === "canticle" && n.suggested);
+    };
+    for (const date of [
+      { year: 2026, month: 11, day: 29 },
+      { year: 2026, month: 12, day: 24 },
+      { year: 2027, month: 1, day: 24 },
+      { year: 2027, month: 2, day: 14 },
+      { year: 2027, month: 3, day: 27 },
+    ]) {
+      expect(await firstCanticle(date)).toMatchObject({ id: "benedicite" });
+    }
+    for (const date of [
+      { year: 2026, month: 11, day: 28 },
+      { year: 2026, month: 12, day: 25 },
+      { year: 2027, month: 3, day: 28 },
+      { year: 2027, month: 5, day: 30 },
+    ]) {
+      expect(await firstCanticle(date)).toMatchObject({ id: "te-deum" });
+    }
+  });
+
   it("prints the IE Gloria Patri after the appointed psalms", async () => {
     const doc = await composeBcp1662ieOfficeForDate(
       { year: 2026, month: 11, day: 17 },

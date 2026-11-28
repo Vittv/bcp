@@ -4,7 +4,9 @@
  * the licensed IE text in vendor/bcp1662ie. See that directory's PROVENANCE.md.
  */
 import { athanasianCreedDay } from "../calendar/bcp1662";
-import { sundayOnOrBefore } from "../calendar/date";
+import { sundayOnOrBefore, toDays } from "../calendar/date";
+import { feastsForEasterYear } from "../calendar/feasts";
+import { easterYear, seasonFor } from "../calendar/season";
 import type { CalendarDate } from "../calendar/types";
 import {
   type Bcp1662ComposedOffice,
@@ -38,6 +40,22 @@ export type Bcp1662ieResolvedOffice = Bcp1662ResolvedOffice;
 export type Bcp1662ieComposedOffice = Omit<Bcp1662ComposedOffice, "edition"> & {
   edition: "1662ie";
 };
+
+// the IE site appoints Benedicite in Advent and from Septuagesima through
+// Holy Week, with Te Deum on the other days
+function firstCanticleAfterLesson(
+  date: CalendarDate,
+): "benedicite" | "te-deum" {
+  const season = seasonFor(date);
+  if (season === "advent" || season === "lent" || season === "holy-week") {
+    return "benedicite";
+  }
+  if (season === "epiphany") {
+    const easter = feastsForEasterYear(easterYear(date)).easter;
+    if (toDays(date) >= easter - 63) return "benedicite";
+  }
+  return "te-deum";
+}
 
 function isoDate(date: CalendarDate): string {
   return `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
@@ -201,10 +219,18 @@ export function composeBcp1662ieOffice(
         text: `${label}: no lesson appointed or resolved.`,
       });
     }
-    const ids =
+    let ids =
       canticleKey === "afterFirst"
         ? (officeDef?.canticles?.afterFirst ?? [])
         : (officeDef?.canticles?.afterSecond ?? []);
+    if (
+      canticleKey === "afterFirst" &&
+      office === "morning" &&
+      ids.includes("benedicite")
+    ) {
+      const preferred = firstCanticleAfterLesson(date);
+      ids = [preferred, ...ids.filter((id) => id !== preferred)];
+    }
     const canticles = ids.flatMap((id) => {
       const canticle = getBcp1662ieCanticle(id);
       return canticle ? [canticle] : [];

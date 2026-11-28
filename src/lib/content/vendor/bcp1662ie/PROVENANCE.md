@@ -156,7 +156,8 @@ only and took the first canticle from one date, so the Morning Prayer-only
 Sundays were missing. Both were fetched from the authorized MP pages
 (`mp.php?date=2026-11-28` and `mp.php?date=2026-11-29`), vendored with their
 pretty and minified twins, and added to the harvester so a full rerun keeps
-them. Benedicite is offered as an alternative after the first lesson.
+them. Benedicite is suggested after the first lesson in Advent and from
+Septuagesima through Holy Week, matching the source pages.
 
 ## If permission is withdrawn
 
