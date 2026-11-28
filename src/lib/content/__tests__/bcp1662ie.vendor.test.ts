@@ -104,10 +104,10 @@ describe("bcp1662ie vendor data", () => {
     expect(Object.keys(cycle.days).length).toBe(30);
   });
 
-  it("stores the litany without presenting it as an IE office", async () => {
+  it("stores the litany for the IE litany office", async () => {
     expect(litany.lines.length).toBeGreaterThan(50);
     expect(litany.meta.caveats.join(" ")).toContain(
-      "does not surface an IE litany",
+      "surfaces it as the IE Litany",
     );
     const notices = await readFile(
       path.join(

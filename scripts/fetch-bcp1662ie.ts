@@ -716,7 +716,7 @@ async function main() {
       urls.slice(0, 8),
       [
         ...attrs,
-        "Harvested for completeness; the app does not surface an IE litany.",
+        "Harvested from the authorized MP page; the app surfaces it as the IE Litany.",
       ],
     ),
     lines: litanyLines,

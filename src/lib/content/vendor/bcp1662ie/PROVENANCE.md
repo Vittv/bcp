@@ -132,7 +132,9 @@ Christmas Day, 2026-12-25.
 Coverage: all 150 psalms, contiguous verse numbers, zero conflicting readings
 between dates; 11 opening sentences, 292 proper collects, and 102 litany
 lines. No IE psalm was backfilled from the historical Coverdale wording. The
-litany was harvested for completeness but is not surfaced as an IE office.
+litany was harvested from the authorized MP page and is surfaced as the IE
+Litany. Proper collects were later filled in for every date in the covered
+year; see the gap-fill section above.
 
 No files had been vendored before 2026-11-25. Later harvests append a new dated
 section here and update `extract.log`.
