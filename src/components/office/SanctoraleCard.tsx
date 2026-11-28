@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { useEdition } from "../../context/EditionContext";
 import { useTranslation } from "../../context/TranslationContext";
-import { calendarLabel } from "../../lib/calendar/feastsByTradition";
 import {
   wikipediaArticleUrl,
   wikipediaSearchUrl,
@@ -21,6 +21,7 @@ import { holyDayCollectTitle } from "../../lib/office/compose";
 import { openExternal } from "../../lib/openExternal";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
+import { OFFICE_EDITION_LABELS } from "./OfficeHeader";
 import { PsalmText } from "./PsalmText";
 import { RITE_LABELS, sanctoraleCardStyles } from "./SanctoraleCard.styles";
 import { ScriptureView } from "./ScriptureView";
@@ -75,7 +76,7 @@ function LessonRow({ ref, first }: { ref: string; first?: boolean }) {
 // used by the Saints reference pane and the mention modal.
 export function SanctoraleCard({
   slug,
-  calendar = calendarLabel("tec"),
+  calendar,
   showTitle = true,
   showBio = true,
   showLiturgy = true,
@@ -92,6 +93,8 @@ export function SanctoraleCard({
   const styles = useThemedStyles(sanctoraleCardStyles);
   const heading = useSectionHeading();
   const subheading = useSubheading();
+  const { edition } = useEdition();
+  const calendarLine = calendar ?? OFFICE_EDITION_LABELS[edition];
   const entry = sanctoraleBySlug(slug);
   if (!entry) return null;
   const feast = entry.eveOf ? sanctoraleBySlug(entry.eveOf) : undefined;
@@ -135,7 +138,7 @@ export function SanctoraleCard({
     <View>
       {showTitle ? <Text style={styles.detailTitle}>{entry.title}</Text> : null}
       <Text style={styles.detailSubtitle}>
-        {showTitle ? `${calendar}\n` : null}
+        {showTitle ? `${calendarLine}\n` : null}
         {sanctoraleDateLabel(entry)}
         {entry.eveOf ? ` · eve of ${feast?.title ?? entry.eveOf}` : ""}
       </Text>

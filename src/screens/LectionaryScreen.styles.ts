@@ -26,6 +26,13 @@ export const lectionaryStyles = defineThemedStyles({
     color: "var(--text-secondary)",
     marginTop: 4,
   },
+  editionLabel: {
+    fontFamily: CHROME_FONT,
+    fontWeight: "500",
+    fontSize: 11,
+    color: "var(--text-secondary)",
+    marginTop: 6,
+  },
   entryTitle: {
     fontFamily: CHROME_FONT,
     fontSize: 12,

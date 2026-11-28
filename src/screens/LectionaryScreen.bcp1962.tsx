@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { Platform, ScrollView, Text, View } from "react-native";
 
 import { useSectionHeading } from "../components/office/contentHeadings";
+import { OFFICE_EDITION_LABELS } from "../components/office/OfficeHeader";
 import { PsalmText } from "../components/office/PsalmText";
 import { ScriptureView } from "../components/office/ScriptureView";
 import { StickyHeading } from "../components/office/StickyHeading";
+import { useEdition } from "../context/EditionContext";
 import { useTranslation } from "../context/TranslationContext";
 import type { CalendarDate } from "../lib/calendar/types";
 import {
@@ -119,6 +121,7 @@ type Offices = {
 
 export function Lectionary1962Screen({ date }: { date: CalendarDate }) {
   const styles = useThemedStyles(lectionaryStyles);
+  const { edition } = useEdition();
   const { translation, apocrypha } = useTranslation();
   const [offices, setOffices] = useState<Offices>({});
   const composed = composeBcp1962ForDate(date);
@@ -144,6 +147,9 @@ export function Lectionary1962Screen({ date }: { date: CalendarDate }) {
       <View style={styles.header}>
         <Text style={styles.title}>Daily Readings</Text>
         <Text style={styles.dateLabel}>{dayLabel(date)}</Text>
+        <Text style={styles.editionLabel}>
+          {OFFICE_EDITION_LABELS[edition]}
+        </Text>
         {composed.notes.map((note) => (
           <Text key={note} style={styles.officeNote}>
             {note}

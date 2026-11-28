@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Platform, ScrollView, Text, View } from "react-native";
 
 import { useSectionHeading } from "../components/office/contentHeadings";
+import { OFFICE_EDITION_LABELS } from "../components/office/OfficeHeader";
 import { PsalmText } from "../components/office/PsalmText";
 import { ScriptureView } from "../components/office/ScriptureView";
 import { StickyHeading } from "../components/office/StickyHeading";
@@ -117,12 +118,16 @@ export function LectionaryScreen({ date }: { date: CalendarDate }) {
 function Lectionary1979Screen({ date }: { date: CalendarDate }) {
   const styles = useThemedStyles(lectionaryStyles);
   const heading = useSectionHeading();
+  const { edition } = useEdition();
   const day = lectionaryForDate(date);
   const inner = (
     <>
       <View style={styles.header}>
         <Text style={styles.title}>Daily Readings</Text>
         <Text style={styles.dateLabel}>{dayLabel(date)}</Text>
+        <Text style={styles.editionLabel}>
+          {OFFICE_EDITION_LABELS[edition]}
+        </Text>
         {day?.entry.title ? (
           <Text style={styles.entryTitle}>{day.entry.title}</Text>
         ) : null}

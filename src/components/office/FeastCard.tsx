@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { useEdition } from "../../context/EditionContext";
 import { useTranslation } from "../../context/TranslationContext";
 import type { FeastIdentity } from "../../lib/calendar/feastsByTradition";
 import {
-  CHURCH_CALENDARS,
   feastMonthDayLabel,
   observationForTradition,
 } from "../../lib/calendar/feastsByTradition";
@@ -35,6 +35,7 @@ import {
   useThemedStyles,
 } from "../../lib/theme/themedStyles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
+import { OFFICE_EDITION_LABELS } from "./OfficeHeader";
 import { PsalmText } from "./PsalmText";
 import { sanctoraleCardStyles } from "./SanctoraleCard.styles";
 import { ScriptureView } from "./ScriptureView";
@@ -212,10 +213,11 @@ export function FeastCard({
   const styles = useThemedStyles(sanctoraleCardStyles);
   const heading = useSectionHeading();
   const subheading = useSubheading();
+  const { edition } = useEdition();
   const observation = observationForTradition(feast, tradition);
   const name = observation.name;
   const date = feastMonthDayLabel(observation.month, observation.day);
-  const calendarLine = `${CHURCH_CALENDARS[tradition]} Calendar`;
+  const calendarLine = OFFICE_EDITION_LABELS[edition];
   const bio =
     SANCTORALE_BIOS[feast.slug] ??
     LESSER_FEAST_BIOS[feast.slug] ??
