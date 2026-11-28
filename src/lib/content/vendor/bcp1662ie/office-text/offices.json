@@ -276,7 +276,8 @@
       ],
       "canticles": {
         "afterFirst": [
-          "te-deum"
+          "te-deum",
+          "benedicite"
         ],
         "afterSecond": [
           "benedictus"

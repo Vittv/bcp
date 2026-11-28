@@ -148,6 +148,16 @@ authorized MP endpoint, parsing both the singular and plural headings.
 Added 76 proper collects, 368 total.
 Labels recur across years, so uniqueness is keyed by name and date.
 
+### 2026-11-28, canticle and prayer gap fill
+
+The first harvest took the occasional prayers from the Evening Prayer page
+only and took the first canticle from one date, so the Morning Prayer-only
+"A Prayer for All Conditions of Men" and the Benedicite appointed on some
+Sundays were missing. Both were fetched from the authorized MP pages
+(`mp.php?date=2026-11-28` and `mp.php?date=2026-11-29`), vendored with their
+pretty and minified twins, and added to the harvester so a full rerun keeps
+them. Benedicite is offered as an alternative after the first lesson.
+
 ## If permission is withdrawn
 
 If IVP or the copyright holder asks for removal, do all of the following in

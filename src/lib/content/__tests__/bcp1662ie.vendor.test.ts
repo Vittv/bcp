@@ -54,10 +54,11 @@ describe("bcp1662ie vendor data", () => {
     expect(offices.common.apostles_creed).toContain("catholic church");
   });
 
-  it("loads the fixed texts and the four canticles", () => {
+  it("loads the fixed texts and the vendored canticles", () => {
     expect(offices.offices.map((o) => o.id)).toEqual(["morning", "evening"]);
     expect(canticles.canticles.map((c) => c.id)).toEqual([
       "te-deum",
+      "benedicite",
       "benedictus",
       "magnificat",
       "nunc-dimittis",

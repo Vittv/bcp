@@ -410,6 +410,13 @@ async function main() {
   const epReference = ep[0];
   const commonSection = (main: string, title: string) =>
     qaBlocks(section(main, title));
+  const optionalSection = (main: string, title: string) => {
+    try {
+      return section(main, title);
+    } catch {
+      return "";
+    }
+  };
 
   const exhortation = clean(
     reference.match(/<div class="exhort">([\s\S]*?)<\/div>/)?.[1] ?? "",
@@ -423,9 +430,21 @@ async function main() {
     "Salutation; Kyrie; Lord’s Prayer; Suffrages",
   );
   const collectsBlock = commonSection(reference, "Collects");
-  const otherBlock = commonSection(epReference, "Other Prayers");
+  // the morning and evening books print different sets of occasional prayers
+  const mpOther =
+    mp
+      .map((main) => qaBlocks(optionalSection(main, "Other Prayers"))[0] ?? "")
+      .find(Boolean) ?? "";
+  const other = uniqueBy(
+    [
+      ...collectBlocks(
+        qaBlocks(optionalSection(epReference, "Other Prayers"))[0] ?? "",
+      ),
+      ...collectBlocks(mpOther),
+    ],
+    (c) => c.title,
+  );
   const collects = collectBlocks(collectsBlock[0]);
-  const other = collectBlocks(otherBlock[0]);
 
   const lordsPrayer = inline(lordBlock[0]);
   const openingVersicles = speakerLines(lordBlock[1]);
@@ -452,6 +471,11 @@ async function main() {
   const gloria = gloriaIndex < 0 ? "" : venite[gloriaIndex];
 
   const morningCanticles = verseBlocks(section(reference, "Te Deum laudamus"));
+  const benedicitePage =
+    mp
+      .map((main) => optionalSection(main, "Benedicite, omnia opera Domini"))
+      .find(Boolean) ?? "";
+  const benedicite = verseBlocks(benedicitePage);
   const eveningCanticles = verseBlocks(section(epReference, "Magnificat"));
 
   const sentences = uniqueBy(
@@ -581,7 +605,12 @@ async function main() {
         name: "The Order for Morning Prayer, Daily throughout the Year",
         openingVersicles,
         preces,
-        canticles: { afterFirst: ["te-deum"], afterSecond: ["benedictus"] },
+        canticles: {
+          afterFirst: benedicite.length
+            ? ["te-deum", "benedicite"]
+            : ["te-deum"],
+          afterSecond: ["benedictus"],
+        },
       },
       {
         id: "evening",
@@ -608,6 +637,15 @@ async function main() {
         title: "Te Deum Laudamus",
         text: morningCanticles.join("\n"),
       },
+      ...(benedicite.length
+        ? [
+            {
+              id: "benedicite",
+              title: "Benedicite, omnia opera Domini",
+              text: benedicite.join("\n"),
+            },
+          ]
+        : []),
       {
         id: "benedictus",
         title: "Benedictus",
