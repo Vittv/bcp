@@ -16,8 +16,11 @@ import {
   resolveBcp1662OfficeForDate,
 } from "./bcp1662";
 import type { ScriptureSettings } from "./bible";
+import type { LitanyDoc, LitanyNode } from "./litany";
+import { lordsPrayerNodes } from "./litany";
 import type { Bcp1662Office } from "./vendor/bcp1662";
 import {
+  BCP1662IE_LITANY,
   BCP1662IE_OFFICES,
   BCP1662IE_PRAYERS,
   getBcp1662ieCanticle,
@@ -337,6 +340,69 @@ export function composeBcp1662ieOffice(
     sections,
     notes: [...new Set([...composed.notes, ...resolved.notes])],
   };
+}
+
+export type Bcp1662ieLitanyDoc = LitanyDoc & {
+  edition: "1662ie";
+  officeName: "The Litany";
+};
+
+// the IE page prints no headings, so these app aids follow the 1662 litany
+const LITANY_HEADINGS: Array<{ title: string; at: (text: string) => boolean }> =
+  [
+    {
+      title: "The Deprecation",
+      at: (text) => text.startsWith("From all evil and mischief"),
+    },
+    {
+      title: "The Supplication",
+      at: (text) => text.startsWith("We sinners do beseech thee"),
+    },
+    {
+      title: "The Lord's Prayer",
+      at: (text) => text.startsWith("Our Father, who art in heaven"),
+    },
+    {
+      title: "The Collects and Versicles",
+      at: (text) => text === "Let us pray.",
+    },
+    {
+      title: "A Prayer of Saint Chrysostom",
+      at: (text) => text.startsWith("Almighty God, who hast given us grace"),
+    },
+    {
+      title: "The Grace",
+      at: (text) => text.startsWith("The grace of our Lord Jesus Christ"),
+    },
+  ];
+
+/** compose the IE Litany as a standalone office of fixed text. */
+export function composeBcp1662ieLitany(date: CalendarDate): Bcp1662ieLitanyDoc {
+  const nodes: LitanyNode[] = [];
+  const addedHeadings = new Set<string>();
+  for (const line of BCP1662IE_LITANY.lines) {
+    for (const heading of LITANY_HEADINGS) {
+      if (!addedHeadings.has(heading.title) && heading.at(line.text)) {
+        nodes.push({ kind: "heading", text: heading.title });
+        addedHeadings.add(heading.title);
+      }
+    }
+    if (line.text.startsWith("Our Father, who art in heaven")) {
+      nodes.push(...lordsPrayerNodes(line.text));
+    } else if (line.kind === "rubric") {
+      nodes.push({
+        kind: line.text === "Let us pray." ? "rubric" : "text",
+        text: line.text,
+      });
+    } else {
+      nodes.push({
+        kind: "text",
+        text: line.text,
+        speaker: line.kind === "supplication" ? "minister" : "people",
+      });
+    }
+  }
+  return { edition: "1662ie", officeName: "The Litany", date, nodes };
 }
 
 /** Resolve and compose a sectioned IE office for a date. */

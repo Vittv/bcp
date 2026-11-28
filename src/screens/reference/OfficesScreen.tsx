@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { Bcp1662ieOfficeView } from "../../components/office/Bcp1662ieOfficeView";
 import { Bcp1662OfficeView } from "../../components/office/Bcp1662OfficeView";
 import {
   Bcp1962LitanyView,
@@ -26,6 +27,11 @@ import {
   composeBcp1662Litany,
   composeBcp1662OfficeForDate,
 } from "../../lib/content/bcp1662";
+import {
+  type Bcp1662ieComposedOffice,
+  composeBcp1662ieLitany,
+  composeBcp1662ieOfficeForDate,
+} from "../../lib/content/bcp1662ie";
 import {
   type Bcp1962ComposedOffice,
   composeBcp1962Compline,
@@ -234,6 +240,42 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
     };
   }, [edition, base, officeDate]);
 
+  const [bcp1662ieDoc, setBcp1662ieDoc] =
+    useState<Bcp1662ieComposedOffice | null>(null);
+  const [bcp1662ieLoading, setBcp1662ieLoading] = useState(false);
+  const [bcp1662ieError, setBcp1662ieError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (edition !== "1662ie") return;
+    if (base !== "morning" && base !== "evening") {
+      setBcp1662ieDoc(null);
+      setBcp1662ieError(null);
+      setBcp1662ieLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setBcp1662ieLoading(true);
+    setBcp1662ieError(null);
+    void composeBcp1662ieOfficeForDate(officeDate, base)
+      .then((doc) => {
+        if (!cancelled) setBcp1662ieDoc(doc);
+      })
+      .catch((e) => {
+        if (!cancelled) {
+          setBcp1662ieDoc(null);
+          setBcp1662ieError(
+            e instanceof Error ? e.message : "Failed to compose 1662 IE office",
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setBcp1662ieLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [edition, base, officeDate]);
+
   const [bcp1962Doc, setBcp1962Doc] = useState<Bcp1962ComposedOffice | null>(
     null,
   );
@@ -372,10 +414,40 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
   }
 
   if (edition === "1662ie") {
+    if (base === "litany") {
+      return (
+        <LitanyView
+          doc={composeBcp1662ieLitany(officeDate)}
+          edition="1662ie"
+          showRubrics={showRubrics}
+          showSpeakers={showSpeakers}
+        />
+      );
+    }
+    if (base !== "morning" && base !== "evening") {
+      return (
+        <Text style={{ opacity: 0.7 }}>
+          This office is not yet available in the 1662 International Edition.
+        </Text>
+      );
+    }
+    if (bcp1662ieLoading && !bcp1662ieDoc) {
+      return <Text style={{ opacity: 0.7 }}>Composing office…</Text>;
+    }
+    if (bcp1662ieError) {
+      return <Text style={{ opacity: 0.7 }}>{bcp1662ieError}</Text>;
+    }
+    if (!bcp1662ieDoc) return null;
     return (
-      <Text style={{ opacity: 0.7 }}>
-        This office is not yet available in the 1662 International Edition.
-      </Text>
+      <>
+        {textModeControl}
+        <Bcp1662ieOfficeView
+          doc={bcp1662ieDoc}
+          showRubrics={showRubrics}
+          showSpeakers={showSpeakers}
+          fullText={fullText}
+        />
+      </>
     );
   }
 

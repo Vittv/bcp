@@ -25,6 +25,11 @@ import { PsalmText } from "./PsalmText";
 import { ScriptureView } from "./ScriptureView";
 import { StickyHeading } from "./StickyHeading";
 
+type OfficeDocument = Omit<Bcp1662ComposedOffice, "edition"> & {
+  edition: string;
+};
+type OpeningSentence = { label: string; text: string; citation?: string };
+
 // only these node kinds carry an option marker; the rest read as {}
 function choiceOf(node: Bcp1662OfficeNode): {
   choiceGroup?: string;
@@ -50,6 +55,7 @@ function NodeView({
   collectSelection,
   onCollectChange,
   fullText,
+  openingSentences,
 }: {
   node: Bcp1662OfficeNode;
   showRubrics: boolean;
@@ -60,6 +66,7 @@ function NodeView({
   collectSelection: string;
   onCollectChange: (id: string) => void;
   fullText: boolean;
+  openingSentences: OpeningSentence[];
 }) {
   const styles = useThemedStyles(bcp1662Styles);
   const sectionHeading = useSectionHeading();
@@ -106,7 +113,7 @@ function NodeView({
                 ? "Answer"
                 : null
         : null;
-      const opening = BCP1662_OFFICE_TEXT.common.openingSentences ?? [];
+      const opening = openingSentences;
       const isOpening = opening.some((s) => s.text === node.text);
       let body = node.text;
       let citation: string | null = null;
@@ -248,15 +255,19 @@ export function Bcp1662OfficeView({
   showRubrics = true,
   showSpeakers = true,
   fullText = false,
+  editionLabel = OFFICE_EDITION_LABELS["1662"],
+  openingSentences = BCP1662_OFFICE_TEXT.common.openingSentences ?? [],
 }: {
-  doc: Bcp1662ComposedOffice;
+  doc: OfficeDocument;
   showRubrics?: boolean;
   showSpeakers?: boolean;
   fullText?: boolean;
+  editionLabel?: string;
+  openingSentences?: OpeningSentence[];
 }) {
   const styles = useThemedStyles(bcp1662Styles);
   const sectionHeading = useSectionHeading();
-  const sentences = BCP1662_OFFICE_TEXT.common.openingSentences ?? [];
+  const sentences = openingSentences;
   const suggested = sentences[0]?.text ?? "";
   const [openingSelection, setOpeningSelection] = useState<string>("suggested");
   const psalmNode = doc.sections
@@ -498,7 +509,7 @@ export function Bcp1662OfficeView({
         officeName={doc.officeName}
         date={doc.date}
         title={doc.title}
-        editionLabel={OFFICE_EDITION_LABELS["1662"]}
+        editionLabel={editionLabel}
         titleBelowEdition
       />
       {doc.sections.map((section) => {
@@ -656,6 +667,7 @@ export function Bcp1662OfficeView({
                         collectSelection={activeCollect}
                         onCollectChange={setCollectSelection}
                         fullText={fullText}
+                        openingSentences={sentences}
                       />
                     </>
                   );

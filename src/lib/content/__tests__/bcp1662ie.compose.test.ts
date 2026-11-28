@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import {
+  composeBcp1662ieLitany,
   composeBcp1662ieOfficeForDate,
   resolveBcp1662ieOfficeForDate,
 } from "../bcp1662ie";
@@ -87,6 +88,40 @@ describe("bcp1662ie composition", () => {
     expect(creeds).toEqual([
       { id: "apostles", suggested: false },
       { id: "athanasian", suggested: true },
+    ]);
+  });
+
+  it("composes the IE Litany with IE wording and speakers", () => {
+    const doc = composeBcp1662ieLitany({ year: 2026, month: 11, day: 25 });
+    expect(doc.edition).toBe("1662ie");
+    expect(doc.officeName).toBe("The Litany");
+    expect(doc.nodes.length).toBeGreaterThan(50);
+    const speakers = new Set(
+      doc.nodes.flatMap((n) =>
+        n.kind === "text" && n.speaker ? [n.speaker] : [],
+      ),
+    );
+    expect(speakers.has("minister")).toBe(true);
+    expect(speakers.has("people")).toBe(true);
+    const spoken = doc.nodes
+      .flatMap((n) => ("text" in n ? [n.text] : []))
+      .join("\n");
+    expect(spoken).toContain(
+      "O God the Father of heaven, have mercy upon us miserable sinners.",
+    );
+    expect(spoken).toContain(
+      "O God, merciful Father, who despisest not the sighing of a contrite heart",
+    );
+    const headings = doc.nodes.flatMap((n) =>
+      n.kind === "heading" ? [n.text] : [],
+    );
+    expect(headings).toEqual([
+      "The Deprecation",
+      "The Supplication",
+      "The Lord's Prayer",
+      "The Collects and Versicles",
+      "A Prayer of Saint Chrysostom",
+      "The Grace",
     ]);
   });
 

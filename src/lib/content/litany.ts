@@ -3,8 +3,8 @@ import { litanySchema } from "./schemas";
 import type { LitanyLine } from "./types";
 import litanyData from "./vendor/bcp/litany.min.json";
 
-// the shared Litany renderer serves all three editions; each composer maps its
-// own vendored lines onto this shape so the view stays edition-agnostic
+// every edition's Litany maps its vendored lines onto this shape, so the
+// shared renderer stays edition-agnostic
 export type LitanyNode =
   | { kind: "rubric"; text: string; choiceAnchorFor?: string }
   | { kind: "heading"; text: string }
@@ -34,7 +34,7 @@ export function get1979LitanyLines(): LitanyLine[] {
 
 // the book prints the Lord's Prayer as one paragraph; one petition per line
 // matches the way the daily offices render it
-function lordsPrayerNodes(text: string): LitanyNode[] {
+export function lordsPrayerNodes(text: string): LitanyNode[] {
   const lines = text
     .split(
       /(?<=\.)\s+(?=Give us this day)|(?<=[.;])\s+(?=And lead us not)|(?<=[.;])\s+(?=For thine is the kingdom)/,

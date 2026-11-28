@@ -32,8 +32,8 @@ type LitanyViewProps = {
   showSpeakers?: boolean;
 };
 
-// one renderer for the 1662, 1962 and 1979 Litanies; only the masthead label
-// changes, and edition-specific choice menus appear when a composer adds them
+// one renderer for every edition's Litany; only the masthead label changes,
+// and edition-specific choice menus appear when a composer adds them
 export function LitanyView({
   doc,
   edition = "1962",

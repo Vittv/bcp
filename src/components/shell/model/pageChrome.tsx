@@ -4,6 +4,10 @@ import type { BcpEdition } from "../../../context/EditionContext";
 import type { CalendarDate } from "../../../lib/calendar/types";
 import type { Bcp1662ComposedOffice } from "../../../lib/content/bcp1662";
 import {
+  type Bcp1662ieComposedOffice,
+  composeBcp1662ieLitany,
+} from "../../../lib/content/bcp1662ie";
+import {
   type Bcp1962ComposedOffice,
   composeBcp1962Compline,
   composeBcp1962FamilyPrayer,
@@ -40,6 +44,7 @@ import {
   SaintsScreen,
 } from "../../../screens/reference";
 import { TodayScreen } from "../../../screens/TodayScreen";
+import { Bcp1662ieOfficeView } from "../../office/Bcp1662ieOfficeView";
 import { Bcp1662OfficeView } from "../../office/Bcp1662OfficeView";
 import { Bcp1962LitanyView, LitanyView } from "../../office/Bcp1962LitanyView";
 import { Bcp1962OfficeView } from "../../office/Bcp1962OfficeView";
@@ -167,6 +172,8 @@ export type ContentContext = {
   edition: BcpEdition;
   bcp1662TodayDoc: Bcp1662ComposedOffice | null;
   bcp1662TodayLoading: boolean;
+  bcp1662ieTodayDoc: Bcp1662ieComposedOffice | null;
+  bcp1662ieTodayLoading: boolean;
   bcp1962TodayDoc: Bcp1962ComposedOffice | null;
   bcp1962TodayLoading: boolean;
   showRubrics: boolean;
@@ -191,6 +198,8 @@ export function renderContent(ctx: ContentContext): ReactNode {
     edition,
     bcp1662TodayDoc,
     bcp1662TodayLoading,
+    bcp1662ieTodayDoc,
+    bcp1662ieTodayLoading,
     bcp1962TodayDoc,
     bcp1962TodayLoading,
     showRubrics,
@@ -304,13 +313,30 @@ export function renderContent(ctx: ContentContext): ReactNode {
         );
       }
       if (edition === "1662ie") {
+        if (tab === "litany") {
+          return (
+            <LitanyView
+              doc={composeBcp1662ieLitany(date)}
+              edition="1662ie"
+              showRubrics={showRubrics}
+              showSpeakers={showSpeakers}
+            />
+          );
+        }
+        if (bcp1662ieTodayLoading && !bcp1662ieTodayDoc) {
+          return (
+            <View>
+              <Text style={{ opacity: 0.7 }}>Composing office…</Text>
+            </View>
+          );
+        }
+        if (!bcp1662ieTodayDoc) return null;
         return (
-          <View>
-            <Text style={{ opacity: 0.7 }}>
-              This office is not yet available in the 1662 International
-              Edition.
-            </Text>
-          </View>
+          <Bcp1662ieOfficeView
+            doc={bcp1662ieTodayDoc}
+            showRubrics={showRubrics}
+            showSpeakers={showSpeakers}
+          />
         );
       }
       return (

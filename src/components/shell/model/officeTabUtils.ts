@@ -23,10 +23,11 @@ export const OFFICE_LABEL_1962: Partial<Record<TabId, string>> = {
   litany: "The Litany",
 };
 
-// the IE serves only Morning and Evening Prayer, so its labels stay plain
+// the IE serves Morning and Evening Prayer and the Litany
 export const OFFICE_LABEL_1662IE: Partial<Record<TabId, string>> = {
   morning: "Morning",
   evening: "Evening",
+  litany: "The Litany",
 };
 
 // the 1662 book has Matins, Evensong and the Litany, no other daily offices
@@ -46,7 +47,8 @@ export function is1962OfficeTab(tab: TabId): boolean {
   );
 }
 
-// the IE has no authorized litany, mid-day, compline or devotions text
+// the IE has Morning and Evening Prayer and the Litany, with no mid-day,
+// compline or devotions text
 export function is1662ieOfficeTab(tab: TabId): boolean {
-  return tab === "morning" || tab === "evening";
+  return tab === "morning" || tab === "evening" || tab === "litany";
 }

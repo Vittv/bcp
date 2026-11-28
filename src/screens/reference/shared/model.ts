@@ -93,10 +93,11 @@ export const BCP1662_BASE_OFFICES: {
   { id: "litany", label: "The Litany", name: "The Litany" },
 ];
 
-// the IE prints Morning and Evening Prayer only, with no litany
+// the IE prints Morning and Evening Prayer and the Litany
 export const BCP1662IE_BASE_OFFICES: typeof BCP1662_BASE_OFFICES = [
   { id: "morning", label: "Morning", name: "Morning Prayer" },
   { id: "evening", label: "Evening", name: "Evening Prayer" },
+  { id: "litany", label: "The Litany", name: "The Litany" },
 ];
 
 export const BCP1962_BASE_OFFICES: typeof BCP1662_BASE_OFFICES = [

@@ -3,15 +3,16 @@ import { officeForHour1662, officeForHour1962 } from "../officeForHour";
 import { is1662ieOfficeTab, OFFICE_LABEL_1662IE } from "../officeTabUtils";
 
 describe("IE office tabs", () => {
-  test("offers only Morning and Evening Prayer", () => {
+  test("offers Morning and Evening Prayer and the Litany", () => {
     expect(is1662ieOfficeTab("morning")).toBe(true);
     expect(is1662ieOfficeTab("evening")).toBe(true);
     expect(is1662ieOfficeTab("noonday")).toBe(false);
     expect(is1662ieOfficeTab("compline")).toBe(false);
-    expect(is1662ieOfficeTab("litany")).toBe(false);
+    expect(is1662ieOfficeTab("litany")).toBe(true);
     expect(OFFICE_LABEL_1662IE).toEqual({
       morning: "Morning",
       evening: "Evening",
+      litany: "The Litany",
     });
   });
 

@@ -110,6 +110,7 @@ export function OfficeTabs({
         ? ([
             { id: "morning", label: "Morning" },
             { id: "evening", label: "Evening" },
+            { id: "litany", label: "The Litany" },
           ] as const)
         : edition === "1962" && devotions
           ? ([
