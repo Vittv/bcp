@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 import { Text, View } from "react-native";
 import type {
   Bcp1662ComposedOffice,
@@ -30,6 +30,22 @@ type OfficeDocument = Omit<Bcp1662ComposedOffice, "edition"> & {
 };
 type OpeningSentence = { label: string; text: string; citation?: string };
 
+// the IE site keeps the asterisk inline; other books break after it and
+// indent the second half, as the Nunc Dimittis renderer does
+function halfVerseLine(text: string): ReactNode {
+  const at = text.indexOf(" * ");
+  if (at === -1) return text;
+  return (
+    <>
+      {text.slice(0, at + 2).trimEnd()}
+      {"\n"}
+      <Text style={bcp1662Styles.halfVerse}>
+        {text.slice(at + 3).trimStart()}
+      </Text>
+    </>
+  );
+}
+
 // only these node kinds carry an option marker; the rest read as {}
 function choiceOf(node: Bcp1662OfficeNode): {
   choiceGroup?: string;
@@ -56,6 +72,7 @@ function NodeView({
   onCollectChange,
   fullText,
   openingSentences,
+  inlineAsterisks,
 }: {
   node: Bcp1662OfficeNode;
   showRubrics: boolean;
@@ -67,6 +84,7 @@ function NodeView({
   onCollectChange: (id: string) => void;
   fullText: boolean;
   openingSentences: OpeningSentence[];
+  inlineAsterisks: boolean;
 }) {
   const styles = useThemedStyles(bcp1662Styles);
   const sectionHeading = useSectionHeading();
@@ -155,9 +173,13 @@ function NodeView({
               {i === 0 && speakerLabel ? (
                 <Text style={styles.speaker}>{speakerLabel} </Text>
               ) : null}
-              {line}
-              {i === body.split("\n").length - 1 && citation ? (
-                <Text style={styles.citation}> {citation}</Text>
+              {inlineAsterisks ? line : halfVerseLine(line)}
+              {i === body.split("\n").length - 1 &&
+              (citation || node.citation) ? (
+                <Text style={styles.citation}>
+                  {" "}
+                  {citation ?? node.citation}
+                </Text>
               ) : null}
             </Text>
           ))}
@@ -226,7 +248,7 @@ function NodeView({
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}
           {node.text
-            .split(/(?=I believe in the Holy Ghost;)/)
+            .split(/(?=I believe in the Holy Ghost[;,])/)
             .map((line, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
               <Text key={i} style={styles.text}>
@@ -242,7 +264,12 @@ function NodeView({
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}
           <Text style={[subheading, styles.canticleTitle]}>{node.title}</Text>
-          <Text style={styles.text}>{node.text}</Text>
+          {node.text.split("\n").map((line, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
+            <Text key={i} style={styles.text}>
+              {inlineAsterisks ? line : halfVerseLine(line)}
+            </Text>
+          ))}
         </View>
       );
     case "placeholder":
@@ -257,6 +284,7 @@ export function Bcp1662OfficeView({
   fullText = false,
   editionLabel = OFFICE_EDITION_LABELS["1662"],
   openingSentences = BCP1662_OFFICE_TEXT.common.openingSentences ?? [],
+  inlineAsterisks = false,
 }: {
   doc: OfficeDocument;
   showRubrics?: boolean;
@@ -264,6 +292,7 @@ export function Bcp1662OfficeView({
   fullText?: boolean;
   editionLabel?: string;
   openingSentences?: OpeningSentence[];
+  inlineAsterisks?: boolean;
 }) {
   const styles = useThemedStyles(bcp1662Styles);
   const sectionHeading = useSectionHeading();
@@ -668,6 +697,7 @@ export function Bcp1662OfficeView({
                         onCollectChange={setCollectSelection}
                         fullText={fullText}
                         openingSentences={sentences}
+                        inlineAsterisks={inlineAsterisks}
                       />
                     </>
                   );
@@ -742,10 +772,10 @@ const bcp1662Styles = defineThemedStyles({
   },
   speaker: officeDocumentStyles.speaker,
   textPeople: officeDocumentStyles.textPeople,
-  citation: {
-    fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    color: "var(--text-secondary)",
+  // printed citations carry the rubric voice, as in the other offices
+  citation: officeDocumentStyles.rubric,
+  halfVerse: {
+    paddingLeft: 20,
   },
   headingRow: { ...officeDocumentStyles.headingRow, position: "relative" },
   headingText: { ...officeDocumentStyles.headingText, flexShrink: 1 },

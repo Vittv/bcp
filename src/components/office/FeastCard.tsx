@@ -25,6 +25,7 @@ import { parsePsalmCitation } from "../../lib/content/psalms";
 import { psalmPassage } from "../../lib/content/psalter";
 import type { KjvPassage, PsalmPassage } from "../../lib/content/types";
 import { getBcp1662PsalmPassage } from "../../lib/content/vendor/bcp1662";
+import { getBcp1662iePsalmPassage } from "../../lib/content/vendor/bcp1662ie";
 import {
   getBcp1962PsalmPassages,
   parseBcp1962PsalmAppointment,
@@ -128,13 +129,17 @@ function PsalmRow({
 }) {
   const styles = useThemedStyles(sanctoraleCardStyles);
   const feast = useThemedStyles(feastStyles);
+  const { edition } = useEdition();
   const passages: PsalmPassage[] = [];
   if (tradition === "tec") {
     const parsed = parsePsalmCitation(ref);
     const passage = parsed ? psalmPassage(parsed) : undefined;
     if (passage) passages.push(passage);
   } else if (tradition === "coe") {
-    const passage = getBcp1662PsalmPassage(ref);
+    const passage =
+      edition === "1662ie"
+        ? getBcp1662iePsalmPassage(ref)
+        : getBcp1662PsalmPassage(ref);
     if (passage) passages.push(passage);
   } else {
     passages.push(
@@ -227,7 +232,9 @@ export function FeastCard({
     SANCTORALE_BIOS[feast.slug] ??
     LESSER_FEAST_BIOS[feast.slug] ??
     OLDER_FEAST_BIOS[feast.slug];
-  const propers = showLiturgy ? propersForFeast(feast, tradition) : null;
+  const propers = showLiturgy
+    ? propersForFeast(feast, tradition, edition)
+    : null;
   const link =
     edition === "1662ie"
       ? IE_HOLY_DAY_LINK

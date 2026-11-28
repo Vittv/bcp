@@ -5,6 +5,7 @@
  * only those sections.
  */
 
+import type { BcpEdition } from "../../context/EditionContext";
 import type { FeastIdentity } from "../calendar/feastsByTradition";
 import { sanctoraleBySlug } from "../calendar/sanctorale";
 import type { CalendarTradition } from "../calendar/tradition";
@@ -20,6 +21,7 @@ import {
   getBcp1662ProperPsalms,
   normalizeFeastKey,
 } from "./vendor/bcp1662";
+import { getBcp1662ieProperCollect } from "./vendor/bcp1662ie";
 
 // the shared identity keeps the 1662 proper-lessons name; the proper-psalms
 // table uses a shorter printed title for the same day.
@@ -80,6 +82,7 @@ function collect1962(name: string) {
 export function propersForFeast(
   feast: FeastIdentity,
   tradition: CalendarTradition,
+  edition: BcpEdition = "1979",
 ): FeastPropers {
   if (feast.rank === "lesser") return { psalms: [], readings: [] };
 
@@ -113,7 +116,10 @@ export function propersForFeast(
     const psalms = getBcp1662ProperPsalms(
       PSALM_NAME_ALIASES[feast.canonical ?? ""] ?? printedName,
     );
-    const collect = getBcp1662ProperCollect(printedName);
+    const collect =
+      edition === "1662ie"
+        ? getBcp1662ieProperCollect(printedName)
+        : getBcp1662ProperCollect(printedName);
     // the proper table supplies the first lesson at each office; the second
     // lessons come from the daily calendar for the feast's printed date.
     const daily = getBcp1662DailyLessons(

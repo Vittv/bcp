@@ -334,12 +334,10 @@ describe("bcp1962 office composition", () => {
           n.kind === "text" && n.text.startsWith("Dearly beloved brethren"),
       ),
     ).toBe(true);
-    expect(
-      opening.some(
-        (n) =>
-          n.kind === "text" && n.text.includes("Our Father who art in heaven"),
-      ),
-    ).toBe(true);
+    const petitions = opening.filter((n) => n.kind === "text" && n.lordsPrayer);
+    expect(petitions.length).toBeGreaterThan(1);
+    expect(petitions[0]).toMatchObject({ lordsPrayerFirst: true });
+    expect(petitions.at(-1)).toMatchObject({ lordsPrayerLast: true });
     expect(opening).toContainEqual({
       kind: "text",
       text: "Amen.",

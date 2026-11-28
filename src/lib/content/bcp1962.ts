@@ -20,6 +20,7 @@ import {
   type ScriptureSettings,
 } from "./bible";
 import { parseLessonRef } from "./lessons";
+import { lordsPrayerLines } from "./lordPrayer";
 import { getBookMeta, getPassageFromDolRef, parseDolRef } from "./scripture";
 import type { Half, KjvPassage, LessonRef, PsalmPassage } from "./types";
 import { normalizeFeastKey } from "./vendor/bcp1662";
@@ -593,6 +594,17 @@ function lordsPrayerNodes(text: string): Array<{
   }));
 }
 
+function officeLordPrayerNodes(text: string): Bcp1962OfficeNode[] {
+  const lines = lordsPrayerLines(text);
+  return lines.map((line, i) => ({
+    kind: "text" as const,
+    text: line,
+    lordsPrayer: true,
+    lordsPrayerFirst: i === 0,
+    lordsPrayerLast: i === lines.length - 1,
+  }));
+}
+
 /** compose the 1962 Litany as a standalone office of rubrics and spoken lines. */
 export function composeBcp1962Litany(date: CalendarDate): Bcp1962LitanyDoc {
   const lines = getBcp1962Litany().lines;
@@ -887,7 +899,9 @@ export function composeBcp1962Office(
   }
   openingNodes.push({ kind: "heading", text: "The Lord's Prayer" });
   openingNodes.push(
-    ...lordsPrayerNodes(common.lords_prayer_opening ?? common.lords_prayer),
+    ...officeLordPrayerNodes(
+      common.lords_prayer_opening ?? common.lords_prayer,
+    ),
   );
   if (officeDef?.openingVersiclesRubric) {
     openingNodes.push({
@@ -1041,7 +1055,7 @@ export function composeBcp1962Office(
     prayersNodes.push({ kind: "text", text: v.text, speaker: v.speaker });
   }
   prayersNodes.push({ kind: "heading", text: "The Lord's Prayer" });
-  prayersNodes.push(...lordsPrayerNodes(common.lords_prayer));
+  prayersNodes.push(...officeLordPrayerNodes(common.lords_prayer));
   if (officeDef?.suffragesRubric) {
     prayersNodes.push({ kind: "rubric", text: officeDef.suffragesRubric });
   }
@@ -1322,7 +1336,7 @@ export function composeBcp1962FixedOffice(
         ) {
           return [
             { kind: "heading", text: "The Lord's Prayer" },
-            ...lordsPrayerNodes(entry.text),
+            ...officeLordPrayerNodes(entry.text),
           ];
         }
         if (entry.kind === "text" && entry.text.startsWith("Anthem. ")) {
@@ -1387,7 +1401,7 @@ export function composeBcp1962FixedOffice(
         if (i === 1 && entry.kind === "text") {
           return [
             { kind: "heading", text: "The Lord's Prayer" },
-            ...lordsPrayerNodes(entry.text),
+            ...officeLordPrayerNodes(entry.text),
           ];
         }
         if (i === source.lines.length - 1 && entry.kind === "text") {
@@ -1441,7 +1455,7 @@ export function composeBcp1962FixedOffice(
         entry.kind === "text" &&
         entry.text.startsWith("Our Father who art in heaven")
       ) {
-        return lordsPrayerNodes(entry.text);
+        return officeLordPrayerNodes(entry.text);
       }
       return [
         {
@@ -1542,7 +1556,7 @@ export function composeBcp1962FamilyPrayer(
       if (entry.text.startsWith("Our Father who art in heaven")) {
         return [
           { kind: "heading", text: "The Lord's Prayer" },
-          ...lordsPrayerNodes(entry.text),
+          ...officeLordPrayerNodes(entry.text),
         ];
       }
       return [

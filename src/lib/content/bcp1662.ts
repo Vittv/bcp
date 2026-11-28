@@ -20,6 +20,7 @@ import {
   loadScriptureBook,
   type ScriptureSettings,
 } from "./bible";
+import { lordsPrayerLines } from "./lordPrayer";
 import { getBookMeta, getPassageFromDolRef, parseDolRef } from "./scripture";
 import type { KjvPassage, PsalmPassage } from "./types";
 import {
@@ -261,6 +262,7 @@ export type Bcp1662OfficeNode =
       choiceId?: string;
       choiceLabel?: string;
       choiceHeading?: string;
+      citation?: string;
     }
   | {
       kind: "psalm";
@@ -624,12 +626,12 @@ export function composeBcp1662Office(
       "Then the Minister shall kneel, and say the Lord's Prayer with an audible voice; the people also kneeling, and repeating it with him.",
   });
   openingNodes.push({ kind: "heading", text: "The Lord's Prayer" });
-  openingNodes.push({
-    kind: "text",
-    text:
-      BCP1662_OFFICE_TEXT.common.lords_prayer_opening ??
+  for (const line of lordsPrayerLines(
+    BCP1662_OFFICE_TEXT.common.lords_prayer_opening ??
       BCP1662_OFFICE_TEXT.common.lords_prayer,
-  });
+  )) {
+    openingNodes.push({ kind: "text", text: line });
+  }
 
   if (officeDef?.openingVersicles?.length) {
     if (officeDef.openingVersiclesRubric) {
@@ -848,10 +850,11 @@ export function composeBcp1662Office(
       "Then the Minister, Clerks, and people shall say the Lord's Prayer with a loud voice.",
   });
   prayersNodes.push({ kind: "heading", text: "The Lord's Prayer" });
-  prayersNodes.push({
-    kind: "text",
-    text: BCP1662_OFFICE_TEXT.common.lords_prayer,
-  });
+  for (const line of lordsPrayerLines(
+    BCP1662_OFFICE_TEXT.common.lords_prayer,
+  )) {
+    prayersNodes.push({ kind: "text", text: line });
+  }
   if (BCP1662_OFFICE_TEXT.common.suffrages?.length) {
     prayersNodes.push({ kind: "section-heading", text: "Suffrages" });
     prayersNodes.push({

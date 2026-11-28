@@ -51,6 +51,7 @@ import { Bcp1962OfficeView } from "../../office/Bcp1962OfficeView";
 import { OfficeTabs } from "../OfficeTabs";
 import type { PageId } from "../Sidebar";
 import {
+  is1662ieOfficeTab,
   is1662OfficeTab,
   is1962OfficeTab,
   type TabId,
@@ -313,6 +314,7 @@ export function renderContent(ctx: ContentContext): ReactNode {
         );
       }
       if (edition === "1662ie") {
+        if (!is1662ieOfficeTab(tab)) return null;
         if (tab === "litany") {
           return (
             <LitanyView

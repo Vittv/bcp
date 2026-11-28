@@ -15,7 +15,7 @@ import {
   composeBcp1662ForDate,
   resolveBcp1662OfficeForDate,
 } from "../lib/content/bcp1662";
-import { getBcp1662PsalmPassage } from "../lib/content/vendor/bcp1662";
+import { editionPsalmPassage } from "../lib/content/psalmsEdition";
 import { dayLabel } from "../lib/office";
 import { useThemedStyles } from "../lib/theme/themedStyles";
 import { lectionaryStyles } from "./LectionaryScreen.styles";
@@ -63,11 +63,12 @@ function LessonRow({
 
 function PsalmsBlock({ refs }: { refs: string[] }) {
   const styles = useThemedStyles(lectionaryStyles);
+  const { edition } = useEdition();
   if (refs.length === 0) return null;
   return (
     <View style={styles.psalmBlock}>
       {refs.map((ref, i) => {
-        const passage = getBcp1662PsalmPassage(ref);
+        const passage = editionPsalmPassage(edition, Number(ref));
         return (
           <View key={ref} style={i === 0 ? undefined : styles.psalmItem}>
             <Text style={styles.psalmRef}>Psalm {ref}</Text>

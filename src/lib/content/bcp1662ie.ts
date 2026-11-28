@@ -18,6 +18,7 @@ import {
 import type { ScriptureSettings } from "./bible";
 import type { LitanyDoc, LitanyNode } from "./litany";
 import { lordsPrayerNodes } from "./litany";
+import { lordsPrayerLines } from "./lordPrayer";
 import type { Bcp1662Office } from "./vendor/bcp1662";
 import {
   BCP1662IE_LITANY,
@@ -78,14 +79,23 @@ export function composeBcp1662ieOffice(
 
   const openingNodes: Bcp1662OfficeNode[] = [];
   for (const sentence of common.openingSentences ?? []) {
-    openingNodes.push({ kind: "text", text: sentence.text });
+    openingNodes.push({
+      kind: "text",
+      text: sentence.text,
+      citation: sentence.citation,
+    });
   }
   openingNodes.push({ kind: "section-heading", text: "Confession of Sin" });
   if (common.exhortation) {
     openingNodes.push({ kind: "text", text: common.exhortation });
   }
   if (common.confession) {
-    openingNodes.push({ kind: "text", text: common.confession });
+    // the IE page prints the confession in short lines; one paragraph reads
+    // like the 1662 office and keeps every word of the licensed text
+    openingNodes.push({
+      kind: "text",
+      text: common.confession.replace(/\s*\n\s*/g, " "),
+    });
   }
   const noPriestCollect = getBcp1662ieProperCollect(
     "Twenty-first Sunday after Trinity",
@@ -110,10 +120,11 @@ export function composeBcp1662ieOffice(
   });
   openingNodes.push({ kind: "section-heading", text: "The Prayers" });
   openingNodes.push({ kind: "heading", text: "The Lord's Prayer" });
-  openingNodes.push({
-    kind: "text",
-    text: common.lords_prayer_opening ?? common.lords_prayer,
-  });
+  for (const line of lordsPrayerLines(
+    common.lords_prayer_opening ?? common.lords_prayer,
+  )) {
+    openingNodes.push({ kind: "text", text: line });
+  }
   for (const v of officeDef?.openingVersicles ?? []) {
     openingNodes.push({ kind: "text", text: v.text, speaker: v.speaker });
   }
@@ -160,6 +171,9 @@ export function composeBcp1662ieOffice(
             text: "No psalms resolved for this date.",
           },
         ];
+  if (common.gloria_patri) {
+    psalmNodes.push({ kind: "text", text: common.gloria_patri });
+  }
 
   const lessonsAndCanticles: Bcp1662OfficeNode[] = [];
   const lessonSlots: Array<
@@ -231,13 +245,24 @@ export function composeBcp1662ieOffice(
   }
 
   const prayersNodes: Bcp1662OfficeNode[] = [];
-  for (const v of officeDef?.preces ?? []) {
+  const preces = officeDef?.preces ?? [];
+  // the IE page prints one run of versicles with the Lord's Prayer after the
+  // Kyrie; suffrages are already in that run, so do not print them twice
+  const kyrieEnd = preces.findIndex((v) =>
+    v.text.startsWith("O Lord, show thy mercy"),
+  );
+  const suffragesStart = kyrieEnd >= 0 ? kyrieEnd : preces.length;
+  for (const v of preces.slice(0, suffragesStart)) {
     prayersNodes.push({ kind: "text", text: v.text, speaker: v.speaker });
   }
   prayersNodes.push({ kind: "heading", text: "The Lord's Prayer" });
-  prayersNodes.push({ kind: "text", text: common.lords_prayer });
+  for (const line of lordsPrayerLines(common.lords_prayer)) {
+    prayersNodes.push({ kind: "text", text: line });
+  }
+  // the IE prints no separate rule here; the heading is an app aid, as in the
+  // other editions, and the versicles below are the ones the IE supplies
   prayersNodes.push({ kind: "section-heading", text: "Suffrages" });
-  for (const v of common.suffrages ?? []) {
+  for (const v of preces.slice(suffragesStart)) {
     prayersNodes.push({ kind: "text", text: v.text, speaker: v.speaker });
   }
 
@@ -338,7 +363,10 @@ export function composeBcp1662ieOffice(
     observance: composed.observance,
     title,
     sections,
-    notes: [...new Set([...composed.notes, ...resolved.notes])],
+    // appointment notes may name the 1662 rubrics behind the shared tables
+    notes: [...new Set([...composed.notes, ...resolved.notes])].filter(
+      (note) => !note.includes("1662"),
+    ),
   };
 }
 
