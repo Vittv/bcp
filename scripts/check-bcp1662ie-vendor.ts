@@ -162,11 +162,11 @@ async function main() {
   }
 
   const propers = await readJson("office-text/collects-proper.json");
-  const properNames = (propers?.collects ?? []).map(
-    (c: { name: string }) => c.name,
+  const properKeys = (propers?.collects ?? []).map(
+    (c: { name: string; date: string }) => `${c.name}|${c.date}`,
   );
-  if (new Set(properNames).size !== properNames.length) {
-    fail("duplicate proper collect names", failures);
+  if (new Set(properKeys).size !== properKeys.length) {
+    fail("duplicate proper collect name/date", failures);
   }
   for (const proper of propers?.collects ?? []) {
     if (!proper.name || !proper.text)

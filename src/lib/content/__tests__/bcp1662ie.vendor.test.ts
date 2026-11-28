@@ -72,9 +72,9 @@ describe("bcp1662ie vendor data", () => {
     }
   });
 
-  it("keeps proper collects unique", () => {
-    const names = collects.collects.map((c) => c.name);
-    expect(new Set(names).size).toBe(names.length);
+  it("keeps proper collects unique by name and date", () => {
+    const keys = collects.collects.map((c) => `${c.name}|${c.date}`);
+    expect(new Set(keys).size).toBe(keys.length);
     expect(collects.collects.length).toBeGreaterThan(200);
     expect(fixedCollects.collects.map((c) => c.id)).toContain("evening-peace");
     expect(prayers.thanksgivings.map((p) => p.id)).toContain(

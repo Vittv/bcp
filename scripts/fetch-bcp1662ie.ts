@@ -8,7 +8,7 @@
  * cached under IE_CACHE_DIR so a rerun stays cheap. scripture lessons are
  * deliberately ignored; the app renders them from its KJV modules.
  *
- * usage: bun scripts/fetch-bcp1662ie.ts [--limit N]
+ * usage: bun scripts/fetch-bcp1662ie.ts [--gaps] [--limit N]
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -25,6 +25,7 @@ const REFERENCE_MP = "2026-11-25";
 const REFERENCE_EP = "2026-11-25";
 const RETRIEVED = new Date().toISOString().slice(0, 10);
 
+const gapMode = process.argv.includes("--gaps");
 const offset = process.argv.indexOf("--limit");
 const limit = offset >= 0 ? Number(process.argv[offset + 1]) : undefined;
 if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) {
@@ -289,7 +290,94 @@ async function writeJson(name: string, value: VendorDoc): Promise<void> {
   );
 }
 
+async function fillGaps() {
+  const target = path.join(OUT, "office-text", "collects-proper.json");
+  const doc =
+    // SAFETY: the vendored proper-collect table shape is validated by scripts/check-bcp1662ie-vendor.ts.
+    JSON.parse(await readFile(target, "utf8")) as PropersDoc;
+  const have = new Set(doc.collects.map((c) => c.date));
+  const missing = dateRange(REFERENCE_MP, YEAR_END).filter((d) => !have.has(d));
+  if (missing.length === 0) {
+    console.log("no proper-collect gaps");
+    return;
+  }
+  const added: PropersDoc["collects"] = [];
+  const errors: string[] = [];
+  await pool(missing, 6, async (date) => {
+    const main = mainArea(await fetchPage("mp", date));
+    const name = pageLabel(main);
+    const qa = qaBlocks(section(main, "Collects"))[0] ?? "";
+    const proper = collectBlocks(qa).find(
+      (c) =>
+        c.title === "Collect of the Day" || c.title === "Collects of the Day",
+    );
+    if (!name || !proper?.text) {
+      errors.push(`${date}: missing label or collect`);
+      return;
+    }
+    added.push({ name, date, text: proper.text });
+  });
+  if (errors.length) throw new Error(`gap fill failed: ${errors.join("; ")}`);
+
+  const byNameDate = new Map(
+    doc.collects.map((c) => [`${c.name}|${c.date}`, c.text]),
+  );
+  for (const row of added) {
+    const key = `${row.name}|${row.date}`;
+    const prior = byNameDate.get(key);
+    if (prior && prior !== row.text) {
+      throw new Error(`gap fill text conflict for ${key}`);
+    }
+  }
+  const uniqueAdded = added.filter(
+    (c) => !byNameDate.has(`${c.name}|${c.date}`),
+  );
+  const collects = [...doc.collects, ...uniqueAdded].sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
+  await writeJson("office-text/collects-proper.json", { ...doc, collects });
+
+  const provenancePath = path.join(OUT, "PROVENANCE.md");
+  const provenance = await readFile(provenancePath, "utf8");
+  const heading = `### ${RETRIEVED}, proper-collect gap fill`;
+  if (!provenance.includes(heading)) {
+    const note = [
+      heading,
+      "",
+      "The first harvest began on 2026-11-29 and matched only the singular",
+      '"Collect of the Day" heading, leaving 76 dates in the covered year',
+      "without a vendored collect. The missing dates were re-fetched from the",
+      "authorized MP endpoint, parsing both the singular and plural headings.",
+      `Added ${uniqueAdded.length} proper collects, ${collects.length} total.`,
+      "Labels recur across years, so uniqueness is keyed by name and date.",
+      "",
+      "",
+    ].join("\n");
+    await writeFile(
+      provenancePath,
+      provenance.replace(
+        "## If permission is withdrawn",
+        `${note}## If permission is withdrawn`,
+      ),
+    );
+  }
+  const logPath = path.join(OUT, "extract.log");
+  const log = await readFile(logPath, "utf8");
+  const fillLog = [
+    `Gap fill on ${RETRIEVED}`,
+    `Missing dates fetched: ${missing.length}`,
+    `Collects added: ${uniqueAdded.length}`,
+    ...missing.map((d) => `${SITE}/mp.php?date=${d}`),
+    "Collect headings accepted: Collect of the Day, Collects of the Day",
+  ].join("\n");
+  await writeFile(logPath, `${log.trimEnd()}\n\n${fillLog}\n`);
+  console.log(
+    `filled ${uniqueAdded.length} proper-collect gaps (${collects.length} total)`,
+  );
+}
+
 async function main() {
+  if (gapMode) return fillGaps();
   const yearDates = dateRange(YEAR_START, YEAR_END);
   const monthDates = dateRange(
     `${PSALTER_MONTH}-01`,
@@ -374,7 +462,10 @@ async function main() {
     mp.flatMap((main, i) => {
       const label = pageLabel(main);
       const day = collectBlocks(qaBlocks(section(main, "Collects"))[0] ?? "");
-      const proper = day.find((c) => c.title === "Collect of the Day");
+      const proper = day.find(
+        (c) =>
+          c.title === "Collect of the Day" || c.title === "Collects of the Day",
+      );
       return proper && label
         ? [{ name: label, date: mpDates[i], text: proper.text }]
         : [];

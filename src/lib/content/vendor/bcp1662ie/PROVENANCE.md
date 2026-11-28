@@ -137,6 +137,15 @@ litany was harvested for completeness but is not surfaced as an IE office.
 No files had been vendored before 2026-11-25. Later harvests append a new dated
 section here and update `extract.log`.
 
+### 2026-11-28, proper-collect gap fill
+
+The first harvest began on 2026-11-29 and matched only the singular
+"Collect of the Day" heading, leaving 76 dates in the covered year
+without a vendored collect. The missing dates were re-fetched from the
+authorized MP endpoint, parsing both the singular and plural headings.
+Added 76 proper collects, 368 total.
+Labels recur across years, so uniqueness is keyed by name and date.
+
 ## If permission is withdrawn
 
 If IVP or the copyright holder asks for removal, do all of the following in
