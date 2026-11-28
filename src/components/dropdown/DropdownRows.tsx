@@ -1,5 +1,11 @@
 import { useContext } from "react";
-import { Pressable, Text, View } from "react-native";
+import {
+  Pressable,
+  type StyleProp,
+  Text,
+  type TextStyle,
+  View,
+} from "react-native";
 
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { DropdownContext } from "./Dropdown";
@@ -25,12 +31,14 @@ export function DropdownItem({
   selected,
   disabled,
   centered,
+  textStyle,
   onPress,
 }: {
   label: string;
   selected?: boolean;
   disabled?: boolean;
   centered?: boolean;
+  textStyle?: StyleProp<TextStyle>;
   onPress: () => void;
 }) {
   const styles = useThemedStyles(dropdownStyles);
@@ -43,6 +51,7 @@ export function DropdownItem({
             styles.itemText,
             styles.itemTextDisabled,
             centered && styles.itemTextCentered,
+            textStyle,
           ]}
           numberOfLines={1}
         >
@@ -70,6 +79,7 @@ export function DropdownItem({
           styles.itemText,
           selected && styles.itemTextActive,
           centered && styles.itemTextCentered,
+          textStyle,
         ]}
         numberOfLines={1}
       >

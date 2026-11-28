@@ -76,6 +76,9 @@ export const topBarStyles = defineThemedStyles({
     color: "var(--accent)",
     fontWeight: "500",
   },
+  // the 1662ie id needs room in the fixed-width chip and menu
+  editionChevronSlotLong: { width: 14 },
+  editionItemTextLong: { fontSize: 12 },
   countdown: {
     borderRadius: 4,
   },

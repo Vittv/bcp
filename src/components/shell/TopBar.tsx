@@ -78,6 +78,9 @@ export function TopBar({
   // then sits directly beside the cross icon
   const showSeasonLabel = !isMobile || uiScale <= 1;
 
+  // longer edition ids get a tighter chevron slot and smaller menu text
+  const longEditionLabel = edition.length > 4;
+
   const showingControls = IS_TAURI && !wco && windowControlStyle !== "none";
   const decoration = decorationFor(windowControlStyle);
   const nativeMac = IS_MACOS_TAURI && windowControlStyle === "macos";
@@ -171,6 +174,7 @@ export function TopBar({
             width={58}
             centered
             triggerTextStyle={styles.editionYear}
+            chevronSlotStyle={longEditionLabel && styles.editionChevronSlotLong}
             // inline so the sheet stays solid whatever the class engine does
             menuStyle={{ backgroundColor: tokens.bg }}
           >
@@ -180,6 +184,7 @@ export function TopBar({
                 label={id}
                 selected={id === edition}
                 centered
+                textStyle={id.length > 4 && styles.editionItemTextLong}
                 onPress={() => setEdition(id)}
               />
             ))}

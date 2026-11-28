@@ -1,0 +1,351 @@
+/**
+ * 1662 International Edition Daily Office composition. Calendar appointments
+ * and lesson resolutions reuse the 1662 tables; every spoken line comes from
+ * the licensed IE text in vendor/bcp1662ie. See that directory's PROVENANCE.md.
+ */
+import { athanasianCreedDay } from "../calendar/bcp1662";
+import { sundayOnOrBefore } from "../calendar/date";
+import type { CalendarDate } from "../calendar/types";
+import {
+  type Bcp1662ComposedOffice,
+  type Bcp1662ComposedSection,
+  type Bcp1662OfficeNode,
+  type Bcp1662ResolvedOffice,
+  composeBcp1662ForDate,
+  DEFAULT_BCP1662_SCRIPTURE_SETTINGS,
+  resolveBcp1662OfficeForDate,
+} from "./bcp1662";
+import type { ScriptureSettings } from "./bible";
+import type { Bcp1662Office } from "./vendor/bcp1662";
+import {
+  BCP1662IE_OFFICES,
+  BCP1662IE_PRAYERS,
+  getBcp1662ieCanticle,
+  getBcp1662ieFixedCollects,
+  getBcp1662ieOccasionalPrayers,
+  getBcp1662ieOfficeText,
+  getBcp1662ieProperCollect,
+  getBcp1662ieProperCollectForDate,
+  getBcp1662iePsalmPassages,
+} from "./vendor/bcp1662ie";
+
+export type Bcp1662ieOffice = Bcp1662Office;
+export type Bcp1662ieResolvedOffice = Bcp1662ResolvedOffice;
+export type Bcp1662ieComposedOffice = Omit<Bcp1662ComposedOffice, "edition"> & {
+  edition: "1662ie";
+};
+
+function isoDate(date: CalendarDate): string {
+  return `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
+}
+
+function psalmRefsForResolved(resolved: Bcp1662ieResolvedOffice): string[] {
+  if (resolved.psalms && resolved.psalms.length > 0) {
+    return resolved.psalms.map((n) => `Psalm ${n}`);
+  }
+  return (resolved.monthlyPsalms ?? []).map((r) =>
+    /^\d/.test(r) ? `Psalm ${r}` : r,
+  );
+}
+
+/** Resolve IE appointments and lessons. The appointed tables are the 1662 ones. */
+export function resolveBcp1662ieOfficeForDate(
+  date: CalendarDate,
+  office: Bcp1662ieOffice,
+  settings: ScriptureSettings = DEFAULT_BCP1662_SCRIPTURE_SETTINGS,
+): Promise<Bcp1662ieResolvedOffice> {
+  return resolveBcp1662OfficeForDate(date, office, settings);
+}
+
+/** Build a sectioned IE office document from resolved appointments and text. */
+export function composeBcp1662ieOffice(
+  date: CalendarDate,
+  office: Bcp1662ieOffice,
+  resolved: Bcp1662ieResolvedOffice,
+  composed = composeBcp1662ForDate(date),
+): Bcp1662ieComposedOffice {
+  const common = BCP1662IE_OFFICES.common;
+  const officeDef = getBcp1662ieOfficeText(office);
+  const officeName =
+    officeDef?.name ?? (office === "morning" ? "Matins" : "Evensong");
+  const title =
+    resolved.name ??
+    composed.observance.holyDay ??
+    composed.observance.properSundayName;
+
+  const openingNodes: Bcp1662OfficeNode[] = [];
+  for (const sentence of common.openingSentences ?? []) {
+    openingNodes.push({ kind: "text", text: sentence.text });
+  }
+  openingNodes.push({ kind: "section-heading", text: "Confession of Sin" });
+  if (common.exhortation) {
+    openingNodes.push({ kind: "text", text: common.exhortation });
+  }
+  if (common.confession) {
+    openingNodes.push({ kind: "text", text: common.confession });
+  }
+  const noPriestCollect = getBcp1662ieProperCollect(
+    "Twenty-first Sunday after Trinity",
+  );
+  if (noPriestCollect) {
+    openingNodes.push({
+      kind: "text",
+      text: noPriestCollect.text,
+      choiceGroup: "absolution",
+      choiceId: "no-priest",
+      choiceLabel: "Collect for the Twenty-first Sunday after Trinity",
+      choiceHeading: "The Collect for the Twenty-first Sunday after Trinity",
+    });
+  }
+  openingNodes.push({
+    kind: "text",
+    text: common.absolution_priest,
+    choiceGroup: "absolution",
+    choiceId: "priest",
+    choiceLabel: "The Absolution",
+    choiceHeading: "The Absolution",
+  });
+  openingNodes.push({ kind: "section-heading", text: "The Prayers" });
+  openingNodes.push({ kind: "heading", text: "The Lord's Prayer" });
+  openingNodes.push({
+    kind: "text",
+    text: common.lords_prayer_opening ?? common.lords_prayer,
+  });
+  for (const v of officeDef?.openingVersicles ?? []) {
+    openingNodes.push({ kind: "text", text: v.text, speaker: v.speaker });
+  }
+  if (office === "morning" && common.venite) {
+    if (common.venite.rubric) {
+      openingNodes.push({ kind: "rubric", text: common.venite.rubric });
+    }
+    openingNodes.push({ kind: "heading", text: common.venite.title });
+    openingNodes.push({ kind: "text", text: common.venite.text });
+  }
+
+  const psalmRefList = psalmRefsForResolved(resolved);
+  const psalmInputRefs =
+    resolved.psalms && resolved.psalms.length > 0
+      ? resolved.psalms.map(String)
+      : (resolved.monthlyPsalms ?? []);
+  const psalmPassages = psalmInputRefs.flatMap((ref) => {
+    const passage = getBcp1662iePsalmPassages([ref])[0];
+    return passage ? [{ ref, passage }] : [];
+  });
+  const psalmNodes: Bcp1662OfficeNode[] =
+    psalmRefList.length > 0
+      ? [
+          {
+            kind: "psalm",
+            refs: psalmRefList,
+            passages: psalmPassages,
+            source: resolved.psalmsSource,
+          },
+          ...(psalmPassages.length === 0
+            ? [
+                {
+                  kind: "placeholder" as const,
+                  key: "psalm-text",
+                  text: "Psalm text is not available in the 1662 International Edition for the appointed psalms.",
+                },
+              ]
+            : []),
+        ]
+      : [
+          {
+            kind: "placeholder",
+            key: "psalm-text",
+            text: "No psalms resolved for this date.",
+          },
+        ];
+
+  const lessonsAndCanticles: Bcp1662OfficeNode[] = [];
+  const lessonSlots: Array<
+    ["first" | "second", string, "afterFirst" | "afterSecond"]
+  > = [
+    ["first", "First Lesson", "afterFirst"],
+    ["second", "Second Lesson", "afterSecond"],
+  ];
+  for (let i = 0; i < lessonSlots.length; i++) {
+    const [slot, label, canticleKey] = lessonSlots[i];
+    const lesson = resolved.lessons[i];
+    if (lesson) {
+      lessonsAndCanticles.push({
+        kind: "lesson",
+        slot,
+        label,
+        ref: lesson.ref ?? undefined,
+        normalized: lesson.normalized,
+        passages: lesson.passages,
+        error: lesson.error,
+      });
+    } else {
+      lessonsAndCanticles.push({
+        kind: "rubric",
+        text: `${label}: no lesson appointed or resolved.`,
+      });
+    }
+    const ids =
+      canticleKey === "afterFirst"
+        ? (officeDef?.canticles?.afterFirst ?? [])
+        : (officeDef?.canticles?.afterSecond ?? []);
+    const canticles = ids.flatMap((id) => {
+      const canticle = getBcp1662ieCanticle(id);
+      return canticle ? [canticle] : [];
+    });
+    for (let j = 0; j < canticles.length; j++) {
+      const canticle = canticles[j];
+      lessonsAndCanticles.push({
+        kind: "canticle",
+        slot,
+        id: canticle.id,
+        title: canticle.title,
+        rubric: canticle.rubric,
+        text: canticle.text,
+        suggested: j === 0,
+      });
+    }
+  }
+
+  const useAthanasian =
+    office === "morning" && athanasianCreedDay(composed.observance);
+  const creedNodes: Bcp1662OfficeNode[] = [
+    {
+      kind: "creed",
+      id: "apostles",
+      title: "The Apostles' Creed",
+      text: common.apostles_creed,
+      suggested: !useAthanasian,
+    },
+  ];
+  if (common.athanasian_creed) {
+    creedNodes.push({
+      kind: "creed",
+      id: "athanasian",
+      title: "The Creed of Saint Athanasius",
+      text: common.athanasian_creed,
+      suggested: useAthanasian,
+    });
+  }
+
+  const prayersNodes: Bcp1662OfficeNode[] = [];
+  for (const v of officeDef?.preces ?? []) {
+    prayersNodes.push({ kind: "text", text: v.text, speaker: v.speaker });
+  }
+  prayersNodes.push({ kind: "heading", text: "The Lord's Prayer" });
+  prayersNodes.push({ kind: "text", text: common.lords_prayer });
+  prayersNodes.push({ kind: "section-heading", text: "Suffrages" });
+  for (const v of common.suffrages ?? []) {
+    prayersNodes.push({ kind: "text", text: v.text, speaker: v.speaker });
+  }
+
+  const candidates = [
+    title,
+    resolved.name,
+    composed.observance.holyDay,
+    composed.observance.properSundayName,
+  ].filter((n): n is string => typeof n === "string" && n.length > 0);
+  let collect =
+    getBcp1662ieProperCollectForDate(isoDate(date)) ??
+    candidates
+      .map((name) => getBcp1662ieProperCollect(name))
+      .find((c) => c !== undefined);
+  if (!collect) {
+    collect = getBcp1662ieProperCollectForDate(isoDate(sundayOnOrBefore(date)));
+  }
+
+  const collectNodes: Bcp1662OfficeNode[] = [
+    { kind: "section-heading", text: "The Collect", menu: "collect" },
+  ];
+  if (collect) {
+    collectNodes.push({
+      kind: "rubric",
+      text: collect.name,
+      choiceGroup: "collect",
+      choiceId: "suggested",
+    });
+    collectNodes.push({
+      kind: "text",
+      text: collect.text,
+      choiceGroup: "collect",
+      choiceId: "suggested",
+      choiceLabel: "Collect of the Day",
+      choiceHeading: "The Collect of the Day",
+    });
+  } else {
+    collectNodes.push({
+      kind: "placeholder",
+      key: "collect-day",
+      text: "Collect of the day is not available in the 1662 International Edition text.",
+      choiceGroup: "collect",
+      choiceId: "suggested",
+    });
+  }
+  for (const c of getBcp1662ieFixedCollects(office)) {
+    collectNodes.push({
+      kind: "text",
+      text: c.text,
+      choiceGroup: "collect",
+      choiceId: c.id,
+      choiceLabel: c.title,
+      choiceHeading: c.title,
+    });
+  }
+
+  const closingNodes: Bcp1662OfficeNode[] = [];
+  if (BCP1662IE_PRAYERS.rubric) {
+    closingNodes.push({ kind: "rubric", text: BCP1662IE_PRAYERS.rubric });
+  }
+  for (const p of getBcp1662ieOccasionalPrayers()) {
+    closingNodes.push({
+      kind: "occasional",
+      id: p.id,
+      title: p.title,
+      text: p.text,
+      group: p.group,
+    });
+  }
+  closingNodes.push({ kind: "heading", text: "The Grace" });
+  closingNodes.push({ kind: "text", text: common.grace });
+
+  const sections: Bcp1662ComposedSection[] = [
+    { key: "opening", nodes: openingNodes },
+    { key: "psalms", heading: "Psalms", nodes: psalmNodes },
+    {
+      key: "lessons",
+      heading: "The Lessons",
+      nodes: lessonsAndCanticles,
+    },
+    {
+      key: "creed",
+      heading: useAthanasian
+        ? "The Creed of Saint Athanasius"
+        : "The Apostles' Creed",
+      nodes: creedNodes,
+    },
+    { key: "prayers", heading: "The Prayers", nodes: prayersNodes },
+    { key: "collects", nodes: collectNodes },
+    { key: "closing", nodes: closingNodes },
+  ];
+
+  return {
+    edition: "1662ie",
+    office,
+    officeName,
+    date,
+    observance: composed.observance,
+    title,
+    sections,
+    notes: [...new Set([...composed.notes, ...resolved.notes])],
+  };
+}
+
+/** Resolve and compose a sectioned IE office for a date. */
+export async function composeBcp1662ieOfficeForDate(
+  date: CalendarDate,
+  office: Bcp1662ieOffice,
+  settings: ScriptureSettings = DEFAULT_BCP1662_SCRIPTURE_SETTINGS,
+): Promise<Bcp1662ieComposedOffice> {
+  const composed = composeBcp1662ForDate(date);
+  const resolved = await resolveBcp1662ieOfficeForDate(date, office, settings);
+  return composeBcp1662ieOffice(date, office, resolved, composed);
+}

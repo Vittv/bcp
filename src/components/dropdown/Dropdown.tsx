@@ -39,6 +39,7 @@ export function Dropdown({
   accent = false,
   centered = false,
   triggerTextStyle,
+  chevronSlotStyle,
   children,
   menuStyle,
 }: {
@@ -50,6 +51,7 @@ export function Dropdown({
   accent?: boolean;
   centered?: boolean;
   triggerTextStyle?: StyleProp<TextStyle>;
+  chevronSlotStyle?: StyleProp<ViewStyle>;
   children: ReactNode;
   /** extra style for the menu content wrapper (e.g. a wider custom menu) */
   menuStyle?: StyleProp<ViewStyle>;
@@ -98,7 +100,7 @@ export function Dropdown({
           accessibilityLabel={accessibilityLabel}
         >
           {centered ? (
-            <View style={styles.chevronSlotCentered}>
+            <View style={[styles.chevronSlotCentered, chevronSlotStyle]}>
               <Chevron direction={open ? "up" : "down"} size={4.5} />
             </View>
           ) : (

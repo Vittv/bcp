@@ -28,6 +28,49 @@ type Bcp1662ieMeta = {
 
 type Bcp1662ieProperCollect = { name: string; date: string; text: string };
 
+export type Bcp1662ieOffice = "morning" | "evening";
+export type Bcp1662ieVersicle = { speaker: string; text: string };
+export type Bcp1662ieOfficeText = {
+  id: Bcp1662ieOffice;
+  name: string;
+  openingVersicles?: Bcp1662ieVersicle[];
+  preces?: Bcp1662ieVersicle[];
+  canticles?: { afterFirst?: string[]; afterSecond?: string[] };
+};
+export type Bcp1662ieCommon = {
+  exhortation?: string;
+  confession: string;
+  absolution_priest: string;
+  lords_prayer: string;
+  lords_prayer_opening?: string;
+  apostles_creed: string;
+  athanasian_creed?: string;
+  grace: string;
+  gloria_patri?: string;
+  openingSentences?: Array<{ label: string; text: string; citation?: string }>;
+  suffrages?: Bcp1662ieVersicle[];
+  venite?: { title: string; rubric?: string; text: string };
+  prayers?: Array<{ id: string; title: string; text: string }>;
+};
+export type Bcp1662ieCanticle = {
+  id: string;
+  title: string;
+  rubric?: string;
+  text: string;
+};
+export type Bcp1662ieFixedCollect = {
+  id: string;
+  office: Bcp1662ieOffice;
+  title: string;
+  text: string;
+};
+export type Bcp1662ieOccasionalPrayer = {
+  id: string;
+  title: string;
+  text: string;
+  group: "Prayers" | "Thanksgivings";
+};
+
 export const BCP1662IE_PSALTER =
   // SAFETY: the vendored psalter table has numeric psalm entries and one meta entry, validated by scripts/check-bcp1662ie-vendor.ts.
   psalterData as Record<string, Bcp1662iePsalm | Bcp1662ieMeta>;
@@ -36,10 +79,27 @@ export const BCP1662IE_PROPER_COLLECTS =
   // SAFETY: the vendored proper-collect table has a collects array, validated by scripts/check-bcp1662ie-vendor.ts.
   collectsProperData as { collects: Bcp1662ieProperCollect[] };
 
-export const BCP1662IE_OFFICES = officesData;
-export const BCP1662IE_CANTICLES = canticlesData;
-export const BCP1662IE_FIXED_COLLECTS = collectsData;
-export const BCP1662IE_PRAYERS = prayersData;
+export const BCP1662IE_OFFICES =
+  // SAFETY: vendored static IE office-text JSON matching the declared shape; validated by scripts/check-bcp1662ie-vendor.ts.
+  officesData as {
+    meta: Bcp1662ieMeta;
+    common: Bcp1662ieCommon;
+    offices: Bcp1662ieOfficeText[];
+  };
+export const BCP1662IE_CANTICLES =
+  // SAFETY: vendored static IE canticles JSON matching the declared shape; validated by scripts/check-bcp1662ie-vendor.ts.
+  canticlesData as { meta: Bcp1662ieMeta; canticles: Bcp1662ieCanticle[] };
+export const BCP1662IE_FIXED_COLLECTS =
+  // SAFETY: vendored static IE collects JSON matching the declared shape; validated by scripts/check-bcp1662ie-vendor.ts.
+  collectsData as { meta: Bcp1662ieMeta; collects: Bcp1662ieFixedCollect[] };
+export const BCP1662IE_PRAYERS =
+  // SAFETY: vendored static IE prayers JSON matching the declared shape; validated by scripts/check-bcp1662ie-vendor.ts.
+  prayersData as {
+    meta: Bcp1662ieMeta;
+    rubric?: string;
+    prayers: Array<{ id: string; title: string; text: string }>;
+    thanksgivings: Array<{ id: string; title: string; text: string }>;
+  };
 export const BCP1662IE_LITANY = litanyData;
 export const BCP1662IE_PSALTER_CYCLE = cycleData;
 
@@ -82,4 +142,40 @@ export function getBcp1662iePsalmPassages(
     if (passage) out.push(passage);
   }
   return out;
+}
+
+export function getBcp1662ieOfficeText(office: Bcp1662ieOffice) {
+  return BCP1662IE_OFFICES.offices.find((o) => o.id === office);
+}
+
+export function getBcp1662ieCanticle(id: string) {
+  return BCP1662IE_CANTICLES.canticles.find((c) => c.id === id);
+}
+
+export function getBcp1662ieFixedCollects(office: Bcp1662ieOffice) {
+  return BCP1662IE_FIXED_COLLECTS.collects.filter((c) => c.office === office);
+}
+
+export function getBcp1662ieProperCollect(name: string) {
+  return BCP1662IE_PROPER_COLLECTS.collects.find((c) => c.name === name);
+}
+
+/** the IE table is keyed by the exact date it was harvested for */
+export function getBcp1662ieProperCollectForDate(isoDate: string) {
+  return BCP1662IE_PROPER_COLLECTS.collects.find((c) => c.date === isoDate);
+}
+
+export function getBcp1662ieOccasionalPrayers(): Bcp1662ieOccasionalPrayer[] {
+  return [
+    ...BCP1662IE_PRAYERS.prayers.map((p) => ({
+      ...p,
+      id: `prayer-${p.id}`,
+      group: "Prayers" as const,
+    })),
+    ...BCP1662IE_PRAYERS.thanksgivings.map((p) => ({
+      ...p,
+      id: `thanksgiving-${p.id}`,
+      group: "Thanksgivings" as const,
+    })),
+  ];
 }
