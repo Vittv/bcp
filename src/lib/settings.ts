@@ -10,6 +10,7 @@ export type SettingsSectionId =
   | "desktop"
   | "typography"
   | "install"
+  | "sources"
   | "about"
   | "help";
 
@@ -98,6 +99,22 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     title: "Install",
     description: "Install the app on desktop, web, or mobile.",
     keywords: ["desktop", "web", "mobile", "pwa", "app"],
+  },
+  {
+    id: "sources",
+    title: "Sources",
+    description:
+      "Where the content comes from, the tools used, and which licenses apply.",
+    keywords: [
+      "provenance",
+      "credits",
+      "license",
+      "licenses",
+      "ivp",
+      "fonts",
+      "scripture",
+      "tools",
+    ],
   },
   {
     id: "about",

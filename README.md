@@ -9,18 +9,19 @@
 </p>
 
 <p align="center">
-  bcp, a lightweight, offline-capable Daily Office reader for three Book of
-  Common Prayer editions (1979, 1662, and 1962), which runs in the browser and
-  as a Tauri desktop app.
+  bcp, a lightweight, offline-capable Daily Office reader for four Book of
+  Common Prayer editions (1979, 1662, the 1662 International Edition, and
+  1962), which runs in the browser and as a Tauri desktop app.
 </p>
 
 <p align="center">
-  Free, forever. All liturgical content is public domain or openly licensed.
+  Free, forever. Liturgical content is public domain or licensed by permission;
+  licensed text is clearly marked.
 </p>
 
 ## Features
 
-- Three prayer book editions, each with its own calendar, lectionary, psalter, and office texts
+- Four prayer book editions, each with its own calendar, lectionary, psalter, and office texts
 - Morning and Evening Prayer plus the shorter offices of each edition, with the day's readings from its lectionary
 - Psalms and the 30-day psalter, canticles, collects, and KJV/KJVA scripture
 - Feasts, fasts, and sanctorale observances with commemorations
@@ -105,8 +106,10 @@ The web app (Android and iPhone) never needs an update. It always runs the newes
 
 ## License
 
-bcp is free and always will be, with no ads, accounts, or paywall. The
-liturgical content is in the public domain; the app code itself is MIT.
+bcp is free and always will be, with no ads, accounts, or paywall. Most
+liturgical content is in the public domain. The 1662 International Edition
+text is licensed by permission from IVP Academic and is not covered by the MIT
+license that applies to the app code.
 
 Each edition's liturgical content has its own provenance:
 
@@ -123,6 +126,23 @@ Each edition's liturgical content has its own provenance:
   facsimile. Readable online transcriptions served only as cross-checks.
   Details in
   [`src/lib/content/vendor/bcp1662/PROVENANCE.md`](src/lib/content/vendor/bcp1662/PROVENANCE.md).
+
+- **1662, International Edition (IVP):** Daily Office text from *The 1662 Book
+  of Common Prayer: International Edition* (IVP Academic, 2021) is copyrighted
+  and reproduced by permission for non-commercial use in the free web and
+  desktop builds. It is not covered by the MIT license or the public-domain
+  status of the historical 1662 text. The appointment tables are the original
+  1662 ones. Details in
+  [`src/lib/content/vendor/bcp1662ie/PROVENANCE.md`](src/lib/content/vendor/bcp1662ie/PROVENANCE.md).
+
+  From The 1662 Book of Common Prayer: International Edition (IVP Academic,
+  2021). All rights to new material and updated language reserved. Churches and
+  similar ministries are welcome to reproduce sections for use in bulletins or
+  other resources for use in worship services provided they include a credit
+  line. Please contact InterVarsity Press to request permission for all other
+  uses, including all commercial uses: permissions@ivpress.com.
+
+  Source: [The 1662 Book of Common Prayer: International Edition](https://www.ivpress.com/the-1662-book-of-common-prayer).
 
 - **1962, Anglican Church of Canada:** transcribed from the official
   [Book of Common Prayer (1962)](https://www.anglican.ca/wp-content/uploads/bcp.pdf)

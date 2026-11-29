@@ -1,6 +1,6 @@
 {
   "name": "bcp",
-  "description": "Daily Office reader for the 1979, 1662, and 1962 Books of Common Prayer. Lightweight Expo + React PWA.",
+  "description": "Daily Office reader for the 1979, 1662, 1662 International Edition, and 1962 Books of Common Prayer. Lightweight Expo + React PWA.",
   "license": "MIT",
   "version": "0.8.2",
   "main": "index.ts",

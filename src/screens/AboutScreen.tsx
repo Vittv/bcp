@@ -48,16 +48,17 @@ export function AboutScreen() {
       <View style={styles.section}>
         <Text style={styles.label}>BCP</Text>
         <Text style={styles.body}>
-          A reader for the Daily Office of the Book of Common Prayer in three
-          editions: 1979 (The Episcopal Church), 1662 (Church of England), and
-          1962 (Anglican Church of Canada). Morning and Evening Prayer and the
-          shorter offices appointed by each book are composed for any date by a
-          local liturgical calendar engine.
+          A reader for the Daily Office of the Book of Common Prayer in four
+          editions: 1979 (The Episcopal Church), 1662 (Church of England), the
+          1662 International Edition (IVP), and 1962 (Anglican Church of
+          Canada). Morning and Evening Prayer and the shorter offices appointed
+          by each book are composed for any date by a local liturgical calendar
+          engine.
         </Text>
         <Text style={styles.body}>
           Alongside the offices are the lectionary, the thirty-day psalter,
-          canticles, collects, scripture, and the feast calendars of all three
-          traditions.
+          canticles, collects, scripture, and the feast calendars of each
+          edition.
         </Text>
         <Text style={styles.body}>
           The whole app runs offline: the calendar, the texts, and the desktop
@@ -73,34 +74,24 @@ export function AboutScreen() {
           or in the future.
         </Text>
         <Text style={styles.body}>
-          The app's own code is MIT, and its liturgical content is in the public
-          domain or openly licensed. Details are linked under Third-party
-          notices below.
-        </Text>
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.label}>Content sources</Text>
-        <Text style={styles.body}>
-          1979 (The Episcopal Church): the Daily Office lectionary tables are
-          adapted from Reuben Lillie's MIT-licensed project, corrected locally
-          against the printed Prayer Book.
-        </Text>
-        <Text style={styles.body}>
-          1662 (Church of England): lectionary and psalm tables come from 1669
-          and 1770 printings, with office texts checked against a 1762
-          facsimile.
-        </Text>
-        <Text style={styles.body}>
-          1962 (Anglican Church of Canada): transcribed from the official Prayer
-          Book of the General Synod, which the ACC has confirmed is in the
-          public domain. This project is independent and is not endorsed by the
-          ACC.
+          The app's own code is MIT. Most liturgical content is in the public
+          domain or openly licensed; the 1662 International Edition text is
+          licensed by permission from IVP Academic and is not covered by the MIT
+          license. Details are linked under Sources.
         </Text>
       </View>
 
       <View style={styles.sectionLast}>
         <Text style={styles.label}>Links</Text>
+        <ExternalLink href={DISCORD_URL} style={web.link}>
+          Join the community on Discord
+        </ExternalLink>
+        <ExternalLink href={KO_FI_URL} style={web.donateLink}>
+          <span data-external-text="" style={web.link}>
+            If BCP is useful to you, support it on Ko-fi
+          </span>
+          <img src={KO_FI_ICON} alt="Ko-fi" style={web.donateIcon} />
+        </ExternalLink>
         <ExternalLink href={RELEASE_PAGE} style={web.link}>
           Get the app: download the latest release
         </ExternalLink>
@@ -110,9 +101,6 @@ export function AboutScreen() {
         >
           Contribute to BCP
         </ExternalLink>
-        <ExternalLink href={DISCORD_URL} style={web.link}>
-          Join the community on Discord
-        </ExternalLink>
         <ExternalLink href={REPO_URL} style={web.link}>
           Source code on GitHub
         </ExternalLink>
@@ -121,12 +109,6 @@ export function AboutScreen() {
           style={web.link}
         >
           Third-party notices
-        </ExternalLink>
-        <ExternalLink href={KO_FI_URL} style={web.donateLink}>
-          <span data-external-text="" style={web.link}>
-            If BCP is useful to you, support it on Ko-fi
-          </span>
-          <img src={KO_FI_ICON} alt="Ko-fi" style={web.donateIcon} />
         </ExternalLink>
         <Text style={styles.value}>Version {version}</Text>
       </View>

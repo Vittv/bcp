@@ -16,6 +16,7 @@ import {
   CloseIcon,
   DesktopIcon,
   DownloadIcon,
+  FileTextIcon,
   HelpIcon,
   InfoIcon,
   SunIcon,
@@ -32,6 +33,7 @@ import { useUpdateStatus } from "../lib/updater";
 import type { WindowControlStyleId } from "../lib/windowDecorations";
 import { AboutScreen } from "./AboutScreen";
 import { InstallScreen } from "./InstallScreen";
+import { SourcesScreen } from "./SourcesScreen";
 import { AppearanceSettings } from "./settings/AppearanceSettings";
 import { BibleSettingsPanel } from "./settings/BibleSettings";
 import { DesktopSettingsPanel } from "./settings/DesktopSettings";
@@ -48,8 +50,8 @@ type SectionId = SettingsSectionId;
 // you type. phones trade the rail for a settings list that drills into each
 // section the way a system settings app does: rows carry icon, label, and
 // chevron, and the section page slides in with a back button where the rail
-// search sat. about, help, and install are the app's other chrome panels,
-// hoisted into the same modal so every entry point shares one box.
+// search sat. about, sources, help, and install are the app's other chrome
+// panels, hoisted into the same modal so every entry point shares one box.
 const SECTION_ICONS: Record<SectionId, ReactNode> = {
   appearance: <SunIcon size={15} />,
   typography: <TypographyIcon size={15} />,
@@ -57,6 +59,7 @@ const SECTION_ICONS: Record<SectionId, ReactNode> = {
   bible: <BibleIcon size={15} />,
   desktop: <DesktopIcon size={15} />,
   install: <DownloadIcon size={15} />,
+  sources: <FileTextIcon size={15} />,
   about: <InfoIcon size={15} />,
   help: <HelpIcon size={15} />,
 };
@@ -67,7 +70,7 @@ const SECTION_BLOCKS: SectionId[][] = [
   ["appearance", "typography"],
   ["office", "bible"],
   ["desktop"],
-  ["install", "help", "about"],
+  ["install", "help", "sources", "about"],
 ];
 
 // every sidebar entry point and palette run lands directly as its section;
@@ -247,6 +250,8 @@ export function SettingsScreen({
         );
       case "install":
         return <InstallScreen />;
+      case "sources":
+        return <SourcesScreen />;
       case "about":
         return <AboutScreen />;
       case "help":
