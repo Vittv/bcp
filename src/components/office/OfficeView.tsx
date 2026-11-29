@@ -114,15 +114,14 @@ export function OfficeView({
           lastHeaderKey={lastHeaderKey}
         />
       ))}
-      {Object.keys(customization).length > 0 ? (
-        <View style={styles.resetRow}>
-          <ControlChip
-            label="Reset this office"
-            accessibilityLabel="Reset this office"
-            onPress={() => resetOffice(document.office)}
-          />
-        </View>
-      ) : null}
+      <View style={styles.resetRow}>
+        <ControlChip
+          label="Reset this office"
+          tooltip="Resets all pickers to default"
+          accessibilityLabel="Reset this office"
+          onPress={() => resetOffice(document.office)}
+        />
+      </View>
     </View>
   );
 }

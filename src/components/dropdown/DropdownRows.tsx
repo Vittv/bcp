@@ -31,6 +31,7 @@ export function DropdownItem({
   selected,
   disabled,
   centered,
+  keepOpen,
   textStyle,
   onPress,
 }: {
@@ -38,6 +39,8 @@ export function DropdownItem({
   selected?: boolean;
   disabled?: boolean;
   centered?: boolean;
+  /** multi-select rows stay open so the reader can toggle several in a row */
+  keepOpen?: boolean;
   textStyle?: StyleProp<TextStyle>;
   onPress: () => void;
 }) {
@@ -69,7 +72,7 @@ export function DropdownItem({
       ]}
       onPress={() => {
         onPress();
-        close();
+        if (!keepOpen) close();
       }}
       accessibilityRole="button"
       accessibilityState={{ selected: Boolean(selected), disabled: false }}

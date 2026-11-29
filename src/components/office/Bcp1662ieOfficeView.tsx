@@ -25,6 +25,7 @@ export function Bcp1662ieOfficeView({
       editionLabel={OFFICE_EDITION_LABELS["1662ie"]}
       openingSentences={BCP1662IE_OFFICES.common.openingSentences ?? []}
       inlineAsterisks
+      occasionalMulti
     />
   );
 }

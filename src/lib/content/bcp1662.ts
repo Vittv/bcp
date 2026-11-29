@@ -252,7 +252,7 @@ export type Bcp1662OfficeNode =
   | { kind: "heading"; text: string }
   // a block title promoted to the section rule; a collect rule carries the
   // picker that selects which printed collect is shown
-  | { kind: "section-heading"; text: string; menu?: "collect" }
+  | { kind: "section-heading"; text: string; menu?: "collect" | "mission" }
   | { kind: "rubric"; text: string; choiceGroup?: string; choiceId?: string }
   | {
       kind: "text";
@@ -269,6 +269,8 @@ export type Bcp1662OfficeNode =
       refs: string[];
       passages: Array<{ ref: string; passage: PsalmPassage }>;
       source: "proper" | "monthly";
+      /** said after each passage when the edition appoints it there */
+      gloriaPatri?: string;
     }
   | {
       kind: "lesson";
@@ -302,6 +304,8 @@ export type Bcp1662OfficeNode =
       title: string;
       text: string;
       group: "Prayers" | "Thanksgivings";
+      /** on by default when an edition allows several at once */
+      suggested?: boolean;
     }
   | {
       kind: "placeholder";

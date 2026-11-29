@@ -14,8 +14,10 @@ import {
 import { useSectionHeading, useSubheading } from "./contentHeadings";
 import {
   ChoiceMenu,
+  ControlChip,
   type ControlOption,
   MenuAnchor,
+  MultiChoiceMenu,
   Segmented,
 } from "./OfficeControls";
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
@@ -73,6 +75,7 @@ function NodeView({
   fullText,
   openingSentences,
   inlineAsterisks,
+  occasionalControl,
 }: {
   node: Bcp1662OfficeNode;
   showRubrics: boolean;
@@ -85,6 +88,7 @@ function NodeView({
   fullText: boolean;
   openingSentences: OpeningSentence[];
   inlineAsterisks: boolean;
+  occasionalControl?: ReactNode;
 }) {
   const styles = useThemedStyles(bcp1662Styles);
   const sectionHeading = useSectionHeading();
@@ -93,8 +97,11 @@ function NodeView({
     case "heading":
       return <Text style={subheading}>{node.text}</Text>;
     case "section-heading": {
-      const withPicker =
+      const withCollect =
         node.menu === "collect" && collectOptions.length > 1 && !fullText;
+      const withMission =
+        node.menu === "mission" && !!occasionalControl && !fullText;
+      const withPicker = withCollect || withMission;
       return (
         <StickyHeading sticky={sticky} withControl={withPicker}>
           {withPicker ? (
@@ -102,13 +109,17 @@ function NodeView({
               <Text style={[sectionHeading, styles.headingText]}>
                 {node.text}
               </Text>
-              <ChoiceMenu
-                value={collectSelection}
-                options={collectOptions}
-                label="Collect"
-                accessibilityLabel="Collect"
-                onChange={onCollectChange}
-              />
+              {withCollect ? (
+                <ChoiceMenu
+                  value={collectSelection}
+                  options={collectOptions}
+                  label="Collect"
+                  accessibilityLabel="Collect"
+                  onChange={onCollectChange}
+                />
+              ) : (
+                occasionalControl
+              )}
             </MenuAnchor>
           ) : (
             <Text style={sectionHeading}>{node.text}</Text>
@@ -199,6 +210,9 @@ function NodeView({
                   {ref.startsWith("Psalm") ? ref : `Psalm ${ref}`}
                 </Text>
                 <PsalmText passage={passage} />
+                {node.gloriaPatri ? (
+                  <Text style={styles.text}>{node.gloriaPatri}</Text>
+                ) : null}
               </View>
             ))
           ) : (
@@ -285,6 +299,7 @@ export function Bcp1662OfficeView({
   editionLabel = OFFICE_EDITION_LABELS["1662"],
   openingSentences = BCP1662_OFFICE_TEXT.common.openingSentences ?? [],
   inlineAsterisks = false,
+  occasionalMulti = false,
 }: {
   doc: OfficeDocument;
   showRubrics?: boolean;
@@ -293,6 +308,7 @@ export function Bcp1662OfficeView({
   editionLabel?: string;
   openingSentences?: OpeningSentence[];
   inlineAsterisks?: boolean;
+  occasionalMulti?: boolean;
 }) {
   const styles = useThemedStyles(bcp1662Styles);
   const sectionHeading = useSectionHeading();
@@ -310,12 +326,6 @@ export function Bcp1662OfficeView({
   const [creedOverride, setCreedOverride] = useState<
     "apostles" | "athanasian" | null
   >(null);
-  // the rubric's five prayers include the General Thanksgiving, so it is the default
-  const [occasionalSelection, setOccasionalSelection] = useState(
-    "thanksgiving-general-thanksgiving",
-  );
-  const [collectSelection, setCollectSelection] = useState("suggested");
-  const [absolutionSelection, setAbsolutionSelection] = useState("no-priest");
   const occasionalNodes =
     doc.sections
       .find((s) => s.key === "closing")
@@ -323,13 +333,29 @@ export function Bcp1662OfficeView({
         (n): n is Extract<Bcp1662OfficeNode, { kind: "occasional" }> =>
           n.kind === "occasional",
       ) ?? [];
+  // the rubric's five prayers include the General Thanksgiving, so it is the default
+  const [occasionalSelection, setOccasionalSelection] = useState(
+    "thanksgiving-general-thanksgiving",
+  );
+  const defaultOccasionalValues = occasionalNodes
+    .filter((n) => n.suggested)
+    .map((n) => n.id);
+  const [occasionalValues, setOccasionalValues] = useState<string[]>(
+    defaultOccasionalValues,
+  );
+  const [collectSelection, setCollectSelection] = useState("suggested");
+  const [absolutionSelection, setAbsolutionSelection] = useState("no-priest");
   const occasionalOptions = [
-    {
-      id: "none",
-      label: "Prayers and Thanksgivings: None",
-      menuLabel: "None",
-      group: "Other",
-    },
+    ...(occasionalMulti
+      ? []
+      : [
+          {
+            id: "none",
+            label: "Prayers and Thanksgivings: None",
+            menuLabel: "None",
+            group: "Other",
+          },
+        ]),
     ...occasionalNodes.map((n) => ({
       id: n.id,
       label: `Prayers and Thanksgivings: ${n.title}`,
@@ -337,11 +363,25 @@ export function Bcp1662OfficeView({
       group: n.group,
     })),
   ];
+  const toggleOccasional = (id: string) =>
+    setOccasionalValues((values) =>
+      values.includes(id)
+        ? values.filter((value) => value !== id)
+        : [...values, id],
+    );
   const occasionalShown = occasionalNodes.some(
     (n) => n.id === occasionalSelection,
   );
-  const occasionalControl = () => (
-    <MenuAnchor style={styles.controlRow}>
+  const occasionalMenu = () =>
+    occasionalMulti ? (
+      <MultiChoiceMenu
+        values={occasionalValues}
+        options={occasionalOptions}
+        onToggle={toggleOccasional}
+        label="Prayers for Mission"
+        accessibilityLabel="Prayers for Mission"
+      />
+    ) : (
       <ChoiceMenu
         value={occasionalSelection}
         options={occasionalOptions}
@@ -350,7 +390,9 @@ export function Bcp1662OfficeView({
         fullWidth
         onChange={setOccasionalSelection}
       />
-    </MenuAnchor>
+    );
+  const occasionalControl = () => (
+    <MenuAnchor style={styles.controlRow}>{occasionalMenu()}</MenuAnchor>
   );
   const creedNodes =
     doc.sections
@@ -449,6 +491,18 @@ export function Bcp1662OfficeView({
     ? absolutionSelection
     : "no-priest";
 
+  const resetOffice = () => {
+    setOpeningSelection("suggested");
+    setPsalmSelection("suggested");
+    setLessonSelection("suggested");
+    setCanticleFirst("suggested");
+    setCanticleSecond("suggested");
+    setCreedOverride(null);
+    setOccasionalSelection("thanksgiving-general-thanksgiving");
+    setOccasionalValues(defaultOccasionalValues);
+    setCollectSelection("suggested");
+    setAbsolutionSelection("no-priest");
+  };
   type Entry = { node: Bcp1662OfficeNode; index: number };
   // the same filter drives the document's sticky keys and what renders, so
   // an inline rule's key stays stable when the reader picks another option
@@ -489,7 +543,11 @@ export function Bcp1662OfficeView({
             : node.id === selection;
         }
         if (node.kind === "creed") return node.id === creedId;
-        if (node.kind === "occasional") return node.id === occasionalSelection;
+        if (node.kind === "occasional") {
+          return occasionalMulti
+            ? occasionalValues.includes(node.id)
+            : node.id === occasionalSelection;
+        }
         return true;
       });
 
@@ -664,12 +722,13 @@ export function Bcp1662OfficeView({
                       {node.kind === "canticle"
                         ? canticleControl(node.slot)
                         : null}
-                      {node.kind === "occasional" ||
-                      (!occasionalShown &&
-                        occasionalNodes.length > 0 &&
-                        section.key === "closing" &&
-                        node.kind === "heading" &&
-                        node.text === "A Prayer of St. Chrysostom")
+                      {!occasionalMulti &&
+                      (node.kind === "occasional" ||
+                        (!occasionalShown &&
+                          occasionalNodes.length > 0 &&
+                          section.key === "closing" &&
+                          node.kind === "heading" &&
+                          node.text === "A Prayer of St. Chrysostom"))
                         ? occasionalControl()
                         : null}
                       {node.kind === "text" &&
@@ -698,6 +757,9 @@ export function Bcp1662OfficeView({
                         fullText={fullText}
                         openingSentences={sentences}
                         inlineAsterisks={inlineAsterisks}
+                        occasionalControl={
+                          occasionalMulti ? occasionalMenu() : undefined
+                        }
                       />
                     </>
                   );
@@ -719,16 +781,14 @@ export function Bcp1662OfficeView({
           </MenuAnchor>
         );
       })}
-      {doc.notes.length > 0 ? (
-        <View style={styles.notes}>
-          {doc.notes.map((note, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: note list
-            <Text key={i} style={styles.noteText}>
-              {note}
-            </Text>
-          ))}
-        </View>
-      ) : null}
+      <View style={styles.resetRow}>
+        <ControlChip
+          label="Reset this office"
+          tooltip="Resets all pickers to default"
+          accessibilityLabel="Reset this office"
+          onPress={resetOffice}
+        />
+      </View>
     </View>
   );
 }
@@ -860,6 +920,9 @@ const bcp1662Styles = defineThemedStyles({
     marginBottom: 4,
   },
   accent: officeDocumentStyles.accent,
-  notes: officeDocumentStyles.notes,
-  noteText: officeDocumentStyles.noteText,
+  resetRow: {
+    marginTop: 4,
+    marginBottom: 24,
+    alignItems: "flex-start",
+  },
 });

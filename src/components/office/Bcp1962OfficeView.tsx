@@ -16,6 +16,7 @@ import {
 import { useSectionHeading, useSubheading } from "./contentHeadings";
 import {
   ChoiceMenu,
+  ControlChip,
   type ControlOption,
   MenuAnchor,
   Segmented,
@@ -352,6 +353,18 @@ export function Bcp1962OfficeView({
     "apostles" | "athanasian" | null
   >(null);
 
+  const resetOffice = () => {
+    setOpeningSelection("suggested");
+    setChoiceSelections({});
+    setLessonSelection("suggested");
+    setPsalmSelection("suggested");
+    setPrayerSelection("general-thanksgiving");
+    setFamilyCollect(familyCollectDefault);
+    setMiddayPrayer("none");
+    setCanticleFirst("suggested");
+    setCanticleSecond("suggested");
+    setCreedOverride(null);
+  };
   const complinePsalmNode =
     doc.office === "compline"
       ? doc.sections
@@ -961,16 +974,14 @@ export function Bcp1962OfficeView({
           </MenuAnchor>
         );
       })}
-      {doc.notes.length > 0 ? (
-        <View style={styles.notes}>
-          {doc.notes.map((note, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: note list
-            <Text key={i} style={styles.noteText}>
-              {note}
-            </Text>
-          ))}
-        </View>
-      ) : null}
+      <View style={styles.resetRow}>
+        <ControlChip
+          label="Reset this office"
+          tooltip="Resets all pickers to default"
+          accessibilityLabel="Reset this office"
+          onPress={resetOffice}
+        />
+      </View>
     </View>
   );
 }
@@ -1028,6 +1039,9 @@ const bcp1962Styles = defineThemedStyles({
   lordsPrayerEnd: { marginBottom: 8 },
   textPeople: officeDocumentStyles.textPeople,
   speaker: officeDocumentStyles.speaker,
-  notes: officeDocumentStyles.notes,
-  noteText: officeDocumentStyles.noteText,
+  resetRow: {
+    marginTop: 4,
+    marginBottom: 24,
+    alignItems: "flex-start",
+  },
 });

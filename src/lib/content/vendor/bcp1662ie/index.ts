@@ -166,16 +166,27 @@ export function getBcp1662ieProperCollectForDate(isoDate: string) {
 }
 
 export function getBcp1662ieOccasionalPrayers(): Bcp1662ieOccasionalPrayer[] {
+  // the book prints the thanksgiving before the prayer of St Chrysostom
+  const chrysostom = BCP1662IE_PRAYERS.prayers.filter((p) =>
+    p.title.includes("Chrysostom"),
+  );
   return [
-    ...BCP1662IE_PRAYERS.prayers.map((p) => ({
-      ...p,
-      id: `prayer-${p.id}`,
-      group: "Prayers" as const,
-    })),
+    ...BCP1662IE_PRAYERS.prayers
+      .filter((p) => !p.title.includes("Chrysostom"))
+      .map((p) => ({
+        ...p,
+        id: `prayer-${p.id}`,
+        group: "Prayers" as const,
+      })),
     ...BCP1662IE_PRAYERS.thanksgivings.map((p) => ({
       ...p,
       id: `thanksgiving-${p.id}`,
       group: "Thanksgivings" as const,
+    })),
+    ...chrysostom.map((p) => ({
+      ...p,
+      id: `prayer-${p.id}`,
+      group: "Prayers" as const,
     })),
   ];
 }

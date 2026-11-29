@@ -172,7 +172,7 @@ function verseBlocks(body: string): string[] {
 }
 
 function collectBlocks(qa: string): Collect[] {
-  const re = /<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/g;
+  const re = /<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)(?:<\/p>|<\/div>)/g;
   return [...qa.matchAll(re)].map((m) => ({
     title: inline(m[1]),
     text: clean(m[2]),
@@ -687,7 +687,9 @@ async function main() {
     {
       id: "evening-grace",
       office: "evening",
-      ...eveningCollects.find((c) => c.title === "Collect for Grace"),
+      ...eveningCollects.find(
+        (c) => c.title === "Collect for Aid against All Perils",
+      ),
     },
   ].filter((c) => c.title && c.text) as {
     id: string;

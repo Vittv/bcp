@@ -3,5 +3,6 @@
 export { MenuAnchor, MenuAnchorContext } from "../dropdown";
 export { ChoiceMenu } from "./officeControls/ChoiceMenu";
 export { ControlChip } from "./officeControls/ControlChip";
+export { MultiChoiceMenu } from "./officeControls/MultiChoiceMenu";
 export { Segmented } from "./officeControls/Segmented";
 export type { ControlOption } from "./officeControls/types";

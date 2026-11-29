@@ -150,7 +150,12 @@ async function main() {
   }
 
   const collects = await readJson("office-text/collects.json");
-  for (const id of ["morning-peace", "morning-grace", "evening-peace"]) {
+  for (const id of [
+    "morning-peace",
+    "morning-grace",
+    "evening-peace",
+    "evening-grace",
+  ]) {
     const collect = (collects?.collects ?? []).find(
       (c: { id: string }) => c.id === id,
     );

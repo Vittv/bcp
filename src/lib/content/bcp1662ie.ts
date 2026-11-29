@@ -61,6 +61,22 @@ function isoDate(date: CalendarDate): string {
   return `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
 }
 
+// the prayers the IE prints by default before the Grace; the rest stay pickable
+const DEFAULT_MISSION_PRAYER_IDS = new Set([
+  "prayer-a-prayer-for-all-those-in-civil-authority",
+  "prayer-a-prayer-for-the-clergy-and-people",
+  "prayer-a-prayer-of-st-chrysostom",
+]);
+
+// the printed titles are "Collect for Peace" and so on; the app uses the
+// book's ordinals as headings, as in the other editions
+const FIXED_COLLECT_TITLES: Record<string, string> = {
+  "morning-peace": "The Second Collect, for Peace",
+  "morning-grace": "The Third Collect, for Grace",
+  "evening-peace": "The Second Collect at Evening Prayer",
+  "evening-grace": "The Third Collect, for Aid against All Perils",
+};
+
 function psalmRefsForResolved(resolved: Bcp1662ieResolvedOffice): string[] {
   if (resolved.psalms && resolved.psalms.length > 0) {
     return resolved.psalms.map((n) => `Psalm ${n}`);
@@ -138,9 +154,7 @@ export function composeBcp1662ieOffice(
   });
   openingNodes.push({ kind: "section-heading", text: "The Prayers" });
   openingNodes.push({ kind: "heading", text: "The Lord's Prayer" });
-  for (const line of lordsPrayerLines(
-    common.lords_prayer_opening ?? common.lords_prayer,
-  )) {
+  for (const line of lordsPrayerLines(common.lords_prayer)) {
     openingNodes.push({ kind: "text", text: line });
   }
   for (const v of officeDef?.openingVersicles ?? []) {
@@ -171,6 +185,7 @@ export function composeBcp1662ieOffice(
             refs: psalmRefList,
             passages: psalmPassages,
             source: resolved.psalmsSource,
+            gloriaPatri: common.gloria_patri,
           },
           ...(psalmPassages.length === 0
             ? [
@@ -189,9 +204,6 @@ export function composeBcp1662ieOffice(
             text: "No psalms resolved for this date.",
           },
         ];
-  if (common.gloria_patri) {
-    psalmNodes.push({ kind: "text", text: common.gloria_patri });
-  }
 
   const lessonsAndCanticles: Bcp1662OfficeNode[] = [];
   const lessonSlots: Array<
@@ -282,7 +294,9 @@ export function composeBcp1662ieOffice(
     prayersNodes.push({ kind: "text", text: v.text, speaker: v.speaker });
   }
   prayersNodes.push({ kind: "heading", text: "The Lord's Prayer" });
-  for (const line of lordsPrayerLines(common.lords_prayer)) {
+  for (const line of lordsPrayerLines(
+    common.lords_prayer_opening ?? common.lords_prayer,
+  )) {
     prayersNodes.push({ kind: "text", text: line });
   }
   // the IE prints no separate rule here; the heading is an app aid, as in the
@@ -334,18 +348,22 @@ export function composeBcp1662ieOffice(
       choiceId: "suggested",
     });
   }
+  // the book prints these in sequence after the collect of the day, so they
+  // are not alternatives in a picker
   for (const c of getBcp1662ieFixedCollects(office)) {
     collectNodes.push({
-      kind: "text",
-      text: c.text,
-      choiceGroup: "collect",
-      choiceId: c.id,
-      choiceLabel: c.title,
-      choiceHeading: c.title,
+      kind: "heading",
+      text: FIXED_COLLECT_TITLES[c.id] ?? c.title,
     });
+    collectNodes.push({ kind: "text", text: c.text });
   }
 
   const closingNodes: Bcp1662OfficeNode[] = [];
+  closingNodes.push({
+    kind: "section-heading",
+    text: "Prayers for Mission",
+    menu: "mission",
+  });
   if (BCP1662IE_PRAYERS.rubric) {
     closingNodes.push({ kind: "rubric", text: BCP1662IE_PRAYERS.rubric });
   }
@@ -356,9 +374,10 @@ export function composeBcp1662ieOffice(
       title: p.title,
       text: p.text,
       group: p.group,
+      suggested: DEFAULT_MISSION_PRAYER_IDS.has(p.id),
     });
   }
-  closingNodes.push({ kind: "heading", text: "The Grace" });
+  closingNodes.push({ kind: "rubric", text: "2 Corinthians 13:14" });
   closingNodes.push({ kind: "text", text: common.grace });
 
   const sections: Bcp1662ComposedSection[] = [
@@ -389,10 +408,9 @@ export function composeBcp1662ieOffice(
     observance: composed.observance,
     title,
     sections,
-    // appointment notes may name the 1662 rubrics behind the shared tables
-    notes: [...new Set([...composed.notes, ...resolved.notes])].filter(
-      (note) => !note.includes("1662"),
-    ),
+    // the shared tables' appointment notes describe the older book's rubrics,
+    // so the IE office prints no footer notes
+    notes: [],
   };
 }
 

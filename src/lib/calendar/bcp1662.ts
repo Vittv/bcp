@@ -412,25 +412,49 @@ const ATHANASIAN_FEASTS = new Set([
   "St. Andrew",
 ]);
 
-// the 1662 lectionary has no Year 1/2 cycle or numbered Propers; Sundays in
-// the long green season are counted from Trinity instead. returns the label
-// for that count on a given date, or null outside the Trinity season.
-export function bcp1662CycleLabel(date: CalendarDate): string | null {
-  const m = bcp1662MoveableDays(date.year);
-  const sunday = toDays(sundayOnOrBefore(date));
-  if (sunday < toDays(m.trinity) || sunday >= toDays(m.advent)) return null;
-  const n = (sunday - toDays(m.trinity)) / 7;
-  if (n <= 0) return "Trinity Sunday";
-  return `${numberToOrdinal(n)} Sunday after Trinity`;
+// the 1662 lectionary has no Year 1/2 cycle. the book numbers Sundays within
+// each season, from Advent through the Sundays after Trinity, so the status
+// bar follows the Sunday on or before the date and prints no year count.
+function sundayForLabel(date: CalendarDate) {
+  return resolveBcp1662Observance(sundayOnOrBefore(date));
 }
 
-// the narrow status bar keeps the same count without the long Sunday wording
+export function bcp1662CycleLabel(date: CalendarDate): string | null {
+  return sundayForLabel(date).properSundayName ?? null;
+}
+
+// the narrow bar keeps the same season count without the long Sunday wording
 export function bcp1662ShortCycleLabel(date: CalendarDate): string | null {
-  const m = bcp1662MoveableDays(date.year);
-  const sunday = toDays(sundayOnOrBefore(date));
-  if (sunday < toDays(m.trinity) || sunday >= toDays(m.advent)) return null;
-  const n = (sunday - toDays(m.trinity)) / 7;
-  return n <= 0 ? "Trinity" : `Trinity ${n}`;
+  const sunday = sundayForLabel(date).sunday;
+  if (!sunday) return null;
+  switch (sunday.kind) {
+    case "advent":
+      return `Ad ${sunday.n}`;
+    case "christmas":
+      return `Christmas ${sunday.n}`;
+    case "epiphany":
+      return `Ep ${sunday.n}`;
+    case "lent":
+      return `Lent ${sunday.n}`;
+    case "palm":
+      return "Palm Sunday";
+    case "easter":
+      return "Easter";
+    case "easter-after":
+      return `Ea ${sunday.n}`;
+    case "ascension-sunday":
+      return "Ascension";
+    case "whitsunday":
+      return "Whitsunday";
+    case "trinity":
+      return "Trinity";
+    case "trinity-after":
+      return `Tr ${sunday.n}`;
+    case "septuagesima":
+    case "sexagesima":
+    case "quinquagesima":
+      return sundayName(sunday);
+  }
 }
 
 export function athanasianCreedDay(obs: Bcp1662Observance): boolean {

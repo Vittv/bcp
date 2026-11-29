@@ -92,6 +92,45 @@ describe("bcp1662ie composition", () => {
     ]);
   });
 
+  it("prints the evening collects in sequence, including the third collect", async () => {
+    const doc = await composeBcp1662ieOfficeForDate(
+      { year: 2026, month: 12, day: 2 },
+      "evening",
+    );
+    const nodes = doc.sections.find((s) => s.key === "collects")?.nodes ?? [];
+    const texts = nodes.flatMap((n) => (n.kind === "text" ? [n] : []));
+    expect(texts.filter((n) => n.choiceGroup === "collect")).toHaveLength(1);
+    const ofDay = texts.findIndex((n) => n.choiceId === "suggested");
+    const peace = texts.findIndex((n) =>
+      n.text.startsWith("O God, from whom all holy desires"),
+    );
+    const aid = texts.findIndex((n) =>
+      n.text.startsWith("Lighten our darkness"),
+    );
+    expect(ofDay).toBeLessThan(peace);
+    expect(peace).toBeLessThan(aid);
+    expect(
+      nodes.flatMap((n) => (n.kind === "heading" ? [n.text] : [])),
+    ).toEqual([
+      "The Second Collect at Evening Prayer",
+      "The Third Collect, for Aid against All Perils",
+    ]);
+  });
+
+  it("titles the morning second and third collects", async () => {
+    const doc = await composeBcp1662ieOfficeForDate(
+      { year: 2026, month: 12, day: 2 },
+      "morning",
+    );
+    const nodes = doc.sections.find((s) => s.key === "collects")?.nodes ?? [];
+    expect(
+      nodes.flatMap((n) => (n.kind === "heading" ? [n.text] : [])),
+    ).toEqual([
+      "The Second Collect, for Peace",
+      "The Third Collect, for Grace",
+    ]);
+  });
+
   it("prints the suffrages once, after the Lord's Prayer", async () => {
     const doc = await composeBcp1662ieOfficeForDate(
       { year: 2026, month: 11, day: 17 },
@@ -125,15 +164,19 @@ describe("bcp1662ie composition", () => {
         n.kind === "text" ? [n.text] : [],
       );
     const openLines = lordsPrayerLines(
-      BCP1662IE_OFFICES.common.lords_prayer_opening ?? "",
+      BCP1662IE_OFFICES.common.lords_prayer ?? "",
     );
     const prayerLines = lordsPrayerLines(
-      BCP1662IE_OFFICES.common.lords_prayer ?? "",
+      BCP1662IE_OFFICES.common.lords_prayer_opening ?? "",
     );
     expect(openLines.length).toBeGreaterThan(1);
     expect(prayerLines.length).toBeGreaterThan(1);
     for (const line of openLines) expect(texts("opening")).toContain(line);
     for (const line of prayerLines) expect(texts("prayers")).toContain(line);
+    expect(texts("opening").join(" ")).toContain("For thine is the kingdom");
+    expect(texts("prayers").join(" ")).not.toContain(
+      "For thine is the kingdom",
+    );
   });
 
   it("keeps IE opening citations and the Athanasian text verbatim", async () => {
@@ -188,19 +231,31 @@ describe("bcp1662ie composition", () => {
     }
   });
 
-  it("prints the IE Gloria Patri after the appointed psalms", async () => {
+  it("prints no appointment notes at the end of an IE office", async () => {
+    const doc = await composeBcp1662ieOfficeForDate(
+      { year: 2026, month: 11, day: 29 },
+      "morning",
+    );
+    expect(doc.notes).toEqual([]);
+  });
+
+  it("prints the IE Gloria Patri after each appointed psalm", async () => {
     const doc = await composeBcp1662ieOfficeForDate(
       { year: 2026, month: 11, day: 17 },
       "morning",
     );
     const nodes = doc.sections.find((s) => s.key === "psalms")?.nodes ?? [];
-    expect(nodes.some((n) => n.kind === "psalm")).toBe(true);
+    const psalm = nodes.find((n) => n.kind === "psalm");
+    const gloria = BCP1662IE_OFFICES.common.gloria_patri;
+    expect(psalm?.kind === "psalm" ? psalm.gloriaPatri : undefined).toBe(
+      gloria,
+    );
+    expect(psalm?.kind === "psalm" ? psalm.passages.length : 0).toBeGreaterThan(
+      1,
+    );
     expect(
-      nodes.some(
-        (n) =>
-          n.kind === "text" && n.text === BCP1662IE_OFFICES.common.gloria_patri,
-      ),
-    ).toBe(true);
+      nodes.filter((n) => n.kind === "text" && n.text === gloria),
+    ).toHaveLength(0);
   });
 
   it("renders the IE confession as one paragraph with unchanged words", async () => {
@@ -269,9 +324,38 @@ describe("bcp1662ie composition", () => {
     );
     expect(occasional.some((p) => p.group === "Prayers")).toBe(true);
     expect(occasional.some((p) => p.group === "Thanksgivings")).toBe(true);
+    const missionHeading = nodes.findIndex(
+      (n) =>
+        n.kind === "section-heading" &&
+        n.text === "Prayers for Mission" &&
+        n.menu === "mission",
+    );
+    expect(missionHeading).toBeGreaterThanOrEqual(0);
+    expect(missionHeading).toBeLessThan(
+      nodes.findIndex((n) => n.kind === "occasional"),
+    );
     const grace = nodes.findIndex(
-      (n) => n.kind === "heading" && n.text === "The Grace",
+      (n) => n.kind === "rubric" && n.text === "2 Corinthians 13:14",
     );
     expect(nodes.findIndex((n) => n.kind === "occasional")).toBeLessThan(grace);
+    expect(occasional.at(-1)?.title).toBe("A Prayer of St. Chrysostom");
+    expect(
+      occasional.findIndex((p) => p.group === "Thanksgivings"),
+    ).toBeLessThan(occasional.length - 1);
+    const defaults = nodes.flatMap((n) =>
+      n.kind === "occasional" && n.suggested
+        ? [
+            {
+              id: n.id,
+              title: n.title,
+            },
+          ]
+        : [],
+    );
+    expect(defaults.map((p) => p.title)).toEqual([
+      "A Prayer for All Those in Civil Authority",
+      "A Prayer for the Clergy and People",
+      "A Prayer of St. Chrysostom",
+    ]);
   });
 });
