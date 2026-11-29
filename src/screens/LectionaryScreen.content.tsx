@@ -129,7 +129,7 @@ function Lectionary1979Screen({ date }: { date: CalendarDate }) {
           {OFFICE_EDITION_LABELS[edition]}
         </Text>
         {day?.entry.title ? (
-          <Text style={styles.entryTitle}>{day.entry.title}</Text>
+          <Text style={styles.properTitle}>{day.entry.title}</Text>
         ) : null}
       </View>
       {day?.kind === "split" ? (

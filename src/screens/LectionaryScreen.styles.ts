@@ -33,17 +33,7 @@ export const lectionaryStyles = defineThemedStyles({
     color: "var(--text-secondary)",
     marginTop: 6,
   },
-  entryTitle: {
-    fontFamily: CHROME_FONT,
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 1,
-    textTransform: "uppercase",
-    color: "var(--accent)",
-    marginTop: 8,
-  },
-  // the older lectionaries close with the proper name in the same accent
-  // voice as the office masthead's title below the edition line
+  // every lectionary's proper name matches the office masthead's title below the edition line
   properTitle: {
     fontFamily: SUBHEADING_FONT,
     fontWeight: "600",

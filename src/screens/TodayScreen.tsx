@@ -41,6 +41,7 @@ export function TodayScreen({
         date={document.date}
         title={document.entryTitle}
         editionLabel={OFFICE_EDITION_LABELS["1979"]}
+        titleBelowEdition
       />
       <OfficeView
         document={document}
