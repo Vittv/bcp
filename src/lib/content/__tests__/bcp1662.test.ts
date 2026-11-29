@@ -38,9 +38,23 @@ describe("bcp1662 composition", () => {
     expect(obs.properSundayName).toBe("First Sunday in Advent");
     const morning = getBcp1662LessonsForDate(date, "morning");
     expect(morning).toEqual({
-      lessons: "Isaiah 1",
+      lessons: { first: "Isaiah 1", second: "John 21" },
       source: "sunday-proper",
       name: "First Sunday in Advent",
+    });
+  });
+
+  it("falls back to the day's second lesson when a proper appoints only the first", () => {
+    const date = { year: 2026, month: 11, day: 15 };
+    expect(getBcp1662LessonsForDate(date, "morning")).toEqual({
+      lessons: { first: "Proverbs 13", second: "John 7" },
+      source: "sunday-proper",
+      name: "Twenty-fourth Sunday after Trinity",
+    });
+    expect(getBcp1662LessonsForDate(date, "evening")).toEqual({
+      lessons: { first: "Proverbs 14", second: "1 Timothy 4" },
+      source: "sunday-proper",
+      name: "Twenty-fourth Sunday after Trinity",
     });
   });
 

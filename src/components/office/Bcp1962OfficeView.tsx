@@ -873,21 +873,6 @@ export function Bcp1962OfficeView({
                           />
                         </MenuAnchor>
                       ) : null}
-                      {node.kind === "psalm" &&
-                      section.key !== "psalms" &&
-                      !hasPsalmRule &&
-                      psalmOptions.length > 1 ? (
-                        <MenuAnchor style={styles.controlRow}>
-                          <ChoiceMenu
-                            value={psalmSelection}
-                            options={psalmOptions}
-                            label="Psalms"
-                            accessibilityLabel="Psalms"
-                            fullWidth
-                            onChange={setPsalmSelection}
-                          />
-                        </MenuAnchor>
-                      ) : null}
                       {node.kind === "text" &&
                       node.choiceGroup === "collect" &&
                       node.choiceHeading ? (
@@ -903,7 +888,8 @@ export function Bcp1962OfficeView({
                         <NodeView
                           node={
                             node.kind === "psalm" &&
-                            psalmSelection !== "suggested"
+                            psalmSelection !== "suggested" &&
+                            (section.key === "psalms" || hasPsalmRule)
                               ? {
                                   ...node,
                                   refs: node.refs.filter(

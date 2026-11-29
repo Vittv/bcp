@@ -166,6 +166,9 @@ export function composeBcp1662ieOffice(
     }
     openingNodes.push({ kind: "heading", text: common.venite.title });
     openingNodes.push({ kind: "text", text: common.venite.text });
+    if (common.gloria_patri) {
+      openingNodes.push({ kind: "text", text: common.gloria_patri });
+    }
   }
 
   const psalmRefList = psalmRefsForResolved(resolved);

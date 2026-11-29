@@ -175,6 +175,13 @@ export function getBcp1662LessonsForDate(
   | undefined {
   const composed = composeBcp1662ForDate(date);
   const officeKey = office === "morning" ? "mattins" : "evensong";
+  // propers usually appoint only the first lesson; the second follows the day's ordinary course
+  const withDailySecond = (lessons: Bcp1662LessonPair | string) => {
+    const second = composed.daily?.entry[office].second;
+    if (!second) return lessons;
+    if (typeof lessons === "string") return { first: lessons, second };
+    return lessons.second ? lessons : { ...lessons, second };
+  };
 
   // Precedence (simplified, 1662-informed): on 1st Advent/Easter/Whitsun/Trinity
   // Sundays the Sunday lessons take precedence over a coinciding holy day with
@@ -189,21 +196,21 @@ export function getBcp1662LessonsForDate(
         obs.sunday?.kind === "trinity";
   if (composed.sundayProper && sundayDominant) {
     return {
-      lessons: composed.sundayProper[officeKey],
+      lessons: withDailySecond(composed.sundayProper[officeKey]),
       source: "sunday-proper",
       name: composed.sundayProper.name,
     };
   }
   if (composed.holyDayProper) {
     return {
-      lessons: composed.holyDayProper[officeKey],
+      lessons: withDailySecond(composed.holyDayProper[officeKey]),
       source: "holy-day-proper",
       name: composed.holyDayProper.name,
     };
   }
   if (composed.sundayProper) {
     return {
-      lessons: composed.sundayProper[officeKey],
+      lessons: withDailySecond(composed.sundayProper[officeKey]),
       source: "sunday-proper",
       name: composed.sundayProper.name,
     };

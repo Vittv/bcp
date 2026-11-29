@@ -258,6 +258,41 @@ describe("bcp1662ie composition", () => {
     ).toHaveLength(0);
   });
 
+  it("prints the IE Gloria Patri after the Venite", async () => {
+    const doc = await composeBcp1662ieOfficeForDate(
+      { year: 2026, month: 11, day: 17 },
+      "morning",
+    );
+    const nodes = doc.sections.find((s) => s.key === "opening")?.nodes ?? [];
+    const venite = nodes.findIndex(
+      (n) => n.kind === "heading" && n.text === "Venite, exultemus Domino",
+    );
+    expect(venite).toBeGreaterThanOrEqual(0);
+    const afterVenite = nodes[venite + 2];
+    expect(afterVenite?.kind).toBe("text");
+    expect(afterVenite?.kind === "text" ? afterVenite.text : undefined).toBe(
+      BCP1662IE_OFFICES.common.gloria_patri,
+    );
+  });
+
+  it("uses the day's second lesson when the Sunday proper appoints only the first", async () => {
+    const date = { year: 2026, month: 11, day: 15 };
+    const resolved = await resolveBcp1662ieOfficeForDate(date, "morning");
+    expect(resolved.lessons.map((l) => l.ref)).toEqual([
+      "Proverbs 13",
+      "John 7",
+    ]);
+    const doc = await composeBcp1662ieOfficeForDate(date, "morning");
+    const lessons =
+      doc.sections
+        .find((s) => s.key === "lessons")
+        ?.nodes.flatMap((n) => (n.kind === "lesson" ? [n] : [])) ?? [];
+    expect(lessons.map((n) => [n.label, n.ref])).toEqual([
+      ["First Lesson", "Proverbs 13"],
+      ["Second Lesson", "John 7"],
+    ]);
+  });
+
   it("renders the IE confession as one paragraph with unchanged words", async () => {
     const doc = await composeBcp1662ieOfficeForDate(
       { year: 2026, month: 11, day: 17 },
