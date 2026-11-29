@@ -78,6 +78,7 @@ function tabler(name: string) {
 }
 
 export const DownloadIcon = tabler("Download");
+export const CoffeeIcon = tabler("Coffee");
 export const FileTextIcon = tabler("FileText");
 export const SettingsIcon = tabler("Settings");
 export const SparklesIcon = tabler("Sparkles");

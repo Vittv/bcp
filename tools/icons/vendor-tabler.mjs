@@ -16,6 +16,7 @@ const NAMES = [
   "ChevronLeft",
   "ChevronRight",
   "Clock",
+  "Coffee",
   "Copy",
   "Cross",
   "Crown",

@@ -24,6 +24,7 @@ export const sidebarStyles = defineThemedStyles({
     flex: 1,
   },
   toolBtn: {
+    position: "relative",
     minWidth: 24,
     height: 24,
     alignItems: "center",
@@ -53,6 +54,25 @@ export const sidebarStyles = defineThemedStyles({
   },
   toolBtnHover: {
     backgroundColor: "var(--control-hover)",
+  },
+  tooltip: {
+    position: "absolute",
+    bottom: "100%",
+    left: "50%",
+    transform: [{ translateX: "-50%" }],
+    zIndex: 20,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: "var(--border)",
+    backgroundColor: "var(--surface)",
+    pointerEvents: "none",
+  },
+  tooltipText: {
+    fontFamily: CHROME_FONT,
+    fontSize: 11,
+    color: "var(--text)",
   },
   toolBtnText: {
     fontFamily: CHROME_FONT,
@@ -200,6 +220,8 @@ export const sidebarStyles = defineThemedStyles({
     fontSize: 10,
   },
   footer: {
+    position: "relative",
+    zIndex: 5,
     height: 24,
     flexShrink: 0,
     borderTopWidth: 1,

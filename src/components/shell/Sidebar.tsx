@@ -10,12 +10,13 @@ import {
 import { type BcpEdition, useEdition } from "../../context/EditionContext";
 import { IS_STANDALONE, IS_TAURI } from "../../lib/desktop";
 import { openExternal } from "../../lib/openExternal";
-import { DISCORD_URL } from "../../lib/release";
+import { DISCORD_URL, KO_FI_URL } from "../../lib/release";
 import { useThemedStyles, useThemeVar } from "../../lib/theme/themedStyles";
 import { useAppVersion } from "../../lib/version";
 import { registerEsc } from "./AppModal";
 import { Chevron } from "./Chevron";
 import {
+  CoffeeIcon,
   DiscordIcon,
   DownloadIcon,
   FileTextIcon,
@@ -82,6 +83,13 @@ function ToolButton({
       {({ hovered }) => (
         <>
           {children(hovered ? v("var(--text)") : v("var(--text-secondary)"))}
+          {footer && !label && hovered ? (
+            <View style={styles.tooltip}>
+              <Text style={styles.tooltipText} numberOfLines={1}>
+                {accessibilityLabel}
+              </Text>
+            </View>
+          ) : null}
           {label ? (
             <Text
               style={[styles.toolBtnText, hovered && styles.toolBtnTextHover]}
@@ -360,6 +368,14 @@ export function Sidebar({
           accessibilityLabel="Join the Discord community"
         >
           {(color) => <DiscordIcon size={14} color={color} />}
+        </ToolButton>
+        <ToolButton
+          subtle
+          footer
+          onPress={() => openExternal(KO_FI_URL)}
+          accessibilityLabel="Support BCP on Ko-fi"
+        >
+          {(color) => <CoffeeIcon size={14} color={color} />}
         </ToolButton>
         <ToolButton
           subtle
