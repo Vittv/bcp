@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import type { ComposedSection, OfficeDocument } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
-import { useSubheading } from "./contentHeadings";
+
 import { ControlChip } from "./OfficeControls";
 import {
   MenuView,
@@ -11,7 +11,11 @@ import {
   SectionControl,
 } from "./OfficeView.controls";
 import { SectionView } from "./OfficeView.render";
-import { SPEAKER_LABEL, scriptureForRite } from "./OfficeView.shared";
+import {
+  SPEAKER_LABEL,
+  scriptureForRite,
+  sectionKeys,
+} from "./OfficeView.shared";
 import { officeViewStyles } from "./OfficeView.styles";
 
 export function OfficeView({
@@ -26,7 +30,6 @@ export function OfficeView({
   fullText?: boolean;
 }) {
   const styles = useThemedStyles(officeViewStyles);
-  const headingStyle = useSubheading();
   const { customizationFor, resetOffice } = useOfficeSettings();
   const customization = customizationFor(document.office);
   const hasSuffragesA = document.sections.some(
@@ -36,6 +39,21 @@ export function OfficeView({
     () => scriptureForRite(document.rite),
     [document.rite],
   );
+  // the final header in the document is the only one left unsticky. computed
+  // across section rules and inline headings, so every office follows one rule
+  const lastHeaderKey = (() => {
+    const keys: string[] = [];
+    for (const section of document.sections) {
+      if (section.heading) keys.push(`section:${section.key}`);
+      const nodeKeys = sectionKeys(section.nodes);
+      section.nodes.forEach((node, i) => {
+        if (node.kind === "section-heading") {
+          keys.push(`node:${section.key}:${nodeKeys[i]}`);
+        }
+      });
+    }
+    return keys.at(-1);
+  })();
   const [speakerLabelWidths, setSpeakerLabelWidths] = useState<
     Partial<Record<"officiant" | "people" | "all", number>>
   >({});
@@ -48,21 +66,10 @@ export function OfficeView({
       : undefined;
 
   const controlFor = (section: ComposedSection) => {
-    const headingLabel = section.heading ?? undefined;
-    const headingTextStyle = headingLabel
-      ? [headingStyle, styles.headingText]
-      : undefined;
     if (section.menu) {
       const set = document.choices.menus?.[section.menu];
       return set ? (
-        <MenuView
-          menu={section.menu}
-          set={set}
-          officeId={document.office}
-          heading
-          headingLabel={headingLabel}
-          headingStyle={headingTextStyle}
-        />
+        <MenuView menu={section.menu} set={set} officeId={document.office} />
       ) : null;
     }
     const key = section.key;
@@ -89,8 +96,6 @@ export function OfficeView({
           sectionKey={key}
           officeId={document.office}
           choices={document.choices}
-          headingLabel={headingLabel}
-          headingStyle={headingTextStyle}
         />
       );
     }
@@ -143,6 +148,7 @@ export function OfficeView({
           }
           psalmChoice={section.key === "psalms" ? activePsalm : undefined}
           fullWidthControl={section.key === "opening"}
+          lastHeaderKey={lastHeaderKey}
         />
       ))}
       <View style={styles.resetRow}>

@@ -76,6 +76,7 @@ function NodeView({
   openingSentences,
   inlineAsterisks,
   occasionalControl,
+  canticlePicker,
 }: {
   node: Bcp1662OfficeNode;
   showRubrics: boolean;
@@ -89,6 +90,12 @@ function NodeView({
   openingSentences: OpeningSentence[];
   inlineAsterisks: boolean;
   occasionalControl?: ReactNode;
+  canticlePicker?: {
+    value: string;
+    options: ControlOption[];
+    label: string;
+    onChange: (id: string) => void;
+  } | null;
 }) {
   const styles = useThemedStyles(bcp1662Styles);
   const sectionHeading = useSectionHeading();
@@ -277,7 +284,20 @@ function NodeView({
           {node.rubric ? (
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}
-          <Text style={[subheading, styles.canticleTitle]}>{node.title}</Text>
+          {canticlePicker && !fullText ? (
+            <ChoiceMenu
+              variant="inline"
+              value={canticlePicker.value}
+              options={canticlePicker.options}
+              label={canticlePicker.label}
+              accessibilityLabel={canticlePicker.label}
+              triggerLabel={node.title}
+              triggerTextStyle={[subheading, styles.canticleTitle]}
+              onChange={canticlePicker.onChange}
+            />
+          ) : (
+            <Text style={[subheading, styles.canticleTitle]}>{node.title}</Text>
+          )}
           {node.text.split("\n").map((line, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
             <Text key={i} style={styles.text}>
@@ -419,23 +439,6 @@ export function Bcp1662OfficeView({
         : []),
       ...inSlot.map((n) => ({ id: n.id, label: n.title, group: "Canticles" })),
     ];
-  };
-  const canticleControl = (slot: "first" | "second") => {
-    const label =
-      slot === "first"
-        ? "Canticle after the First Lesson"
-        : "Canticle after the Second Lesson";
-    return (
-      <MenuAnchor style={styles.canticleControl}>
-        <ChoiceMenu
-          value={slot === "first" ? canticleFirst : canticleSecond}
-          options={canticleOptions(slot)}
-          label={label}
-          accessibilityLabel={label}
-          onChange={slot === "first" ? setCanticleFirst : setCanticleSecond}
-        />
-      </MenuAnchor>
-    );
   };
   const isOpeningSentence = (text: string) =>
     sentences.some((s) => s.text === text);
@@ -719,9 +722,6 @@ export function Bcp1662OfficeView({
                   const sticky = nodeIsSticky(section.key, i);
                   const content = (
                     <>
-                      {node.kind === "canticle"
-                        ? canticleControl(node.slot)
-                        : null}
                       {!occasionalMulti &&
                       (node.kind === "occasional" ||
                         (!occasionalShown &&
@@ -760,6 +760,25 @@ export function Bcp1662OfficeView({
                         occasionalControl={
                           occasionalMulti ? occasionalMenu() : undefined
                         }
+                        canticlePicker={
+                          node.kind === "canticle" && !fullText
+                            ? {
+                                value:
+                                  node.slot === "first"
+                                    ? canticleFirst
+                                    : canticleSecond,
+                                options: canticleOptions(node.slot),
+                                label:
+                                  node.slot === "first"
+                                    ? "Canticle after the First Lesson"
+                                    : "Canticle after the Second Lesson",
+                                onChange:
+                                  node.slot === "first"
+                                    ? setCanticleFirst
+                                    : setCanticleSecond,
+                              }
+                            : null
+                        }
                       />
                     </>
                   );
@@ -794,68 +813,40 @@ export function Bcp1662OfficeView({
 }
 
 const bcp1662Styles = defineThemedStyles({
-  section: officeDocumentStyles.section,
-  block: {
-    marginTop: 8,
-    marginBottom: 8,
-  },
-  psalmBlock: {
-    marginTop: 10,
-    marginBottom: 12,
-  },
-  psalmTitle: {
-    fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 16,
-    lineHeight: 24,
-    color: "var(--text-secondary)",
-    marginBottom: 2,
-  },
-  psalmSource: {
-    fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 14,
-    lineHeight: 22,
-    marginTop: 4,
-  },
-  lessonBlock: {
-    marginTop: 16,
-    marginBottom: 12,
-  },
-  text: { ...officeDocumentStyles.text, marginTop: 4 },
-  // collects read a step smaller and indented, as in the 1979 office
-  collectText: {
-    fontFamily: SERIF_FONT,
-    fontSize: 17,
-    lineHeight: 28,
-    color: "var(--text)",
-    marginTop: 4,
-    paddingLeft: 4,
-  },
-  speaker: officeDocumentStyles.speaker,
-  textPeople: officeDocumentStyles.textPeople,
-  // printed citations carry the rubric voice, as in the other offices
-  citation: officeDocumentStyles.rubric,
-  halfVerse: {
-    paddingLeft: 20,
-  },
-  headingRow: { ...officeDocumentStyles.headingRow, position: "relative" },
+  ...officeDocumentStyles,
   headingText: { ...officeDocumentStyles.headingText, flexShrink: 1 },
-  beforeSectionHeading: { marginBottom: 20 },
-  controlRow: {
-    position: "relative",
-    marginTop: 8,
-    marginBottom: 12,
+  // 1662 keeps tighter lesson and canticle openings than the 1979 block rhythm
+  lessonBlock: {
+    ...officeDocumentStyles.lessonBlock,
+    marginTop: 16,
+    paddingLeft: 0,
   },
-  canticleControl: {
-    position: "relative",
-    alignSelf: "flex-end",
-    marginTop: 8,
+  lessonRef: {
+    ...officeDocumentStyles.lessonRef,
+    marginTop: 4,
     marginBottom: 4,
   },
-  canticleBlock: {
-    marginTop: 4,
+  psalmBlock: {
+    ...officeDocumentStyles.psalmBlock,
+    marginTop: 10,
     marginBottom: 12,
+    paddingLeft: 0,
+  },
+  canticleBlock: {
+    ...officeDocumentStyles.canticleBlock,
+    marginTop: 4,
+    paddingLeft: 0,
   },
   canticleTitle: {
+    ...officeDocumentStyles.canticleTitle,
+    marginTop: 4,
+  },
+  // printed citations carry the rubric voice, as in the other offices
+  citation: officeDocumentStyles.rubric,
+  psalmSource: {
+    fontFamily: SERIF_ITALIC_FONT,
+    fontSize: 18,
+    lineHeight: 30,
     marginTop: 4,
   },
   occasionalBlock: {
@@ -889,17 +880,16 @@ const bcp1662Styles = defineThemedStyles({
   },
   psalmToggleText: {
     fontFamily: SERIF_FONT,
-    fontSize: 13,
+    fontSize: 15,
     color: "var(--text)",
   },
   psalmToggleTextOn: {
     color: "var(--bg)",
   },
-  rubric: officeDocumentStyles.rubric,
   placeholder: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 14,
-    lineHeight: 22,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text-secondary)",
     opacity: 0.8,
     marginTop: 4,
@@ -907,22 +897,11 @@ const bcp1662Styles = defineThemedStyles({
   },
   label: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 16,
-    lineHeight: 26,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text)",
   },
   muted: {
     color: "var(--text-secondary)",
-  },
-  lessonRef: {
-    ...officeDocumentStyles.lessonRef,
-    marginTop: 4,
-    marginBottom: 4,
-  },
-  accent: officeDocumentStyles.accent,
-  resetRow: {
-    marginTop: 4,
-    marginBottom: 24,
-    alignItems: "flex-start",
   },
 });

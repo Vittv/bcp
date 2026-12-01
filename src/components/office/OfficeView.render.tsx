@@ -17,7 +17,7 @@ import type {
 } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { FACES } from "../../lib/typography/faces";
-import { useSubheading } from "./contentHeadings";
+import { useSectionHeading, useSubheading } from "./contentHeadings";
 import { MentionedText } from "./MentionedText";
 import { ChoiceMenu, MenuAnchor } from "./OfficeControls";
 import { officeSectionId } from "./OfficeToc";
@@ -31,6 +31,7 @@ import {
 import { officeViewStyles } from "./OfficeView.styles";
 import { PsalmText } from "./PsalmText";
 import { ScriptureView } from "./ScriptureView";
+import { StickyHeading } from "./StickyHeading";
 
 type NodeViewProps = {
   node: ComposedNode;
@@ -46,6 +47,7 @@ type NodeViewProps = {
   dropCapCompact?: boolean;
   speakerColWidth?: number;
   continuationSpeaker?: OfficeSpeaker;
+  sticky?: boolean;
 };
 
 function SpeakerLabel({ speaker }: { speaker: OfficeSpeaker }) {
@@ -137,32 +139,33 @@ export function CanticleView({
   const options = canticleOptions(suggestedNumber, rite);
   return (
     <MenuAnchor style={styles.canticleBlock}>
-      {fullText ? null : (
-        <MenuAnchor style={styles.canticleControlRow}>
-          <ChoiceMenu
-            value={value}
-            options={options}
-            label={`Canticle for reading ${slot}`}
-            accessibilityLabel={`Canticle after reading ${slot}`}
-            onChange={(id) =>
-              setOfficeChoice(officeId, {
-                [key]:
-                  id === "suggested"
-                    ? undefined
-                    : id === "none"
-                      ? null
-                      : Number(id),
-              })
-            }
-          />
-        </MenuAnchor>
-      )}
       {passage ? (
         <>
-          <Text style={[subheading, styles.canticleHeading]}>
-            {fullText ? `Canticle ${passage.number}. ` : ""}
-            {passage.title}
-          </Text>
+          {fullText ? (
+            <Text style={[subheading, styles.canticleHeading]}>
+              {`Canticle ${passage.number}. ${passage.title}`}
+            </Text>
+          ) : (
+            <ChoiceMenu
+              variant="inline"
+              value={value}
+              options={options}
+              label={`Canticle for reading ${slot}`}
+              accessibilityLabel={`Canticle after reading ${slot}`}
+              triggerLabel={passage.title}
+              triggerTextStyle={[subheading, styles.canticleHeading]}
+              onChange={(id) =>
+                setOfficeChoice(officeId, {
+                  [key]:
+                    id === "suggested"
+                      ? undefined
+                      : id === "none"
+                        ? null
+                        : Number(id),
+                })
+              }
+            />
+          )}
           {passage.latin ? (
             <Text style={styles.canticleLatin}>{passage.latin}</Text>
           ) : null}
@@ -549,9 +552,11 @@ export function NodeView({
   dropCapCompact = false,
   speakerColWidth,
   continuationSpeaker,
+  sticky = false,
 }: NodeViewProps) {
   const styles = useThemedStyles(officeViewStyles);
   const subheading = useSubheading();
+  const sectionHeading = useSectionHeading();
   const dropCapText = node.kind === "text" ? node.text : "";
   const [dropCapSingleLine, setDropCapSingleLine] = useState(
     dropCapText.length > 0 && dropCapText.length < 85,
@@ -572,22 +577,18 @@ export function NodeView({
     case "section-heading": {
       const set = node.menu ? choices.menus?.[node.menu] : undefined;
       return (
-        <MenuAnchor style={styles.headingRow}>
+        <StickyHeading sticky={sticky} withControl={!!set}>
           {set && node.menu ? (
-            <MenuView
-              menu={node.menu}
-              set={set}
-              officeId={officeId}
-              heading
-              headingLabel={node.text}
-              headingStyle={[subheading, styles.headingText]}
-            />
+            <MenuAnchor style={styles.headingRow}>
+              <Text style={[sectionHeading, styles.headingText]}>
+                {node.text}
+              </Text>
+              <MenuView menu={node.menu} set={set} officeId={officeId} />
+            </MenuAnchor>
           ) : (
-            <Text style={[subheading, styles.headingText, { flexShrink: 0 }]}>
-              {node.text}
-            </Text>
+            <Text style={sectionHeading}>{node.text}</Text>
           )}
-        </MenuAnchor>
+        </StickyHeading>
       );
     }
     case "menu": {
@@ -940,6 +941,7 @@ export function SectionView({
   fullWidthControl = false,
   psalmChoice,
   speakerLabelWidths,
+  lastHeaderKey,
 }: {
   section: ComposedSection;
   showRubrics: boolean;
@@ -956,9 +958,10 @@ export function SectionView({
   fullWidthControl?: boolean;
   psalmChoice?: string;
   speakerLabelWidths?: Partial<Record<OfficeSpeaker, number>>;
+  lastHeaderKey?: string;
 }) {
   const styles = useThemedStyles(officeViewStyles);
-  const subheading = useSubheading();
+  const sectionHeading = useSectionHeading();
   const nodes =
     section.key === "psalms" && psalmChoice
       ? section.nodes.filter(
@@ -1120,17 +1123,21 @@ export function SectionView({
           }
         >
           {gi === 0 && section.heading ? (
-            <MenuAnchor style={styles.headingRow}>
+            <StickyHeading
+              sticky={`section:${section.key}` !== lastHeaderKey}
+              withControl={!!control}
+            >
               {control ? (
-                control
+                <MenuAnchor style={styles.headingRow}>
+                  <Text style={[sectionHeading, styles.headingText]}>
+                    {section.heading}
+                  </Text>
+                  {control}
+                </MenuAnchor>
               ) : (
-                <Text
-                  style={[subheading, styles.headingText, { flexShrink: 0 }]}
-                >
-                  {section.heading}
-                </Text>
+                <Text style={sectionHeading}>{section.heading}</Text>
               )}
-            </MenuAnchor>
+            </StickyHeading>
           ) : gi === 0 && control ? (
             <MenuAnchor
               style={
@@ -1163,6 +1170,10 @@ export function SectionView({
               }
               speakerColWidth={speakerColWidths.get(group.keys[ni])}
               continuationSpeaker={continuationSpeakers.get(group.keys[ni])}
+              sticky={
+                node.kind === "section-heading" &&
+                `node:${section.key}:${group.keys[ni]}` !== lastHeaderKey
+              }
             />
           ))}
         </MenuAnchor>
