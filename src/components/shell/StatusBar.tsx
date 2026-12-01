@@ -121,11 +121,14 @@ export function StatusBar({
             </Text>
           </>
         ) : null}
-        {compact && compactCycleLabel ? (
+        {compact && (compactCycleLabel || edition === "1979") ? (
           <>
             {veryCompact ? null : <Text style={styles.sep}>•</Text>}
             <Text style={styles.text} numberOfLines={1}>
-              {compactCycleLabel}
+              {compactCycleLabel ??
+                (veryCompact
+                  ? `${seasonLabel(season, edition)} • Y${slot.year}`
+                  : `Y${slot.year}`)}
             </Text>
           </>
         ) : null}
