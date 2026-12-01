@@ -72,15 +72,15 @@ export const scriptureStyles = defineThemedStyles({
   },
   reference: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text-secondary)",
     marginBottom: 6,
   },
   verse: {
     fontFamily: SERIF_FONT,
-    fontSize: 17,
-    lineHeight: 29,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text)",
     marginBottom: 4,
   },
@@ -90,8 +90,8 @@ export const scriptureStyles = defineThemedStyles({
   },
   citation: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 15,
-    lineHeight: 25,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text-secondary)",
   },
   verseNumber: {
@@ -108,8 +108,8 @@ export const scriptureStyles = defineThemedStyles({
   },
   chapterBreak: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 15,
-    lineHeight: 25,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text-secondary)",
     marginTop: 4,
     marginBottom: 4,

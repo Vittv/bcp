@@ -28,13 +28,20 @@ export function SectionControl({
   sectionKey,
   officeId,
   choices,
+  headingLabel,
+  headingStyle,
 }: {
   sectionKey: ComposedSection["key"];
   officeId: OfficeId;
   choices: OfficeChoices;
+  headingLabel?: string;
+  headingStyle?: import("react-native").StyleProp<
+    import("react-native").TextStyle
+  >;
 }) {
   const { customizationFor, setOfficeChoice } = useOfficeSettings();
   const customization = customizationFor(officeId);
+  const inline = !!headingLabel;
 
   switch (sectionKey) {
     case "lessons": {
@@ -51,6 +58,8 @@ export function SectionControl({
         <ReadingsControl
           choices={choices}
           value={value}
+          headingLabel={headingLabel}
+          headingStyle={headingStyle}
           onChange={(id) =>
             setOfficeChoice(officeId, {
               readings: id === "suggested" ? undefined : id,
@@ -89,7 +98,10 @@ export function SectionControl({
           options={options}
           label="Opening Sentence"
           accessibilityLabel="Opening Sentence"
-          fullWidth
+          fullWidth={!inline}
+          variant={inline ? "inline" : "chip"}
+          triggerLabel={headingLabel}
+          triggerTextStyle={headingStyle}
           onChange={(id) =>
             setOfficeChoice(officeId, {
               opening: id === "suggested" ? undefined : id,
@@ -102,7 +114,7 @@ export function SectionControl({
       if (officeId.startsWith("morning")) {
         return (
           <ChoiceMenu
-            narrow
+            narrow={!inline}
             value={customization.invitatory ?? "suggested"}
             options={[
               {
@@ -127,6 +139,9 @@ export function SectionControl({
             ]}
             label="Invitatory"
             accessibilityLabel="Invitatory Psalm"
+            variant={inline ? "inline" : "chip"}
+            triggerLabel={headingLabel}
+            triggerTextStyle={headingStyle}
             onChange={(id) =>
               setOfficeChoice(officeId, {
                 invitatory:
@@ -140,7 +155,7 @@ export function SectionControl({
       }
       return (
         <ChoiceMenu
-          narrow
+          narrow={!inline}
           value={customization.invitatory ?? "suggested"}
           options={[
             {
@@ -153,6 +168,9 @@ export function SectionControl({
           ]}
           label="Invitatory"
           accessibilityLabel="Invitatory"
+          variant={inline ? "inline" : "chip"}
+          triggerLabel={headingLabel}
+          triggerTextStyle={headingStyle}
           onChange={(id) =>
             setOfficeChoice(officeId, {
               invitatory: id === "venite" || id === "jubilate" ? id : undefined,
@@ -162,17 +180,27 @@ export function SectionControl({
       );
     case "psalms":
       return choices.psalmCitations ? (
-        <PsalmPicker officeId={officeId} citations={choices.psalmCitations} />
+        <PsalmPicker
+          officeId={officeId}
+          citations={choices.psalmCitations}
+          headingLabel={headingLabel}
+          headingStyle={headingStyle}
+        />
       ) : null;
     case "confession":
       return (
-        <Segmented
+        <ChoiceMenu
+          narrow={!inline}
           value={customization.absolution ?? "us"}
           options={[
             { id: "us", label: "Us" },
             { id: "you", label: "You" },
           ]}
+          label="Absolution"
           accessibilityLabel="Absolution"
+          variant={inline ? "inline" : "chip"}
+          triggerLabel={headingLabel}
+          triggerTextStyle={headingStyle}
           onChange={(id) =>
             setOfficeChoice(officeId, {
               absolution: id === "us" ? "us" : "you",
@@ -183,13 +211,18 @@ export function SectionControl({
     case "suffrages-a":
     case "suffrages-b":
       return (
-        <Segmented
+        <ChoiceMenu
+          narrow={!inline}
           value={customization.suffrages ?? choices.suffragesSuggested}
           options={[
             { id: "a", label: "A" },
             { id: "b", label: "B" },
           ]}
+          label="Suffrages"
           accessibilityLabel="Suffrages"
+          variant={inline ? "inline" : "chip"}
+          triggerLabel={headingLabel}
+          triggerTextStyle={headingStyle}
           onChange={(id) =>
             setOfficeChoice(officeId, {
               suffrages: id === "a" ? "a" : "b",
@@ -205,9 +238,15 @@ export function SectionControl({
 export function PsalmPicker({
   officeId,
   citations,
+  headingLabel,
+  headingStyle,
 }: {
   officeId: OfficeId;
   citations: string[];
+  headingLabel?: string;
+  headingStyle?: import("react-native").StyleProp<
+    import("react-native").TextStyle
+  >;
 }) {
   const { customizationFor, setOfficeChoice } = useOfficeSettings();
   const customization = customizationFor(officeId);
@@ -220,9 +259,13 @@ export function PsalmPicker({
       label: `Psalm ${citation}`,
     })),
   ];
+  const inline = !!headingLabel;
   return (
     <ChoiceMenu
-      narrow
+      narrow={!inline}
+      variant={inline ? "inline" : "chip"}
+      triggerLabel={headingLabel}
+      triggerTextStyle={headingStyle}
       value={stored && citations.includes(stored) ? stored : "all"}
       options={options}
       label="Psalm"
@@ -264,10 +307,16 @@ export function ReadingsControl({
   choices,
   value,
   onChange,
+  headingLabel,
+  headingStyle,
 }: {
   choices: Pick<OfficeChoices, "lessonSlots">;
   value: string;
   onChange: (id: string) => void;
+  headingLabel?: string;
+  headingStyle?: import("react-native").StyleProp<
+    import("react-native").TextStyle
+  >;
 }) {
   const slots = choices.lessonSlots ?? [];
   const options: ControlOption[] = [{ id: "suggested", label: "All readings" }];
@@ -297,12 +346,16 @@ export function ReadingsControl({
       });
     }
   }
+  const inline = !!headingLabel;
   return (
     <ChoiceMenu
       value={value}
       options={options}
       label="Readings"
       accessibilityLabel="Readings"
+      variant={inline ? "inline" : "chip"}
+      triggerLabel={headingLabel}
+      triggerTextStyle={headingStyle}
       onChange={onChange}
     />
   );
@@ -313,21 +366,31 @@ export function MenuView({
   set,
   officeId,
   heading = false,
+  headingLabel,
+  headingStyle,
 }: {
   menu: MenuKey;
   set: MenuChoices;
   officeId: OfficeId;
   heading?: boolean;
+  headingLabel?: string;
+  headingStyle?: import("react-native").StyleProp<
+    import("react-native").TextStyle
+  >;
 }) {
   const styles = useThemedStyles(officeViewStyles);
   const { customizationFor, setOfficeChoice } = useOfficeSettings();
   const customization = customizationFor(officeId);
   const meta = MENU_META[menu];
   const stored = customization[meta.key];
+  const inline = !!headingLabel;
   return (
-    <MenuAnchor style={heading ? undefined : styles.menuControlRow}>
+    <MenuAnchor style={heading || inline ? undefined : styles.menuControlRow}>
       <ChoiceMenu
-        fullWidth={!heading}
+        fullWidth={!heading && !inline}
+        variant={inline ? "inline" : "chip"}
+        triggerLabel={headingLabel}
+        triggerTextStyle={headingStyle}
         value={stored ?? "suggested"}
         options={set.options}
         label={meta.label}

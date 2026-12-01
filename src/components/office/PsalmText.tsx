@@ -52,8 +52,8 @@ const psalmStyles = defineThemedStyles({
   block: {},
   verse: {
     fontFamily: SERIF_FONT,
-    fontSize: 17,
-    lineHeight: 29,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text)",
   },
   verseBody: {
@@ -73,7 +73,7 @@ const psalmStyles = defineThemedStyles({
     lineHeight: 17,
   },
   mediant: {
-    fontSize: 17,
+    fontSize: 18,
   },
   stanza: {
     fontFamily: SERIF_ITALIC_FONT,

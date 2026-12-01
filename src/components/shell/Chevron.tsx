@@ -10,12 +10,15 @@ export function Chevron({
   direction,
   size = 8,
   stroke = 1.5,
+  color,
 }: {
   direction: "left" | "right" | "up" | "down";
   size?: number;
   stroke?: number;
+  color?: string;
 }) {
   const styles = useThemedStyles(chevronStyles);
+  const v = useThemeVar();
   const bias = 0.354 * (size - stroke);
   const tx = direction === "left" ? bias : direction === "right" ? -bias : 0;
   const ty = direction === "up" ? bias : direction === "down" ? -bias : 0;
@@ -42,6 +45,7 @@ export function Chevron({
             { translateY: ty },
             { rotate: `${angle}deg` },
           ],
+          ...(color ? { borderColor: v(color) } : null),
         },
       ]}
     />

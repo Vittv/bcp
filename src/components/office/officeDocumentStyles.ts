@@ -1,8 +1,9 @@
 import { SERIF_FONT, SERIF_ITALIC_FONT } from "../../lib/fonts";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
-// the reading voice shared by every edition's office; 1979 sets the values and
-// the other editions add only the spacing their printed pages need
+// the shared reading voice for every office edition. edition views extend this
+// base so a change to the common prose rhythm, spacing, or typography lands in
+// all offices at once.
 export const officeDocumentStyles = defineThemedStyles({
   section: { marginBottom: 20 },
   headingRow: {
@@ -15,6 +16,7 @@ export const officeDocumentStyles = defineThemedStyles({
     paddingBottom: 2,
     borderBottomWidth: 1,
     borderBottomColor: "var(--border-content)",
+    position: "relative",
   },
   headingText: {
     marginTop: 0,
@@ -22,32 +24,99 @@ export const officeDocumentStyles = defineThemedStyles({
     paddingBottom: 0,
     borderBottomWidth: 0,
   },
+  beforeSectionHeading: {
+    marginBottom: 20,
+  },
   text: {
     fontFamily: SERIF_FONT,
     fontSize: 18,
     lineHeight: 30,
     color: "var(--text)",
+    marginTop: 8,
   },
   textPeople: { fontWeight: "700" },
   rubric: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 15,
-    lineHeight: 25,
-    color: "var(--text-secondary)",
+    fontSize: 18,
+    lineHeight: 30,
+    color: "var(--accent)",
     marginTop: 4,
     marginBottom: 4,
+  },
+  rubricInline: {
+    fontFamily: SERIF_ITALIC_FONT,
+    fontSize: 18,
+    lineHeight: 30,
+    color: "var(--text-secondary)",
   },
   speaker: {
     fontFamily: SERIF_FONT,
     fontWeight: "600",
-    fontSize: 15,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--accent)",
   },
   accent: { color: "var(--accent)" },
+  halfVerse: {
+    paddingLeft: 20,
+  },
+  block: {
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  psalmBlock: {
+    marginTop: 22,
+    paddingLeft: 4,
+  },
+  psalmTitle: {
+    fontFamily: SERIF_ITALIC_FONT,
+    fontSize: 18,
+    lineHeight: 30,
+    color: "var(--text-secondary)",
+    marginBottom: 6,
+  },
+  lessonBlock: {
+    marginBottom: 12,
+    paddingLeft: 4,
+  },
   lessonRef: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 15,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text-secondary)",
+  },
+  canticleBlock: {
+    marginTop: 26,
+    marginBottom: 12,
+    paddingLeft: 4,
+  },
+  canticleTitle: {
+    marginTop: 0,
+    marginBottom: 0,
+  },
+  collectText: {
+    fontFamily: SERIF_FONT,
+    fontSize: 18,
+    lineHeight: 30,
+    color: "var(--text)",
+    marginTop: 4,
+    paddingLeft: 4,
+  },
+  controlRow: {
+    position: "relative",
+    marginTop: 8,
+    marginBottom: 12,
+  },
+  canticleControl: {
+    position: "relative",
+    alignSelf: "flex-end",
+    marginTop: 8,
+    marginBottom: 4,
+  },
+  resetRow: {
+    marginTop: 4,
+    marginBottom: 24,
+    alignItems: "flex-start",
   },
   notes: {
     marginTop: 16,

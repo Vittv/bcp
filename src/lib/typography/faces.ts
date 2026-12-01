@@ -35,6 +35,9 @@ export type FaceDef = {
   generic: string;
   // lowercase height as a fraction of the em, read from the shipped file's OS/2
   xHeight?: number;
+  // per-face tuning for the drop-cap initial, so the top aligns with the
+  // first line across heading faces with different cap heights
+  dropCap?: { marginTop?: number; marginTopWeb?: number; fontSize?: number };
   variants: FaceVariant[];
   // the platform stack, offered as-is and never bundled
   system?: boolean;
@@ -67,6 +70,7 @@ export const FACES = {
     roles: ["reading", "heading", "subheading"],
     generic: SERIF_GENERIC,
     xHeight: 0.42,
+    dropCap: { marginTop: -16, marginTopWeb: -8 },
     variants: [
       { family: "Crimson Pro", weight: 400, style: "normal" },
       { family: "Crimson Pro SemiBold", weight: 600, style: "normal" },
@@ -81,6 +85,7 @@ export const FACES = {
     roles: ["heading", "subheading"],
     generic: HEADING_GENERIC,
     xHeight: 0.514,
+    dropCap: { marginTop: -14, marginTopWeb: -6 },
     variants: [
       {
         family: "Playfair Display",
@@ -127,6 +132,7 @@ export const FACES = {
     roles: ["reading", "heading", "subheading"],
     generic: SERIF_GENERIC,
     xHeight: 0.4,
+    dropCap: { marginTop: -16, marginTopWeb: -8 },
     variants: [
       { family: "EB Garamond", weight: 400, style: "normal" },
       { family: "EB Garamond SemiBold", weight: 600, style: "normal" },

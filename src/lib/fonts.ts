@@ -45,3 +45,7 @@ export const SUBHEADING_FONT = `var(--subheading-font, ${faceStack(
   FACES[DEFAULT_SUBHEADING_FONT],
   "semibold",
 )})`;
+
+// drop caps are a display element; EB Garamond keeps them consistent across
+// heading-face choices and reads like a book initial
+export const DROP_CAP_FONT = faceStack(FACES["eb-garamond"], "body");

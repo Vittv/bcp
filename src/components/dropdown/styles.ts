@@ -57,6 +57,22 @@ export const dropdownStyles = defineThemedStyles({
     justifyContent: "center",
   },
   triggerTextCentered: { textAlign: "center" },
+  // an inline trigger: the label itself is the affordance, with a chevron at
+  // its end and no chip chrome, used where a heading opens a picker
+  triggerInline: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    alignSelf: "flex-start",
+    maxWidth: "100%",
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    height: undefined,
+    borderWidth: 0,
+    borderRadius: 0,
+    backgroundColor: "transparent",
+  },
+  triggerInlineHover: { opacity: 0.72 },
   itemCentered: { paddingHorizontal: 4 },
   itemTextCentered: { textAlign: "center" },
   backdrop: {
@@ -80,6 +96,11 @@ export const dropdownStyles = defineThemedStyles({
     zIndex: 50,
     backgroundColor: "var(--bg)",
     overflow: "hidden",
+  },
+  menuInline: {
+    right: undefined,
+    minWidth: 240,
+    maxWidth: 340,
   },
   menuUp: {
     top: undefined,

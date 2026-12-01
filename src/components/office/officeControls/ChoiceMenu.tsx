@@ -15,16 +15,29 @@ export function ChoiceMenu({
   onChange,
   label,
   accessibilityLabel,
+  triggerLabel,
   fullWidth = false,
   narrow = false,
+  variant = "chip",
+  triggerTextStyle,
+  triggerStyle,
 }: {
   value: string;
   options: readonly ControlOption[];
   onChange: (id: string) => void;
   label: string;
   accessibilityLabel: string;
+  /** Overrides the visible trigger text; defaults to the current option label. */
+  triggerLabel?: string;
   fullWidth?: boolean;
   narrow?: boolean;
+  variant?: "chip" | "inline";
+  triggerTextStyle?: import("react-native").StyleProp<
+    import("react-native").TextStyle
+  >;
+  triggerStyle?: import("react-native").StyleProp<
+    import("react-native").ViewStyle
+  >;
 }) {
   const { compact } = useViewport();
   const current = options.find((option) => option.id === value);
@@ -41,9 +54,12 @@ export function ChoiceMenu({
   let lastGroup: string | undefined;
   return (
     <Dropdown
-      triggerLabel={current?.label ?? label}
+      triggerLabel={triggerLabel ?? current?.label ?? label}
       accessibilityLabel={accessibilityLabel}
       width={width}
+      variant={variant}
+      triggerTextStyle={triggerTextStyle}
+      triggerStyle={triggerStyle}
     >
       {options.map((option) => {
         const header =

@@ -38,6 +38,8 @@ export function Dropdown({
   placement = "down",
   accent = false,
   centered = false,
+  variant = "chip",
+  triggerStyle,
   triggerTextStyle,
   chevronSlotStyle,
   children,
@@ -50,6 +52,9 @@ export function Dropdown({
   placement?: "down" | "up";
   accent?: boolean;
   centered?: boolean;
+  /** "inline" renders the label as plain text with a trailing chevron, no chip chrome. */
+  variant?: "chip" | "inline";
+  triggerStyle?: StyleProp<ViewStyle>;
   triggerTextStyle?: StyleProp<TextStyle>;
   chevronSlotStyle?: StyleProp<ViewStyle>;
   children: ReactNode;
@@ -72,15 +77,19 @@ export function Dropdown({
   }, [open]);
 
   const wrapWidth =
-    typeof width === "number"
-      ? { width }
-      : width === "full"
+    variant === "inline"
+      ? width === "full"
         ? styles.wrapFull
-        : width === "narrow"
-          ? styles.wrapNarrow
-          : width === "compact"
-            ? styles.wrapCompact
-            : styles.wrapWide;
+        : {}
+      : typeof width === "number"
+        ? { width }
+        : width === "full"
+          ? styles.wrapFull
+          : width === "narrow"
+            ? styles.wrapNarrow
+            : width === "compact"
+              ? styles.wrapCompact
+              : styles.wrapWide;
 
   return (
     <MenuAnchor raised={open}>
@@ -89,35 +98,74 @@ export function Dropdown({
       >
         <Pressable
           style={({ hovered }) => [
-            styles.trigger,
-            width === "full" && styles.triggerFull,
-            centered && styles.triggerCentered,
-            hovered && styles.triggerHover,
+            variant === "inline" ? styles.triggerInline : styles.trigger,
+            variant !== "inline" && width === "full" && styles.triggerFull,
+            variant !== "inline" && centered && styles.triggerCentered,
+            hovered &&
+              (variant === "inline"
+                ? styles.triggerInlineHover
+                : styles.triggerHover),
+            triggerStyle,
           ]}
           onPress={() => setOpen((v) => !v)}
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
           accessibilityLabel={accessibilityLabel}
         >
-          {centered ? (
-            <View style={[styles.chevronSlotCentered, chevronSlotStyle]}>
-              <Chevron direction={open ? "up" : "down"} size={4.5} />
-            </View>
+          {variant === "inline" ? (
+            <>
+              <Text
+                style={[
+                  styles.triggerText,
+                  width === "full" && styles.triggerTextFull,
+                  accent && styles.triggerTextAccent,
+                  triggerTextStyle,
+                ]}
+              >
+                {triggerLabel}
+              </Text>
+              <View style={chevronSlotStyle}>
+                <Chevron
+                  direction={open ? "up" : "down"}
+                  size={5}
+                  color="var(--text)"
+                />
+              </View>
+            </>
+          ) : centered ? (
+            <>
+              <View style={[styles.chevronSlotCentered, chevronSlotStyle]}>
+                <Chevron direction={open ? "up" : "down"} size={4.5} />
+              </View>
+              <Text
+                style={[
+                  styles.triggerText,
+                  width === "full" && styles.triggerTextFull,
+                  accent && styles.triggerTextAccent,
+                  styles.triggerTextCentered,
+                  triggerTextStyle,
+                ]}
+                numberOfLines={1}
+              >
+                {triggerLabel}
+              </Text>
+            </>
           ) : (
-            <Chevron direction={open ? "up" : "down"} size={4.5} />
+            <>
+              <Chevron direction={open ? "up" : "down"} size={4.5} />
+              <Text
+                style={[
+                  styles.triggerText,
+                  width === "full" && styles.triggerTextFull,
+                  accent && styles.triggerTextAccent,
+                  triggerTextStyle,
+                ]}
+                numberOfLines={1}
+              >
+                {triggerLabel}
+              </Text>
+            </>
           )}
-          <Text
-            style={[
-              styles.triggerText,
-              width === "full" && styles.triggerTextFull,
-              accent && styles.triggerTextAccent,
-              centered && styles.triggerTextCentered,
-              triggerTextStyle,
-            ]}
-            numberOfLines={1}
-          >
-            {triggerLabel}
-          </Text>
         </Pressable>
         {open ? (
           <DropdownContext.Provider value={() => setOpen(false)}>
@@ -130,6 +178,7 @@ export function Dropdown({
             <View
               style={[
                 styles.menu,
+                variant === "inline" && styles.menuInline,
                 placement === "up" && styles.menuUp,
                 menuStyle,
               ]}

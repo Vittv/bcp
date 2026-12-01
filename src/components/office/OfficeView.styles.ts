@@ -1,14 +1,20 @@
-import { CHROME_FONT, SERIF_FONT, SERIF_ITALIC_FONT } from "../../lib/fonts";
+import {
+  CHROME_FONT,
+  DROP_CAP_FONT,
+  SERIF_FONT,
+  SERIF_ITALIC_FONT,
+} from "../../lib/fonts";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 import { officeDocumentStyles } from "./officeDocumentStyles";
 
 export const officeViewStyles = defineThemedStyles({
-  section: officeDocumentStyles.section,
+  ...officeDocumentStyles,
   headingRow: {
     ...officeDocumentStyles.headingRow,
     // the picker's menu has to out-rank the office text that follows it
     position: "relative",
   },
+  headingText: { ...officeDocumentStyles.headingText, flexShrink: 1 },
   // below the raised dropdown layer, so an open menu is not split by a pinned heading
   stickyHeader: {
     position: "sticky",
@@ -36,7 +42,6 @@ export const officeViewStyles = defineThemedStyles({
     marginTop: 8,
     marginBottom: 4,
   },
-  headingText: { ...officeDocumentStyles.headingText, flexShrink: 1 },
   controlOnlyRow: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -52,66 +57,110 @@ export const officeViewStyles = defineThemedStyles({
     marginTop: 4,
     marginBottom: 2,
   },
-  // breathing room between the ending versicles and an inline section rule
-  beforeSectionHeading: {
-    marginBottom: 20,
-  },
-  resetRow: {
-    marginTop: 4,
-    marginBottom: 24,
-    alignItems: "flex-start",
-  },
-  rubric: officeDocumentStyles.rubric,
   rubricRepeatAntiphon: {
     marginTop: 16,
-  },
-  text: { ...officeDocumentStyles.text, marginTop: 8 },
-  textPeople: officeDocumentStyles.textPeople,
-  halfVerse: {
-    paddingLeft: 20,
   },
   // the printed citation a menu reading names after its passage
   textCitation: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 15,
-    lineHeight: 24,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text-secondary)",
     marginTop: 2,
     marginBottom: 4,
   },
-  speaker: officeDocumentStyles.speaker,
-  psalmBlock: {
-    marginTop: 22,
-    paddingLeft: 4,
+  dropCapRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginTop: 8,
   },
-  psalmTitle: {
-    fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 15,
-    color: "var(--text-secondary)",
-    marginBottom: 6,
+  dropCap: {
+    fontFamily: DROP_CAP_FONT,
+    fontSize: 72,
+    lineHeight: 66,
+    fontWeight: "400",
+    color: "var(--text)",
+    marginRight: 6,
+    marginTop: -10,
   },
-  lessonBlock: {
-    marginBottom: 12,
-    paddingLeft: 4,
+  dropCapCompact: {
+    fontSize: 60,
+    lineHeight: 56,
+  },
+  dropCapBottom: {
+    marginTop: -34,
+    marginBottom: 0,
+  },
+  dropCapCompactBottom: {
+    marginTop: -26,
+    marginBottom: 0,
+  },
+  dropCapRest: {
+    flex: 1,
+  },
+  dropCapWebWrap: {
+    marginTop: 8,
+  },
+  dropCapWebWrapBottom: {
+    marginTop: 32,
+  },
+  dropCapWeb: {
+    marginRight: 8,
+    marginTop: -4,
+    marginBottom: -6,
+  },
+  dropCapWebBottom: {
+    marginTop: -34,
+    marginBottom: 0,
+  },
+  dropCapWebCompact: {
+    marginTop: -2,
+    marginBottom: -4,
+  },
+  dropCapWebCompactBottom: {
+    marginTop: -26,
+    marginBottom: 0,
+  },
+  dropCapWebCompactBottom: {
+    marginTop: -26,
+    marginBottom: 0,
+  },
+  dropCapWebText: {
+    marginTop: 0,
+  },
+  speakerRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginTop: 8,
+  },
+  speakerLabelCol: {
+    flexShrink: 0,
+    paddingRight: 6,
+  },
+  speakerLabelColAuto: {
+    // single speaker: text follows right after, no extra alignment padding
+  },
+  speakerLabelRight: {
+    textAlign: "right",
+  },
+  speakerTextCol: {
+    flex: 1,
+  },
+  speakerTextColText: {
+    marginTop: 0,
   },
   lessonRow: {
     marginTop: 22,
   },
-  lessonRef: officeDocumentStyles.lessonRef,
   lessonLabel: {
     color: "var(--accent)",
   },
   lessonMissing: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 13,
-    lineHeight: 20,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text-secondary)",
     marginTop: 4,
-  },
-  canticleBlock: {
-    marginTop: 26,
-    marginBottom: 12,
-    paddingLeft: 4,
   },
   // the title takes the shared subheading voice (the same one Venite and
   // Jubilate use); the block's own top margin opens it, so the subheading's
@@ -122,7 +171,8 @@ export const officeViewStyles = defineThemedStyles({
   },
   canticleLatin: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 14,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text-secondary)",
     marginTop: 2,
     marginBottom: 6,
@@ -130,7 +180,7 @@ export const officeViewStyles = defineThemedStyles({
   canticleSection: {
     fontFamily: CHROME_FONT,
     fontWeight: "600",
-    fontSize: 11,
+    fontSize: 13,
     letterSpacing: 0.4,
     color: "var(--text-secondary)",
     marginTop: 10,
@@ -138,8 +188,8 @@ export const officeViewStyles = defineThemedStyles({
   },
   canticleVerse: {
     fontFamily: SERIF_FONT,
-    fontSize: 17,
-    lineHeight: 28,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text)",
     marginTop: 6,
   },
@@ -150,8 +200,8 @@ export const officeViewStyles = defineThemedStyles({
   },
   canticleNone: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 15,
-    lineHeight: 24,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text-secondary)",
   },
   // the day collect's block follows its subheading node ("The Collect of the
@@ -163,21 +213,22 @@ export const officeViewStyles = defineThemedStyles({
   },
   collectLabel: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 15,
-    lineHeight: 23,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text-secondary)",
     marginBottom: 2,
   },
   collectAppointment: {
     fontFamily: CHROME_FONT,
-    fontSize: 12,
+    fontSize: 15,
+    lineHeight: 22,
     color: "var(--text-secondary)",
     marginBottom: 4,
   },
   collectText: {
     fontFamily: SERIF_FONT,
-    fontSize: 17,
-    lineHeight: 28,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text)",
   },
   // the subheading on the title opens the block, so the wrapper stays margin-free
@@ -187,8 +238,8 @@ export const officeViewStyles = defineThemedStyles({
   },
   fixedCollectText: {
     fontFamily: SERIF_FONT,
-    fontSize: 17,
-    lineHeight: 28,
+    fontSize: 18,
+    lineHeight: 30,
     color: "var(--text)",
   },
 });
