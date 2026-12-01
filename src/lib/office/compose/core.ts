@@ -655,7 +655,18 @@ function composeMenuSections(
     heading: null,
     nodes: [],
   };
-  for (const node of nodes) {
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    const next = nodes[i + 1];
+    if (
+      node.kind === "rubric" &&
+      node.text === "The Officiant may then say" &&
+      next?.kind === "text" &&
+      next.text === "Let us confess our sins to God."
+    ) {
+      if (current.nodes.length) parts.push(current);
+      current = { key: "confession", heading: "Confession of Sin", nodes: [] };
+    }
     if (node.kind === "menu") {
       if (current.nodes.length) parts.push(current);
       const meta = MENU_SECTION[node.menu];

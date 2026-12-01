@@ -9,6 +9,7 @@ import { officeDocumentStyles } from "./officeDocumentStyles";
 
 export const officeViewStyles = defineThemedStyles({
   ...officeDocumentStyles,
+  rubric: { ...officeDocumentStyles.rubric, marginTop: 8, marginBottom: 0 },
   headingRow: {
     ...officeDocumentStyles.headingRow,
     // the picker's menu has to out-rank the office text that follows it
@@ -80,7 +81,7 @@ export const officeViewStyles = defineThemedStyles({
     lineHeight: 66,
     fontWeight: "400",
     color: "var(--text)",
-    marginRight: 6,
+    marginRight: 4,
     marginTop: -10,
   },
   dropCapCompact: {
@@ -105,7 +106,7 @@ export const officeViewStyles = defineThemedStyles({
     marginTop: 32,
   },
   dropCapWeb: {
-    marginRight: 8,
+    marginRight: 5,
     marginTop: -4,
     marginBottom: -6,
   },
@@ -116,10 +117,6 @@ export const officeViewStyles = defineThemedStyles({
   dropCapWebCompact: {
     marginTop: -2,
     marginBottom: -4,
-  },
-  dropCapWebCompactBottom: {
-    marginTop: -26,
-    marginBottom: 0,
   },
   dropCapWebCompactBottom: {
     marginTop: -26,

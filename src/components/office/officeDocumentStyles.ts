@@ -40,6 +40,7 @@ export const officeDocumentStyles = defineThemedStyles({
     fontSize: 18,
     lineHeight: 30,
     color: "var(--accent)",
+    opacity: 0.85,
     marginTop: 4,
     marginBottom: 4,
   },

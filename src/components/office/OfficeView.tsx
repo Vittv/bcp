@@ -82,6 +82,7 @@ export function OfficeView({
       return null;
     }
     if (key === "suffrages-b" && hasSuffragesA) return null;
+    if (key === "confession" && document.office === "compline") return null;
     if (
       key === "lessons" ||
       key === "opening" ||
