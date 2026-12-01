@@ -253,7 +253,7 @@ function bcp1962SundayCollectName(
   const numbered = /^(advent|epiphany|lent|easter|trinity)-(\d+)$/.exec(
     observance.sectionId,
   );
-  if (!numbered || observance.dayKey !== "sunday") return null;
+  if (!numbered) return null;
   const ordinal = COLLECT_ORDINALS[Number(numbered[2])] ?? numbered[2];
   const seasons: Record<string, string> = {
     advent: "IN ADVENT",
