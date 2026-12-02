@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import type { ComposedSection, OfficeDocument } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
@@ -17,6 +17,7 @@ import {
   sectionKeys,
 } from "./OfficeView.shared";
 import { officeViewStyles } from "./OfficeView.styles";
+import { SpeakerMeasure } from "./SpeakerLayout";
 
 export function OfficeView({
   document,
@@ -105,27 +106,19 @@ export function OfficeView({
 
   return (
     <View>
-      {(Object.keys(SPEAKER_LABEL) as ("officiant" | "people" | "all")[]).map(
-        (speaker) => (
-          <Text
-            key={speaker}
-            style={[
-              styles.speaker,
-              { position: "absolute", opacity: 0, pointerEvents: "none" },
-            ]}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            onLayout={(e) => {
-              const width = Math.ceil(e.nativeEvent.layout.width) + 6;
-              setSpeakerLabelWidths((prev) =>
-                prev[speaker] === width ? prev : { ...prev, [speaker]: width },
-              );
-            }}
-          >
-            {SPEAKER_LABEL[speaker]}
-          </Text>
-        ),
-      )}
+      <SpeakerMeasure
+        labels={(
+          Object.keys(SPEAKER_LABEL) as ("officiant" | "people" | "all")[]
+        ).map((speaker) => ({ speaker, label: SPEAKER_LABEL[speaker] }))}
+        style={styles.speaker}
+        onWidth={(speaker, width) =>
+          setSpeakerLabelWidths((prev) =>
+            prev[speaker as "officiant" | "people" | "all"] === width
+              ? prev
+              : { ...prev, [speaker]: width },
+          )
+        }
+      />
       {document.sections.map((section) => (
         <SectionView
           key={section.key}

@@ -12,6 +12,7 @@ export type LitanyNode =
       kind: "text";
       text: string;
       speaker?: "minister" | "officiant" | "people" | "all";
+      dropCap?: boolean;
       lordsPrayer?: boolean;
       lordsPrayerFirst?: boolean;
       lordsPrayerLast?: boolean;
@@ -44,6 +45,7 @@ export function lordsPrayerNodes(text: string): LitanyNode[] {
   return lines.map((line, i) => ({
     kind: "text",
     text: line,
+    dropCap: i === 0,
     lordsPrayer: true,
     lordsPrayerFirst: i === 0,
     lordsPrayerLast: i === lines.length - 1,
@@ -67,6 +69,18 @@ export function composeBcp1979Litany(date: CalendarDate): Bcp1979LitanyDoc {
         line.text.startsWith("Our Father, who art in heaven")
       ) {
         return lordsPrayerNodes(line.text);
+      }
+      if (
+        line.kind === "text" &&
+        line.speaker === "officiant" &&
+        line.text.startsWith("Let us pray. ")
+      ) {
+        const rest = line.text.slice("Let us pray. ".length).trimStart();
+        const nodes: LitanyNode[] = [
+          { kind: "text", text: "Let us pray.", speaker: "officiant" },
+        ];
+        if (rest) nodes.push({ kind: "text", text: rest, dropCap: true });
+        return nodes;
       }
       return [{ ...line }];
     }),

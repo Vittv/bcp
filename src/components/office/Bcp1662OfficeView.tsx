@@ -1,5 +1,5 @@
-import { Fragment, type ReactNode, useState } from "react";
-import { Text, View } from "react-native";
+import { Fragment, type ReactNode, useEffect, useState } from "react";
+import { Platform, Text, View } from "react-native";
 import type {
   Bcp1662ComposedOffice,
   Bcp1662ComposedSection,
@@ -22,6 +22,7 @@ import {
 } from "./OfficeControls";
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
 import { allPsalmsLabel } from "./OfficeView.shared";
+import { officeViewStyles } from "./OfficeView.styles";
 import { officeDocumentStyles } from "./officeDocumentStyles";
 import { PsalmText } from "./PsalmText";
 import { ScriptureView } from "./ScriptureView";
@@ -100,6 +101,13 @@ function NodeView({
   const styles = useThemedStyles(bcp1662Styles);
   const sectionHeading = useSectionHeading();
   const subheading = useSubheading();
+  const dropCapText = node.kind === "text" && node.dropCap ? node.text : "";
+  const [dropCapSingleLine, setDropCapSingleLine] = useState(
+    dropCapText.length > 0 && dropCapText.length < 85,
+  );
+  useEffect(() => {
+    setDropCapSingleLine(dropCapText.length > 0 && dropCapText.length < 85);
+  }, [dropCapText.length]);
   switch (node.kind) {
     case "heading":
       return <Text style={subheading}>{node.text}</Text>;
@@ -172,6 +180,125 @@ function NodeView({
           body = text.slice(0, bestIndex + 1).trimEnd();
           citation = bestRemainder.trim();
         }
+      }
+      const textStyle = collect ? styles.collectText : styles.text;
+      const showDropCap = !!node.dropCap && !speakerLabel;
+      if (showDropCap) {
+        const first = body.slice(0, 1);
+        const rest = body.slice(1);
+        const isSingleLine = dropCapSingleLine;
+        const dropCapBody = (() => {
+          if (Platform.OS === "web") {
+            return (
+              <View
+                style={
+                  [
+                    styles.dropCapWebWrap,
+                    isSingleLine && styles.dropCapWebWrapBottom,
+                    {
+                      display: "block",
+                    } as unknown as typeof styles.dropCapWebWrap,
+                  ] as unknown as typeof styles.dropCapWebWrap
+                }
+              >
+                <Text
+                  style={
+                    [
+                      styles.dropCap,
+                      styles.dropCapWeb,
+                      isSingleLine && styles.dropCapBottom,
+                      isSingleLine && styles.dropCapWebBottom,
+                      {
+                        float: "left",
+                        display: "block",
+                      } as unknown as typeof styles.dropCap,
+                    ] as unknown as typeof styles.dropCap
+                  }
+                >
+                  {first}
+                </Text>
+                <Text
+                  style={
+                    [
+                      textStyle,
+                      styles.dropCapWebText,
+                      { display: "block" } as unknown as typeof styles.text,
+                    ] as unknown as typeof styles.text
+                  }
+                  onTextLayout={(e) =>
+                    setDropCapSingleLine(e.nativeEvent.lines.length <= 1)
+                  }
+                  onLayout={(e) => {
+                    const h = e.nativeEvent.layout.height;
+                    if (h > 0) setDropCapSingleLine(h <= 40);
+                  }}
+                >
+                  {rest}
+                </Text>
+              </View>
+            );
+          }
+          const maxChars = isSingleLine ? rest.length : 140;
+          const maxWords = isSingleLine ? 99 : 18;
+          let splitIndex = -1;
+          let count = 0;
+          for (const m of rest.matchAll(/\s+/g)) {
+            if ((m.index ?? 0) > maxChars) break;
+            splitIndex = m.index ?? -1;
+            count++;
+            if (count >= maxWords) break;
+          }
+          const beside =
+            isSingleLine || splitIndex <= 0
+              ? rest.slice(0, maxChars)
+              : rest.slice(0, splitIndex);
+          const below =
+            isSingleLine || splitIndex <= 0 ? "" : rest.slice(splitIndex);
+          return (
+            <View>
+              <View
+                style={[
+                  styles.dropCapRow,
+                  isSingleLine && { alignItems: "flex-end" },
+                ]}
+              >
+                <Text
+                  style={[styles.dropCap, isSingleLine && styles.dropCapBottom]}
+                >
+                  {first}
+                </Text>
+                <View style={styles.dropCapRest}>
+                  <Text
+                    style={[
+                      textStyle,
+                      { position: "absolute", opacity: 0, left: 0, right: 0 },
+                    ]}
+                    onTextLayout={(e) =>
+                      setDropCapSingleLine(e.nativeEvent.lines.length <= 1)
+                    }
+                  >
+                    {rest}
+                  </Text>
+                  <Text style={textStyle}>{beside}</Text>
+                </View>
+              </View>
+              {below.trim().length > 0 ? (
+                <Text style={textStyle}>{below.trimStart()}</Text>
+              ) : null}
+            </View>
+          );
+        })();
+        return (
+          <View>
+            {node.choiceHeading && !fullText ? (
+              <Text style={subheading}>{node.choiceHeading}</Text>
+            ) : null}
+            {dropCapBody}
+            {citation || node.citation ? (
+              <Text style={styles.citation}> {citation ?? node.citation}</Text>
+            ) : null}
+          </View>
+        );
       }
       return (
         <View>
@@ -814,6 +941,19 @@ export function Bcp1662OfficeView({
 
 const bcp1662Styles = defineThemedStyles({
   ...officeDocumentStyles,
+  dropCap: officeViewStyles.dropCap,
+  dropCapRow: officeViewStyles.dropCapRow,
+  dropCapRest: officeViewStyles.dropCapRest,
+  dropCapBottom: officeViewStyles.dropCapBottom,
+  dropCapCompact: officeViewStyles.dropCapCompact,
+  dropCapCompactBottom: officeViewStyles.dropCapCompactBottom,
+  dropCapWebWrap: officeViewStyles.dropCapWebWrap,
+  dropCapWebWrapBottom: officeViewStyles.dropCapWebWrapBottom,
+  dropCapWeb: officeViewStyles.dropCapWeb,
+  dropCapWebBottom: officeViewStyles.dropCapWebBottom,
+  dropCapWebCompact: officeViewStyles.dropCapWebCompact,
+  dropCapWebCompactBottom: officeViewStyles.dropCapWebCompactBottom,
+  dropCapWebText: officeViewStyles.dropCapWebText,
   headingText: { ...officeDocumentStyles.headingText, flexShrink: 1 },
   // 1662 keeps tighter lesson and canticle openings than the 1979 block rhythm
   lessonBlock: {

@@ -265,6 +265,7 @@ export type Bcp1662OfficeNode =
       kind: "text";
       text: string;
       speaker?: string;
+      dropCap?: boolean;
       choiceGroup?: string;
       choiceId?: string;
       choiceLabel?: string;
@@ -1057,6 +1058,11 @@ export function composeBcp1662Litany(
       nodes.push({ kind: "rubric", text: line.text });
     } else if (line.kind === "heading") {
       nodes.push({ kind: "heading", text: line.text });
+    } else if (
+      line.kind === "text" &&
+      line.text.startsWith("Our Father which art in heaven")
+    ) {
+      nodes.push({ kind: "text", text: line.text, dropCap: true });
     } else if (line.speaker) {
       nodes.push({ kind: "text", text: line.text, speaker: line.speaker });
     } else {

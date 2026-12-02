@@ -555,6 +555,7 @@ export type Bcp1962LitanyNode =
       kind: "text";
       text: string;
       speaker?: "minister" | "people" | "all";
+      dropCap?: boolean;
       lordsPrayer?: boolean;
       lordsPrayerFirst?: boolean;
       lordsPrayerLast?: boolean;
@@ -575,6 +576,7 @@ export type Bcp1962LitanyDoc = {
 function lordsPrayerNodes(text: string): Array<{
   kind: "text";
   text: string;
+  dropCap?: boolean;
   lordsPrayer: true;
   lordsPrayerFirst?: boolean;
   lordsPrayerLast?: boolean;
@@ -588,6 +590,7 @@ function lordsPrayerNodes(text: string): Array<{
   return lines.map((line, i) => ({
     kind: "text",
     text: line,
+    dropCap: i === 0,
     lordsPrayer: true,
     lordsPrayerFirst: i === 0,
     lordsPrayerLast: i === lines.length - 1,

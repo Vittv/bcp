@@ -320,10 +320,12 @@ export function MenuView({
   menu,
   set,
   officeId,
+  fullWidth = false,
 }: {
   menu: MenuKey;
   set: MenuChoices;
   officeId: OfficeId;
+  fullWidth?: boolean;
 }) {
   const styles = useThemedStyles(officeViewStyles);
   const { customizationFor, setOfficeChoice } = useOfficeSettings();
@@ -331,8 +333,9 @@ export function MenuView({
   const meta = MENU_META[menu];
   const stored = customization[meta.key];
   return (
-    <MenuAnchor style={styles.menuControlRow}>
+    <MenuAnchor style={fullWidth ? styles.menuControlRow : undefined}>
       <ChoiceMenu
+        fullWidth={fullWidth}
         variant="chip"
         value={stored ?? "suggested"}
         options={set.options}

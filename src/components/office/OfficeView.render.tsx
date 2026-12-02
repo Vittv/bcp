@@ -31,6 +31,7 @@ import {
 import { officeViewStyles } from "./OfficeView.styles";
 import { PsalmText } from "./PsalmText";
 import { ScriptureView } from "./ScriptureView";
+import { computeSpeakerColWidths } from "./SpeakerLayout";
 import { StickyHeading } from "./StickyHeading";
 
 type NodeViewProps = {
@@ -594,7 +595,7 @@ export function NodeView({
     case "menu": {
       const set = choices.menus?.[node.menu];
       return set ? (
-        <MenuView menu={node.menu} set={set} officeId={officeId} />
+        <MenuView menu={node.menu} set={set} officeId={officeId} fullWidth />
       ) : null;
     }
     case "rubric":
@@ -1036,6 +1037,23 @@ export function SectionView({
       }
     }
   }
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    if (
+      (node.kind === "rubric" || node.kind === "heading") &&
+      (node.text === "The General Thanksgiving" ||
+        node.text === "A Prayer of St. Chrysostom")
+    ) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const next = nodes[j];
+        if (next.kind !== "text") break;
+        if (isDropCapText(next)) {
+          dropCapKeys.add(keys[j]);
+          break;
+        }
+      }
+    }
+  }
   // group nodes under each header, including the section heading in the first
   // group, so a sticky rule unsticks when its own content leaves and the next
   // header takes its place without stacking against it
@@ -1055,62 +1073,40 @@ export function SectionView({
   // only align when there are subsequent speaker labels back-to-back; a lone
   // speaker keeps its natural width. continuations of a speaker turn align with
   // that turn's group.
-  const fallbackWidth = (speaker: OfficeSpeaker) =>
-    Math.max(SPEAKER_LABEL[speaker].length * 9 + 8, 36);
-  const labelColWidth = (speaker: OfficeSpeaker) =>
-    speakerLabelWidths?.[speaker] ?? fallbackWidth(speaker);
-  const OFFICIANT_SPEAKER_COL_WIDTH = labelColWidth("officiant");
   const speakerColWidths = new Map<string, number>();
   const continuationSpeakers = new Map<string, OfficeSpeaker>();
   if (showSpeakers) {
     for (const group of groups) {
-      let run: {
-        key: string;
-        speaker?: OfficeSpeaker;
-        continuationOf?: OfficeSpeaker;
-      }[] = [];
-      const flush = () => {
-        const labels = run.filter(
-          (r): r is (typeof run)[number] & { speaker: OfficeSpeaker } =>
-            !!r.speaker,
-        );
-        if (labels.length > 1) {
-          for (const r of run) {
-            speakerColWidths.set(r.key, OFFICIANT_SPEAKER_COL_WIDTH);
-            if (r.continuationOf)
-              continuationSpeakers.set(r.key, r.continuationOf);
-          }
-        } else if (labels.length === 1 && run.length > 1) {
-          // lone speaker with continuations: align continuations to that speaker
-          const width = labelColWidth(labels[0].speaker);
-          for (const r of run) {
-            speakerColWidths.set(r.key, width);
-            if (r.continuationOf)
-              continuationSpeakers.set(r.key, r.continuationOf);
-          }
-        }
-        run = [];
-      };
       let activeSpeaker: OfficeSpeaker | undefined;
-      for (let ni = 0; ni < group.nodes.length; ni++) {
-        const node = group.nodes[ni];
+      const items = group.nodes.map((node, ni) => {
         const key = group.keys[ni];
         if (node.kind === "text" && node.speaker) {
           activeSpeaker = node.speaker;
-          run.push({ key, speaker: node.speaker });
-        } else if (
+          return { key, speaker: node.speaker };
+        }
+        if (
           node.kind === "text" &&
           !node.speaker &&
           activeSpeaker &&
-          run.length > 0
+          !dropCapKeys.has(key)
         ) {
-          run.push({ key, continuationOf: activeSpeaker });
-        } else {
-          flush();
-          activeSpeaker = undefined;
+          continuationSpeakers.set(key, activeSpeaker);
+          return { key, continuationOf: activeSpeaker };
+        }
+        activeSpeaker = undefined;
+        return { key };
+      });
+      const widths = computeSpeakerColWidths(
+        items,
+        (s) => SPEAKER_LABEL[s as OfficeSpeaker] ?? s,
+        (speakerLabelWidths ?? {}) as Record<string, number>,
+      );
+      for (const [k, w] of widths) speakerColWidths.set(k, w);
+      for (const { key } of items) {
+        if (continuationSpeakers.has(key) && !widths.has(key)) {
+          continuationSpeakers.delete(key);
         }
       }
-      flush();
     }
   }
   return (
