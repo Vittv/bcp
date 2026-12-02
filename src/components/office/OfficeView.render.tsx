@@ -1,3 +1,4 @@
+/* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
 import { type ReactNode, useEffect, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import { useOfficeSettings } from "../../context/OfficeSettingsContext";
@@ -16,8 +17,8 @@ import type {
   OfficeChoices,
 } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
-import { FACES } from "../../lib/typography/faces";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
+import { DropCapInitial } from "./DropCapInitial";
 import { MentionedText } from "./MentionedText";
 import { ChoiceMenu, MenuAnchor } from "./OfficeControls";
 import { officeSectionId } from "./OfficeToc";
@@ -45,7 +46,6 @@ type NodeViewProps = {
   fullText: boolean;
   scripture: ScriptureConfig;
   dropCap?: boolean;
-  dropCapCompact?: boolean;
   speakerColWidth?: number;
   continuationSpeaker?: OfficeSpeaker;
   sticky?: boolean;
@@ -54,7 +54,14 @@ type NodeViewProps = {
 function SpeakerLabel({ speaker }: { speaker: OfficeSpeaker }) {
   const styles = useThemedStyles(officeViewStyles);
   return (
-    <Text style={[styles.speaker, styles.speakerLabelRight]}>
+    <Text
+      style={[
+        styles.speaker,
+        speaker === "officiant"
+          ? styles.speakerLabelLeft
+          : styles.speakerLabelRight,
+      ]}
+    >
       {SPEAKER_LABEL[speaker]}
     </Text>
   );
@@ -125,12 +132,7 @@ export function CanticleView({
   const customization = customizationFor(officeId);
   const key = slot === 1 ? "canticle1" : "canticle2";
   const chosen = customization[key];
-  const firstVerse = passage?.sections?.[0]?.verses?.[0] ?? "";
-  const [singleLine, setSingleLine] = useState(firstVerse.length < 85);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset when canticle content changes
-  useEffect(() => {
-    setSingleLine((passage?.sections?.[0]?.verses?.[0] ?? "").length < 85);
-  }, [passage?.number, passage?.sections?.[0]?.verses?.[0]]);
+  // canticles render as left-aligned verse lines without drop caps
   const value =
     chosen === undefined
       ? "suggested"
@@ -155,6 +157,7 @@ export function CanticleView({
               accessibilityLabel={`Canticle after reading ${slot}`}
               triggerLabel={passage.title}
               triggerTextStyle={[subheading, styles.canticleHeading]}
+              centered
               onChange={(id) =>
                 setOfficeChoice(officeId, {
                   [key]:
@@ -177,166 +180,16 @@ export function CanticleView({
               {section.title ? (
                 <Text style={styles.canticleSection}>{section.title}</Text>
               ) : null}
-              {section.verses.map((verse, j) => {
-                const isFirst = i === 0 && j === 0;
-                const asterisk = verse.indexOf(" * ");
-                if (isFirst && asterisk === -1 && verse.length > 0) {
-                  const first = Array.from(verse)[0] ?? "";
-                  const rest = verse.slice(first.length);
-                  // single-line: bottom-align cap to the line; wrapped: normal top-aligned drop cap
-                  const isSingleLine = singleLine;
-                  const compact = true;
-                  if (Platform.OS === "web") {
-                    return (
-                      <View
-                        // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
-                        key={j}
-                        style={
-                          [
-                            styles.dropCapWebWrap,
-                            isSingleLine && styles.dropCapWebWrapBottom,
-                            {
-                              display: "block",
-                            } as unknown as typeof styles.dropCapWebWrap,
-                          ] as unknown as typeof styles.dropCapWebWrap
-                        }
-                      >
-                        <Text
-                          style={
-                            [
-                              styles.dropCap,
-                              styles.dropCapWeb,
-                              compact && styles.dropCapCompact,
-                              compact && styles.dropCapWebCompact,
-                              isSingleLine &&
-                                (compact
-                                  ? styles.dropCapCompactBottom
-                                  : styles.dropCapBottom),
-                              isSingleLine &&
-                                (compact
-                                  ? styles.dropCapWebCompactBottom
-                                  : styles.dropCapWebBottom),
-                              {
-                                float: "left",
-                                display: "block",
-                              } as unknown as typeof styles.dropCap,
-                            ] as unknown as typeof styles.dropCap
-                          }
-                        >
-                          {first}
-                        </Text>
-                        <Text
-                          style={
-                            [
-                              styles.canticleVerse,
-                              styles.dropCapWebText,
-                              {
-                                display: "block",
-                              } as unknown as typeof styles.canticleVerse,
-                            ] as unknown as typeof styles.canticleVerse
-                          }
-                          onTextLayout={(e) => {
-                            setSingleLine(e.nativeEvent.lines.length <= 1);
-                          }}
-                          onLayout={(e) => {
-                            if (Platform.OS !== "web") return;
-                            const h = e.nativeEvent.layout.height;
-                            if (h > 0) setSingleLine(h <= 40);
-                          }}
-                        >
-                          {rest}
-                        </Text>
-                      </View>
-                    );
-                  }
-                  const maxChars = isSingleLine ? rest.length : 140;
-                  const maxWords = isSingleLine ? 99 : 18;
-                  let splitIndex = -1;
-                  let count = 0;
-                  for (const m of rest.matchAll(/\s+/g)) {
-                    if ((m.index ?? 0) > maxChars) break;
-                    splitIndex = m.index ?? -1;
-                    count++;
-                    if (count >= maxWords) break;
-                  }
-                  const beside =
-                    isSingleLine || splitIndex <= 0
-                      ? rest.slice(0, maxChars)
-                      : rest.slice(0, splitIndex);
-                  const below =
-                    isSingleLine || splitIndex <= 0
-                      ? ""
-                      : rest.slice(splitIndex);
-                  return (
-                    <View
-                      // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
-                      key={j}
-                    >
-                      <View
-                        style={[
-                          styles.dropCapRow,
-                          isSingleLine && { alignItems: "flex-end" },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.dropCap,
-                            compact && styles.dropCapCompact,
-                            isSingleLine &&
-                              (compact
-                                ? styles.dropCapCompactBottom
-                                : styles.dropCapBottom),
-                          ]}
-                        >
-                          {first}
-                        </Text>
-                        <View style={styles.dropCapRest}>
-                          <Text
-                            style={[
-                              styles.canticleVerse,
-                              styles.speakerTextColText,
-                              {
-                                position: "absolute",
-                                opacity: 0,
-                                left: 0,
-                                right: 0,
-                              },
-                            ]}
-                            onTextLayout={(e) => {
-                              setSingleLine(e.nativeEvent.lines.length <= 1);
-                            }}
-                          >
-                            {rest}
-                          </Text>
-                          <Text
-                            style={[
-                              styles.canticleVerse,
-                              styles.speakerTextColText,
-                            ]}
-                          >
-                            {beside}
-                          </Text>
-                        </View>
-                      </View>
-                      {below.trim().length > 0 ? (
-                        <Text style={styles.canticleVerse}>
-                          {below.trimStart()}
-                        </Text>
-                      ) : null}
-                    </View>
-                  );
-                }
-                return (
-                  <Text
-                    // verses are fixed text with no stable id; the index is the key
-                    // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
-                    key={j}
-                    style={styles.canticleVerse}
-                  >
-                    {verse}
-                  </Text>
-                );
-              })}
+              {section.verses.map((verse, j) => (
+                <Text
+                  // verses are fixed text with no stable id; the index is the key
+                  // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
+                  key={j}
+                  style={styles.canticleVerse}
+                >
+                  {verse}
+                </Text>
+              ))}
             </View>
           ))}
         </>
@@ -355,43 +208,22 @@ function DropCapParagraph({
   text,
   style,
   todaySlug,
-  compact = false,
   citation,
 }: {
   text: string;
   style: import("react-native").StyleProp<import("react-native").TextStyle>;
   todaySlug?: string;
-  compact?: boolean;
   citation?: string;
 }) {
   const styles = useThemedStyles(officeViewStyles);
-  const [singleLine, setSingleLine] = useState(text.length < 85);
+  const flat = text.replace(/\s*\n\s*/g, " ").trim();
+  const [singleLine, setSingleLine] = useState(flat.length < 85);
   useEffect(() => {
-    setSingleLine(text.length < 85);
-  }, [text]);
-  const first = Array.from(text)[0] ?? "";
-  const rest = text.slice(first.length);
-  const tuning = FACES["eb-garamond"]?.dropCap;
-  const capStyle = tuning
-    ? {
-        ...(tuning.fontSize
-          ? { fontSize: tuning.fontSize, lineHeight: tuning.fontSize - 6 }
-          : null),
-        ...(tuning.marginTop !== undefined
-          ? { marginTop: tuning.marginTop }
-          : null),
-      }
-    : undefined;
-  const capStyleWeb = tuning
-    ? {
-        ...(tuning.fontSize
-          ? { fontSize: tuning.fontSize, lineHeight: tuning.fontSize - 6 }
-          : null),
-        ...(tuning.marginTopWeb !== undefined || tuning.marginTop !== undefined
-          ? { marginTop: tuning.marginTopWeb ?? tuning.marginTop }
-          : null),
-      }
-    : undefined;
+    setSingleLine(flat.length < 85);
+  }, [flat]);
+  const first = Array.from(flat)[0] ?? "";
+  const rest = flat.slice(first.length);
+
   if (Platform.OS === "web") {
     return (
       <View
@@ -399,39 +231,25 @@ function DropCapParagraph({
           [
             styles.dropCapWebWrap,
             singleLine && styles.dropCapWebWrapBottom,
+            // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+            // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
             { display: "block" } as unknown as typeof styles.dropCapWebWrap,
+            // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+            // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
           ] as unknown as typeof styles.dropCapWebWrap
         }
       >
-        <Text
-          style={
-            [
-              styles.dropCap,
-              styles.dropCapWeb,
-              capStyleWeb,
-              compact && styles.dropCapCompact,
-              compact && styles.dropCapWebCompact,
-              singleLine &&
-                (compact ? styles.dropCapCompactBottom : styles.dropCapBottom),
-              singleLine &&
-                (compact
-                  ? styles.dropCapWebCompactBottom
-                  : styles.dropCapWebBottom),
-              {
-                float: "left",
-                display: "block",
-              } as unknown as typeof styles.dropCap,
-            ] as unknown as typeof styles.dropCap
-          }
-        >
-          {first}
-        </Text>
+        <DropCapInitial letter={first} bottom={singleLine} web />
         <Text
           style={
             [
               style,
               styles.dropCapWebText,
+              // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+              // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
               { display: "block" } as unknown as typeof style,
+              // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+              // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
             ] as unknown as typeof style
           }
           onTextLayout={(e) => {
@@ -454,7 +272,11 @@ function DropCapParagraph({
             style={
               [
                 styles.textCitation,
+                // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
                 { clear: "left" } as unknown as typeof styles.textCitation,
+                // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
               ] as unknown as typeof styles.textCitation
             }
           >
@@ -484,17 +306,7 @@ function DropCapParagraph({
       <View
         style={[styles.dropCapRow, singleLine && { alignItems: "flex-end" }]}
       >
-        <Text
-          style={[
-            styles.dropCap,
-            capStyle,
-            compact && styles.dropCapCompact,
-            singleLine &&
-              (compact ? styles.dropCapCompactBottom : styles.dropCapBottom),
-          ]}
-        >
-          {first}
-        </Text>
+        <DropCapInitial letter={first} bottom={singleLine} />
         <View style={styles.dropCapRest}>
           <Text
             style={[
@@ -550,7 +362,6 @@ export function NodeView({
   fullText,
   scripture,
   dropCap = false,
-  dropCapCompact = false,
   speakerColWidth,
   continuationSpeaker,
   sticky = false,
@@ -574,7 +385,18 @@ export function NodeView({
   }, [nodeKey]);
   switch (node.kind) {
     case "heading":
-      return <Text style={subheading}>{node.text}</Text>;
+      return (
+        <Text
+          style={[
+            subheading,
+            /^(Venite|Jubilate|Pascha Nostrum|Christ our Passover)/i.test(
+              node.text,
+            ) && { textAlign: "center" },
+          ]}
+        >
+          {node.text}
+        </Text>
+      );
     case "section-heading": {
       const set = node.menu ? choices.menus?.[node.menu] : undefined;
       return (
@@ -620,31 +442,11 @@ export function NodeView({
         (!node.speaker || !showSpeakers) &&
         node.text.length > 0;
       if (canDropCap) {
-        const first = Array.from(node.text)[0] ?? "";
-        const rest = node.text.slice(first.length);
+        const flat = node.text.replace(/\s*\n\s*/g, " ").trim();
+        const first = Array.from(flat)[0] ?? "";
+        const rest = flat.slice(first.length);
         const isSingleLine = dropCapSingleLine;
-        const tuning = FACES["eb-garamond"]?.dropCap;
-        const capStyle = tuning
-          ? {
-              ...(tuning.fontSize
-                ? { fontSize: tuning.fontSize, lineHeight: tuning.fontSize - 6 }
-                : null),
-              ...(tuning.marginTop !== undefined
-                ? { marginTop: tuning.marginTop }
-                : null),
-            }
-          : undefined;
-        const capStyleWeb = tuning
-          ? {
-              ...(tuning.fontSize
-                ? { fontSize: tuning.fontSize, lineHeight: tuning.fontSize - 6 }
-                : null),
-              ...(tuning.marginTopWeb !== undefined ||
-              tuning.marginTop !== undefined
-                ? { marginTop: tuning.marginTopWeb ?? tuning.marginTop }
-                : null),
-            }
-          : undefined;
+
         if (Platform.OS === "web") {
           return (
             <View
@@ -654,41 +456,25 @@ export function NodeView({
                   isSingleLine && styles.dropCapWebWrapBottom,
                   {
                     display: "block",
+                    // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                    // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
                   } as unknown as typeof styles.dropCapWebWrap,
+                  // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                  // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
                 ] as unknown as typeof styles.dropCapWebWrap
               }
             >
-              <Text
-                style={
-                  [
-                    styles.dropCap,
-                    styles.dropCapWeb,
-                    capStyleWeb,
-                    dropCapCompact && styles.dropCapCompact,
-                    dropCapCompact && styles.dropCapWebCompact,
-                    isSingleLine &&
-                      (dropCapCompact
-                        ? styles.dropCapCompactBottom
-                        : styles.dropCapBottom),
-                    isSingleLine &&
-                      (dropCapCompact
-                        ? styles.dropCapWebCompactBottom
-                        : styles.dropCapWebBottom),
-                    {
-                      float: "left",
-                      display: "block",
-                    } as unknown as typeof styles.dropCap,
-                  ] as unknown as typeof styles.dropCap
-                }
-              >
-                {first}
-              </Text>
+              <DropCapInitial letter={first} bottom={isSingleLine} web />
               <Text
                 style={
                   [
                     styles.text,
                     styles.dropCapWebText,
+                    // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                    // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
                     { display: "block" } as unknown as typeof styles.text,
+                    // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                    // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
                   ] as unknown as typeof styles.text
                 }
                 onTextLayout={(e) => {
@@ -705,8 +491,12 @@ export function NodeView({
               {node.citation ? (
                 <Text
                   style={
+                    // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                    // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
                     [
                       styles.textCitation,
+                      // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                      // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
                       {
                         clear: "left",
                       } as unknown as typeof styles.textCitation,
@@ -743,19 +533,7 @@ export function NodeView({
                 isSingleLine && { alignItems: "flex-end" },
               ]}
             >
-              <Text
-                style={[
-                  styles.dropCap,
-                  capStyle,
-                  dropCapCompact && styles.dropCapCompact,
-                  isSingleLine &&
-                    (dropCapCompact
-                      ? styles.dropCapCompactBottom
-                      : styles.dropCapBottom),
-                ]}
-              >
-                {first}
-              </Text>
+              <DropCapInitial letter={first} bottom={isSingleLine} />
               <View style={styles.dropCapRest}>
                 <Text
                   style={[
@@ -785,6 +563,7 @@ export function NodeView({
         );
       }
       const hasSpeaker = !!(node.speaker && showSpeakers);
+      const isLordsPrayer = /^our father\b/i.test(node.text.trimStart());
       const body = hasHalfVerse ? (
         <>
           <MentionedText
@@ -800,7 +579,14 @@ export function NodeView({
           </Text>
         </>
       ) : (
-        <MentionedText text={node.text} todaySlug={todaySlug} />
+        <MentionedText
+          text={
+            isLordsPrayer
+              ? node.text.replace(/\s*\n\s*/g, " ").trim()
+              : node.text
+          }
+          todaySlug={todaySlug}
+        />
       );
       const continuation = !hasSpeaker && !!speakerColWidth;
       return hasSpeaker || continuation ? (
@@ -814,7 +600,10 @@ export function NodeView({
             ]}
           >
             {hasSpeaker ? (
-              <SpeakerLabel speaker={node.speaker as OfficeSpeaker} />
+              <SpeakerLabel
+                // SAFETY: hasSpeaker guarantees node.speaker is a valid OfficeSpeaker.
+                speaker={node.speaker as OfficeSpeaker}
+              />
             ) : null}
           </View>
           <View style={styles.speakerTextCol}>
@@ -1098,7 +887,9 @@ export function SectionView({
       });
       const widths = computeSpeakerColWidths(
         items,
+        // SAFETY: SpeakerItem speakers are OfficeSpeaker keys from the document.
         (s) => SPEAKER_LABEL[s as OfficeSpeaker] ?? s,
+        // SAFETY: speakerLabelWidths is a partial map of speaker id to measured width.
         (speakerLabelWidths ?? {}) as Record<string, number>,
       );
       for (const [k, w] of widths) speakerColWidths.set(k, w);
@@ -1161,9 +952,6 @@ export function SectionView({
               fullText={fullText}
               scripture={scripture}
               dropCap={dropCapKeys.has(group.keys[ni])}
-              dropCapCompact={
-                dropCapKeys.has(group.keys[ni]) && section.key === "invitatory"
-              }
               speakerColWidth={speakerColWidths.get(group.keys[ni])}
               continuationSpeaker={continuationSpeakers.get(group.keys[ni])}
               sticky={

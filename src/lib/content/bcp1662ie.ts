@@ -464,6 +464,16 @@ export function composeBcp1662ieLitany(date: CalendarDate): Bcp1662ieLitanyDoc {
     }
     if (line.text.startsWith("Our Father, who art in heaven")) {
       nodes.push(...lordsPrayerNodes(line.text));
+    } else if (
+      line.text.startsWith("We humbly beseech thee, O Father, mercifully")
+    ) {
+      nodes.push({ kind: "text", text: line.text, dropCap: true });
+    } else if (
+      line.text.startsWith(
+        "Almighty God, who hast given us grace at this time with one accord",
+      )
+    ) {
+      nodes.push({ kind: "text", text: line.text, dropCap: true });
     } else if (line.kind === "rubric") {
       nodes.push({
         kind: line.text === "Let us pray." ? "rubric" : "text",

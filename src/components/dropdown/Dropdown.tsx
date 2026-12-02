@@ -100,7 +100,10 @@ export function Dropdown({
           style={({ hovered }) => [
             variant === "inline" ? styles.triggerInline : styles.trigger,
             variant !== "inline" && width === "full" && styles.triggerFull,
-            variant !== "inline" && centered && styles.triggerCentered,
+            centered &&
+              (variant === "inline"
+                ? styles.triggerInlineCentered
+                : styles.triggerCentered),
             hovered &&
               (variant === "inline"
                 ? styles.triggerInlineHover
@@ -179,6 +182,7 @@ export function Dropdown({
               style={[
                 styles.menu,
                 variant === "inline" && styles.menuInline,
+                variant === "inline" && centered && styles.menuInlineCentered,
                 placement === "up" && styles.menuUp,
                 menuStyle,
               ]}

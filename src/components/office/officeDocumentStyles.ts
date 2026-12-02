@@ -94,6 +94,7 @@ export const officeDocumentStyles = defineThemedStyles({
   canticleTitle: {
     marginTop: 0,
     marginBottom: 0,
+    textAlign: "center",
   },
   collectText: {
     fontFamily: SERIF_FONT,

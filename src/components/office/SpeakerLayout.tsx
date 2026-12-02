@@ -16,16 +16,13 @@ export function computeSpeakerColWidths<K>(
     Math.max(labelFor(speaker).length * 9 + 8, 36);
   const labelColWidth = (speaker: string) =>
     measuredWidths[speaker] ?? fallbackWidth(speaker);
-  const officiantW = labelColWidth("officiant");
   let run: SpeakerRunItem<K>[] = [];
   const flush = () => {
     const labels = run.filter(
       (r): r is SpeakerRunItem<K> & { speaker: string } => !!r.speaker,
     );
     if (labels.length > 1) {
-      const width = labels.some((l) => l.speaker === "officiant")
-        ? officiantW
-        : Math.max(...labels.map((l) => labelColWidth(l.speaker)));
+      const width = Math.max(...labels.map((l) => labelColWidth(l.speaker)));
       for (const r of run) widths.set(r.key, width);
     } else if (labels.length === 1 && run.length > 1) {
       const width = labelColWidth(labels[0].speaker);

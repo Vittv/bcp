@@ -12,7 +12,9 @@ import {
   bcp1662MoveableDays,
   resolveBcp1662Observance,
 } from "../calendar/bcp1662";
-import { sundayOnOrBefore } from "../calendar/date";
+import { sundayOnOrBefore, toDays } from "../calendar/date";
+import { feastsForEasterYear } from "../calendar/feasts";
+import { easterYear, seasonFor } from "../calendar/season";
 import type { CalendarDate } from "../calendar/types";
 import {
   ALL_SCRIPTURE_BOOKS,
@@ -531,6 +533,22 @@ function psalmRefsForResolved(resolved: Bcp1662ResolvedOffice): string[] {
   );
 }
 
+// the traditional rule prefers Benedicite in Advent and from Septuagesima
+// through Holy Week, with Te Deum on the other days
+function firstCanticleAfterLesson(
+  date: CalendarDate,
+): "benedicite" | "te-deum" {
+  const season = seasonFor(date);
+  if (season === "advent" || season === "lent" || season === "holy-week") {
+    return "benedicite";
+  }
+  if (season === "epiphany") {
+    const easter = feastsForEasterYear(easterYear(date)).easter;
+    if (toDays(date) >= easter - 63) return "benedicite";
+  }
+  return "te-deum";
+}
+
 /** Build a sectioned 1662 office composition from resolved appointments/text-ready data. */
 export function composeBcp1662Office(
   date: CalendarDate,
@@ -794,10 +812,21 @@ export function composeBcp1662Office(
         text: `${label}: no lesson appointed or resolved.`,
       });
     }
-    const canticleIds =
+    let canticleIds =
       canticleKey === "afterFirst"
         ? (officeDef?.canticles?.afterFirst ?? [])
         : (officeDef?.canticles?.afterSecond ?? []);
+    if (
+      canticleKey === "afterFirst" &&
+      office === "morning" &&
+      canticleIds.includes("benedicite")
+    ) {
+      const preferred = firstCanticleAfterLesson(date);
+      canticleIds = [
+        preferred,
+        ...canticleIds.filter((id) => id !== preferred),
+      ];
+    }
     const canticles = canticleIds.flatMap((id) => {
       const canticle = getBcp1662Canticle(id);
       return canticle ? [canticle] : [];
@@ -1061,6 +1090,18 @@ export function composeBcp1662Litany(
     } else if (
       line.kind === "text" &&
       line.text.startsWith("Our Father which art in heaven")
+    ) {
+      nodes.push({ kind: "text", text: line.text, dropCap: true });
+    } else if (
+      line.kind === "text" &&
+      line.text.startsWith("We humbly beseech thee, O Father, mercifully")
+    ) {
+      nodes.push({ kind: "text", text: line.text, dropCap: true });
+    } else if (
+      line.kind === "text" &&
+      line.text.startsWith(
+        "Almighty God, who hast given us grace at this time with one accord",
+      )
     ) {
       nodes.push({ kind: "text", text: line.text, dropCap: true });
     } else if (line.speaker) {

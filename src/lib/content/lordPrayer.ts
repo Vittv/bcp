@@ -1,10 +1,7 @@
-// the 1979 office prints the Lord's Prayer in petitions; the same breaks give
-// the other books' offices the same reading shape without changing any words
+// Lord's Prayer is rendered as one inline block everywhere so drop caps and
+// prose layout read as a single prayer; keep the helper for call sites that
+// still expect a line array
 export function lordsPrayerLines(text: string): string[] {
-  return text
-    .split(
-      /\s+(?=Give us this day)|\s+(?=And lead us not)|\s+(?=For thine is the kingdom)/,
-    )
-    .map((line) => line.trim())
-    .filter(Boolean);
+  const line = text.replace(/\s*\n\s*/g, " ").trim();
+  return line ? [line] : [];
 }

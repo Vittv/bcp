@@ -140,6 +140,9 @@ export const officeViewStyles = defineThemedStyles({
   speakerLabelRight: {
     textAlign: "right",
   },
+  speakerLabelLeft: {
+    textAlign: "left",
+  },
   speakerTextCol: {
     flex: 1,
   },
@@ -159,12 +162,14 @@ export const officeViewStyles = defineThemedStyles({
     color: "var(--text-secondary)",
     marginTop: 4,
   },
+  canticleBlock: officeDocumentStyles.canticleBlock,
   // the title takes the shared subheading voice (the same one Venite and
   // Jubilate use); the block's own top margin opens it, so the subheading's
   // default leading space is dropped
   canticleHeading: {
     marginTop: 0,
     marginBottom: 0,
+    textAlign: "center",
   },
   canticleLatin: {
     fontFamily: SERIF_ITALIC_FONT,

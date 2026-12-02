@@ -1,5 +1,6 @@
-import { Fragment, useState } from "react";
-import { Text, View } from "react-native";
+/* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
+import { Fragment, useEffect, useState } from "react";
+import { Platform, Text, View } from "react-native";
 import type {
   Bcp1962ComposedOffice,
   Bcp1962ComposedSection,
@@ -14,6 +15,7 @@ import {
   useThemedStyles,
 } from "../../lib/theme/themedStyles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
+import { DropCapInitial } from "./DropCapInitial";
 import {
   ChoiceMenu,
   ControlChip,
@@ -24,6 +26,7 @@ import {
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
 import { ReadingsControl } from "./OfficeView.controls";
 import { allPsalmsLabel, truncate } from "./OfficeView.shared";
+import { officeViewStyles } from "./OfficeView.styles";
 import { officeDocumentStyles } from "./officeDocumentStyles";
 import { PsalmText } from "./PsalmText";
 import { ScriptureText } from "./ScriptureText";
@@ -126,6 +129,7 @@ function NodeView({
   menus,
   fullText,
   canticlePicker,
+  inlineBlock = false,
 }: {
   node: Bcp1962OfficeNode;
   showRubrics: boolean;
@@ -139,10 +143,21 @@ function NodeView({
     label: string;
     onChange: (id: string) => void;
   } | null;
+  inlineBlock?: boolean;
 }) {
   const styles = useThemedStyles(bcp1962Styles);
   const sectionHeading = useSectionHeading();
   const subheading = useSubheading();
+  const dropCapText =
+    node.kind === "creed"
+      ? (node.text.split(/(?=I believe in the Holy Ghost;)/)[0]?.trim() ?? "")
+      : "";
+  const [dropCapSingleLine, setDropCapSingleLine] = useState(
+    dropCapText.length > 0 && dropCapText.length < 85,
+  );
+  useEffect(() => {
+    setDropCapSingleLine(dropCapText.length > 0 && dropCapText.length < 85);
+  }, [dropCapText.length]);
   switch (node.kind) {
     case "heading":
       if (node.rule) {
@@ -162,7 +177,20 @@ function NodeView({
           </Text>
         );
       }
-      return <Text style={subheading}>{node.text}</Text>;
+      return (
+        <Text
+          style={[
+            subheading,
+            /^(Venite|Jubilate|Pascha Nostrum|Christ our Passover)/i.test(
+              node.text,
+            ) && {
+              textAlign: "center",
+            },
+          ]}
+        >
+          {node.text}
+        </Text>
+      );
     case "section-heading": {
       const menu = node.menu ? menus[node.menu] : undefined;
       const withPicker =
@@ -212,6 +240,11 @@ function NodeView({
       const label = showSpeakers
         ? (SPEAKERS[node.speaker ?? ""] ?? null)
         : null;
+      const isLordsPrayer = /^our father\b/i.test(node.text.trimStart());
+      const body =
+        ((inlineBlock || node.collect) && !label) || isLordsPrayer
+          ? node.text.replace(/\s*\n\s*/g, " ").trim()
+          : node.text;
       return (
         <Text
           style={[
@@ -229,7 +262,7 @@ function NodeView({
           {node.seasonLabel ? (
             <Text style={styles.rubricInline}>{node.seasonLabel} </Text>
           ) : null}
-          {node.text}
+          {body}
           {node.citation ? (
             <Text style={styles.rubricInline}> {node.citation}</Text>
           ) : null}
@@ -293,6 +326,7 @@ function NodeView({
               accessibilityLabel={canticlePicker.label}
               triggerLabel={node.title}
               triggerTextStyle={[subheading, styles.canticleTitle]}
+              centered
               onChange={canticlePicker.onChange}
             />
           ) : (
@@ -306,27 +340,135 @@ function NodeView({
           ))}
         </View>
       );
-    case "creed":
+    case "creed": {
+      const text = node.text.replace(/\s*\n\s*/g, " ").trim();
+      const chunks = [text];
       return (
         <View style={styles.lessonBlock}>
           {node.rubric && showRubrics ? (
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}
-          {node.text
-            .split(/(?=I believe in the Holy Ghost;)/)
-            .map((line, i) => (
+          {chunks.map((line, i) => {
+            if (i === 0 && line.length >= 2) {
+              const first = Array.from(line)[0] ?? "";
+              const rest = line.slice(first.length);
+              const isSingleLine = dropCapSingleLine;
+              if (Platform.OS === "web") {
+                return (
+                  <View
+                    // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
+                    key={i}
+                    style={
+                      [
+                        styles.dropCapWebWrap,
+                        isSingleLine && styles.dropCapWebWrapBottom,
+                        {
+                          display: "block",
+                          // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                          // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
+                        } as unknown as typeof styles.dropCapWebWrap,
+                        // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                        // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
+                      ] as unknown as typeof styles.dropCapWebWrap
+                    }
+                  >
+                    <DropCapInitial letter={first} bottom={isSingleLine} web />
+                    <Text
+                      style={
+                        [
+                          styles.text,
+                          styles.dropCapWebText,
+                          // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                          // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
+                          { display: "block" } as unknown as typeof styles.text,
+                          // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                          // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
+                        ] as unknown as typeof styles.text
+                      }
+                      onTextLayout={(e) =>
+                        setDropCapSingleLine(e.nativeEvent.lines.length <= 1)
+                      }
+                      onLayout={(e) => {
+                        const h = e.nativeEvent.layout.height;
+                        if (h > 0) setDropCapSingleLine(h <= 40);
+                      }}
+                    >
+                      {rest}
+                    </Text>
+                  </View>
+                );
+              }
+              const maxChars = isSingleLine ? rest.length : 140;
+              const maxWords = isSingleLine ? 99 : 18;
+              let splitIndex = -1;
+              let count = 0;
+              for (const m of rest.matchAll(/\s+/g)) {
+                if ((m.index ?? 0) > maxChars) break;
+                splitIndex = m.index ?? -1;
+                count++;
+                if (count >= maxWords) break;
+              }
+              const beside =
+                isSingleLine || splitIndex <= 0
+                  ? rest.slice(0, maxChars)
+                  : rest.slice(0, splitIndex);
+              const below =
+                isSingleLine || splitIndex <= 0 ? "" : rest.slice(splitIndex);
+              return (
+                <View
+                  // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
+                  key={i}
+                >
+                  <View
+                    style={[
+                      styles.dropCapRow,
+                      isSingleLine && { alignItems: "flex-end" },
+                    ]}
+                  >
+                    <DropCapInitial letter={first} bottom={isSingleLine} />
+                    <View style={styles.dropCapRest}>
+                      <Text
+                        style={[
+                          styles.text,
+                          {
+                            position: "absolute",
+                            opacity: 0,
+                            left: 0,
+                            right: 0,
+                          },
+                        ]}
+                        onTextLayout={(e) =>
+                          setDropCapSingleLine(e.nativeEvent.lines.length <= 1)
+                        }
+                      >
+                        {rest}
+                      </Text>
+                      <Text style={styles.text}>{beside}</Text>
+                    </View>
+                  </View>
+                  {below.trim().length > 0 ? (
+                    <Text style={styles.text}>{below.trimStart()}</Text>
+                  ) : null}
+                </View>
+              );
+            }
+            return (
               // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
               <Text key={i} style={styles.text}>
-                {line.trim()}
+                {line}
               </Text>
-            ))}
+            );
+          })}
         </View>
       );
+    }
     case "occasional":
       return (
         <View style={styles.lessonBlock}>
           <Text style={subheading}>{node.title}</Text>
-          <Text style={styles.text}>{node.text}</Text>
+          <Text style={styles.text}>
+            {node.text.replace(/\s*\n\s*/g, " ").trim()}
+          </Text>
         </View>
       );
   }
@@ -905,6 +1047,12 @@ export function Bcp1962OfficeView({
                           sticky={sticky}
                           menus={menus}
                           fullText={fullText}
+                          inlineBlock={
+                            section.key === "collects" ||
+                            section.key === "closing" ||
+                            section.key === "prayers" ||
+                            section.key === "opening"
+                          }
                           canticlePicker={
                             node.kind === "canticle" &&
                             !fullText &&
@@ -994,6 +1142,15 @@ export function Bcp1962OfficeView({
 
 const bcp1962Styles = defineThemedStyles({
   ...officeDocumentStyles,
+  dropCap: officeViewStyles.dropCap,
+  dropCapRow: officeViewStyles.dropCapRow,
+  dropCapRest: officeViewStyles.dropCapRest,
+  dropCapBottom: officeViewStyles.dropCapBottom,
+  dropCapWebWrap: officeViewStyles.dropCapWebWrap,
+  dropCapWebWrapBottom: officeViewStyles.dropCapWebWrapBottom,
+  dropCapWeb: officeViewStyles.dropCapWeb,
+  dropCapWebBottom: officeViewStyles.dropCapWebBottom,
+  dropCapWebText: officeViewStyles.dropCapWebText,
   headingText: { ...officeDocumentStyles.headingText, flexShrink: 1 },
   segmentedRow: {
     position: "relative",

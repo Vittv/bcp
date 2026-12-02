@@ -154,7 +154,7 @@ describe("bcp1662ie composition", () => {
     ).toBeGreaterThan(prayer);
   });
 
-  it("splits the IE Lord's Prayer into petitions in both sections", async () => {
+  it("renders the IE Lord's Prayer as one inline block in both sections", async () => {
     const doc = await composeBcp1662ieOfficeForDate(
       { year: 2026, month: 11, day: 17 },
       "morning",
@@ -169,8 +169,8 @@ describe("bcp1662ie composition", () => {
     const prayerLines = lordsPrayerLines(
       BCP1662IE_OFFICES.common.lords_prayer_opening ?? "",
     );
-    expect(openLines.length).toBeGreaterThan(1);
-    expect(prayerLines.length).toBeGreaterThan(1);
+    expect(openLines).toHaveLength(1);
+    expect(prayerLines).toHaveLength(1);
     for (const line of openLines) expect(texts("opening")).toContain(line);
     for (const line of prayerLines) expect(texts("prayers")).toContain(line);
     expect(texts("opening").join(" ")).toContain("For thine is the kingdom");

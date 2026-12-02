@@ -107,12 +107,16 @@ export function OfficeView({
   return (
     <View>
       <SpeakerMeasure
-        labels={(
-          Object.keys(SPEAKER_LABEL) as ("officiant" | "people" | "all")[]
-        ).map((speaker) => ({ speaker, label: SPEAKER_LABEL[speaker] }))}
+        labels={
+          // SAFETY: SPEAKER_LABEL is keyed by these exact speaker ids.
+          (
+            Object.keys(SPEAKER_LABEL) as ("officiant" | "people" | "all")[]
+          ).map((speaker) => ({ speaker, label: SPEAKER_LABEL[speaker] }))
+        }
         style={styles.speaker}
         onWidth={(speaker, width) =>
           setSpeakerLabelWidths((prev) =>
+            // SAFETY: SpeakerMeasure emits only the speaker ids passed in labels.
             prev[speaker as "officiant" | "people" | "all"] === width
               ? prev
               : { ...prev, [speaker]: width },

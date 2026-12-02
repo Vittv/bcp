@@ -21,6 +21,7 @@ export function ChoiceMenu({
   variant = "chip",
   triggerTextStyle,
   triggerStyle,
+  centered = false,
 }: {
   value: string;
   options: readonly ControlOption[];
@@ -38,6 +39,7 @@ export function ChoiceMenu({
   triggerStyle?: import("react-native").StyleProp<
     import("react-native").ViewStyle
   >;
+  centered?: boolean;
 }) {
   const { compact } = useViewport();
   const current = options.find((option) => option.id === value);
@@ -60,6 +62,7 @@ export function ChoiceMenu({
       variant={variant}
       triggerTextStyle={triggerTextStyle}
       triggerStyle={triggerStyle}
+      centered={centered}
     >
       {options.map((option) => {
         const header =

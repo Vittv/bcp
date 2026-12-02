@@ -73,6 +73,7 @@ export const dropdownStyles = defineThemedStyles({
     backgroundColor: "transparent",
   },
   triggerInlineHover: { opacity: 0.72 },
+  triggerInlineCentered: { alignSelf: "center" },
   itemCentered: { paddingHorizontal: 4 },
   itemTextCentered: { textAlign: "center" },
   backdrop: {
@@ -101,6 +102,11 @@ export const dropdownStyles = defineThemedStyles({
     right: undefined,
     minWidth: 240,
     maxWidth: 340,
+  },
+  menuInlineCentered: {
+    left: "50%",
+    right: undefined,
+    transform: [{ translateX: "-50%" }],
   },
   menuUp: {
     top: undefined,

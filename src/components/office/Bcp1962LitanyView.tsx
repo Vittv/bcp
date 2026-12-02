@@ -1,3 +1,4 @@
+/* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
 import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   Platform,
@@ -48,12 +49,13 @@ function LitanyDropCap({
   style: ReturnType<typeof useThemedStyles<typeof litanyStyles>>;
   textStyle: StyleProp<TextStyle>;
 }) {
-  const [singleLine, setSingleLine] = useState(text.length < 85);
+  const flat = text.replace(/\s*\n\s*/g, " ").trim();
+  const [singleLine, setSingleLine] = useState(flat.length < 85);
   useEffect(() => {
-    setSingleLine(text.length < 85);
-  }, [text]);
-  const first = text.slice(0, 1);
-  const rest = text.slice(1);
+    setSingleLine(flat.length < 85);
+  }, [flat]);
+  const first = flat.slice(0, 1);
+  const rest = flat.slice(1);
   if (Platform.OS === "web") {
     return (
       <View
@@ -61,7 +63,11 @@ function LitanyDropCap({
           [
             style.dropCapWebWrap,
             singleLine && style.dropCapWebWrapBottom,
+            // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+            // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
             { display: "block" } as unknown as typeof style.dropCapWebWrap,
+            // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+            // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
           ] as unknown as typeof style.dropCapWebWrap
         }
       >
@@ -75,7 +81,11 @@ function LitanyDropCap({
               {
                 float: "left",
                 display: "block",
+                // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
               } as unknown as typeof style.dropCap,
+              // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+              // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
             ] as unknown as typeof style.dropCap
           }
         >
@@ -86,7 +96,11 @@ function LitanyDropCap({
             [
               textStyle,
               style.dropCapWebText,
+              // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+              // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
               { display: "block" } as unknown as typeof style.text,
+              // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+              // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
             ] as unknown as typeof style.text
           }
           onTextLayout={(e) => setSingleLine(e.nativeEvent.lines.length <= 1)}
@@ -312,7 +326,14 @@ export function LitanyView({
               <View style={styles.speakerRow}>
                 <View style={[styles.speakerLabelCol, { width: colWidth }]}>
                   {sp ? (
-                    <Text style={[styles.speaker, styles.speakerLabelRight]}>
+                    <Text
+                      style={[
+                        styles.speaker,
+                        sp === "minister"
+                          ? styles.speakerLabelLeft
+                          : styles.speakerLabelRight,
+                      ]}
+                    >
                       {SPEAKERS[sp]}
                     </Text>
                   ) : null}
@@ -326,7 +347,9 @@ export function LitanyView({
                     />
                   ) : (
                     <Text style={[...textStyle, styles.speakerTextColText]}>
-                      {node.text}
+                      {/^our father\b/i.test(node.text.trimStart())
+                        ? node.text.replace(/\s*\n\s*/g, " ").trim()
+                        : node.text}
                     </Text>
                   )}
                 </View>
@@ -340,7 +363,9 @@ export function LitanyView({
             ) : (
               <Text style={textStyle}>
                 {label ? <Text style={styles.speaker}>{label} </Text> : null}
-                {node.text}
+                {/^our father\b/i.test(node.text.trimStart())
+                  ? node.text.replace(/\s*\n\s*/g, " ").trim()
+                  : node.text}
               </Text>
             )}
           </Fragment>
@@ -370,6 +395,9 @@ const litanyStyles = defineThemedStyles({
   },
   speakerLabelRight: {
     textAlign: "right",
+  },
+  speakerLabelLeft: {
+    textAlign: "left",
   },
   speakerTextCol: {
     flex: 1,
