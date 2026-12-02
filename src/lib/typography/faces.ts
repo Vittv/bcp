@@ -111,6 +111,21 @@ export const FACES = {
       },
     ],
   },
+  "grenze-gotisch": {
+    id: "grenze-gotisch",
+    label: "Grenze Gotisch",
+    role: "heading",
+    roles: ["heading", "subheading"],
+    generic: HEADING_GENERIC,
+    variants: [
+      {
+        family: "Grenze Gotisch",
+        weight: 400,
+        style: "normal",
+        weightRange: [100, 900],
+      },
+    ],
+  },
   libron: {
     id: "libron",
     label: "Libron",
