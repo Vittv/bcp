@@ -60,8 +60,11 @@ describe("bcp1662ie vendor data", () => {
       "te-deum",
       "benedicite",
       "benedictus",
+      "jubilate",
       "magnificat",
       "nunc-dimittis",
+      "cantate-domino",
+      "deus-misereatur",
     ]);
     for (const office of offices.offices) {
       for (const id of [
