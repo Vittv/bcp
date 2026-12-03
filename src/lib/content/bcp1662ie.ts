@@ -469,6 +469,11 @@ export function composeBcp1662ieLitany(date: CalendarDate): Bcp1662ieLitanyDoc {
     ) {
       nodes.push({ kind: "text", text: line.text, dropCap: true });
     } else if (
+      line.text.startsWith("O God, merciful Father,") &&
+      line.text.includes("despisest not the sighing")
+    ) {
+      nodes.push({ kind: "text", text: line.text, dropCap: true });
+    } else if (
       line.text.startsWith(
         "Almighty God, who hast given us grace at this time with one accord",
       )
