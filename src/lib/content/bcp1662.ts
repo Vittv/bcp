@@ -1100,6 +1100,13 @@ export function composeBcp1662Litany(
     } else if (
       line.kind === "text" &&
       line.text.startsWith(
+        "O God, merciful Father, that despisest not the sighing",
+      )
+    ) {
+      nodes.push({ kind: "text", text: line.text, dropCap: true });
+    } else if (
+      line.kind === "text" &&
+      line.text.startsWith(
         "Almighty God, who hast given us grace at this time with one accord",
       )
     ) {

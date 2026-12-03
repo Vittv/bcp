@@ -142,20 +142,7 @@ function NodeView({
   }, [dropCapText.length]);
   switch (node.kind) {
     case "heading":
-      return (
-        <Text
-          style={[
-            subheading,
-            /^(Venite|Jubilate|Pascha Nostrum|Christ our Passover)/i.test(
-              node.text,
-            ) && {
-              textAlign: "center",
-            },
-          ]}
-        >
-          {node.text}
-        </Text>
-      );
+      return <Text style={subheading}>{node.text}</Text>;
     case "section-heading": {
       const withCollect =
         node.menu === "collect" && collectOptions.length > 1 && !fullText;
@@ -390,14 +377,7 @@ function NodeView({
                 style={[styles.speakerLabelCol, { width: speakerColWidth }]}
               >
                 {sp ? (
-                  <Text
-                    style={[
-                      styles.speaker,
-                      sp === "minister" || sp === "priest"
-                        ? styles.speakerLabelLeft
-                        : styles.speakerLabelRight,
-                    ]}
-                  >
+                  <Text style={[styles.speaker, styles.speakerLabelLeft]}>
                     {speakerLabel}
                   </Text>
                 ) : null}
@@ -701,7 +681,6 @@ function NodeView({
               accessibilityLabel={canticlePicker.label}
               triggerLabel={node.title}
               triggerTextStyle={[subheading, styles.canticleTitle]}
-              centered
               onChange={canticlePicker.onChange}
             />
           ) : (
@@ -1463,8 +1442,8 @@ const bcp1662Styles = defineThemedStyles({
   citation: officeDocumentStyles.rubricInline,
   psalmSource: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     marginTop: 4,
   },
   occasionalBlock: {
@@ -1506,8 +1485,8 @@ const bcp1662Styles = defineThemedStyles({
   },
   placeholder: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     color: "var(--text-secondary)",
     opacity: 0.8,
     marginTop: 4,
