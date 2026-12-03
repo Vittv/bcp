@@ -205,6 +205,8 @@ export function SettingsScreen({
             headingFaces={theme.headingFaces}
             subheadingFaces={theme.subheadingFaces}
             readingFaces={theme.readingFaces}
+            illuminatedDropCaps={theme.illuminatedDropCaps}
+            setIlluminatedDropCaps={theme.setIlluminatedDropCaps}
             onResetFonts={() => {
               theme.resetInterfaceFont();
               theme.resetHeadingFont();
