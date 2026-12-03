@@ -6,8 +6,21 @@ import litanyData from "./vendor/bcp/litany.min.json";
 // every edition's Litany maps its vendored lines onto this shape, so the
 // shared renderer stays edition-agnostic
 export type LitanyNode =
-  | { kind: "rubric"; text: string; choiceAnchorFor?: string }
-  | { kind: "heading"; text: string }
+  | {
+      kind: "rubric";
+      text: string;
+      choiceAnchorFor?: string;
+      choiceGroup?: string;
+      choiceId?: string;
+      choiceLabel?: string;
+    }
+  | {
+      kind: "heading";
+      text: string;
+      choiceGroup?: string;
+      choiceId?: string;
+      choiceLabel?: string;
+    }
   | {
       kind: "text";
       text: string;
@@ -59,30 +72,64 @@ export type Bcp1979LitanyDoc = LitanyDoc & {
 
 /** compose the 1979 Great Litany as a standalone office of fixed text. */
 export function composeBcp1979Litany(date: CalendarDate): Bcp1979LitanyDoc {
+  const nodes: LitanyNode[] = [];
+  const graceTail: LitanyNode[] = [];
+  LITANY.lines.forEach((line, i) => {
+    let mapped: LitanyNode[];
+    if (
+      line.kind === "text" &&
+      line.text.startsWith("Our Father, who art in heaven")
+    ) {
+      mapped = lordsPrayerNodes(line.text);
+    } else if (
+      line.kind === "text" &&
+      line.speaker === "officiant" &&
+      line.text.startsWith("Let us pray. ")
+    ) {
+      const rest = line.text.slice("Let us pray. ".length).trimStart();
+      const split: LitanyNode[] = [
+        { kind: "text", text: "Let us pray.", speaker: "officiant" },
+      ];
+      if (rest) split.push({ kind: "text", text: rest, dropCap: true });
+      mapped = split;
+    } else {
+      mapped = [{ ...line }];
+    }
+
+    const choice =
+      i >= 97 && i <= 101
+        ? {
+            choiceGroup: "litany-ending",
+            choiceId: "collect",
+            choiceLabel: "Collect",
+          }
+        : i >= 105 && i <= 122
+          ? {
+              choiceGroup: "litany-ending",
+              choiceId: "supplication",
+              choiceLabel: "Supplication for Times of Trouble",
+            }
+          : undefined;
+
+    const target = i >= 102 && i <= 104 ? graceTail : nodes;
+    for (const node of mapped) {
+      target.push(choice ? { ...node, ...choice } : node);
+    }
+
+    if (i === 99) {
+      nodes.push({
+        kind: "rubric",
+        text: "",
+        choiceAnchorFor: "litany-ending",
+      });
+    }
+  });
+  nodes.push(...graceTail);
+
   return {
     edition: "1979",
     officeName: "The Litany",
     date,
-    nodes: LITANY.lines.flatMap((line): LitanyNode[] => {
-      if (
-        line.kind === "text" &&
-        line.text.startsWith("Our Father, who art in heaven")
-      ) {
-        return lordsPrayerNodes(line.text);
-      }
-      if (
-        line.kind === "text" &&
-        line.speaker === "officiant" &&
-        line.text.startsWith("Let us pray. ")
-      ) {
-        const rest = line.text.slice("Let us pray. ".length).trimStart();
-        const nodes: LitanyNode[] = [
-          { kind: "text", text: "Let us pray.", speaker: "officiant" },
-        ];
-        if (rest) nodes.push({ kind: "text", text: rest, dropCap: true });
-        return nodes;
-      }
-      return [{ ...line }];
-    }),
+    nodes,
   };
 }

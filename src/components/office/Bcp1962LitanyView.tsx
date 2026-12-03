@@ -14,6 +14,7 @@ import {
   useThemedStyles,
 } from "../../lib/theme/themedStyles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
+import { DropCapInitial } from "./DropCapInitial";
 import { ChoiceMenu, type ControlOption, MenuAnchor } from "./OfficeControls";
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
 import { officeViewStyles } from "./OfficeView.styles";
@@ -71,26 +72,7 @@ function LitanyDropCap({
           ] as unknown as typeof style.dropCapWebWrap
         }
       >
-        <Text
-          style={
-            [
-              style.dropCap,
-              style.dropCapWeb,
-              singleLine && style.dropCapBottom,
-              singleLine && style.dropCapWebBottom,
-              {
-                float: "left",
-                display: "block",
-                // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
-                // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
-              } as unknown as typeof style.dropCap,
-              // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
-              // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
-            ] as unknown as typeof style.dropCap
-          }
-        >
-          {first}
-        </Text>
+        <DropCapInitial letter={first} bottom={singleLine} web />
         <Text
           style={
             [
@@ -134,9 +116,7 @@ function LitanyDropCap({
       <View
         style={[style.dropCapRow, singleLine && { alignItems: "flex-end" }]}
       >
-        <Text style={[style.dropCap, singleLine && style.dropCapBottom]}>
-          {first}
-        </Text>
+        <DropCapInitial letter={first} bottom={singleLine} />
         <View style={style.dropCapRest}>
           <Text
             style={[
@@ -169,6 +149,7 @@ export function LitanyView({
   const sectionHeading = useSectionHeading();
   const subheading = useSubheading();
   const [prayerSelection, setPrayerSelection] = useState("none");
+  const [endingSelection, setEndingSelection] = useState("collect");
   const [speakerLabelWidths, setSpeakerLabelWidths] = useState<
     Record<string, number>
   >({});
@@ -185,22 +166,63 @@ export function LitanyView({
         n.choiceId === "general-thanksgiving" ? "Thanksgivings" : "Prayers",
     })),
   ];
+  const endingOptions: ControlOption[] = [];
+  const seenEnding = new Set<string>();
+  for (const n of doc.nodes) {
+    if (
+      n.choiceGroup === "litany-ending" &&
+      n.choiceId &&
+      !seenEnding.has(n.choiceId)
+    ) {
+      seenEnding.add(n.choiceId);
+      endingOptions.push({
+        id: n.choiceId,
+        label: n.choiceLabel ?? n.choiceId,
+        group: "Options",
+      });
+    }
+  }
 
   const alignSpeakers = showSpeakers;
   const rendered = useMemo(() => {
-    const out: { node: LitanyNode; index: number }[] = [];
+    const filtered: { node: LitanyNode; index: number }[] = [];
     doc.nodes.forEach((node, i) => {
       if (node.kind === "rubric" && !showRubrics) return;
-      if (
-        node.kind === "text" &&
-        node.choiceGroup === "litany-prayer" &&
-        node.choiceId !== prayerSelection
-      )
+      const choiceGroup = node.choiceGroup;
+      if (choiceGroup === "litany-prayer" && node.choiceId !== prayerSelection)
         return;
-      out.push({ node, index: i });
+      if (choiceGroup === "litany-ending" && node.choiceId !== endingSelection)
+        return;
+      filtered.push({ node, index: i });
     });
+    const out: { node: LitanyNode; index: number }[] = [];
+    for (let i = 0; i < filtered.length; i++) {
+      const { node, index } = filtered[i];
+      if (node.kind === "text" && node.lordsPrayer) {
+        let text = node.text.replace(/\s*\n\s*/g, " ").trim();
+        let j = i + 1;
+        while (j < filtered.length) {
+          const next = filtered[j].node;
+          if (next.kind !== "text" || !next.lordsPrayer) break;
+          text = `${text} ${next.text.replace(/\s*\n\s*/g, " ").trim()}`.trim();
+          j++;
+        }
+        out.push({
+          node: {
+            ...node,
+            text,
+            lordsPrayerFirst: true,
+            lordsPrayerLast: true,
+          },
+          index,
+        });
+        i = j - 1;
+        continue;
+      }
+      out.push({ node, index });
+    }
     return out;
-  }, [doc.nodes, showRubrics, prayerSelection]);
+  }, [doc.nodes, showRubrics, prayerSelection, endingSelection]);
 
   const { speakerColWidths, continuationSpeakers } = useMemo(() => {
     const widths = new Map<number, number>();
@@ -268,7 +290,9 @@ export function LitanyView({
         if (node.kind === "rubric") {
           return (
             <Fragment key={i}>
-              <Text style={styles.rubric}>{node.text}</Text>
+              {node.text ? (
+                <Text style={styles.rubric}>{node.text}</Text>
+              ) : null}
               {node.choiceAnchorFor === "litany-prayer" ? (
                 <MenuAnchor style={styles.controlRow}>
                   <ChoiceMenu
@@ -278,6 +302,18 @@ export function LitanyView({
                     accessibilityLabel="Prayers and Thanksgivings"
                     fullWidth
                     onChange={setPrayerSelection}
+                  />
+                </MenuAnchor>
+              ) : null}
+              {node.choiceAnchorFor === "litany-ending" ? (
+                <MenuAnchor style={styles.controlRow}>
+                  <ChoiceMenu
+                    value={endingSelection}
+                    options={endingOptions}
+                    label="Conclusion"
+                    accessibilityLabel="Litany conclusion"
+                    fullWidth
+                    onChange={setEndingSelection}
                   />
                 </MenuAnchor>
               ) : null}
@@ -326,14 +362,7 @@ export function LitanyView({
               <View style={styles.speakerRow}>
                 <View style={[styles.speakerLabelCol, { width: colWidth }]}>
                   {sp ? (
-                    <Text
-                      style={[
-                        styles.speaker,
-                        sp === "minister"
-                          ? styles.speakerLabelLeft
-                          : styles.speakerLabelRight,
-                      ]}
-                    >
+                    <Text style={[styles.speaker, styles.speakerLabelLeft]}>
                       {SPEAKERS[sp]}
                     </Text>
                   ) : null}
