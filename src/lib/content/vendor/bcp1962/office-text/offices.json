@@ -327,15 +327,7 @@
         },
         {
           "speaker": "all",
-          "text": "Lord, have mercy upon us."
-        },
-        {
-          "speaker": "all",
-          "text": "Christ, have mercy upon us."
-        },
-        {
-          "speaker": "all",
-          "text": "Lord, have mercy upon us."
+          "text": "Lord, have mercy upon us.\nChrist, have mercy upon us.\nLord, have mercy upon us."
         }
       ],
       "lordsPrayerRubric": "Our Father who art in heaven,",
@@ -433,15 +425,7 @@
         },
         {
           "speaker": "all",
-          "text": "Lord, have mercy upon us."
-        },
-        {
-          "speaker": "all",
-          "text": "Christ, have mercy upon us."
-        },
-        {
-          "speaker": "all",
-          "text": "Lord, have mercy upon us."
+          "text": "Lord, have mercy upon us.\nChrist, have mercy upon us.\nLord, have mercy upon us."
         }
       ],
       "lordsPrayerRubric": "Our Father who art in heaven,",

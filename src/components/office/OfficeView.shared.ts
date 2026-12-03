@@ -113,7 +113,8 @@ export const MENU_META: Record<
       | "readingMenu"
       | "collectMenu"
       | "missionMenu"
-      | "blessingMenu";
+      | "blessingMenu"
+      | "addedPrayerMenu";
     label: string;
     a11y: string;
   }
@@ -130,6 +131,11 @@ export const MENU_META: Record<
     key: "blessingMenu",
     label: "Closing Blessing",
     a11y: "Closing Blessing",
+  },
+  "added-prayer": {
+    key: "addedPrayerMenu",
+    label: "Prayer",
+    a11y: "Additional prayer",
   },
 };
 

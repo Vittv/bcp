@@ -4,6 +4,8 @@ import { FACE_ASSETS } from "./assets";
 import {
   type FaceDef,
   type FaceVariant,
+  headingFamilyName,
+  headingSizeAdjust,
   readingFamilyName,
   readingSizeAdjust,
 } from "./faces";
@@ -74,6 +76,19 @@ export function ensureReadingFace(def: FaceDef): void {
   const sizeAdjust = readingSizeAdjust(def);
   for (const variant of def.variants) {
     const family = readingFamilyName(variant.family);
+    const uri = assetUri(FACE_ASSETS[variant.family]);
+    if (uri.length === 0) continue;
+    const id = `face-${family.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    injectFontFace({ ...variant, family }, uri, id, "woff2", sizeAdjust);
+  }
+}
+
+// register the heading face under an aliased family, scaled for heading use.
+// the plain family stays unscaled for other roles the face may serve.
+export function ensureHeadingFace(def: FaceDef): void {
+  const sizeAdjust = headingSizeAdjust(def);
+  for (const variant of def.variants) {
+    const family = headingFamilyName(variant.family);
     const uri = assetUri(FACE_ASSETS[variant.family]);
     if (uri.length === 0) continue;
     const id = `face-${family.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;

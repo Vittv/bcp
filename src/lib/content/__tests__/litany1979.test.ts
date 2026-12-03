@@ -46,9 +46,11 @@ describe("1979 Great Litany", () => {
     expect(heading("The Deprecation")).toBeLessThan(
       heading("The Supplication"),
     );
-    expect(heading("The Supplication")).toBeLessThan(heading("The Grace"));
-    expect(heading("The Grace")).toBeLessThan(
+    expect(heading("The Supplication")).toBeLessThan(
       heading("A Supplication for Times of Trouble"),
+    );
+    expect(heading("A Supplication for Times of Trouble")).toBeLessThan(
+      heading("The Grace"),
     );
     expect(
       doc.nodes.some(

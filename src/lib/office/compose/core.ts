@@ -63,7 +63,6 @@ import {
   isEveningOffice,
   isMorningOffice,
   MENU_OFFICES,
-  showRubrics,
 } from "./shared";
 
 // the collect title for a sanctorale slug; an eve entry takes its feast's
@@ -642,6 +641,7 @@ const MENU_SECTION: Record<
   // morning and evening keep their mission picker inline in the suffrages tail
   mission: { key: "suffrages-b", heading: "Prayers for Mission" },
   blessing: { key: "suffrages-b", heading: "The Closing Blessing" },
+  "added-prayer": { key: "prayers", heading: "The Collect" },
 };
 
 function composeMenuSections(
@@ -655,8 +655,22 @@ function composeMenuSections(
     heading: null,
     nodes: [],
   };
-  for (const node of nodes) {
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    if (
+      node.kind === "text" &&
+      node.text === "Let us confess our sins to God."
+    ) {
+      current.nodes.push(node);
+      if (current.nodes.length) parts.push(current);
+      current = { key: "confession", heading: "Confession of Sin", nodes: [] };
+      continue;
+    }
     if (node.kind === "menu") {
+      if (node.menu === "added-prayer") {
+        current.nodes.push(node);
+        continue;
+      }
       if (current.nodes.length) parts.push(current);
       const meta = MENU_SECTION[node.menu];
       current = {
@@ -680,7 +694,12 @@ function composeMenuSection(
   section: OfficeSection,
   ctx: ComposeContext,
 ): ComposedNode[] {
-  const regions = ctx.menuRegions ?? { psalms: [], readings: [], collects: [] };
+  const regions = ctx.menuRegions ?? {
+    psalms: [],
+    readings: [],
+    collects: [],
+    addedPrayers: [],
+  };
   const prefs = ctx.prefs;
   const customization: OfficeCustomization | undefined = prefs.customization;
   const fullText = prefs.fullText === true;
@@ -710,12 +729,22 @@ function composeMenuSection(
           customization?.collectMenu,
           regions.collects[0]?.id ?? "",
         );
+  const chosenAddedPrayer = fullText
+    ? ""
+    : customization?.addedPrayerMenu === "none"
+      ? "none"
+      : chosenOf(
+          regions.addedPrayers ?? [],
+          customization?.addedPrayerMenu,
+          regions.addedPrayers?.[0]?.id ?? "",
+        );
 
   const nodes: ComposedNode[] = [];
   const items = section.items;
   let inPrayerMenu = false;
   let skipOptionText = false;
-  let region: "main" | "psalms" | "readings" | "collects" = "main";
+  let region: "main" | "psalms" | "readings" | "collects" | "added-prayers" =
+    "main";
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
 
@@ -725,6 +754,12 @@ function composeMenuSection(
       region = "main";
     }
     if (region === "collects" && i >= (regions.collectEnd ?? items.length)) {
+      region = "main";
+    }
+    if (
+      region === "added-prayers" &&
+      i >= (regions.addedPrayerEnd ?? items.length)
+    ) {
       region = "main";
     }
 
@@ -754,6 +789,13 @@ function composeMenuSection(
             nodes.push({ kind: "heading", text: "The Collect of the Day" });
             nodes.push(dayCollect);
           }
+          continue;
+        }
+        if (i === regions.addedPrayerRubric) {
+          region = "added-prayers";
+          const node = convert(item, prefs);
+          if (node) nodes.push(node);
+          if (!fullText) nodes.push({ kind: "menu", menu: "added-prayer" });
           continue;
         }
         if (/one of the following prayers?/i.test(item.text)) {
@@ -884,6 +926,27 @@ function composeMenuSection(
         i = block.to;
       }
     }
+
+    if (region === "added-prayers") {
+      const block = (regions.addedPrayers ?? []).find((b) => b.from === i);
+      if (block) {
+        if (
+          fullText ||
+          (chosenAddedPrayer !== "none" && block.id === chosenAddedPrayer)
+        ) {
+          for (let j = block.from; j <= block.to; j++) {
+            const node = convert(items[j], prefs);
+            if (node) nodes.push(node);
+          }
+        }
+        i = block.to;
+        continue;
+      }
+      if (fullText && item.kind === "option") {
+        const node = convert(item, prefs);
+        if (node) nodes.push(node);
+      }
+    }
   }
   return nodes;
 }
@@ -957,20 +1020,17 @@ function composeInvitatory(
     if (item.kind === "rubric") {
       if (item.text.startsWith("or Psalm 95")) continue;
       if (item.text.startsWith("In Easter Week")) {
-        if (showRubrics(ctx.prefs))
-          nodes.push({ kind: "rubric", text: item.text });
+        nodes.push({ kind: "rubric", text: item.text });
         continue;
       }
       if (item.text.startsWith("Except in Lent, add")) {
         keep = ctx.season !== "lent" && ctx.season !== "holy-week";
-        if (showRubrics(ctx.prefs))
-          nodes.push({ kind: "rubric", text: item.text });
+        nodes.push({ kind: "rubric", text: item.text });
         continue;
       }
       if (isAntiphonMarker(item.text)) {
         keep = ANTIPHON_GROUPS[item.text](ctx);
-        if (keep && showRubrics(ctx.prefs))
-          nodes.push({ kind: "rubric", text: item.text });
+        if (keep) nodes.push({ kind: "rubric", text: item.text });
         continue;
       }
       keep = true;

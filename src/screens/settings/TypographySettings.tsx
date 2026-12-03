@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
+import { DropCapInitial } from "../../components/office/DropCapInitial";
 import { FontPicker } from "../../components/settings/FontPicker";
 import { Slider } from "../../components/settings/Slider";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
@@ -10,13 +11,14 @@ import {
   MAX_FONT_PX,
   MIN_FONT_PX,
 } from "../../lib/typography/sizes";
+import { ToggleRow } from "./SettingsUi";
 import { settingsStyles } from "./settingsStyles";
 
 // the in-situ page mock's copy: a passage from the Daily Office, carried by
 // the same chrome line, heading, body, and rubric the reader shows
 const MOCK_CHROME = "The Order for Morning Prayer";
 const MOCK_HEADING = "Daily Morning Prayer";
-const MOCK_SUBHEADING = "The First Song of Isaiah";
+const MOCK_SUBHEADING = "The Lord's Prayer";
 const MOCK_PASSAGE =
   "Our Father, who art in heaven, hallowed be thy Name, thy kingdom come, thy will be done, on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us.";
 const MOCK_RUBRIC = "The People stand or kneel";
@@ -36,6 +38,8 @@ type TypographySettingsProps = {
   headingFaces: FaceDef[];
   subheadingFaces: FaceDef[];
   readingFaces: FaceDef[];
+  illuminatedDropCaps: boolean;
+  setIlluminatedDropCaps: (v: boolean) => void;
   // return every role to its default face
   onResetFonts: () => void;
 };
@@ -55,6 +59,8 @@ export function TypographySettings({
   headingFaces,
   subheadingFaces,
   readingFaces,
+  illuminatedDropCaps,
+  setIlluminatedDropCaps,
   onResetFonts,
 }: TypographySettingsProps) {
   const styles = useThemedStyles(settingsStyles);
@@ -123,6 +129,13 @@ export function TypographySettings({
         </View>
       </View>
 
+      <ToggleRow
+        label="Illuminated Drop Caps"
+        value={illuminatedDropCaps}
+        onChange={setIlluminatedDropCaps}
+        description="Show decorative initials at the start of prayers and readings."
+      />
+
       <View style={styles.section}>
         {/* the family field's own frame already closes that group, so the size
             block needs no rule above it */}
@@ -159,7 +172,46 @@ export function TypographySettings({
           <Text style={[styles.mockSubheading, scaled(16, 22)]}>
             {MOCK_SUBHEADING}
           </Text>
-          <Text style={[styles.mockBody, scaled(16, 26)]}>{MOCK_PASSAGE}</Text>
+          {illuminatedDropCaps ? (
+            <View style={{ flexDirection: "row" }}>
+              <DropCapInitial letter="O" />
+              <Text style={[styles.mockBody, scaled(16, 26), { flex: 1 }]}>
+                {MOCK_PASSAGE.slice(1)}
+              </Text>
+            </View>
+          ) : Platform.OS === "web" ? (
+            <View
+              style={
+                // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
+                { display: "block" } as unknown as typeof styles.preview
+              }
+            >
+              <DropCapInitial letter="O" web />
+              <Text
+                style={
+                  // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                  // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
+                  [
+                    styles.mockBody,
+                    scaled(16, 26),
+                    // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+                    // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
+                    { display: "block" } as unknown as typeof styles.mockBody,
+                  ] as unknown as typeof styles.mockBody
+                }
+              >
+                {MOCK_PASSAGE.slice(1)}
+              </Text>
+            </View>
+          ) : (
+            <View style={{ flexDirection: "row" }}>
+              <DropCapInitial letter="O" />
+              <Text style={[styles.mockBody, scaled(16, 26), { flex: 1 }]}>
+                {MOCK_PASSAGE.slice(1)}
+              </Text>
+            </View>
+          )}
           <Text style={[styles.mockRubric, scaled(14, 22)]}>{MOCK_RUBRIC}</Text>
         </View>
       </View>

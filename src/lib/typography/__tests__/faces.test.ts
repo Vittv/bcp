@@ -67,12 +67,14 @@ describe("face registry", () => {
       "crimson-pro",
       "playfair-display",
       "newsreader",
+      "grenze-gotisch",
       "eb-garamond",
     ]);
     expect(SUBHEADING_FACES.map((face) => face.id)).toEqual([
       "crimson-pro",
       "playfair-display",
       "newsreader",
+      "grenze-gotisch",
       "eb-garamond",
     ]);
     expect(READING_FACES.map((face) => face.id)).toEqual([

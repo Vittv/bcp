@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import type { ComposedSection, OfficeDocument } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
+
 import { ControlChip } from "./OfficeControls";
 import {
   MenuView,
@@ -10,8 +11,13 @@ import {
   SectionControl,
 } from "./OfficeView.controls";
 import { SectionView } from "./OfficeView.render";
-import { scriptureForRite, sectionKeys } from "./OfficeView.shared";
+import {
+  SPEAKER_LABEL,
+  scriptureForRite,
+  sectionKeys,
+} from "./OfficeView.shared";
 import { officeViewStyles } from "./OfficeView.styles";
+import { SpeakerMeasure } from "./SpeakerLayout";
 
 export function OfficeView({
   document,
@@ -49,6 +55,10 @@ export function OfficeView({
     }
     return keys.at(-1);
   })();
+  const [speakerLabelWidths, setSpeakerLabelWidths] = useState<
+    Partial<Record<"officiant" | "people" | "all", number>>
+  >({});
+
   const psalmCitations = document.choices.psalmCitations;
   const storedPsalm = customization.psalmChoice;
   const activePsalm =
@@ -60,12 +70,7 @@ export function OfficeView({
     if (section.menu) {
       const set = document.choices.menus?.[section.menu];
       return set ? (
-        <MenuView
-          menu={section.menu}
-          set={set}
-          officeId={document.office}
-          heading
-        />
+        <MenuView menu={section.menu} set={set} officeId={document.office} />
       ) : null;
     }
     const key = section.key;
@@ -78,17 +83,45 @@ export function OfficeView({
       return null;
     }
     if (key === "suffrages-b" && hasSuffragesA) return null;
-    return (
-      <SectionControl
-        sectionKey={key}
-        officeId={document.office}
-        choices={document.choices}
-      />
-    );
+    if (key === "confession" && document.office === "compline") return null;
+    if (
+      key === "lessons" ||
+      key === "opening" ||
+      key === "psalms" ||
+      key === "confession" ||
+      key === "suffrages-a" ||
+      key === "suffrages-b"
+    ) {
+      return (
+        <SectionControl
+          sectionKey={key}
+          officeId={document.office}
+          choices={document.choices}
+        />
+      );
+    }
+    return null;
   };
 
   return (
     <View>
+      <SpeakerMeasure
+        labels={
+          // SAFETY: SPEAKER_LABEL is keyed by these exact speaker ids.
+          (
+            Object.keys(SPEAKER_LABEL) as ("officiant" | "people" | "all")[]
+          ).map((speaker) => ({ speaker, label: SPEAKER_LABEL[speaker] }))
+        }
+        style={styles.speaker}
+        onWidth={(speaker, width) =>
+          setSpeakerLabelWidths((prev) =>
+            // SAFETY: SpeakerMeasure emits only the speaker ids passed in labels.
+            prev[speaker as "officiant" | "people" | "all"] === width
+              ? prev
+              : { ...prev, [speaker]: width },
+          )
+        }
+      />
       {document.sections.map((section) => (
         <SectionView
           key={section.key}
@@ -101,6 +134,7 @@ export function OfficeView({
           choices={document.choices}
           fullText={fullText}
           scripture={scripture}
+          speakerLabelWidths={speakerLabelWidths}
           control={controlFor(section)}
           bottomControl={
             section.key === "psalms" &&

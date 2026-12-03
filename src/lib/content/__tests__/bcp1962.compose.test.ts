@@ -116,7 +116,7 @@ describe("bcp1962 short offices", () => {
     expect(
       nodes.some((n) => n.kind === "canticle" && n.id === "nunc-dimittis"),
     ).toBe(true);
-    expect(nodes.filter((n) => n.kind === "text" && n.collect)).toHaveLength(5);
+    expect(nodes.filter((n) => n.kind === "text" && n.collect)).toHaveLength(6);
     expect(
       nodes
         .filter(
@@ -335,9 +335,11 @@ describe("bcp1962 office composition", () => {
       ),
     ).toBe(true);
     const petitions = opening.filter((n) => n.kind === "text" && n.lordsPrayer);
-    expect(petitions.length).toBeGreaterThan(1);
-    expect(petitions[0]).toMatchObject({ lordsPrayerFirst: true });
-    expect(petitions.at(-1)).toMatchObject({ lordsPrayerLast: true });
+    expect(petitions.length).toBe(1);
+    expect(petitions[0]).toMatchObject({
+      lordsPrayerFirst: true,
+      lordsPrayerLast: true,
+    });
     expect(opening).toContainEqual({
       kind: "text",
       text: "Amen.",

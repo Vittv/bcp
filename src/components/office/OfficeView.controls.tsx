@@ -90,6 +90,7 @@ export function SectionControl({
           label="Opening Sentence"
           accessibilityLabel="Opening Sentence"
           fullWidth
+          variant="chip"
           onChange={(id) =>
             setOfficeChoice(officeId, {
               opening: id === "suggested" ? undefined : id,
@@ -127,6 +128,7 @@ export function SectionControl({
             ]}
             label="Invitatory"
             accessibilityLabel="Invitatory Psalm"
+            variant="chip"
             onChange={(id) =>
               setOfficeChoice(officeId, {
                 invitatory:
@@ -153,6 +155,7 @@ export function SectionControl({
           ]}
           label="Invitatory"
           accessibilityLabel="Invitatory"
+          variant="chip"
           onChange={(id) =>
             setOfficeChoice(officeId, {
               invitatory: id === "venite" || id === "jubilate" ? id : undefined,
@@ -223,6 +226,7 @@ export function PsalmPicker({
   return (
     <ChoiceMenu
       narrow
+      variant="chip"
       value={stored && citations.includes(stored) ? stored : "all"}
       options={options}
       label="Psalm"
@@ -303,6 +307,7 @@ export function ReadingsControl({
       options={options}
       label="Readings"
       accessibilityLabel="Readings"
+      variant="chip"
       onChange={onChange}
     />
   );
@@ -312,12 +317,12 @@ export function MenuView({
   menu,
   set,
   officeId,
-  heading = false,
+  fullWidth = false,
 }: {
   menu: MenuKey;
   set: MenuChoices;
   officeId: OfficeId;
-  heading?: boolean;
+  fullWidth?: boolean;
 }) {
   const styles = useThemedStyles(officeViewStyles);
   const { customizationFor, setOfficeChoice } = useOfficeSettings();
@@ -325,9 +330,10 @@ export function MenuView({
   const meta = MENU_META[menu];
   const stored = customization[meta.key];
   return (
-    <MenuAnchor style={heading ? undefined : styles.menuControlRow}>
+    <MenuAnchor style={fullWidth ? styles.menuControlRow : undefined}>
       <ChoiceMenu
-        fullWidth={!heading}
+        fullWidth={fullWidth}
+        variant="chip"
         value={stored ?? "suggested"}
         options={set.options}
         label={meta.label}

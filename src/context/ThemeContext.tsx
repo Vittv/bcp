@@ -13,6 +13,7 @@ import {
   getSystemTheme,
   loadFontScale,
   loadHeadingFont,
+  loadIlluminatedDropCaps,
   loadInterfaceFont,
   loadReadingFont,
   loadSubheadingFont,
@@ -21,6 +22,7 @@ import {
   loadUiScale,
   persistFont,
   persistFontScale,
+  persistIlluminatedDropCaps,
   persistThemeFamily,
   persistThemeMode,
   persistUiScale,
@@ -99,6 +101,8 @@ type ThemeContextValue = {
   headingFont: string;
   subheadingFont: string;
   readingFont: string;
+  /** whether decorative initials are used for drop caps */
+  illuminatedDropCaps: boolean;
   /** the faces each role picker offers. */
   interfaceFaces: FaceDef[];
   headingFaces: FaceDef[];
@@ -112,6 +116,7 @@ type ThemeContextValue = {
   setSubheadingFont: (id: string) => void;
   setReadingFont: (id: string) => void;
   setUiScale: (scale: number) => void;
+  setIlluminatedDropCaps: (v: boolean) => void;
   /** return one role to its default face. */
   resetInterfaceFont: () => void;
   resetHeadingFont: () => void;
@@ -137,6 +142,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   headingFont: DEFAULT_HEADING_FONT,
   subheadingFont: DEFAULT_SUBHEADING_FONT,
   readingFont: DEFAULT_READING_FONT,
+  illuminatedDropCaps: true,
   interfaceFaces: INTERFACE_FACES,
   headingFaces: HEADING_FACES,
   subheadingFaces: SUBHEADING_FACES,
@@ -149,6 +155,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   setSubheadingFont: () => {},
   setReadingFont: () => {},
   setUiScale: () => {},
+  setIlluminatedDropCaps: () => {},
   resetInterfaceFont: () => {},
   resetHeadingFont: () => {},
   resetSubheadingFont: () => {},
@@ -166,6 +173,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [subheadingFont, setSubheadingFontState] =
     useState<string>(loadSubheadingFont);
   const [readingFont, setReadingFontState] = useState<string>(loadReadingFont);
+  const [illuminatedDropCaps, setIlluminatedDropCapsState] = useState<boolean>(
+    loadIlluminatedDropCaps,
+  );
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
 
   const resolved: ResolvedTheme = mode === "system" ? systemTheme : mode;
@@ -244,6 +254,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     persistFont(STORAGE_KEY_READING_FONT, id);
   }, []);
 
+  const setIlluminatedDropCaps = useCallback((v: boolean) => {
+    setIlluminatedDropCapsState(v);
+    persistIlluminatedDropCaps(v);
+  }, []);
+
   const resetInterfaceFont = useCallback(() => {
     setInterfaceFontState(DEFAULT_INTERFACE_FONT);
     persistFont(STORAGE_KEY_INTERFACE_FONT, DEFAULT_INTERFACE_FONT);
@@ -278,6 +293,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       headingFont,
       subheadingFont,
       readingFont,
+      illuminatedDropCaps,
       interfaceFaces: INTERFACE_FACES,
       headingFaces: HEADING_FACES,
       subheadingFaces: SUBHEADING_FACES,
@@ -290,6 +306,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setSubheadingFont,
       setReadingFont,
       setUiScale,
+      setIlluminatedDropCaps,
       resetInterfaceFont,
       resetHeadingFont,
       resetSubheadingFont,
@@ -308,6 +325,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       headingFont,
       subheadingFont,
       readingFont,
+      illuminatedDropCaps,
       setMode,
       setTheme,
       setFontPx,
@@ -316,6 +334,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setSubheadingFont,
       setReadingFont,
       setUiScale,
+      setIlluminatedDropCaps,
       resetInterfaceFont,
       resetHeadingFont,
       resetSubheadingFont,

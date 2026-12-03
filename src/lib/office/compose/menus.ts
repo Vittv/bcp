@@ -7,6 +7,7 @@ const PSALM_MENU_RUBRIC = /one or more of the following Psalms/i;
 const READING_MENU_RUBRIC =
   /one of the following, or some other suitable passage/i;
 const COLLECT_MENU_RUBRIC = /says one of the following Collect/;
+const ADDED_PRAYER_RUBRIC = /one of the following prayers may be added/i;
 const PSALM_HEAD = /^(?:From )?Psalm (\d+)\s*(.*)/;
 
 function truncate(text: string, max: number): string {
@@ -18,7 +19,12 @@ function truncate(text: string, max: number): string {
 // alternatives it carries, and where it ends
 export function menuRegions(section: OfficeSection): MenuRegions {
   const items = section.items;
-  const regions: MenuRegions = { psalms: [], readings: [], collects: [] };
+  const regions: MenuRegions = {
+    psalms: [],
+    readings: [],
+    collects: [],
+    addedPrayers: [],
+  };
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     if (item.kind !== "rubric") continue;
@@ -135,6 +141,37 @@ export function menuRegions(section: OfficeSection): MenuRegions {
       }
       regions.collects = menu;
       regions.collectEnd = j;
+      i = j - 1;
+      continue;
+    }
+    if (
+      regions.addedPrayerRubric === undefined &&
+      ADDED_PRAYER_RUBRIC.test(item.text)
+    ) {
+      regions.addedPrayerRubric = i;
+      const menu: MenuBlock[] = [];
+      let j = i + 1;
+      while (j < items.length) {
+        const probe = items[j];
+        if (probe.kind === "option") {
+          j++;
+          continue;
+        }
+        if (probe.kind !== "text") break;
+        const from = j;
+        const body = probe.text;
+        while (j < items.length && items[j].kind === "text") j++;
+        menu.push({
+          from,
+          to: j - 1,
+          id: String(menu.length + 1),
+          label: truncate(body, 34),
+          menuLabel: truncate(body, 64),
+          group: "Appointed",
+        });
+      }
+      regions.addedPrayers = menu;
+      regions.addedPrayerEnd = j;
       i = j - 1;
     }
   }
@@ -385,6 +422,33 @@ export function buildOfficeMenus(
       });
     }
     menus.collect = { options };
+  }
+  if (
+    regions.addedPrayerRubric !== undefined &&
+    regions.addedPrayers.length > 0
+  ) {
+    const [first, ...rest] = regions.addedPrayers;
+    const options: MenuChoiceOption[] = [
+      {
+        id: "suggested",
+        label: first.label,
+        menuLabel: first.menuLabel,
+        group: "Suggested",
+      },
+      ...rest.map((block) => ({
+        id: block.id,
+        label: block.label,
+        menuLabel: block.menuLabel,
+        group: block.group,
+      })),
+      {
+        id: "none",
+        label: "No added prayer",
+        menuLabel: "No added prayer",
+        group: "Suggested",
+      },
+    ];
+    menus["added-prayer"] = { options };
   }
   if (Object.keys(menus).length === 0) return undefined;
   return menus;

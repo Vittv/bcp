@@ -35,11 +35,16 @@ export type FaceDef = {
   generic: string;
   // lowercase height as a fraction of the em, read from the shipped file's OS/2
   xHeight?: number;
+  // per-face tuning for the drop-cap initial, so the top aligns with the
+  // first line across heading faces with different cap heights
+  dropCap?: { marginTop?: number; marginTopWeb?: number; fontSize?: number };
   variants: FaceVariant[];
   // the platform stack, offered as-is and never bundled
   system?: boolean;
   // a face may stand in for more than one role; unset means the single `role`
   roles?: FaceRole[];
+  // heading-role size bump applied via aliased @font-face on web
+  headingScale?: number;
 };
 
 export const FACES = {
@@ -67,6 +72,7 @@ export const FACES = {
     roles: ["reading", "heading", "subheading"],
     generic: SERIF_GENERIC,
     xHeight: 0.42,
+    dropCap: { marginTop: -16, marginTopWeb: -8 },
     variants: [
       { family: "Crimson Pro", weight: 400, style: "normal" },
       { family: "Crimson Pro SemiBold", weight: 600, style: "normal" },
@@ -81,6 +87,7 @@ export const FACES = {
     roles: ["heading", "subheading"],
     generic: HEADING_GENERIC,
     xHeight: 0.514,
+    dropCap: { marginTop: -14, marginTopWeb: -6 },
     variants: [
       {
         family: "Playfair Display",
@@ -106,6 +113,22 @@ export const FACES = {
       },
     ],
   },
+  "grenze-gotisch": {
+    id: "grenze-gotisch",
+    label: "Grenze Gotisch",
+    role: "heading",
+    roles: ["heading", "subheading"],
+    generic: HEADING_GENERIC,
+    headingScale: 1.08,
+    variants: [
+      {
+        family: "Grenze Gotisch",
+        weight: 400,
+        style: "normal",
+        weightRange: [100, 900],
+      },
+    ],
+  },
   libron: {
     id: "libron",
     label: "Libron",
@@ -127,6 +150,7 @@ export const FACES = {
     roles: ["reading", "heading", "subheading"],
     generic: SERIF_GENERIC,
     xHeight: 0.4,
+    dropCap: { marginTop: -16, marginTopWeb: -8 },
     variants: [
       { family: "EB Garamond", weight: 400, style: "normal" },
       { family: "EB Garamond SemiBold", weight: 600, style: "normal" },
@@ -185,7 +209,7 @@ export const SUBHEADING_FACES = facesByRole("subheading");
 export const READING_FACES = facesByRole("reading");
 
 export const DEFAULT_INTERFACE_FONT: FaceId = "inter";
-export const DEFAULT_HEADING_FONT: FaceId = "newsreader";
+export const DEFAULT_HEADING_FONT: FaceId = "grenze-gotisch";
 export const DEFAULT_SUBHEADING_FONT: FaceId = "eb-garamond";
 export const DEFAULT_READING_FONT: FaceId = "libron";
 
@@ -275,4 +299,22 @@ export function readingStack(
   register: FaceRegister = "body",
 ): string {
   return faceStack(def, register, readingFamilyName);
+}
+
+export function headingSizeAdjust(def: FaceDef): number {
+  return def.headingScale ?? 1;
+}
+
+export function headingFamilyName(family: string): string {
+  return `${family} Heading`;
+}
+
+export function headingStack(
+  def: FaceDef,
+  register: FaceRegister = "body",
+): string {
+  const adjust = headingSizeAdjust(def);
+  const isWeb = typeof document !== "undefined";
+  if (adjust === 1 || !isWeb) return faceStack(def, register);
+  return faceStack(def, register, headingFamilyName);
 }

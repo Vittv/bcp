@@ -100,7 +100,18 @@ excluded from this permission. No geo-blocking is implemented.
 
 Fonts
 
-Crimson Pro, EB Garamond, Libron, Newsreader, Playfair Display, JetBrains Mono
-and Inter Tight ship under the SIL Open Font License 1.1. Each family's
-copyright notice and the full license ship in licenses/fonts/ alongside this
-notice; sources and roles are in assets/fonts/FONTS.md.
+Crimson Pro, EB Garamond, Grenze Gotisch, Libron, Newsreader, Playfair Display,
+JetBrains Mono and Inter Tight ship under the SIL Open Font License 1.1. Each
+family's copyright notice and the full license ship in licenses/fonts/ alongside
+this notice; sources and roles are in assets/fonts/FONTS.md.
+
+Illuminated initials
+
+Elzevier Caps drop-cap initials in assets/initials/elzevier/ and
+src/components/office/initials/elzevier.ts are derived from the Elzevier Caps
+font by Dieter Steffmann (based on David Rakowski's EPS art), via the
+azlen/initialis project (render/fonts/caps/init-elzevier-caps.json). The font
+is distributed as 1001Fonts Free For Commercial Use (FFC). The extracted SVG
+path data is included here for non-commercial/open-source use in this project;
+verify the FFC terms before any separate redistribution. Source:
+https://github.com/azlen/initialis and https://www.1001fonts.com/elzevier-caps-font.html.

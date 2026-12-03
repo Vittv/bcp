@@ -365,7 +365,8 @@ describe("composeOffice: the evening boundary", () => {
     expect(headings).toContain("The Collect of the Day");
     expect(headings).toContain("The General Thanksgiving");
     expect(headings).toContain("A Prayer of St. Chrysostom");
-    expect(rubricTexts(doc)).toHaveLength(0);
+    // rubrics are canonical; visibility is a render concern
+    expect(rubricTexts(doc).length).toBeGreaterThan(0);
   });
 
   test("Morning Prayer on an eve date stays an ordinary weekday", () => {
@@ -496,13 +497,14 @@ describe("composeOffice: DOL special-case days", () => {
 });
 
 describe("composeOffice: preferences and other offices", () => {
-  test("hiding rubrics drops rubric nodes but keeps the liturgy", () => {
+  test("hiding rubrics keeps canonical nodes and the liturgy", () => {
     const doc = composeOffice(
       { year: 2026, month: 11, day: 29 },
       "morning-rite-two",
       { ...DEFAULT_PREFS, showRubrics: false },
     );
-    expect(nodesOf(doc, "rubric")).toHaveLength(0);
+    // rubrics remain in composition; the view hides them
+    expect(nodesOf(doc, "rubric").length).toBeGreaterThan(0);
     expect(psalmNumbers(doc)).toEqual([146, 147]);
     expect(collectOf(doc)?.passage.title).toBe("First Sunday of Advent");
     expect(nodesOf(doc, "text").length).toBeGreaterThan(0);
@@ -1191,28 +1193,42 @@ describe("composeOffice: Noonday and Compline menus", () => {
   });
 
   test("Noonday and Compline split the office into headed sections", () => {
+    const expected: Record<
+      string,
+      [string[], (string | null)[], (string | undefined)[]]
+    > = {
+      noonday: [
+        ["opening", "psalms", "lessons", "prayers"],
+        [null, "The Psalms", "The Reading and Prayers", "The Collect"],
+        [undefined, "psalm", "reading", "collect"],
+      ],
+      compline: [
+        ["opening", "confession", "psalms", "lessons", "prayers"],
+        [
+          null,
+          "Confession of Sin",
+          "The Psalms",
+          "The Reading and Prayers",
+          "The Collect",
+        ],
+        [undefined, undefined, "psalm", "reading", "collect"],
+      ],
+    };
     for (const id of ["noonday", "compline"] as const) {
       const doc = composeOffice(monday, id);
-      expect(doc.sections.map((s) => s.key)).toEqual([
-        "opening",
-        "psalms",
-        "lessons",
-        "prayers",
-      ]);
-      expect(doc.sections.map((s) => s.heading)).toEqual([
-        null,
-        "The Psalms",
-        "The Reading and Prayers",
-        "The Collect",
-      ]);
-      expect(doc.sections.map((s) => s.menu)).toEqual([
-        undefined,
-        "psalm",
-        "reading",
-        "collect",
-      ]);
-      // the big pickers now belong to the headings, not the body
-      expect(nodesOf(doc, "menu")).toHaveLength(0);
+      const [keys, headings, menus] = expected[id];
+      // SAFETY: test-only tuple typed as string[] for readability; values are valid section keys.
+      expect(doc.sections.map((s) => s.key)).toEqual(
+        keys as (typeof doc.sections)[number]["key"][],
+      );
+      expect(doc.sections.map((s) => s.heading)).toEqual(headings);
+      // SAFETY: test-only tuple typed as string[] for readability; values are valid menu keys.
+      expect(doc.sections.map((s) => s.menu)).toEqual(
+        menus as (typeof doc.sections)[number]["menu"][],
+      );
+      // the big pickers now belong to the headings, not the body; compline
+      // also keeps a small inline added-prayer picker
+      expect(nodesOf(doc, "menu")).toHaveLength(id === "compline" ? 1 : 0);
     }
   });
 
