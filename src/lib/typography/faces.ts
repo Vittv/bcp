@@ -43,6 +43,8 @@ export type FaceDef = {
   system?: boolean;
   // a face may stand in for more than one role; unset means the single `role`
   roles?: FaceRole[];
+  // heading-role size bump applied via aliased @font-face on web
+  headingScale?: number;
 };
 
 export const FACES = {
@@ -117,6 +119,7 @@ export const FACES = {
     role: "heading",
     roles: ["heading", "subheading"],
     generic: HEADING_GENERIC,
+    headingScale: 1.08,
     variants: [
       {
         family: "Grenze Gotisch",
@@ -206,7 +209,7 @@ export const SUBHEADING_FACES = facesByRole("subheading");
 export const READING_FACES = facesByRole("reading");
 
 export const DEFAULT_INTERFACE_FONT: FaceId = "inter";
-export const DEFAULT_HEADING_FONT: FaceId = "newsreader";
+export const DEFAULT_HEADING_FONT: FaceId = "grenze-gotisch";
 export const DEFAULT_SUBHEADING_FONT: FaceId = "eb-garamond";
 export const DEFAULT_READING_FONT: FaceId = "libron";
 
@@ -296,4 +299,22 @@ export function readingStack(
   register: FaceRegister = "body",
 ): string {
   return faceStack(def, register, readingFamilyName);
+}
+
+export function headingSizeAdjust(def: FaceDef): number {
+  return def.headingScale ?? 1;
+}
+
+export function headingFamilyName(family: string): string {
+  return `${family} Heading`;
+}
+
+export function headingStack(
+  def: FaceDef,
+  register: FaceRegister = "body",
+): string {
+  const adjust = headingSizeAdjust(def);
+  const isWeb = typeof document !== "undefined";
+  if (adjust === 1 || !isWeb) return faceStack(def, register);
+  return faceStack(def, register, headingFamilyName);
 }

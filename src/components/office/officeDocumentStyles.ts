@@ -37,8 +37,8 @@ export const officeDocumentStyles = defineThemedStyles({
   textPeople: { fontWeight: "700" },
   rubric: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     color: "var(--accent)",
     opacity: 0.85,
     marginTop: 4,
@@ -46,14 +46,14 @@ export const officeDocumentStyles = defineThemedStyles({
   },
   rubricInline: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     color: "var(--text-secondary)",
   },
   speaker: {
     fontFamily: SERIF_FONT,
     fontWeight: "600",
-    fontSize: 18,
+    fontSize: 15,
     lineHeight: 30,
     color: "var(--accent)",
   },
@@ -71,8 +71,8 @@ export const officeDocumentStyles = defineThemedStyles({
   },
   psalmTitle: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     color: "var(--text-secondary)",
     marginBottom: 6,
   },
@@ -82,8 +82,8 @@ export const officeDocumentStyles = defineThemedStyles({
   },
   lessonRef: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     color: "var(--text-secondary)",
   },
   canticleBlock: {
@@ -94,7 +94,7 @@ export const officeDocumentStyles = defineThemedStyles({
   canticleTitle: {
     marginTop: 0,
     marginBottom: 0,
-    textAlign: "center",
+    textAlign: "left",
   },
   collectText: {
     fontFamily: SERIF_FONT,

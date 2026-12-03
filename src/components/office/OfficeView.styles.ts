@@ -64,11 +64,17 @@ export const officeViewStyles = defineThemedStyles({
   // the printed citation a menu reading names after its passage
   textCitation: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     color: "var(--text-secondary)",
     marginTop: 2,
     marginBottom: 4,
+  },
+  textCitationInline: {
+    fontFamily: SERIF_ITALIC_FONT,
+    fontSize: 15,
+    lineHeight: 25,
+    color: "var(--text-secondary)",
   },
   dropCapRow: {
     flexDirection: "row",
@@ -150,15 +156,15 @@ export const officeViewStyles = defineThemedStyles({
     marginTop: 0,
   },
   lessonRow: {
-    marginTop: 22,
+    marginTop: 8,
   },
   lessonLabel: {
     color: "var(--accent)",
   },
   lessonMissing: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     color: "var(--text-secondary)",
     marginTop: 4,
   },
@@ -169,12 +175,12 @@ export const officeViewStyles = defineThemedStyles({
   canticleHeading: {
     marginTop: 0,
     marginBottom: 0,
-    textAlign: "center",
+    textAlign: "left",
   },
   canticleLatin: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     color: "var(--text-secondary)",
     marginTop: 2,
     marginBottom: 6,
@@ -202,8 +208,8 @@ export const officeViewStyles = defineThemedStyles({
   },
   canticleNone: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     color: "var(--text-secondary)",
   },
   // the day collect's block follows its subheading node ("The Collect of the
@@ -215,8 +221,8 @@ export const officeViewStyles = defineThemedStyles({
   },
   collectLabel: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     color: "var(--text-secondary)",
     marginBottom: 2,
   },

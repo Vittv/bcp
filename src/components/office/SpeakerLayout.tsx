@@ -62,7 +62,7 @@ export function SpeakerMeasure({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           onLayout={(e) =>
-            onWidth(speaker, Math.ceil(e.nativeEvent.layout.width) + 6)
+            onWidth(speaker, Math.ceil(e.nativeEvent.layout.width) + 8)
           }
         >
           {label}

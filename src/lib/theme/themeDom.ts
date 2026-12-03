@@ -10,9 +10,14 @@ import {
   faceById,
   faceHasRole,
   faceStack,
+  headingStack,
   readingStack,
 } from "../typography/faces";
-import { ensureFace, ensureReadingFace } from "../typography/loader";
+import {
+  ensureFace,
+  ensureHeadingFace,
+  ensureReadingFace,
+} from "../typography/loader";
 import type { ResolvedTheme, ThemeTokens } from "./tokens";
 import { tokenVars } from "./tokens";
 
@@ -144,7 +149,7 @@ export function fontVarsFor(
   );
   return {
     "--chrome-font": faceStack(iface, "body"),
-    "--heading-font": faceStack(heading, "body"),
+    "--heading-font": headingStack(heading, "body"),
     "--subheading-font": faceStack(subheading, "semibold"),
     "--reading-font": readingStack(reading, "body"),
     "--reading-font-semibold": readingStack(reading, "semibold"),
@@ -175,7 +180,7 @@ export function applyFonts(
     "heading",
     FACES[DEFAULT_HEADING_FONT],
   );
-  if (!heading.system) ensureFace(heading);
+  if (!heading.system) ensureHeadingFace(heading);
   const subheading = resolveFace(
     subheadingFont,
     "subheading",

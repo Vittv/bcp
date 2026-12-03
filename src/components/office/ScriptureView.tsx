@@ -31,9 +31,13 @@ function Verse({
 export function ScriptureView({
   passage,
   size = "reading",
+  blockStyle,
 }: {
   passage: KjvPassage;
   size?: ScriptureSize;
+  blockStyle?: import("react-native").StyleProp<
+    import("react-native").ViewStyle
+  >;
 }) {
   const styles = useThemedStyles(scriptureStyles);
   const first = passage.verses[0];
@@ -46,7 +50,7 @@ export function ScriptureView({
   let runningChapter = passage.chapter;
 
   return (
-    <View style={styles.block}>
+    <View style={[styles.block, blockStyle]}>
       <Text style={styles.reference}>{reference}</Text>
       {passage.verses.map((v) => {
         const chapter = v.chapter ?? passage.chapter;
@@ -67,13 +71,13 @@ export function ScriptureView({
 
 export const scriptureStyles = defineThemedStyles({
   block: {
-    marginTop: 8,
+    marginTop: 2,
     marginBottom: 0,
   },
   reference: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     color: "var(--text-secondary)",
     marginBottom: 6,
   },
@@ -90,8 +94,8 @@ export const scriptureStyles = defineThemedStyles({
   },
   citation: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     color: "var(--text-secondary)",
   },
   verseNumber: {
@@ -108,8 +112,8 @@ export const scriptureStyles = defineThemedStyles({
   },
   chapterBreak: {
     fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 15,
+    lineHeight: 25,
     color: "var(--text-secondary)",
     marginTop: 4,
     marginBottom: 4,

@@ -29,6 +29,8 @@ export type OfficeCustomization = {
   missionMenu?: string;
   /** the closing blessing kept in a morning or evening office */
   blessingMenu?: string;
+  /** an optional added prayer kept in compline */
+  addedPrayerMenu?: string;
 };
 
 export type OfficeCustomizations = Partial<
@@ -66,6 +68,7 @@ const CUSTOMIZATION_KEYS: readonly (keyof OfficeCustomization)[] = [
   "collectMenu",
   "missionMenu",
   "blessingMenu",
+  "addedPrayerMenu",
 ];
 
 function isRecord(value: JsonValue): value is { [key: string]: JsonValue } {
@@ -196,6 +199,12 @@ export function sanitizeCustomization(raw: JsonValue): OfficeCustomization {
   }
   if (typeof raw.blessingMenu === "string" && raw.blessingMenu.length > 0) {
     out.blessingMenu = raw.blessingMenu;
+  }
+  if (
+    typeof raw.addedPrayerMenu === "string" &&
+    raw.addedPrayerMenu.length > 0
+  ) {
+    out.addedPrayerMenu = raw.addedPrayerMenu;
   }
   return out;
 }

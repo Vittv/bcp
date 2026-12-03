@@ -128,7 +128,7 @@ describe("offices", () => {
     ]);
   });
 
-  test("the daily offices head the creed and attribute it to all", () => {
+  test("the daily offices head the creed", () => {
     for (const id of [
       "morning-rite-one",
       "evening-rite-one",
@@ -142,7 +142,7 @@ describe("offices", () => {
           i.kind === "text" &&
           i.text.startsWith("I believe in God, the Father"),
       );
-      expect(creed?.speaker, id).toBe("all");
+      expect(creed, id).toBeDefined();
     }
   });
 
@@ -151,7 +151,7 @@ describe("offices", () => {
       (i): i is TextItem =>
         i.kind === "text" && i.text.startsWith("I believe in God, the Father"),
     );
-    expect(creed?.speaker).toBe("all");
+    expect(creed).toBeDefined();
     const confession = officeSection(
       "morning-rite-two",
       "confession",

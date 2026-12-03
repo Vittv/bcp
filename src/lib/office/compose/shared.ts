@@ -161,6 +161,9 @@ export type MenuRegions = {
   collectRubric?: number;
   collects: MenuBlock[];
   collectEnd?: number;
+  addedPrayerRubric?: number;
+  addedPrayers: MenuBlock[];
+  addedPrayerEnd?: number;
 };
 
 export function isMorningOffice(id: string): boolean {
@@ -171,10 +174,6 @@ export function isEveningOffice(id: string): boolean {
   return EVENING_OFFICES.has(id);
 }
 
-export function showRubrics(prefs: OfficePrefs): boolean {
-  return prefs.showRubrics && !prefs.personalMode;
-}
-
 export function convert(
   item: OfficeItem,
   prefs: OfficePrefs,
@@ -183,9 +182,7 @@ export function convert(
     case "heading":
       return { kind: "heading", text: item.text, citation: item.citation };
     case "rubric":
-      return showRubrics(prefs)
-        ? { kind: "rubric", text: item.text }
-        : undefined;
+      return { kind: "rubric", text: item.text };
     case "text":
       return {
         kind: "text",

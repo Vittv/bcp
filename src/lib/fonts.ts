@@ -4,6 +4,7 @@ import {
   DEFAULT_SUBHEADING_FONT,
   FACES,
   faceStack,
+  headingStack,
   SYSTEM_UI,
 } from "./typography/faces";
 
@@ -32,7 +33,7 @@ export const SERIF_ITALIC_FONT = `var(--reading-font-italic, ${faceStack(
 
 // the heading face follows the heading-font choice through the same var the js
 // resolver and the injected @font-face both write
-export const HEADING_FONT = `var(--heading-font, ${faceStack(
+export const HEADING_FONT = `var(--heading-font, ${headingStack(
   FACES[DEFAULT_HEADING_FONT],
   "body",
 )})`;

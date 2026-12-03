@@ -25,6 +25,7 @@ import { officeSectionId } from "./OfficeToc";
 import { MenuView } from "./OfficeView.controls";
 import {
   canticleOptions,
+  INVITATORY_LABEL,
   type ScriptureConfig,
   SPEAKER_LABEL,
   sectionKeys,
@@ -45,6 +46,7 @@ type NodeViewProps = {
   choices: OfficeChoices;
   fullText: boolean;
   scripture: ScriptureConfig;
+  sectionKey: ComposedSection["key"];
   dropCap?: boolean;
   speakerColWidth?: number;
   continuationSpeaker?: OfficeSpeaker;
@@ -54,14 +56,7 @@ type NodeViewProps = {
 function SpeakerLabel({ speaker }: { speaker: OfficeSpeaker }) {
   const styles = useThemedStyles(officeViewStyles);
   return (
-    <Text
-      style={[
-        styles.speaker,
-        speaker === "officiant"
-          ? styles.speakerLabelLeft
-          : styles.speakerLabelRight,
-      ]}
-    >
+    <Text style={[styles.speaker, styles.speakerLabelLeft]}>
       {SPEAKER_LABEL[speaker]}
     </Text>
   );
@@ -157,7 +152,6 @@ export function CanticleView({
               accessibilityLabel={`Canticle after reading ${slot}`}
               triggerLabel={passage.title}
               triggerTextStyle={[subheading, styles.canticleHeading]}
-              centered
               onChange={(id) =>
                 setOfficeChoice(officeId, {
                   [key]:
@@ -209,11 +203,13 @@ function DropCapParagraph({
   style,
   todaySlug,
   citation,
+  inlineCitation = false,
 }: {
   text: string;
   style: import("react-native").StyleProp<import("react-native").TextStyle>;
   todaySlug?: string;
   citation?: string;
+  inlineCitation?: boolean;
 }) {
   const styles = useThemedStyles(officeViewStyles);
   const flat = text.replace(/\s*\n\s*/g, " ").trim();
@@ -266,8 +262,11 @@ function DropCapParagraph({
           ) : (
             rest
           )}
+          {inlineCitation && citation ? (
+            <Text style={styles.textCitationInline}> {citation}</Text>
+          ) : null}
         </Text>
-        {citation ? (
+        {!inlineCitation && citation ? (
           <Text
             style={
               [
@@ -334,6 +333,9 @@ function DropCapParagraph({
             ) : (
               beside
             )}
+            {inlineCitation && citation && below.trim().length === 0 ? (
+              <Text style={styles.textCitationInline}> {citation}</Text>
+            ) : null}
           </Text>
         </View>
       </View>
@@ -344,9 +346,14 @@ function DropCapParagraph({
           ) : (
             below.trimStart()
           )}
+          {inlineCitation && citation ? (
+            <Text style={styles.textCitationInline}> {citation}</Text>
+          ) : null}
         </Text>
       ) : null}
-      {citation ? <Text style={styles.textCitation}>{citation}</Text> : null}
+      {!inlineCitation && citation ? (
+        <Text style={styles.textCitation}>{citation}</Text>
+      ) : null}
     </View>
   );
 }
@@ -361,6 +368,7 @@ export function NodeView({
   choices,
   fullText,
   scripture,
+  sectionKey,
   dropCap = false,
   speakerColWidth,
   continuationSpeaker,
@@ -369,6 +377,8 @@ export function NodeView({
   const styles = useThemedStyles(officeViewStyles);
   const subheading = useSubheading();
   const sectionHeading = useSectionHeading();
+  const { customizationFor, setOfficeChoice } = useOfficeSettings();
+  const customization = customizationFor(officeId);
   const dropCapText = node.kind === "text" ? node.text : "";
   const [dropCapSingleLine, setDropCapSingleLine] = useState(
     dropCapText.length > 0 && dropCapText.length < 85,
@@ -384,19 +394,77 @@ export function NodeView({
     setDropCapSingleLine(dropCapText.length > 0 && dropCapText.length < 85);
   }, [nodeKey]);
   switch (node.kind) {
-    case "heading":
-      return (
-        <Text
-          style={[
-            subheading,
-            /^(Venite|Jubilate|Pascha Nostrum|Christ our Passover)/i.test(
-              node.text,
-            ) && { textAlign: "center" },
-          ]}
-        >
-          {node.text}
-        </Text>
-      );
+    case "heading": {
+      const invitatoryKey = /^(venite)\b/i.test(node.text)
+        ? "venite"
+        : /^(jubilate)\b/i.test(node.text)
+          ? "jubilate"
+          : /^(pascha nostrum|christ our passover)\b/i.test(node.text)
+            ? "pascha"
+            : /^(o gracious light|phos hilaron)\b/i.test(node.text)
+              ? "phos"
+              : undefined;
+      if (
+        sectionKey === "invitatory" &&
+        invitatoryKey &&
+        !fullText &&
+        (officeId.startsWith("morning") || officeId.startsWith("evening"))
+      ) {
+        const morning = officeId.startsWith("morning");
+        const options: { id: string; label: string; group?: string }[] = [
+          {
+            id: "suggested",
+            label:
+              choices.invitatorySuggested === "pascha"
+                ? INVITATORY_LABEL.pascha
+                : choices.invitatorySuggested === "phos"
+                  ? "O Gracious Light"
+                  : INVITATORY_LABEL[
+                      (choices.invitatorySuggested as
+                        | "venite"
+                        | "jubilate"
+                        | "pascha") ?? "venite"
+                    ],
+            group: "Suggested",
+          },
+          { id: "venite", label: INVITATORY_LABEL.venite, group: "Psalms" },
+          { id: "jubilate", label: INVITATORY_LABEL.jubilate },
+        ];
+        if (morning) {
+          options.push({ id: "pascha", label: INVITATORY_LABEL.pascha });
+        }
+        const stored = customization.invitatory;
+        const value =
+          stored === "venite" || stored === "jubilate" || stored === "pascha"
+            ? stored
+            : "suggested";
+        return (
+          <ChoiceMenu
+            variant="inline"
+            value={value}
+            options={options}
+            label="Invitatory"
+            accessibilityLabel="Invitatory Psalm"
+            triggerLabel={
+              invitatoryKey === "phos"
+                ? "O Gracious Light"
+                : INVITATORY_LABEL[invitatoryKey]
+            }
+            triggerTextStyle={[subheading, styles.canticleHeading]}
+            triggerStyle={{ marginTop: 12 }}
+            onChange={(id) =>
+              setOfficeChoice(officeId, {
+                invitatory:
+                  id === "venite" || id === "jubilate" || id === "pascha"
+                    ? id
+                    : undefined,
+              })
+            }
+          />
+        );
+      }
+      return <Text style={subheading}>{node.text}</Text>;
+    }
     case "section-heading": {
       const set = node.menu ? choices.menus?.[node.menu] : undefined;
       return (
@@ -436,6 +504,8 @@ export function NodeView({
     case "text": {
       const asterisk = node.text.indexOf(" * ");
       const hasHalfVerse = asterisk !== -1;
+      const inlineCitation =
+        (officeId === "noonday" || officeId === "compline") && !!node.citation;
       const canDropCap =
         dropCap &&
         !hasHalfVerse &&
@@ -487,8 +557,14 @@ export function NodeView({
                 }}
               >
                 <MentionedText text={rest} todaySlug={todaySlug} />
+                {inlineCitation ? (
+                  <Text style={styles.textCitationInline}>
+                    {" "}
+                    {node.citation}
+                  </Text>
+                ) : null}
               </Text>
-              {node.citation ? (
+              {!inlineCitation && node.citation ? (
                 <Text
                   style={
                     // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
@@ -548,15 +624,27 @@ export function NodeView({
                 </Text>
                 <Text style={styles.text}>
                   <MentionedText text={beside} todaySlug={todaySlug} />
+                  {inlineCitation && below.trim().length === 0 ? (
+                    <Text style={styles.textCitationInline}>
+                      {" "}
+                      {node.citation}
+                    </Text>
+                  ) : null}
                 </Text>
               </View>
             </View>
             {below.trim().length > 0 ? (
               <Text style={styles.text}>
                 <MentionedText text={below.trimStart()} todaySlug={todaySlug} />
+                {inlineCitation ? (
+                  <Text style={styles.textCitationInline}>
+                    {" "}
+                    {node.citation}
+                  </Text>
+                ) : null}
               </Text>
             ) : null}
-            {node.citation ? (
+            {!inlineCitation && node.citation ? (
               <Text style={styles.textCitation}>{node.citation}</Text>
             ) : null}
           </View>
@@ -619,8 +707,11 @@ export function NodeView({
               ]}
             >
               {body}
+              {inlineCitation ? (
+                <Text style={styles.textCitationInline}> {node.citation}</Text>
+              ) : null}
             </Text>
-            {node.citation ? (
+            {!inlineCitation && node.citation ? (
               <Text style={styles.textCitation}>{node.citation}</Text>
             ) : null}
           </View>
@@ -636,8 +727,11 @@ export function NodeView({
             ]}
           >
             {body}
+            {inlineCitation ? (
+              <Text style={styles.textCitationInline}> {node.citation}</Text>
+            ) : null}
           </Text>
-          {node.citation ? (
+          {!inlineCitation && node.citation ? (
             <Text style={styles.textCitation}>{node.citation}</Text>
           ) : null}
         </View>
@@ -752,12 +846,56 @@ export function SectionView({
 }) {
   const styles = useThemedStyles(officeViewStyles);
   const sectionHeading = useSectionHeading();
-  const nodes =
+  const filtered =
     section.key === "psalms" && psalmChoice
       ? section.nodes.filter(
           (node) => node.kind !== "psalm" || node.citation === psalmChoice,
         )
       : section.nodes;
+  const nodes: ComposedNode[] = [];
+  for (let i = 0; i < filtered.length; i++) {
+    const node = filtered[i];
+    if (
+      section.key === "creed" &&
+      node.kind === "text" &&
+      /^i believe in god/i.test(node.text.trimStart())
+    ) {
+      let merged = node.text.replace(/\s*\n\s*/g, " ").trim();
+      let j = i + 1;
+      while (j < filtered.length) {
+        const next = filtered[j];
+        if (next.kind !== "text") break;
+        merged =
+          `${merged} ${next.text.replace(/\s*\n\s*/g, " ").trim()}`.trim();
+        j++;
+      }
+      nodes.push({ ...node, text: merged });
+      i = j - 1;
+      continue;
+    }
+    if (
+      node.kind === "text" &&
+      /^our father\b/i.test(node.text.trimStart()) &&
+      !/deliver us from evil/i.test(node.text)
+    ) {
+      let merged = node.text.replace(/\s*\n\s*/g, " ").trim();
+      let j = i + 1;
+      while (j < filtered.length) {
+        const next = filtered[j];
+        if (next.kind !== "text") break;
+        merged =
+          `${merged} ${next.text.replace(/\s*\n\s*/g, " ").trim()}`.trim();
+        j++;
+        if (/deliver us from evil/i.test(next.text)) break;
+      }
+      if (j > i + 1) {
+        nodes.push({ ...node, text: merged });
+        i = j - 1;
+        continue;
+      }
+    }
+    nodes.push(node);
+  }
   if (nodes.length === 0) return null;
   const keys = sectionKeys(nodes);
   const dropCapKeys = new Set<string>();
@@ -778,17 +916,7 @@ export function SectionView({
       }
     }
   }
-  if (section.key === "invitatory") {
-    let seenHeading = false;
-    for (let i = 0; i < nodes.length; i++) {
-      const node = nodes[i];
-      if (node.kind === "heading") seenHeading = true;
-      if (seenHeading && isDropCapText(node)) {
-        dropCapKeys.add(keys[i]);
-        break;
-      }
-    }
-  }
+
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i];
     if (
@@ -799,6 +927,25 @@ export function SectionView({
       dropCapKeys.add(keys[i]);
     }
   }
+  if (
+    section.menu === "mission" ||
+    section.heading?.toLowerCase().includes("prayers for mission")
+  ) {
+    for (let j = 0; j < nodes.length; j++) {
+      const next = nodes[j];
+      if (
+        next.kind === "section-heading" ||
+        next.kind === "heading" ||
+        next.kind === "rubric" ||
+        next.kind === "menu"
+      )
+        continue;
+      if (isDropCapText(next)) {
+        dropCapKeys.add(keys[j]);
+        break;
+      }
+    }
+  }
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i];
     if (
@@ -807,14 +954,25 @@ export function SectionView({
     ) {
       for (let j = i + 1; j < nodes.length; j++) {
         const next = nodes[j];
-        if (
-          next.kind === "section-heading" ||
-          next.kind === "heading" ||
-          next.kind === "rubric" ||
-          next.kind === "menu"
-        )
+        if (next.kind === "section-heading" || next.kind === "heading") break;
+        if (next.kind === "rubric" || next.kind === "menu") continue;
+        if (isDropCapText(next)) {
+          dropCapKeys.add(keys[j]);
           break;
-        if (isDropCapText(next)) dropCapKeys.add(keys[j]);
+        }
+      }
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    if (node.kind === "menu" && node.menu === "added-prayer") {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const next = nodes[j];
+        if (isDropCapText(next)) {
+          dropCapKeys.add(keys[j]);
+          break;
+        }
+        if (next.kind === "heading" || next.kind === "section-heading") break;
       }
     }
   }
@@ -951,6 +1109,7 @@ export function SectionView({
               choices={choices}
               fullText={fullText}
               scripture={scripture}
+              sectionKey={section.key}
               dropCap={dropCapKeys.has(group.keys[ni])}
               speakerColWidth={speakerColWidths.get(group.keys[ni])}
               continuationSpeaker={continuationSpeakers.get(group.keys[ni])}

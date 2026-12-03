@@ -186,16 +186,13 @@ export function SectionControl({
     case "suffrages-a":
     case "suffrages-b":
       return (
-        <ChoiceMenu
-          narrow
+        <Segmented
           value={customization.suffrages ?? choices.suffragesSuggested}
           options={[
             { id: "a", label: "A" },
             { id: "b", label: "B" },
           ]}
-          label="Suffrages"
           accessibilityLabel="Suffrages"
-          variant="chip"
           onChange={(id) =>
             setOfficeChoice(officeId, {
               suffrages: id === "a" ? "a" : "b",

@@ -87,7 +87,6 @@ export function OfficeView({
     if (
       key === "lessons" ||
       key === "opening" ||
-      key === "invitatory" ||
       key === "psalms" ||
       key === "confession" ||
       key === "suffrages-a" ||
