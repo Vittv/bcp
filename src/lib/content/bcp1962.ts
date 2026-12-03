@@ -707,6 +707,7 @@ export type Bcp1962OfficeNode =
       citation?: string;
       seasonLabel?: string;
       collect?: boolean;
+      dropCap?: boolean;
       choiceGroup?: string;
       choiceId?: string;
       choiceLabel?: string;
@@ -1216,21 +1217,21 @@ const COMPLINE_COLLECTS: Record<
   number,
   { id: string; label: string; title: string }
 > = {
-  67: {
+  65: {
     id: "protection",
     label: "Protection",
     title: "The Collect for Protection",
   },
-  69: {
+  67: {
     id: "lighten",
     label: "Lighten",
     title: "Lighten our darkness",
   },
 };
 const COMPLINE_ADDED_PRAYERS: Record<number, { id: string; label: string }> = {
-  71: { id: "jesus", label: "O Lord Jesus Christ" },
-  72: { id: "look-down", label: "Look down, O Lord" },
-  73: { id: "be-present", label: "Be present, O merciful God" },
+  69: { id: "jesus", label: "O Lord Jesus Christ" },
+  70: { id: "look-down", label: "Look down, O Lord" },
+  71: { id: "be-present", label: "Be present, O merciful God" },
 };
 
 // the printed sentences carry no references; these are the book's texts
@@ -1248,6 +1249,15 @@ export function composeBcp1962FixedOffice(
     office === "noonday" ? getBcp1962MidDayOffice() : getBcp1962Compline();
   const officeName =
     office === "noonday" ? "Prayers at Mid-day" : "The Order for Compline";
+  const daySource =
+    office === "compline" ? composeBcp1962ForDate(date) : undefined;
+  const dayCollect =
+    daySource === undefined
+      ? undefined
+      : findBcp1962Collect([
+          daySource.name,
+          bcp1962SundayCollectName(daySource.observance),
+        ]);
   const nodes: Bcp1962OfficeNode[] = source.lines.flatMap(
     (entry, i): Bcp1962OfficeNode[] => {
       if (office === "compline") {
@@ -1311,13 +1321,13 @@ export function composeBcp1962FixedOffice(
             { kind: "rubric", text: entry.text },
           ];
         }
-        if (i === 52 && entry.kind === "rubric") {
+        if (i === 50 && entry.kind === "rubric") {
           return [
             { kind: "section-heading", text: "The Confession" },
             { kind: "rubric", text: entry.text },
           ];
         }
-        if (i === 65 && entry.kind === "rubric") {
+        if (i === 63 && entry.kind === "rubric") {
           return [
             {
               kind: "section-heading",
@@ -1327,7 +1337,7 @@ export function composeBcp1962FixedOffice(
             { kind: "rubric", text: entry.text },
           ];
         }
-        if ([10, 12, 14, 66, 68].includes(i) && entry.kind === "heading") {
+        if ([10, 12, 14, 64, 66].includes(i) && entry.kind === "heading") {
           return [];
         }
         if (entry.kind === "heading" && entry.text === "Anthem") {
@@ -1362,8 +1372,21 @@ export function composeBcp1962FixedOffice(
             },
           ];
         }
-        if (i === 70 && entry.kind === "rubric") {
+        if (i === 68 && entry.kind === "rubric") {
+          const dayCollectNodes: Bcp1962OfficeNode[] =
+            dayCollect === undefined
+              ? []
+              : [
+                  { kind: "heading", text: "The Collect of the Day" },
+                  {
+                    kind: "text",
+                    text: dayCollect.text,
+                    collect: true,
+                    dropCap: true,
+                  },
+                ];
           return [
+            ...dayCollectNodes,
             {
               kind: "rubric",
               text: entry.text,

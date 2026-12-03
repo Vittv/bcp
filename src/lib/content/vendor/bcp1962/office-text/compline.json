@@ -193,17 +193,7 @@
     },
     {
       "kind": "text",
-      "text": "Lord, have mercy upon us.",
-      "speaker": "all"
-    },
-    {
-      "kind": "text",
-      "text": "Christ, have mercy upon us.",
-      "speaker": "all"
-    },
-    {
-      "kind": "text",
-      "text": "Lord, have mercy upon us.",
+      "text": "Lord, have mercy upon us.\nChrist, have mercy upon us.\nLord, have mercy upon us.",
       "speaker": "all"
     },
     {
