@@ -1,5 +1,6 @@
 import type { OfficeSection } from "../../content/types";
 import type { ComposedNode } from "../types";
+import { chosenBlessingId, chosenMissionId } from "./closingPrayers";
 import { collectNode, flushCollectBuf, PRAYER_TITLES } from "./collects";
 import { chosenOf } from "./menus";
 import { type ComposeContext, convert, isEveningOffice } from "./shared";
@@ -50,16 +51,11 @@ export function composeSuffragesB(
   );
   // one mission prayer and one closing blessing are printed by default
   const missionBlocks = ctx.missionBlocks ?? [];
-  const chosenMission = chosenOf(
-    missionBlocks,
-    ctx.prefs.customization?.missionMenu,
-    missionBlocks[0]?.id ?? "",
-  );
+  const chosenMission = chosenMissionId(missionBlocks, ctx.prefs.customization);
   const blessingBlockList = ctx.blessingBlocks ?? [];
-  const chosenBlessing = chosenOf(
+  const chosenBlessing = chosenBlessingId(
     blessingBlockList,
-    ctx.prefs.customization?.blessingMenu,
-    blessingBlockList[0]?.id ?? "",
+    ctx.prefs.customization,
   );
   for (const [idx, item] of section.items.entries()) {
     if (!inTail) {
