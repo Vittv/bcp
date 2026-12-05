@@ -36,7 +36,6 @@ import {
   getBcp1662Canticle,
   getBcp1662FixedCollects,
   getBcp1662HolyDayProperLessons,
-  getBcp1662Litany,
   getBcp1662OccasionalPrayers,
   getBcp1662OfficeText,
   getBcp1662ProperCollect,
@@ -1077,56 +1076,7 @@ export async function composeBcp1662OfficeForDate(
 
 /** Compose the 1662 Litany. It has no lessons, psalms or creed, so it is a
  * single section of rubrics, spoken lines and app-aid subheadings. */
-export function composeBcp1662Litany(
-  date: CalendarDate,
-): Bcp1662ComposedOffice {
-  const litany = getBcp1662Litany();
-  const nodes: Bcp1662OfficeNode[] = [];
-  for (const line of litany.lines) {
-    if (line.kind === "rubric") {
-      nodes.push({ kind: "rubric", text: line.text });
-    } else if (line.kind === "heading") {
-      nodes.push({ kind: "heading", text: line.text });
-    } else if (
-      line.kind === "text" &&
-      line.text.startsWith("Our Father which art in heaven")
-    ) {
-      nodes.push({ kind: "text", text: line.text, dropCap: true });
-    } else if (
-      line.kind === "text" &&
-      line.text.startsWith("We humbly beseech thee, O Father, mercifully")
-    ) {
-      nodes.push({ kind: "text", text: line.text, dropCap: true });
-    } else if (
-      line.kind === "text" &&
-      line.text.startsWith(
-        "O God, merciful Father, that despisest not the sighing",
-      )
-    ) {
-      nodes.push({ kind: "text", text: line.text, dropCap: true });
-    } else if (
-      line.kind === "text" &&
-      line.text.startsWith(
-        "Almighty God, who hast given us grace at this time with one accord",
-      )
-    ) {
-      nodes.push({ kind: "text", text: line.text, dropCap: true });
-    } else if (line.speaker) {
-      nodes.push({ kind: "text", text: line.text, speaker: line.speaker });
-    } else {
-      nodes.push({ kind: "text", text: line.text });
-    }
-  }
-  return {
-    edition: "1662",
-    office: "morning",
-    officeName: "The Litany",
-    date,
-    observance: resolveBcp1662Observance(date),
-    sections: [{ key: "litany", nodes }],
-    notes: [],
-  };
-}
+export { composeBcp1662Litany } from "./bcp1662.litany";
 
 export const BCP1662_OFFICE_SECTION_ORDER: Bcp1662OfficeSectionKey[] = [
   "opening",
