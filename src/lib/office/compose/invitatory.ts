@@ -1,6 +1,7 @@
-import type { OfficeItem } from "../../content/types";
-import type { OfficeRite } from "../types";
-import type { ComposeContext } from "./shared";
+import type { OfficeItem, OfficeSection } from "../../content/types";
+import type { ComposedNode, OfficeRite } from "../types";
+import { keepSeasonGroup } from "./collects";
+import { type ComposeContext, convert } from "./shared";
 
 export const ANTIPHON_GROUPS: Record<string, (ctx: ComposeContext) => boolean> =
   {
@@ -186,6 +187,96 @@ export function invitatoryPsalmItems(
       text: "For the Lord is good; his mercy is everlasting; and his faithfulness endures from age to age.",
     },
   ];
+}
+
+// the appointed psalms, text inline, followed by the office's conclusion.
+
+export function composeInvitatory(
+  section: OfficeSection,
+  ctx: ComposeContext,
+): ComposedNode[] {
+  const choice = invitatoryChoice(ctx);
+  const nodes: ComposedNode[] = [];
+  let keep = true;
+  let skipPhosBlock = false;
+  const evening = !ctx.officeId.startsWith("morning");
+  // before the invited psalm: the versicle and antiphon are kept. once a
+  // psalm heading appears, only the chosen psalm's text is kept.
+  for (const item of section.items) {
+    if (skipPhosBlock) {
+      if (item.kind === "rubric" && item.text.startsWith("Then follows")) {
+        skipPhosBlock = false;
+        const node = convert(item, ctx.prefs);
+        if (node) nodes.push(node);
+      }
+      continue;
+    }
+    if (item.kind === "option") {
+      // alternative antiphons after "or this": keep only the first.
+      keep = false;
+      continue;
+    }
+    if (item.kind === "season") {
+      if (keepSeasonGroup(item.text, ctx)) {
+        nodes.push({ kind: "heading", text: item.text });
+      }
+      continue;
+    }
+    if (item.kind === "rubric") {
+      if (item.text.startsWith("or Psalm 95")) continue;
+      if (item.text.startsWith("In Easter Week")) {
+        nodes.push({ kind: "rubric", text: item.text });
+        continue;
+      }
+      if (item.text.startsWith("Except in Lent, add")) {
+        keep = ctx.season !== "lent" && ctx.season !== "holy-week";
+        nodes.push({ kind: "rubric", text: item.text });
+        continue;
+      }
+      if (isAntiphonMarker(item.text)) {
+        keep = ANTIPHON_GROUPS[item.text](ctx);
+        if (keep) nodes.push({ kind: "rubric", text: item.text });
+        continue;
+      }
+      keep = true;
+      const node = convert(item, ctx.prefs);
+      if (node) nodes.push(node);
+      continue;
+    }
+    if (item.kind === "heading") {
+      const psalm = invitatoryPsalmOf(item.text);
+      if (psalm) {
+        keep = ctx.prefs.fullText || psalm === choice;
+        if (keep) {
+          const node = convert(item, ctx.prefs);
+          if (node) nodes.push(node);
+        }
+        continue;
+      }
+      if (
+        evening &&
+        item.text.startsWith("O Gracious Light") &&
+        !ctx.prefs.fullText &&
+        (choice === "venite" || choice === "jubilate")
+      ) {
+        for (const invitatoryItem of invitatoryPsalmItems(choice, ctx.rite)) {
+          const node = convert(invitatoryItem, ctx.prefs);
+          if (node) nodes.push(node);
+        }
+        skipPhosBlock = true;
+        continue;
+      }
+      keep = true;
+      const node = convert(item, ctx.prefs);
+      if (node) nodes.push(node);
+      continue;
+    }
+    if (keep) {
+      const node = convert(item, ctx.prefs);
+      if (node) nodes.push(node);
+    }
+  }
+  return nodes;
 }
 
 // the appointed psalms, text inline, followed by the office's conclusion.

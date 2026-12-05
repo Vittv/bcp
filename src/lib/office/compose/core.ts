@@ -11,8 +11,6 @@ import {
 import type { CalendarDate } from "../../calendar/types";
 import { office } from "../../content";
 import { entryForDay, entryForEvening } from "../../content/lectionary";
-import { parsePsalmCitation } from "../../content/psalms";
-import { psalmPassage } from "../../content/psalter";
 import { psalterDay, psalterDayForDate } from "../../content/psalterDays";
 import type {
   DolEntry,
@@ -37,14 +35,7 @@ import {
   keepSeasonGroup,
   PRAYER_TITLES,
 } from "./collects";
-import {
-  ANTIPHON_GROUPS,
-  defaultInvitatory,
-  invitatoryChoice,
-  invitatoryPsalmItems,
-  invitatoryPsalmOf,
-  isAntiphonMarker,
-} from "./invitatory";
+import { composeInvitatory, defaultInvitatory } from "./invitatory";
 import {
   composeLessons,
   lessonList,
@@ -70,6 +61,8 @@ import {
   sentenceGroups,
   suggestedOpeningText,
 } from "./openingSentence";
+
+import { composePsalms } from "./psalms";
 import {
   type ComposeContext,
   convert,
@@ -524,119 +517,6 @@ function composeOpening(
 
 // the menu rows the inline controls show. the suggested option leads and the
 // remaining rows follow the printed order
-function composeInvitatory(
-  section: OfficeSection,
-  ctx: ComposeContext,
-): ComposedNode[] {
-  const choice = invitatoryChoice(ctx);
-  const nodes: ComposedNode[] = [];
-  let keep = true;
-  let skipPhosBlock = false;
-  const evening = !ctx.officeId.startsWith("morning");
-  // before the invited psalm: the versicle and antiphon are kept. once a
-  // psalm heading appears, only the chosen psalm's text is kept.
-  for (const item of section.items) {
-    if (skipPhosBlock) {
-      if (item.kind === "rubric" && item.text.startsWith("Then follows")) {
-        skipPhosBlock = false;
-        const node = convert(item, ctx.prefs);
-        if (node) nodes.push(node);
-      }
-      continue;
-    }
-    if (item.kind === "option") {
-      // alternative antiphons after "or this": keep only the first.
-      keep = false;
-      continue;
-    }
-    if (item.kind === "season") {
-      if (keepSeasonGroup(item.text, ctx)) {
-        nodes.push({ kind: "heading", text: item.text });
-      }
-      continue;
-    }
-    if (item.kind === "rubric") {
-      if (item.text.startsWith("or Psalm 95")) continue;
-      if (item.text.startsWith("In Easter Week")) {
-        nodes.push({ kind: "rubric", text: item.text });
-        continue;
-      }
-      if (item.text.startsWith("Except in Lent, add")) {
-        keep = ctx.season !== "lent" && ctx.season !== "holy-week";
-        nodes.push({ kind: "rubric", text: item.text });
-        continue;
-      }
-      if (isAntiphonMarker(item.text)) {
-        keep = ANTIPHON_GROUPS[item.text](ctx);
-        if (keep) nodes.push({ kind: "rubric", text: item.text });
-        continue;
-      }
-      keep = true;
-      const node = convert(item, ctx.prefs);
-      if (node) nodes.push(node);
-      continue;
-    }
-    if (item.kind === "heading") {
-      const psalm = invitatoryPsalmOf(item.text);
-      if (psalm) {
-        keep = ctx.prefs.fullText || psalm === choice;
-        if (keep) {
-          const node = convert(item, ctx.prefs);
-          if (node) nodes.push(node);
-        }
-        continue;
-      }
-      if (
-        evening &&
-        item.text.startsWith("O Gracious Light") &&
-        !ctx.prefs.fullText &&
-        (choice === "venite" || choice === "jubilate")
-      ) {
-        for (const invitatoryItem of invitatoryPsalmItems(choice, ctx.rite)) {
-          const node = convert(invitatoryItem, ctx.prefs);
-          if (node) nodes.push(node);
-        }
-        skipPhosBlock = true;
-        continue;
-      }
-      keep = true;
-      const node = convert(item, ctx.prefs);
-      if (node) nodes.push(node);
-      continue;
-    }
-    if (keep) {
-      const node = convert(item, ctx.prefs);
-      if (node) nodes.push(node);
-    }
-  }
-  return nodes;
-}
-
-// the appointed psalms, text inline, followed by the office's conclusion.
-function composePsalms(
-  section: OfficeSection,
-  ctx: ComposeContext,
-): ComposedNode[] {
-  const nodes: ComposedNode[] = [];
-  for (const citation of ctx.psalmCitations ?? []) {
-    const parsed = parsePsalmCitation(citation);
-    if (!parsed) continue;
-    const passage = psalmPassage(parsed);
-    if (!passage) continue;
-    nodes.push({
-      kind: "psalm",
-      passage,
-      citation,
-      optional: parsed.optional,
-    });
-  }
-  for (const item of section.items) {
-    const node = convert(item, ctx.prefs);
-    if (node) nodes.push(node);
-  }
-  return nodes;
-}
-
 // lesson references render as labeled placeholders until Bible text ships.
 // readings and canticles interleave as the book directs: after the first
 // reading, after the second, then (with three lessons) the Gospel. The
