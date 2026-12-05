@@ -8,99 +8,29 @@ import {
   type ViewStyle,
 } from "react-native";
 import {
-  BibleIcon,
-  BookIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   CloseIcon,
-  DesktopIcon,
-  DownloadIcon,
-  FileTextIcon,
-  HelpIcon,
-  InfoIcon,
-  SunIcon,
-  TypographyIcon,
 } from "../components/shell/Icon";
 import type { ModalType } from "../components/shell/Sidebar";
 import { filterSearch } from "../lib/search";
-import { type SettingsSectionId, visibleSettings } from "../lib/settings";
+import type { SettingsSectionId } from "../lib/settings";
 import { useThemedStyles, useThemeVar } from "../lib/theme/themedStyles";
 import { useUpdateStatus } from "../lib/updater";
 import type { WindowControlStyleId } from "../lib/windowDecorations";
 import { SettingsSectionContent } from "./settings/SettingsSectionContent";
 import { SettingsSearch } from "./settings/SettingsUi";
+import {
+  requestedSection,
+  SECTION_BLOCKS,
+  type SectionId,
+  visibleCategories,
+} from "./settings/settingsCatalog";
+import {
+  loadLastSection,
+  persistLastSection,
+} from "./settings/settingsSession";
 import { settingsStyles as styleDef } from "./settings/settingsStyles";
-
-type SectionId = SettingsSectionId;
-
-// the settings modal is a slim bar with the active section's eyebrow title
-// and the close X over a rail of grouped small stroke icons beside the
-// section's pane; the rail head's mag-glass field filters the categories as
-// you type. phones trade the rail for a settings list that drills into each
-// section the way a system settings app does: rows carry icon, label, and
-// chevron, and the section page slides in with a back button where the rail
-// search sat. about, sources, help, and install are the app's other chrome
-// panels, hoisted into the same modal so every entry point shares one box.
-const SECTION_ICONS: Record<SectionId, ReactNode> = {
-  appearance: <SunIcon size={15} />,
-  typography: <TypographyIcon size={15} />,
-  office: <BookIcon size={15} />,
-  bible: <BibleIcon size={15} />,
-  desktop: <DesktopIcon size={15} />,
-  install: <DownloadIcon size={15} />,
-  sources: <FileTextIcon size={15} />,
-  about: <InfoIcon size={15} />,
-  help: <HelpIcon size={15} />,
-};
-
-// section order, split into blocks that a hairline separates. the blocks
-// carry no titles, matching the nav sidebar's dividers
-const SECTION_BLOCKS: SectionId[][] = [
-  ["appearance", "typography"],
-  ["office", "bible"],
-  ["desktop"],
-  ["install", "help", "sources", "about"],
-];
-
-// every sidebar entry point and palette run lands directly as its section;
-// the bare settings button returns null so phones start on the section list
-// and desktop falls back to the first category. hidden sections (install on
-// a desktop build, desktop in a browser tab) never appear as a landing spot
-function initialSection(
-  modal: ModalType | SettingsSectionId | undefined,
-): SectionId | null {
-  // settings and changelog are shell modals, not settings sections, so they
-  // land on the default (null) instead of a nonexistent row
-  if (!modal || modal === "settings" || modal === "changelog") return null;
-  return modal;
-}
-
-// the section the user last opened, so a bare reopen lands there instead of
-// the first category. session-only: it lives and dies with the tab, no device
-// preference to keep
-const LAST_SECTION_KEY = "bcp-settings-section";
-
-function loadLastSection(): string | null {
-  if (typeof sessionStorage === "undefined") return null;
-  try {
-    return sessionStorage.getItem(LAST_SECTION_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function persistLastSection(id: SectionId) {
-  if (typeof sessionStorage === "undefined") return;
-  try {
-    sessionStorage.setItem(LAST_SECTION_KEY, id);
-  } catch {}
-}
-
-// the desktop category only holds tauri-shell settings (window controls,
-// the updater), which don't exist in a browser tab; install only matters
-// when the web app is not installed yet, mirroring the sidebar's button
-const visibleCategories = () =>
-  visibleSettings().map((s) => ({ ...s, icon: SECTION_ICONS[s.id] }));
 
 type SettingsScreenProps = {
   // phones replace the rail with a settings list that drills into sections;
@@ -128,10 +58,10 @@ export function SettingsScreen({
   const v = useThemeVar();
   const visible = visibleCategories();
   const [activeCategory, setActiveCategory] = useState<SectionId | null>(() => {
-    const requestedSection = initialSection(requested);
-    if (requestedSection !== null) {
-      return visible.some((c) => c.id === requestedSection)
-        ? requestedSection
+    const requestedId = requestedSection(requested);
+    if (requestedId !== null) {
+      return visible.some((c) => c.id === requestedId)
+        ? requestedId
         : "appearance";
     }
     // no explicit target: reopen where the user last was this session. a
