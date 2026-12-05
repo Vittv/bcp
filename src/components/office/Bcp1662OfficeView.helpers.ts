@@ -30,7 +30,7 @@ export function choiceOf(node: Bcp1662OfficeNode): {
     node.kind === "rubric" ||
     node.kind === "placeholder"
   ) {
-    return node;
+    return { choiceGroup: node.choiceGroup, choiceId: node.choiceId };
   }
   return {};
 }
