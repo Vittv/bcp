@@ -8,6 +8,7 @@ import type {
 import { BCP1662_OFFICE_TEXT } from "../../lib/content/vendor/bcp1662";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import {
+  type Bcp1662TraditionConfig,
   choiceOf,
   type OfficeDocument,
   type OpeningSentence,
@@ -38,6 +39,7 @@ export function Bcp1662OfficeView({
   openingSentences = BCP1662_OFFICE_TEXT.common.openingSentences ?? [],
   inlineAsterisks = false,
   occasionalMulti = false,
+  config,
 }: {
   doc: OfficeDocument;
   showRubrics?: boolean;
@@ -47,10 +49,15 @@ export function Bcp1662OfficeView({
   openingSentences?: OpeningSentence[];
   inlineAsterisks?: boolean;
   occasionalMulti?: boolean;
+  config?: Bcp1662TraditionConfig;
 }) {
   const styles = useThemedStyles(bcp1662Styles);
   const sectionHeading = useSectionHeading();
-  const sentences = openingSentences;
+  const resolvedEditionLabel = config?.editionLabel ?? editionLabel;
+  const resolvedOpeningSentences = config?.openingSentences ?? openingSentences;
+  const resolvedInlineAsterisks = config?.inlineAsterisks ?? inlineAsterisks;
+  const resolvedOccasionalMulti = config?.occasionalMulti ?? occasionalMulti;
+  const sentences = resolvedOpeningSentences;
   const suggested = sentences[0]?.text ?? "";
   const [openingSelection, setOpeningSelection] = useState<string>("suggested");
   const psalmNode = doc.sections
@@ -114,7 +121,7 @@ export function Bcp1662OfficeView({
     (n) => n.id === occasionalSelection,
   );
   const occasionalMenu = () =>
-    occasionalMulti ? (
+    resolvedOccasionalMulti ? (
       <MultiChoiceMenu
         values={occasionalValues}
         options={occasionalOptions}
@@ -334,7 +341,7 @@ export function Bcp1662OfficeView({
         officeName={doc.officeName}
         date={doc.date}
         title={doc.title}
-        editionLabel={editionLabel}
+        editionLabel={resolvedEditionLabel}
         titleBelowEdition
       />
       {doc.sections.map((section) => {
@@ -616,7 +623,7 @@ export function Bcp1662OfficeView({
                     const sticky = nodeIsSticky(section.key, i);
                     const content = (
                       <>
-                        {!occasionalMulti &&
+                        {!resolvedOccasionalMulti &&
                         (node.kind === "occasional" ||
                           (!occasionalShown &&
                             occasionalNodes.length > 0 &&
@@ -650,7 +657,7 @@ export function Bcp1662OfficeView({
                           onCollectChange={setCollectSelection}
                           fullText={fullText}
                           openingSentences={sentences}
-                          inlineAsterisks={inlineAsterisks}
+                          inlineAsterisks={resolvedInlineAsterisks}
                           inlineBlock={
                             section.key === "collects" ||
                             section.key === "closing" ||

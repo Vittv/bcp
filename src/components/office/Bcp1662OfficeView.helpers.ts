@@ -12,6 +12,13 @@ export type OpeningSentence = {
   citation?: string;
 };
 
+export type Bcp1662TraditionConfig = {
+  editionLabel: string;
+  openingSentences: OpeningSentence[];
+  inlineAsterisks: boolean;
+  occasionalMulti: boolean;
+};
+
 // the IE site keeps the asterisk inline; other books break after it and
 // indent the second half, as the Nunc Dimittis renderer does
 export function choiceOf(node: Bcp1662OfficeNode): {
