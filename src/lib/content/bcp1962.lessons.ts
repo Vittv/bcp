@@ -1,4 +1,7 @@
-import type { Bcp1962LessonPassage, Bcp1962ResolvedPassage } from "./bcp1962";
+import type {
+  Bcp1962LessonPassage,
+  Bcp1962ResolvedPassage,
+} from "./bcp1962.types";
 import {
   ALL_SCRIPTURE_BOOKS,
   getScripturePassagesFromDolRef,

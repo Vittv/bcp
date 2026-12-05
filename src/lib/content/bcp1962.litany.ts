@@ -1,5 +1,5 @@
 import type { CalendarDate } from "../calendar/types";
-import type { Bcp1962LitanyDoc, Bcp1962LitanyNode } from "./bcp1962";
+import type { Bcp1962LitanyDoc, Bcp1962LitanyNode } from "./bcp1962.types";
 import { BCP1962_OFFICE_TEXT, getBcp1962Litany } from "./vendor/bcp1962";
 
 function lordsPrayerNodes(text: string): Array<{
