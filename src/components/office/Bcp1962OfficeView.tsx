@@ -34,6 +34,7 @@ import {
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
 import { ReadingsControl } from "./OfficeView.controls";
 import { allPsalmsLabel, truncate } from "./OfficeView.shared";
+import { isSelectedChoice } from "./officeChoice";
 import { ScriptureText } from "./ScriptureText";
 import { computeSpeakerColWidths, SpeakerMeasure } from "./SpeakerLayout";
 import { StickyHeading } from "./StickyHeading";
@@ -367,7 +368,7 @@ export function Bcp1962OfficeView({
         if (
           choice.choiceGroup !== undefined &&
           choice.choiceGroup !== "midday-prayer" &&
-          choice.choiceId !== choiceValue(choice.choiceGroup)
+          !isSelectedChoice(choice, choiceValue)
         ) {
           return false;
         }

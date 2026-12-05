@@ -27,6 +27,7 @@ import {
 } from "./OfficeControls";
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
 import { allPsalmsLabel } from "./OfficeView.shared";
+import { isSelectedChoice } from "./officeChoice";
 import { computeSpeakerColWidths, SpeakerMeasure } from "./SpeakerLayout";
 import { StickyHeading } from "./StickyHeading";
 
@@ -245,10 +246,10 @@ export function Bcp1662OfficeView({
         if (fullText) return true;
         const choice = choiceOf(node);
         if (choice.choiceGroup === "collect") {
-          return choice.choiceId === activeCollect;
+          return isSelectedChoice(choice, () => activeCollect);
         }
         if (choice.choiceGroup === "absolution") {
-          return choice.choiceId === activeAbsolution;
+          return isSelectedChoice(choice, () => activeAbsolution);
         }
         if (section.key === "opening" && node.kind === "text") {
           if (!isOpeningSentence(node.text)) return true;
