@@ -14,7 +14,7 @@ import {
   useThemedStyles,
 } from "../../lib/theme/themedStyles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
-import { DropCapInitial } from "./DropCapInitial";
+import { DropCapText } from "./DropCapText";
 import { ChoiceMenu, type ControlOption, MenuAnchor } from "./OfficeControls";
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
 import { officeViewStyles } from "./OfficeView.styles";
@@ -40,102 +40,6 @@ type LitanyViewProps = {
   showRubrics?: boolean;
   showSpeakers?: boolean;
 };
-
-function LitanyDropCap({
-  text,
-  style,
-  textStyle,
-}: {
-  text: string;
-  style: ReturnType<typeof useThemedStyles<typeof litanyStyles>>;
-  textStyle: StyleProp<TextStyle>;
-}) {
-  const flat = text.replace(/\s*\n\s*/g, " ").trim();
-  const [singleLine, setSingleLine] = useState(flat.length < 85);
-  useEffect(() => {
-    setSingleLine(flat.length < 85);
-  }, [flat]);
-  const first = flat.slice(0, 1);
-  const rest = flat.slice(1);
-  if (Platform.OS === "web") {
-    return (
-      <View
-        style={
-          [
-            style.dropCapWebWrap,
-            singleLine && style.dropCapWebWrapBottom,
-            // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
-            // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
-            { display: "block" } as unknown as typeof style.dropCapWebWrap,
-            // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
-            // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
-          ] as unknown as typeof style.dropCapWebWrap
-        }
-      >
-        <DropCapInitial letter={first} bottom={singleLine} web />
-        <Text
-          style={
-            [
-              textStyle,
-              style.dropCapWebText,
-              // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
-              // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
-              { display: "block" } as unknown as typeof style.text,
-              // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
-              // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
-            ] as unknown as typeof style.text
-          }
-          onTextLayout={(e) => setSingleLine(e.nativeEvent.lines.length <= 1)}
-          onLayout={(e) => {
-            const h = e.nativeEvent.layout.height;
-            if (h > 0) setSingleLine(h <= 40);
-          }}
-        >
-          {rest}
-        </Text>
-      </View>
-    );
-  }
-  const maxChars = singleLine ? rest.length : 140;
-  const maxWords = singleLine ? 99 : 18;
-  let splitIndex = -1;
-  let count = 0;
-  for (const m of rest.matchAll(/\s+/g)) {
-    if ((m.index ?? 0) > maxChars) break;
-    splitIndex = m.index ?? -1;
-    count++;
-    if (count >= maxWords) break;
-  }
-  const beside =
-    singleLine || splitIndex <= 0
-      ? rest.slice(0, maxChars)
-      : rest.slice(0, splitIndex);
-  const below = singleLine || splitIndex <= 0 ? "" : rest.slice(splitIndex);
-  return (
-    <View>
-      <View
-        style={[style.dropCapRow, singleLine && { alignItems: "flex-end" }]}
-      >
-        <DropCapInitial letter={first} bottom={singleLine} />
-        <View style={style.dropCapRest}>
-          <Text
-            style={[
-              textStyle,
-              { position: "absolute", opacity: 0, left: 0, right: 0 },
-            ]}
-            onTextLayout={(e) => setSingleLine(e.nativeEvent.lines.length <= 1)}
-          >
-            {rest}
-          </Text>
-          <Text style={textStyle}>{beside}</Text>
-        </View>
-      </View>
-      {below.trim().length > 0 ? (
-        <Text style={textStyle}>{below.trimStart()}</Text>
-      ) : null}
-    </View>
-  );
-}
 
 // one renderer for every edition's Litany; only the masthead label changes,
 // and edition-specific choice menus appear when a composer adds them
@@ -369,9 +273,9 @@ export function LitanyView({
                 </View>
                 <View style={styles.speakerTextCol}>
                   {dropCap ? (
-                    <LitanyDropCap
+                    <DropCapText
                       text={node.text}
-                      style={styles}
+                      styles={styles}
                       textStyle={[...textStyle, styles.speakerTextColText]}
                     />
                   ) : (
@@ -384,9 +288,9 @@ export function LitanyView({
                 </View>
               </View>
             ) : dropCap ? (
-              <LitanyDropCap
+              <DropCapText
                 text={node.text}
-                style={styles}
+                styles={styles}
                 textStyle={textStyle}
               />
             ) : (

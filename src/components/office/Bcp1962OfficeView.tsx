@@ -21,7 +21,7 @@ import {
   useThemedStyles,
 } from "../../lib/theme/themedStyles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
-import { DropCapInitial } from "./DropCapInitial";
+import { DropCapText } from "./DropCapText";
 import {
   ChoiceMenu,
   ControlChip,
@@ -252,7 +252,7 @@ function NodeView({
       ) {
         return (
           <View>
-            <Bcp1962DropCap
+            <DropCapText
               text={body}
               styles={styles}
               textStyle={[styles.text, styles.collectText]}
@@ -390,7 +390,7 @@ function NodeView({
           {node.rubric && showRubrics ? (
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}
-          <Bcp1962DropCap text={text} styles={styles} />
+          <DropCapText text={text} styles={styles} textStyle={styles.text} />
         </View>
       );
     }
@@ -398,99 +398,10 @@ function NodeView({
       return (
         <View style={styles.lessonBlock}>
           <Text style={subheading}>{node.title}</Text>
-          <Bcp1962DropCap text={node.text} styles={styles} />
+          <DropCapText text={node.text} styles={styles} textStyle={styles.text} />
         </View>
       );
   }
-}
-
-function Bcp1962DropCap({
-  text,
-  styles,
-  textStyle,
-}: {
-  text: string;
-  styles: ReturnType<typeof useThemedStyles<typeof bcp1962Styles>>;
-  textStyle?: StyleProp<TextStyle>;
-}) {
-  const flat = text.replace(/\s*\n\s*/g, " ").trim();
-  const [singleLine, setSingleLine] = useState(flat.length < 85);
-  useEffect(() => {
-    setSingleLine(flat.length < 85);
-  }, [flat]);
-  const first = Array.from(flat)[0] ?? "";
-  const rest = flat.slice(first.length);
-  const baseText = textStyle ?? styles.text;
-  if (Platform.OS === "web") {
-    return (
-      <View
-        style={
-          [
-            styles.dropCapWebWrap,
-            singleLine && styles.dropCapWebWrapBottom,
-            { display: "block" } as unknown as typeof styles.dropCapWebWrap,
-          ] as unknown as typeof styles.dropCapWebWrap
-        }
-      >
-        <DropCapInitial letter={first} bottom={singleLine} web />
-        <Text
-          style={
-            [
-              baseText,
-              styles.dropCapWebText,
-              { display: "block" } as unknown as typeof styles.text,
-            ] as unknown as typeof styles.text
-          }
-          onTextLayout={(e) => setSingleLine(e.nativeEvent.lines.length <= 1)}
-          onLayout={(e) => {
-            const h = e.nativeEvent.layout.height;
-            if (h > 0) setSingleLine(h <= 40);
-          }}
-        >
-          {rest}
-        </Text>
-      </View>
-    );
-  }
-  const maxChars = singleLine ? rest.length : 140;
-  const maxWords = singleLine ? 99 : 18;
-  let splitIndex = -1;
-  let count = 0;
-  for (const m of rest.matchAll(/\s+/g)) {
-    if ((m.index ?? 0) > maxChars) break;
-    splitIndex = m.index ?? -1;
-    count++;
-    if (count >= maxWords) break;
-  }
-  const beside =
-    singleLine || splitIndex <= 0
-      ? rest.slice(0, maxChars)
-      : rest.slice(0, splitIndex);
-  const below = singleLine || splitIndex <= 0 ? "" : rest.slice(splitIndex);
-  return (
-    <View>
-      <View
-        style={[styles.dropCapRow, singleLine && { alignItems: "flex-end" }]}
-      >
-        <DropCapInitial letter={first} bottom={singleLine} />
-        <View style={styles.dropCapRest}>
-          <Text
-            style={[
-              baseText,
-              { position: "absolute", opacity: 0, left: 0, right: 0 },
-            ]}
-            onTextLayout={(e) => setSingleLine(e.nativeEvent.lines.length <= 1)}
-          >
-            {rest}
-          </Text>
-          <Text style={baseText}>{beside}</Text>
-        </View>
-      </View>
-      {below.trim().length > 0 ? (
-        <Text style={baseText}>{below.trimStart()}</Text>
-      ) : null}
-    </View>
-  );
 }
 
 export function Bcp1962OfficeView({
