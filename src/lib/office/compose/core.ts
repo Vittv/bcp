@@ -18,25 +18,12 @@ import type {
   OfficeSection,
 } from "../../content/types";
 import type { OfficeCustomization } from "../customization";
-import type {
-  ComposedSection,
-  OfficeChoices,
-  OfficeDocument,
-  OfficePrefs,
-} from "../types";
+import type { ComposedSection, OfficeDocument, OfficePrefs } from "../types";
 import { DEFAULT_PREFS } from "../types";
-import { composeInvitatory, defaultInvitatory } from "./invitatory";
-import {
-  composeLessons,
-  lessonList,
-  lessonSlotsOf,
-  suggestedCanticleForSlot,
-} from "./lessons";
-import {
-  composeMenuSection,
-  composeMenuSections,
-  officeMenus,
-} from "./menuSections";
+import { officeChoices } from "./choices";
+import { composeInvitatory } from "./invitatory";
+import { composeLessons } from "./lessons";
+import { composeMenuSection, composeMenuSections } from "./menuSections";
 import {
   blessingBlocks,
   menuRegions,
@@ -44,11 +31,6 @@ import {
   titledCollectBlocks,
 } from "./menus";
 import { composeOpening } from "./opening";
-import {
-  isOpeningSentenceSection,
-  sentenceGroups,
-  suggestedOpeningText,
-} from "./openingSentence";
 
 import { composePsalms } from "./psalms";
 import {
@@ -213,36 +195,6 @@ export function composeOffice(
 // the suggestions and option lists
 // the suggestions and option lists the inline controls need. computed from
 // the same context the sections use, but never from the reader's overrides.
-function officeChoices(found: Office, ctx: ComposeContext): OfficeChoices {
-  const openingSection = found.sections.find(isOpeningSentenceSection);
-  const groups = openingSection ? sentenceGroups(openingSection).groups : [];
-  const readings = new Set(lessonList(ctx).map((lesson) => lesson.number)).size;
-  const lessonOffice =
-    (isMorningOffice(ctx.officeId) || isEveningOffice(ctx.officeId)) &&
-    ctx.lessonGroup !== undefined;
-  return {
-    openingSuggested: suggestedOpeningText(groups, ctx),
-    openingGroups: groups,
-    invitatorySuggested: defaultInvitatory(ctx),
-    canticleSuggested: [
-      suggestedCanticleForSlot(ctx, 1, readings),
-      suggestedCanticleForSlot(ctx, 2, readings),
-    ],
-    suffragesSuggested: isEveningOffice(ctx.officeId) ? "a" : "b",
-    lessonSlots: lessonOffice ? lessonSlotsOf(ctx) : undefined,
-    psalmCitations: ctx.psalmCitations
-      ? [...new Set(ctx.psalmCitations)]
-      : undefined,
-    menus: officeMenus(ctx),
-  };
-}
-
-// the day's reading slots for the Readings picker, in print order. the
-// corpus descriptors are spelled out on shared year-table days, where the
-// book's own arrangement says them; split-set days keep position-only
-// labels because the book does not assign their readings that way (a holy
-// day's second reading may be the gospel)
-
 function composeSection(
   section: OfficeSection,
   ctx: ComposeContext,
