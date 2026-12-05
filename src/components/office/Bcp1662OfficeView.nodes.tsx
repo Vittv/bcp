@@ -10,6 +10,7 @@ import {
 import { bcp1662Styles } from "./Bcp1662OfficeView.styles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
 import { DropCapInitial } from "./DropCapInitial";
+import { DropCapText } from "./DropCapText";
 import { ChoiceMenu, type ControlOption, MenuAnchor } from "./OfficeControls";
 import { PsalmText } from "./PsalmText";
 import { ScriptureView } from "./ScriptureView";
@@ -193,105 +194,12 @@ export function NodeView({
         );
       }
       if (showDropCap) {
-        const first = body.slice(0, 1);
-        const rest = body.slice(1);
-        const isSingleLine = dropCapSingleLine;
-        const dropCapBody = (() => {
-          if (Platform.OS === "web") {
-            return (
-              <View
-                style={
-                  [
-                    styles.dropCapWebWrap,
-                    isSingleLine && styles.dropCapWebWrapBottom,
-                    {
-                      display: "block",
-                      // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
-                      // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
-                    } as unknown as typeof styles.dropCapWebWrap,
-                    // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
-                    // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
-                  ] as unknown as typeof styles.dropCapWebWrap
-                }
-              >
-                <DropCapInitial letter={first} bottom={isSingleLine} web />
-                <Text
-                  style={
-                    [
-                      textStyle,
-                      styles.dropCapWebText,
-                      // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
-                      // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
-                      { display: "block" } as unknown as typeof styles.text,
-                      // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
-                      // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
-                    ] as unknown as typeof styles.text
-                  }
-                  onTextLayout={(e) =>
-                    setDropCapSingleLine(e.nativeEvent.lines.length <= 1)
-                  }
-                  onLayout={(e) => {
-                    const h = e.nativeEvent.layout.height;
-                    if (h > 0) setDropCapSingleLine(h <= 40);
-                  }}
-                >
-                  {rest}
-                </Text>
-              </View>
-            );
-          }
-          const maxChars = isSingleLine ? rest.length : 140;
-          const maxWords = isSingleLine ? 99 : 18;
-          let splitIndex = -1;
-          let count = 0;
-          for (const m of rest.matchAll(/\s+/g)) {
-            if ((m.index ?? 0) > maxChars) break;
-            splitIndex = m.index ?? -1;
-            count++;
-            if (count >= maxWords) break;
-          }
-          const beside =
-            isSingleLine || splitIndex <= 0
-              ? rest.slice(0, maxChars)
-              : rest.slice(0, splitIndex);
-          const below =
-            isSingleLine || splitIndex <= 0 ? "" : rest.slice(splitIndex);
-          return (
-            <View>
-              <View
-                style={[
-                  styles.dropCapRow,
-                  isSingleLine && { alignItems: "flex-end" },
-                ]}
-              >
-                <DropCapInitial letter={first} bottom={isSingleLine} />
-                <View style={styles.dropCapRest}>
-                  <Text
-                    style={[
-                      textStyle,
-                      { position: "absolute", opacity: 0, left: 0, right: 0 },
-                    ]}
-                    onTextLayout={(e) =>
-                      setDropCapSingleLine(e.nativeEvent.lines.length <= 1)
-                    }
-                  >
-                    {rest}
-                  </Text>
-                  <Text style={textStyle}>{beside}</Text>
-                </View>
-              </View>
-              {below.trim().length > 0 ? (
-                <Text style={textStyle}>{below.trimStart()}</Text>
-              ) : null}
-            </View>
-          );
-        })();
         return (
           <View>
             {node.choiceHeading && !fullText ? (
               <Text style={subheading}>{node.choiceHeading}</Text>
             ) : null}
-            {dropCapBody}
+            <DropCapText text={body} textStyle={textStyle} styles={styles} />
             {citation || node.citation ? (
               <Text style={styles.citation}> {citation ?? node.citation}</Text>
             ) : null}
