@@ -13,8 +13,19 @@ import {
   resolveBcp1962Observance,
 } from "../calendar/bcp1962";
 import type { CalendarDate } from "../calendar/types";
+import {
+  DEFAULT_BCP1962_SCRIPTURE_SETTINGS,
+  resolveBcp1962LessonPassages,
+} from "./bcp1962.lessons";
 import type { ScriptureSettings } from "./bible";
 import { lordsPrayerLines } from "./lordPrayer";
+
+export {
+  DEFAULT_BCP1962_SCRIPTURE_SETTINGS,
+  parseBcp1962LessonRef,
+  resolveBcp1962LessonPassages,
+} from "./bcp1962.lessons";
+
 import type { Half, KjvPassage, LessonRef, PsalmPassage } from "./types";
 import { normalizeFeastKey } from "./vendor/bcp1662";
 import {
@@ -78,18 +89,6 @@ export type Bcp1962ResolvedPassage = {
   psalmCitations?: string[];
   error?: string;
 };
-
-// app corpus ids used by the 1962 table -> ids understood by parseLessonRef
-import {
-  DEFAULT_BCP1962_SCRIPTURE_SETTINGS,
-  resolveBcp1962LessonPassages,
-} from "./bcp1962.lessons";
-
-export {
-  DEFAULT_BCP1962_SCRIPTURE_SETTINGS,
-  parseBcp1962LessonRef,
-  resolveBcp1962LessonPassages,
-} from "./bcp1962.lessons";
 
 export type Bcp1962ResolvedOffice = {
   date: CalendarDate;
@@ -178,7 +177,7 @@ const COLLECT_ORDINALS = [
 
 // the lectionary calls a Sunday "Trinity 24", while the collect table prints
 // "THE TWENTY-FOURTH SUNDAY AFTER TRINITY"; bridge the two naming schemes
-function bcp1962SundayCollectName(
+export function bcp1962SundayCollectName(
   observance: Bcp1962Observance,
 ): string | null {
   const numbered = /^(advent|epiphany|lent|easter|trinity)-(\d+)$/.exec(
@@ -196,7 +195,7 @@ function bcp1962SundayCollectName(
   return `${ordinal.toUpperCase()} SUNDAY ${seasons[numbered[1]]}`;
 }
 
-function findBcp1962Collect(names: Array<string | null | undefined>) {
+export function findBcp1962Collect(names: Array<string | null | undefined>) {
   for (const name of names) {
     if (!name) continue;
     const direct = getBcp1962ProperCollect(name);
@@ -373,7 +372,7 @@ export type Bcp1962LitanyDoc = {
 
 // 1979 prints the Lord's Prayer one petition per line, with the doxology on
 // its own line where the edition includes it
-function officeLordPrayerNodes(text: string): Bcp1962OfficeNode[] {
+export function officeLordPrayerNodes(text: string): Bcp1962OfficeNode[] {
   const lines = lordsPrayerLines(text);
   return lines.map((line, i) => ({
     kind: "text" as const,
