@@ -1,6 +1,7 @@
+/* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
 import { useEffect, useState } from "react";
-import { Platform, Text, View } from "react-native";
 import type { StyleProp, TextStyle, ViewStyle } from "react-native";
+import { Platform, Text, View } from "react-native";
 import { DropCapInitial } from "./DropCapInitial";
 
 type DropCapStyles = {

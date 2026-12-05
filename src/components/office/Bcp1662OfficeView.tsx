@@ -1,13 +1,21 @@
 /* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
-import { Fragment, type ReactNode, useEffect, useState } from "react";
-import { Platform, Text, View } from "react-native";
+import { Fragment, useState } from "react";
+import { Text, View } from "react-native";
 import type {
   Bcp1662ComposedSection,
   Bcp1662OfficeNode,
 } from "../../lib/content/bcp1662";
 import { BCP1662_OFFICE_TEXT } from "../../lib/content/vendor/bcp1662";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
-import { useSectionHeading, useSubheading } from "./contentHeadings";
+import {
+  choiceOf,
+  type OfficeDocument,
+  type OpeningSentence,
+  SPEAKER_LABEL,
+} from "./Bcp1662OfficeView.helpers";
+import { NodeView } from "./Bcp1662OfficeView.nodes";
+import { bcp1662Styles } from "./Bcp1662OfficeView.styles";
+import { useSectionHeading } from "./contentHeadings";
 import {
   ChoiceMenu,
   ControlChip,
@@ -18,12 +26,8 @@ import {
 } from "./OfficeControls";
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
 import { allPsalmsLabel } from "./OfficeView.shared";
-import { bcp1662Styles } from "./Bcp1662OfficeView.styles";
 import { computeSpeakerColWidths, SpeakerMeasure } from "./SpeakerLayout";
 import { StickyHeading } from "./StickyHeading";
-
-import { choiceOf, type OfficeDocument, type OpeningSentence, SPEAKER_LABEL } from "./Bcp1662OfficeView.helpers";
-import { NodeView } from "./Bcp1662OfficeView.nodes";
 
 export function Bcp1662OfficeView({
   doc,

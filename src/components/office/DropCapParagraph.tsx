@@ -1,3 +1,4 @@
+/* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
 import { useEffect, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
@@ -117,6 +118,7 @@ export function DropCapParagraph({
           <Text
             style={[
               style,
+              // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
               {
                 position: "absolute",
                 opacity: 0,

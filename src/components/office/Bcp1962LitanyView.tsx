@@ -1,12 +1,6 @@
 /* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
-import { Fragment, useEffect, useMemo, useState } from "react";
-import {
-  Platform,
-  type StyleProp,
-  Text,
-  type TextStyle,
-  View,
-} from "react-native";
+import { Fragment, useMemo, useState } from "react";
+import { Text, View } from "react-native";
 import type { BcpEdition } from "../../context/EditionContext";
 import type { LitanyDoc, LitanyNode } from "../../lib/content/litany";
 import {

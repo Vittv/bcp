@@ -195,7 +195,6 @@ export function CanticleView({
   );
 }
 
-
 export function NodeView({
   node,
   showRubrics,

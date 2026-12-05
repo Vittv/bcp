@@ -1,26 +1,19 @@
 /* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
-import { Fragment, type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import type { Bcp1662OfficeNode } from "../../lib/content/bcp1662";
-import { BCP1662_OFFICE_TEXT } from "../../lib/content/vendor/bcp1662";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
+import {
+  type OpeningSentence,
+  SPEAKER_LABEL,
+} from "./Bcp1662OfficeView.helpers";
+import { bcp1662Styles } from "./Bcp1662OfficeView.styles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
 import { DropCapInitial } from "./DropCapInitial";
-import {
-  ChoiceMenu,
-  ControlChip,
-  type ControlOption,
-  MenuAnchor,
-  MultiChoiceMenu,
-  Segmented,
-} from "./OfficeControls";
-import { bcp1662Styles } from "./Bcp1662OfficeView.styles";
-import { allPsalmsLabel } from "./OfficeView.shared";
+import { ChoiceMenu, type ControlOption, MenuAnchor } from "./OfficeControls";
 import { PsalmText } from "./PsalmText";
 import { ScriptureView } from "./ScriptureView";
-import { computeSpeakerColWidths, SpeakerMeasure } from "./SpeakerLayout";
 import { StickyHeading } from "./StickyHeading";
-import { choiceOf, SPEAKER_LABEL, type OpeningSentence } from "./Bcp1662OfficeView.helpers";
 
 function halfVerseLine(text: string, centered = false): ReactNode {
   const at = text.indexOf(" * ");
@@ -662,4 +655,3 @@ export function NodeView({
       return <Text style={styles.placeholder}>{node.text}</Text>;
   }
 }
-

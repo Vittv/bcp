@@ -1,7 +1,7 @@
 import { SERIF_FONT, SERIF_ITALIC_FONT } from "../../lib/fonts";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
-import { officeDocumentStyles } from "./officeDocumentStyles";
 import { officeViewStyles } from "./OfficeView.styles";
+import { officeDocumentStyles } from "./officeDocumentStyles";
 
 export const bcp1662Styles = defineThemedStyles({
   ...officeDocumentStyles,

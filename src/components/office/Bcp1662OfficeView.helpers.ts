@@ -6,7 +6,11 @@ import type {
 export type OfficeDocument = Omit<Bcp1662ComposedOffice, "edition"> & {
   edition: string;
 };
-export type OpeningSentence = { label: string; text: string; citation?: string };
+export type OpeningSentence = {
+  label: string;
+  text: string;
+  citation?: string;
+};
 
 // the IE site keeps the asterisk inline; other books break after it and
 // indent the second half, as the Nunc Dimittis renderer does
@@ -31,4 +35,3 @@ export const SPEAKER_LABEL: Record<string, string> = {
   all: "All",
   answer: "Answer",
 };
-
