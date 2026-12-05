@@ -7,7 +7,6 @@ import {
   View,
   type ViewStyle,
 } from "react-native";
-import { HelpScreen } from "../components/shell/HelpScreen";
 import {
   BibleIcon,
   BookIcon,
@@ -23,24 +22,14 @@ import {
   TypographyIcon,
 } from "../components/shell/Icon";
 import type { ModalType } from "../components/shell/Sidebar";
-import { useOfficeSettings } from "../context/OfficeSettingsContext";
-import { useTheme } from "../context/ThemeContext";
-import { useTranslation } from "../context/TranslationContext";
 import { filterSearch } from "../lib/search";
 import { type SettingsSectionId, visibleSettings } from "../lib/settings";
 import { useThemedStyles, useThemeVar } from "../lib/theme/themedStyles";
 import { useUpdateStatus } from "../lib/updater";
 import type { WindowControlStyleId } from "../lib/windowDecorations";
-import { AboutScreen } from "./AboutScreen";
-import { InstallScreen } from "./InstallScreen";
-import { SourcesScreen } from "./SourcesScreen";
-import { AppearanceSettings } from "./settings/AppearanceSettings";
-import { BibleSettingsPanel } from "./settings/BibleSettings";
-import { DesktopSettingsPanel } from "./settings/DesktopSettings";
-import { OfficeSettingsPanel } from "./settings/OfficeSettings";
+import { SettingsSectionContent } from "./settings/SettingsSectionContent";
 import { SettingsSearch } from "./settings/SettingsUi";
 import { settingsStyles as styleDef } from "./settings/settingsStyles";
-import { TypographySettings } from "./settings/TypographySettings";
 
 type SectionId = SettingsSectionId;
 
@@ -154,9 +143,6 @@ export function SettingsScreen({
     return mobile ? null : "appearance";
   });
 
-  const theme = useTheme();
-  const { translation, setTranslation } = useTranslation();
-  const office = useOfficeSettings();
   const updater = useUpdateStatus();
   const [query, setQuery] = useState("");
 
@@ -174,93 +160,15 @@ export function SettingsScreen({
     if (activeCategory) persistLastSection(activeCategory);
   }, [activeCategory]);
 
-  const contentFor = (id: SectionId | undefined): ReactNode => {
-    switch (id) {
-      case "appearance":
-        return (
-          <AppearanceSettings
-            mode={theme.mode}
-            setMode={theme.setMode}
-            theme={theme.theme}
-            setTheme={theme.setTheme}
-            resolved={theme.resolved}
-            uiScale={theme.uiScale}
-            setUiScale={theme.setUiScale}
-          />
-        );
-      case "typography":
-        return (
-          <TypographySettings
-            fontPx={theme.fontPx}
-            setFontPx={theme.setFontPx}
-            interfaceFont={theme.interfaceFont}
-            setInterfaceFont={theme.setInterfaceFont}
-            headingFont={theme.headingFont}
-            setHeadingFont={theme.setHeadingFont}
-            subheadingFont={theme.subheadingFont}
-            setSubheadingFont={theme.setSubheadingFont}
-            readingFont={theme.readingFont}
-            setReadingFont={theme.setReadingFont}
-            interfaceFaces={theme.interfaceFaces}
-            headingFaces={theme.headingFaces}
-            subheadingFaces={theme.subheadingFaces}
-            readingFaces={theme.readingFaces}
-            illuminatedDropCaps={theme.illuminatedDropCaps}
-            setIlluminatedDropCaps={theme.setIlluminatedDropCaps}
-            onResetFonts={() => {
-              theme.resetInterfaceFont();
-              theme.resetHeadingFont();
-              theme.resetSubheadingFont();
-              theme.resetReadingFont();
-            }}
-          />
-        );
-      case "office":
-        return (
-          <OfficeSettingsPanel
-            showRubrics={office.showRubrics}
-            setShowRubrics={office.setShowRubrics}
-            showSpeakers={office.showSpeakers}
-            setShowSpeakers={office.setShowSpeakers}
-            showSections={office.showSections}
-            setShowSections={office.setShowSections}
-            devotions={office.devotions}
-            setDevotions={office.setDevotions}
-            rite={office.rite}
-            setRite={office.setRite}
-          />
-        );
-      case "bible":
-        return (
-          <BibleSettingsPanel
-            translation={translation}
-            setTranslation={setTranslation}
-          />
-        );
-      case "desktop":
-        return (
-          <DesktopSettingsPanel
-            showWindowControls={showWindowControls}
-            windowControlStyle={windowControlStyle}
-            onWindowControlStyleChange={onWindowControlStyleChange}
-            status={updater.status}
-            version={updater.version}
-            message={updater.message}
-            check={updater.check}
-            install={updater.install}
-          />
-        );
-      case "install":
-        return <InstallScreen />;
-      case "sources":
-        return <SourcesScreen />;
-      case "about":
-        return <AboutScreen />;
-      case "help":
-        return <HelpScreen />;
-    }
-    return null;
-  };
+  const contentFor = (id: SectionId | undefined): ReactNode => (
+    <SettingsSectionContent
+      id={id}
+      showWindowControls={showWindowControls}
+      windowControlStyle={windowControlStyle}
+      onWindowControlStyleChange={onWindowControlStyleChange}
+      updater={updater}
+    />
+  );
 
   // phones only reach this branch with a section open, so the active
   // category is always a real section
