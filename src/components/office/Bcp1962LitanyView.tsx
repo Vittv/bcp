@@ -12,6 +12,7 @@ import { DropCapText } from "./DropCapText";
 import { ChoiceMenu, type ControlOption, MenuAnchor } from "./OfficeControls";
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
 import { officeViewStyles } from "./OfficeView.styles";
+import { isSelectedChoice } from "./officeChoice";
 import { computeSpeakerColWidths, SpeakerMeasure } from "./SpeakerLayout";
 
 const SPEAKERS: Record<string, string> = {
@@ -86,10 +87,15 @@ export function LitanyView({
     const filtered: { node: LitanyNode; index: number }[] = [];
     doc.nodes.forEach((node, i) => {
       if (node.kind === "rubric" && !showRubrics) return;
-      const choiceGroup = node.choiceGroup;
-      if (choiceGroup === "litany-prayer" && node.choiceId !== prayerSelection)
+      if (
+        node.choiceGroup === "litany-prayer" &&
+        !isSelectedChoice(node, () => prayerSelection)
+      )
         return;
-      if (choiceGroup === "litany-ending" && node.choiceId !== endingSelection)
+      if (
+        node.choiceGroup === "litany-ending" &&
+        !isSelectedChoice(node, () => endingSelection)
+      )
         return;
       filtered.push({ node, index: i });
     });
