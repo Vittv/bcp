@@ -358,12 +358,12 @@ export function Bcp1962OfficeView({
           node.kind === "text" || node.kind === "rubric" ? node : {};
         if (
           choice.choiceGroup === "midday-prayer" &&
-          choice.choiceId !== middayPrayer
+          !isSelectedChoice(choice, () => middayPrayer)
         ) {
           return false;
         }
         if (choice.choiceGroup === "prayer") {
-          return choice.choiceId === addedPrayerSelection;
+          return isSelectedChoice(choice, () => addedPrayerSelection);
         }
         if (
           choice.choiceGroup !== undefined &&
@@ -387,7 +387,7 @@ export function Bcp1962OfficeView({
         }
         if (node.kind === "creed") return node.id === creedId;
         if (node.kind === "occasional" && node.choiceGroup === "mission") {
-          return node.choiceId === missionSelection;
+          return isSelectedChoice(node, () => missionSelection);
         }
         if (node.kind === "occasional" && OPTIONAL_PRAYERS.has(node.id)) {
           return node.id === prayerSelection;
