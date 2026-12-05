@@ -14,12 +14,8 @@ import type {
 } from "../../lib/content/bcp1962";
 import { ALL_SCRIPTURE_BOOKS } from "../../lib/content/bible";
 import { getBookMeta } from "../../lib/content/scripture";
-import { SERIF_FONT, SERIF_ITALIC_FONT } from "../../lib/fonts";
 import type { LessonSlot } from "../../lib/office/types";
-import {
-  defineThemedStyles,
-  useThemedStyles,
-} from "../../lib/theme/themedStyles";
+import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
 import { DropCapText } from "./DropCapText";
 import {
@@ -32,8 +28,7 @@ import {
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
 import { ReadingsControl } from "./OfficeView.controls";
 import { allPsalmsLabel, truncate } from "./OfficeView.shared";
-import { officeViewStyles } from "./OfficeView.styles";
-import { officeDocumentStyles } from "./officeDocumentStyles";
+import { bcp1962Styles } from "./Bcp1962OfficeView.styles";
 import { PsalmText } from "./PsalmText";
 import { ScriptureText } from "./ScriptureText";
 import { ScriptureView } from "./ScriptureView";
@@ -1203,62 +1198,3 @@ export function Bcp1962OfficeView({
     </View>
   );
 }
-
-const bcp1962Styles = defineThemedStyles({
-  ...officeDocumentStyles,
-  dropCap: officeViewStyles.dropCap,
-  dropCapRow: officeViewStyles.dropCapRow,
-  dropCapRest: officeViewStyles.dropCapRest,
-  dropCapBottom: officeViewStyles.dropCapBottom,
-  dropCapWebWrap: officeViewStyles.dropCapWebWrap,
-  dropCapWebWrapBottom: officeViewStyles.dropCapWebWrapBottom,
-  dropCapWeb: officeViewStyles.dropCapWeb,
-  dropCapWebBottom: officeViewStyles.dropCapWebBottom,
-  dropCapWebText: officeViewStyles.dropCapWebText,
-  headingText: { ...officeDocumentStyles.headingText, flexShrink: 1 },
-  segmentedRow: {
-    position: "relative",
-    alignSelf: "flex-start",
-    marginTop: 6,
-    marginBottom: 4,
-  },
-  lessonBlock: {
-    ...officeDocumentStyles.lessonBlock,
-    paddingLeft: 0,
-  },
-  psalmBlock: {
-    ...officeDocumentStyles.psalmBlock,
-    marginTop: 10,
-  },
-  lessonRef: {
-    ...officeDocumentStyles.lessonRef,
-    marginBottom: 4,
-  },
-  canticleTitle: {
-    ...officeDocumentStyles.canticleTitle,
-    marginBottom: 6,
-  },
-  verse: {
-    fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
-    color: "var(--text)",
-    marginTop: 12,
-    marginBottom: 4,
-  },
-  label: {
-    fontFamily: SERIF_FONT,
-    fontSize: 18,
-    lineHeight: 30,
-    color: "var(--text)",
-  },
-  readingText: { paddingLeft: 4 },
-  anthemText: { marginTop: 8, marginBottom: 8 },
-  lordsPrayerStart: { marginTop: 4 },
-  lordsPrayerEnd: { marginBottom: 8 },
-  speakerRow: officeViewStyles.speakerRow,
-  speakerLabelCol: { ...officeViewStyles.speakerLabelCol, paddingRight: 4 },
-  speakerLabelLeft: officeViewStyles.speakerLabelLeft,
-  speakerTextCol: officeViewStyles.speakerTextCol,
-  speakerTextColText: officeViewStyles.speakerTextColText,
-});
