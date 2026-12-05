@@ -2,7 +2,7 @@ import type { OfficeCustomization } from "../customization";
 import { chosenOf } from "./menus";
 import type { MenuBlock } from "./shared";
 
-// prayers for mission, thanksgiving, and the closing grace/blessing
+// prayers for mission, general thanksgiving, and the closing grace/blessing
 
 export function chosenMissionId(
   blocks: readonly MenuBlock[],

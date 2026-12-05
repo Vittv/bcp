@@ -40,7 +40,7 @@ export function sentenceGroups(section: OfficeSection): {
       leading.push(item);
     }
   }
-  // Evening Prayer prints one flat list with no season headings. It behaves
+  // evening prayer prints one flat list with no season headings. it behaves
   // like a single group, whose first sentence is the default.
   if (groups.length === 0) {
     const texts = leading

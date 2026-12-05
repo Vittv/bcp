@@ -1,8 +1,8 @@
 import type { OfficeSection } from "../../content/types";
 import type { ComposedNode } from "../types";
-import { chosenBlessingId, chosenMissionId } from "./closingPrayers";
 import { collectNode, flushCollectBuf, PRAYER_TITLES } from "./collects";
 import { chosenOf } from "./menus";
+import { chosenBlessingId, chosenMissionId } from "./mission";
 import { type ComposeContext, convert, isEveningOffice } from "./shared";
 
 export function suffragesChoice(ctx: ComposeContext): "a" | "b" {
@@ -21,7 +21,7 @@ export function composeSuffragesB(
   // when A is the chosen suffrages, B's versicles are skipped and only the
   // shared tail (collects, mission prayer, thanksgiving, closing) runs.
   let inTail = suffragesChoice(ctx) === "b";
-  // Within each option menu only the first alternative (text + its response)
+  // within each option menu only the first alternative (text + its response)
   // is kept; occasional collects are trimmed to the day-appropriate ones.
   let menu: "prayers" | "mission" | "thanksgiving" | "closing" = "prayers";
   let keepGroup = true;
