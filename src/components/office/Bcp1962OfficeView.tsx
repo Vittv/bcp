@@ -1,27 +1,29 @@
 /* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
-import { Fragment, useEffect, useState } from "react";
-import {
-  Platform,
-  type StyleProp,
-  Text,
-  type TextStyle,
-  View,
-} from "react-native";
+import { Fragment, useState } from "react";
+import { Text, View } from "react-native";
 import type {
   Bcp1962ComposedOffice,
   Bcp1962ComposedSection,
   Bcp1962OfficeNode,
 } from "../../lib/content/bcp1962";
-import { ALL_SCRIPTURE_BOOKS } from "../../lib/content/bible";
-import { getBookMeta } from "../../lib/content/scripture";
-import { SERIF_FONT, SERIF_ITALIC_FONT } from "../../lib/fonts";
 import type { LessonSlot } from "../../lib/office/types";
+import { useThemedStyles } from "../../lib/theme/themedStyles";
 import {
-  defineThemedStyles,
-  useThemedStyles,
-} from "../../lib/theme/themedStyles";
+  type CanticleNode,
+  CHOICE_LABELS,
+  type ChoiceNode,
+  type CreedNode,
+  lessonKind,
+  type MenuSets,
+  type OccasionalNode,
+  OPTIONAL_PRAYERS,
+  type PsalmNode,
+  type SentenceNode,
+  SPEAKERS,
+} from "./Bcp1962OfficeView.helpers";
+import { NodeView } from "./Bcp1962OfficeView.nodes";
+import { bcp1962Styles } from "./Bcp1962OfficeView.styles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
-import { DropCapInitial } from "./DropCapInitial";
 import {
   ChoiceMenu,
   ControlChip,
@@ -32,466 +34,10 @@ import {
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
 import { ReadingsControl } from "./OfficeView.controls";
 import { allPsalmsLabel, truncate } from "./OfficeView.shared";
-import { officeViewStyles } from "./OfficeView.styles";
-import { officeDocumentStyles } from "./officeDocumentStyles";
-import { PsalmText } from "./PsalmText";
+import { isSelectedChoice } from "./officeChoice";
 import { ScriptureText } from "./ScriptureText";
-import { ScriptureView } from "./ScriptureView";
 import { computeSpeakerColWidths, SpeakerMeasure } from "./SpeakerLayout";
 import { StickyHeading } from "./StickyHeading";
-
-const SPEAKERS: Record<string, string> = {
-  minister: "Minister",
-  priest: "Priest",
-  people: "People",
-  answer: "Answer",
-  all: "All",
-};
-
-type CanticleNode = Extract<Bcp1962OfficeNode, { kind: "canticle" }>;
-type PsalmNode = Extract<Bcp1962OfficeNode, { kind: "psalm" }>;
-type CreedNode = Extract<Bcp1962OfficeNode, { kind: "creed" }>;
-type OccasionalNode = Extract<Bcp1962OfficeNode, { kind: "occasional" }>;
-type SentenceNode = Extract<Bcp1962OfficeNode, { kind: "text" }> & {
-  group: string;
-};
-type ChoiceNode = Extract<Bcp1962OfficeNode, { kind: "text" }> & {
-  choiceGroup: string;
-  choiceId: string;
-  choiceLabel: string;
-};
-type MenuKey = NonNullable<
-  Extract<Bcp1962OfficeNode, { kind: "section-heading" }>["menu"]
->;
-type MenuSet = {
-  options: ControlOption[];
-  value: string;
-  onChange: (id: string) => void;
-  label: string;
-  /** compline's two collects are a printed either/or, shown as chips */
-  segmented?: boolean;
-};
-type MenuSets = Partial<Record<MenuKey, MenuSet>>;
-
-const CHOICE_LABELS: Record<string, string> = {
-  absolution: "Absolution",
-  "compline-reading": "The Reading",
-  "midday-prayer": "Additional Prayers",
-};
-
-// the book allows one optional prayer or thanksgiving after the collects
-const OPTIONAL_PRAYERS = new Set(["all-conditions", "general-thanksgiving"]);
-
-const GOSPELS = new Set(["Matt", "Mark", "Luke", "John"]);
-const NEW_TESTAMENT = new Set([
-  "Matt",
-  "Mark",
-  "Luke",
-  "John",
-  "Acts",
-  "Rom",
-  "1 Cor",
-  "2 Cor",
-  "Gal",
-  "Eph",
-  "Phil",
-  "Col",
-  "1 Thess",
-  "2 Thess",
-  "1 Tim",
-  "2 Tim",
-  "Titus",
-  "Phlm",
-  "Heb",
-  "Jas",
-  "1 Pet",
-  "2 Pet",
-  "1 John",
-  "2 John",
-  "3 John",
-  "Jude",
-  "Rev",
-]);
-
-// the office appoints two lessons, but their kind varies by day
-function lessonKind(ref?: string): "OT" | "NT" | "Gospel" {
-  const key = (ref ?? "")
-    .trim()
-    .match(/^([A-Za-z][A-Za-z .]*?)\s+(?=\d)/)?.[1]
-    ?.trim()
-    .replace(/\.$/, "")
-    .replace(/^((?:[123]\s+)?)(?:St\.?\s+|Saint\s+)/i, "$1")
-    .trim();
-  const book = key ? getBookMeta(ALL_SCRIPTURE_BOOKS, key)?.abbrev : undefined;
-  if (!book) return "OT";
-  if (GOSPELS.has(book)) return "Gospel";
-  return NEW_TESTAMENT.has(book) ? "NT" : "OT";
-}
-
-function NodeView({
-  node,
-  showRubrics,
-  showSpeakers,
-  sticky = false,
-  menus,
-  fullText,
-  canticlePicker,
-  inlineBlock = false,
-  dropCap = false,
-  speakerColWidth,
-  continuationSpeaker,
-}: {
-  node: Bcp1962OfficeNode;
-  showRubrics: boolean;
-  showSpeakers: boolean;
-  sticky?: boolean;
-  menus: MenuSets;
-  fullText: boolean;
-  canticlePicker?: {
-    value: string;
-    options: ControlOption[];
-    label: string;
-    onChange: (id: string) => void;
-  } | null;
-  inlineBlock?: boolean;
-  dropCap?: boolean;
-  speakerColWidth?: number;
-  continuationSpeaker?: string;
-}) {
-  const styles = useThemedStyles(bcp1962Styles);
-  const sectionHeading = useSectionHeading();
-  const subheading = useSubheading();
-  switch (node.kind) {
-    case "heading":
-      if (node.rule) {
-        return (
-          <StickyHeading sticky={sticky}>
-            <Text style={sectionHeading}>{node.text}</Text>
-          </StickyHeading>
-        );
-      }
-      if (node.scripture) {
-        return (
-          <Text style={styles.verse}>
-            {node.text}
-            {node.citation ? (
-              <Text style={styles.rubricInline}> {node.citation}</Text>
-            ) : null}
-          </Text>
-        );
-      }
-      return <Text style={subheading}>{node.text}</Text>;
-    case "section-heading": {
-      const menu = node.menu ? menus[node.menu] : undefined;
-      const withPicker =
-        menu !== undefined && menu.options.length > 1 && !fullText;
-      return (
-        <StickyHeading sticky={sticky} withControl={withPicker}>
-          {withPicker && menu ? (
-            menu.segmented ? (
-              <View>
-                <Text style={sectionHeading}>{node.text}</Text>
-                <MenuAnchor style={styles.segmentedRow}>
-                  <Segmented
-                    value={menu.value}
-                    options={menu.options.map((option) => ({
-                      id: option.id,
-                      label: option.label,
-                    }))}
-                    accessibilityLabel={menu.label}
-                    onChange={menu.onChange}
-                  />
-                </MenuAnchor>
-              </View>
-            ) : (
-              <MenuAnchor style={styles.headingRow}>
-                <Text style={[sectionHeading, styles.headingText]}>
-                  {node.text}
-                </Text>
-                <ChoiceMenu
-                  value={menu.value}
-                  options={menu.options}
-                  label={menu.label}
-                  accessibilityLabel={menu.label}
-                  onChange={menu.onChange}
-                />
-              </MenuAnchor>
-            )
-          ) : (
-            <Text style={sectionHeading}>{node.text}</Text>
-          )}
-        </StickyHeading>
-      );
-    }
-    case "rubric":
-      if (!showRubrics) return null;
-      return <Text style={styles.rubric}>{node.text}</Text>;
-    case "text": {
-      const speakerLabel =
-        showSpeakers && node.speaker ? (SPEAKERS[node.speaker] ?? null) : null;
-      const continuation =
-        showSpeakers && !node.speaker ? continuationSpeaker : undefined;
-      const isLordsPrayer = /^our father\b/i.test(node.text.trimStart());
-      const body =
-        ((inlineBlock || node.collect) && !speakerLabel && !continuation) ||
-        isLordsPrayer
-          ? node.text.replace(/\s*\n\s*/g, " ").trim()
-          : node.text;
-      const lordsPrayerDropCap = !!node.lordsPrayer && !!node.lordsPrayerFirst;
-      const isPeople =
-        node.speaker === "people" ||
-        node.speaker === "all" ||
-        continuation === "people" ||
-        continuation === "all";
-      if (
-        (node.collect || dropCap || lordsPrayerDropCap) &&
-        !speakerLabel &&
-        !continuation &&
-        !node.seasonLabel &&
-        (!node.lordsPrayer || lordsPrayerDropCap)
-      ) {
-        return (
-          <View>
-            <Bcp1962DropCap
-              text={body}
-              styles={styles}
-              textStyle={[styles.text, styles.collectText]}
-            />
-            {node.citation ? (
-              <Text style={styles.rubricInline}> {node.citation}</Text>
-            ) : null}
-          </View>
-        );
-      }
-      const textStyle = [
-        styles.text,
-        node.collect && styles.collectText,
-        node.choiceGroup === "compline-reading" && styles.readingText,
-        node.lordsPrayerFirst && styles.lordsPrayerStart,
-        node.lordsPrayerLast && styles.lordsPrayerEnd,
-        isPeople && styles.textPeople,
-      ];
-      const inner = (
-        <>
-          {node.seasonLabel ? (
-            <Text style={styles.rubricInline}>{node.seasonLabel} </Text>
-          ) : null}
-          {body}
-          {node.citation ? (
-            <Text style={styles.rubricInline}> {node.citation}</Text>
-          ) : null}
-        </>
-      );
-      if (
-        showSpeakers &&
-        speakerColWidth !== undefined &&
-        (speakerLabel || continuation)
-      ) {
-        return (
-          <View style={styles.speakerRow}>
-            <View style={[styles.speakerLabelCol, { width: speakerColWidth }]}>
-              {speakerLabel ? (
-                <Text style={[styles.speaker, styles.speakerLabelLeft]}>
-                  {speakerLabel}
-                </Text>
-              ) : null}
-            </View>
-            <View style={styles.speakerTextCol}>
-              <Text style={[...textStyle, styles.speakerTextColText]}>
-                {inner}
-              </Text>
-            </View>
-          </View>
-        );
-      }
-      return (
-        <Text style={textStyle}>
-          {speakerLabel ? (
-            <Text style={styles.speaker}>{speakerLabel} </Text>
-          ) : null}
-          {inner}
-        </Text>
-      );
-    }
-    case "psalm":
-      return (
-        <View style={styles.block}>
-          {node.passages.length > 0 ? (
-            node.passages.map(({ ref, passage }) => (
-              <View key={ref} style={styles.psalmBlock}>
-                <Text style={styles.psalmTitle}>
-                  {ref.startsWith("Psalm") ? ref : `Psalm ${ref}`}
-                </Text>
-                <PsalmText passage={passage} />
-              </View>
-            ))
-          ) : (
-            <Text style={styles.label}>{node.refs.join(", ")}</Text>
-          )}
-        </View>
-      );
-    case "lesson":
-      return (
-        <View style={styles.lessonBlock}>
-          <Text style={styles.lessonRef}>
-            <Text style={styles.accent}>{node.label}: </Text>
-            {node.ref ?? node.normalized ?? "Lesson"}
-          </Text>
-          {node.error && showRubrics ? (
-            <Text style={styles.rubric}>{node.error}</Text>
-          ) : null}
-          {node.passages.map((p) => {
-            const first = p.verses[0]?.number;
-            const last = p.verses[p.verses.length - 1]?.number;
-            return (
-              <ScriptureView
-                key={`${p.book}-${p.chapter}-${first ?? "x"}-${last ?? "x"}`}
-                passage={p}
-              />
-            );
-          })}
-          {node.passages.length === 0 && !node.error ? (
-            <Text style={styles.rubric}>Reading text not available.</Text>
-          ) : null}
-        </View>
-      );
-    case "canticle":
-      return (
-        <View style={[styles.lessonBlock, { marginTop: 8 }]}>
-          {node.rubric && showRubrics ? (
-            <Text style={styles.rubric}>{node.rubric}</Text>
-          ) : null}
-          {canticlePicker && !fullText ? (
-            <ChoiceMenu
-              variant="inline"
-              value={canticlePicker.value}
-              options={canticlePicker.options}
-              label={canticlePicker.label}
-              accessibilityLabel={canticlePicker.label}
-              triggerLabel={node.title}
-              triggerTextStyle={[subheading, styles.canticleTitle]}
-              onChange={canticlePicker.onChange}
-            />
-          ) : (
-            <Text style={[subheading, styles.canticleTitle]}>{node.title}</Text>
-          )}
-          {node.text.split(/\n|(?<=[;.:])\s+(?=[A-Z])/).map((line, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
-            <Text key={i} style={styles.text}>
-              {line}
-            </Text>
-          ))}
-        </View>
-      );
-    case "creed": {
-      const text = node.text.replace(/\s*\n\s*/g, " ").trim();
-      return (
-        <View style={styles.lessonBlock}>
-          {node.rubric && showRubrics ? (
-            <Text style={styles.rubric}>{node.rubric}</Text>
-          ) : null}
-          <Bcp1962DropCap text={text} styles={styles} />
-        </View>
-      );
-    }
-    case "occasional":
-      return (
-        <View style={styles.lessonBlock}>
-          <Text style={subheading}>{node.title}</Text>
-          <Bcp1962DropCap text={node.text} styles={styles} />
-        </View>
-      );
-  }
-}
-
-function Bcp1962DropCap({
-  text,
-  styles,
-  textStyle,
-}: {
-  text: string;
-  styles: ReturnType<typeof useThemedStyles<typeof bcp1962Styles>>;
-  textStyle?: StyleProp<TextStyle>;
-}) {
-  const flat = text.replace(/\s*\n\s*/g, " ").trim();
-  const [singleLine, setSingleLine] = useState(flat.length < 85);
-  useEffect(() => {
-    setSingleLine(flat.length < 85);
-  }, [flat]);
-  const first = Array.from(flat)[0] ?? "";
-  const rest = flat.slice(first.length);
-  const baseText = textStyle ?? styles.text;
-  if (Platform.OS === "web") {
-    return (
-      <View
-        style={
-          [
-            styles.dropCapWebWrap,
-            singleLine && styles.dropCapWebWrapBottom,
-            { display: "block" } as unknown as typeof styles.dropCapWebWrap,
-          ] as unknown as typeof styles.dropCapWebWrap
-        }
-      >
-        <DropCapInitial letter={first} bottom={singleLine} web />
-        <Text
-          style={
-            [
-              baseText,
-              styles.dropCapWebText,
-              { display: "block" } as unknown as typeof styles.text,
-            ] as unknown as typeof styles.text
-          }
-          onTextLayout={(e) => setSingleLine(e.nativeEvent.lines.length <= 1)}
-          onLayout={(e) => {
-            const h = e.nativeEvent.layout.height;
-            if (h > 0) setSingleLine(h <= 40);
-          }}
-        >
-          {rest}
-        </Text>
-      </View>
-    );
-  }
-  const maxChars = singleLine ? rest.length : 140;
-  const maxWords = singleLine ? 99 : 18;
-  let splitIndex = -1;
-  let count = 0;
-  for (const m of rest.matchAll(/\s+/g)) {
-    if ((m.index ?? 0) > maxChars) break;
-    splitIndex = m.index ?? -1;
-    count++;
-    if (count >= maxWords) break;
-  }
-  const beside =
-    singleLine || splitIndex <= 0
-      ? rest.slice(0, maxChars)
-      : rest.slice(0, splitIndex);
-  const below = singleLine || splitIndex <= 0 ? "" : rest.slice(splitIndex);
-  return (
-    <View>
-      <View
-        style={[styles.dropCapRow, singleLine && { alignItems: "flex-end" }]}
-      >
-        <DropCapInitial letter={first} bottom={singleLine} />
-        <View style={styles.dropCapRest}>
-          <Text
-            style={[
-              baseText,
-              { position: "absolute", opacity: 0, left: 0, right: 0 },
-            ]}
-            onTextLayout={(e) => setSingleLine(e.nativeEvent.lines.length <= 1)}
-          >
-            {rest}
-          </Text>
-          <Text style={baseText}>{beside}</Text>
-        </View>
-      </View>
-      {below.trim().length > 0 ? (
-        <Text style={baseText}>{below.trimStart()}</Text>
-      ) : null}
-    </View>
-  );
-}
 
 export function Bcp1962OfficeView({
   doc,
@@ -812,17 +358,17 @@ export function Bcp1962OfficeView({
           node.kind === "text" || node.kind === "rubric" ? node : {};
         if (
           choice.choiceGroup === "midday-prayer" &&
-          choice.choiceId !== middayPrayer
+          !isSelectedChoice(choice, () => middayPrayer)
         ) {
           return false;
         }
         if (choice.choiceGroup === "prayer") {
-          return choice.choiceId === addedPrayerSelection;
+          return isSelectedChoice(choice, () => addedPrayerSelection);
         }
         if (
           choice.choiceGroup !== undefined &&
           choice.choiceGroup !== "midday-prayer" &&
-          choice.choiceId !== choiceValue(choice.choiceGroup)
+          !isSelectedChoice(choice, choiceValue)
         ) {
           return false;
         }
@@ -841,7 +387,7 @@ export function Bcp1962OfficeView({
         }
         if (node.kind === "creed") return node.id === creedId;
         if (node.kind === "occasional" && node.choiceGroup === "mission") {
-          return node.choiceId === missionSelection;
+          return isSelectedChoice(node, () => missionSelection);
         }
         if (node.kind === "occasional" && OPTIONAL_PRAYERS.has(node.id)) {
           return node.id === prayerSelection;
@@ -1292,62 +838,3 @@ export function Bcp1962OfficeView({
     </View>
   );
 }
-
-const bcp1962Styles = defineThemedStyles({
-  ...officeDocumentStyles,
-  dropCap: officeViewStyles.dropCap,
-  dropCapRow: officeViewStyles.dropCapRow,
-  dropCapRest: officeViewStyles.dropCapRest,
-  dropCapBottom: officeViewStyles.dropCapBottom,
-  dropCapWebWrap: officeViewStyles.dropCapWebWrap,
-  dropCapWebWrapBottom: officeViewStyles.dropCapWebWrapBottom,
-  dropCapWeb: officeViewStyles.dropCapWeb,
-  dropCapWebBottom: officeViewStyles.dropCapWebBottom,
-  dropCapWebText: officeViewStyles.dropCapWebText,
-  headingText: { ...officeDocumentStyles.headingText, flexShrink: 1 },
-  segmentedRow: {
-    position: "relative",
-    alignSelf: "flex-start",
-    marginTop: 6,
-    marginBottom: 4,
-  },
-  lessonBlock: {
-    ...officeDocumentStyles.lessonBlock,
-    paddingLeft: 0,
-  },
-  psalmBlock: {
-    ...officeDocumentStyles.psalmBlock,
-    marginTop: 10,
-  },
-  lessonRef: {
-    ...officeDocumentStyles.lessonRef,
-    marginBottom: 4,
-  },
-  canticleTitle: {
-    ...officeDocumentStyles.canticleTitle,
-    marginBottom: 6,
-  },
-  verse: {
-    fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 18,
-    lineHeight: 30,
-    color: "var(--text)",
-    marginTop: 12,
-    marginBottom: 4,
-  },
-  label: {
-    fontFamily: SERIF_FONT,
-    fontSize: 18,
-    lineHeight: 30,
-    color: "var(--text)",
-  },
-  readingText: { paddingLeft: 4 },
-  anthemText: { marginTop: 8, marginBottom: 8 },
-  lordsPrayerStart: { marginTop: 4 },
-  lordsPrayerEnd: { marginBottom: 8 },
-  speakerRow: officeViewStyles.speakerRow,
-  speakerLabelCol: { ...officeViewStyles.speakerLabelCol, paddingRight: 4 },
-  speakerLabelLeft: officeViewStyles.speakerLabelLeft,
-  speakerTextCol: officeViewStyles.speakerTextCol,
-  speakerTextColText: officeViewStyles.speakerTextColText,
-});

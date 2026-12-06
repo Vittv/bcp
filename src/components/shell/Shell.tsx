@@ -49,19 +49,6 @@ import {
 } from "../../lib/calendar/feastsByTradition";
 import { traditionForEdition } from "../../lib/calendar/tradition";
 import type { CalendarDate } from "../../lib/calendar/types";
-import {
-  type Bcp1662ComposedOffice,
-  composeBcp1662Litany,
-  composeBcp1662OfficeForDate,
-} from "../../lib/content/bcp1662";
-import {
-  type Bcp1662ieComposedOffice,
-  composeBcp1662ieOfficeForDate,
-} from "../../lib/content/bcp1662ie";
-import {
-  type Bcp1962ComposedOffice,
-  composeBcp1962OfficeForDate,
-} from "../../lib/content/bcp1962";
 import { prefetchAllScripture } from "../../lib/content/prefetchScripture";
 import { psalterDayForDate } from "../../lib/content/psalterDays";
 import {
@@ -88,15 +75,13 @@ import { useScrollTracking } from "./hooks/useScrollTracking";
 import { useShellHistoryIntegration } from "./hooks/useShellHistoryIntegration";
 import { useShellKeyboard } from "./hooks/useShellKeyboard";
 import { useShellModalFlow } from "./hooks/useShellModalFlow";
+import { useTraditionOfficeDocs } from "./hooks/useTraditionOfficeDocs";
 import { useWindowControlPrefs } from "./hooks/useWindowControlPrefs";
 import { renderAuxRow, renderContent } from "./model/pageChrome";
 import {
   ensureSidebarAnimStyle,
   holyDayCountdown,
   IS_WEB,
-  is1662ieOfficeTab,
-  is1662OfficeTab,
-  is1962OfficeTab,
   isReferencePage,
   OFFICE_LABEL,
   OFFICE_LABEL_1662,
@@ -358,117 +343,14 @@ export function Shell() {
     customization: customizationFor(officeId),
   });
 
-  const [bcp1662TodayDoc, setBcp1662TodayDoc] =
-    useState<Bcp1662ComposedOffice | null>(null);
-  const [bcp1662TodayLoading, setBcp1662TodayLoading] = useState(false);
-  const [bcp1662ieTodayDoc, setBcp1662ieTodayDoc] =
-    useState<Bcp1662ieComposedOffice | null>(null);
-  const [bcp1662ieTodayLoading, setBcp1662ieTodayLoading] = useState(false);
-  const [bcp1962TodayDoc, setBcp1962TodayDoc] =
-    useState<Bcp1962ComposedOffice | null>(null);
-  const [bcp1962TodayLoading, setBcp1962TodayLoading] = useState(false);
-
-  useEffect(() => {
-    if (edition === "1979" && devotions && tab === "litany") {
-      setTab("morning");
-      return;
-    }
-    if (edition === "1662ie") {
-      if (devotions) setDevotions(false);
-      if (!is1662ieOfficeTab(tab)) {
-        setTab(officeForHour1662(new Date().getHours()));
-      }
-      return;
-    }
-    if (edition !== "1662" && edition !== "1962") return;
-    if (edition === "1662" && devotions) {
-      setDevotions(false);
-    }
-    if (edition === "1662" && !is1662OfficeTab(tab)) {
-      setTab(officeForHour1662(new Date().getHours()));
-    }
-    if (edition === "1962" && !is1962OfficeTab(tab)) {
-      setTab(officeForHour1962(new Date().getHours(), devotions));
-    }
-  }, [devotions, edition, setDevotions, tab]);
-
-  useEffect(() => {
-    if (edition !== "1662" || page !== "today") return;
-    if (tab === "litany") {
-      setBcp1662TodayDoc(composeBcp1662Litany(date));
-      setBcp1662TodayLoading(false);
-      return;
-    }
-    if (tab !== "morning" && tab !== "evening") {
-      setBcp1662TodayDoc(null);
-      setBcp1662TodayLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setBcp1662TodayLoading(true);
-    void composeBcp1662OfficeForDate(date, tab)
-      .then((doc) => {
-        if (!cancelled) setBcp1662TodayDoc(doc);
-      })
-      .catch(() => {
-        if (!cancelled) setBcp1662TodayDoc(null);
-      })
-      .finally(() => {
-        if (!cancelled) setBcp1662TodayLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [edition, page, tab, date]);
-
-  useEffect(() => {
-    if (edition !== "1662ie" || page !== "today") return;
-    if (tab !== "morning" && tab !== "evening") {
-      setBcp1662ieTodayDoc(null);
-      setBcp1662ieTodayLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setBcp1662ieTodayLoading(true);
-    void composeBcp1662ieOfficeForDate(date, tab)
-      .then((doc) => {
-        if (!cancelled) setBcp1662ieTodayDoc(doc);
-      })
-      .catch(() => {
-        if (!cancelled) setBcp1662ieTodayDoc(null);
-      })
-      .finally(() => {
-        if (!cancelled) setBcp1662ieTodayLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [edition, page, tab, date]);
-
-  useEffect(() => {
-    if (edition !== "1962" || page !== "today") return;
-    if (tab !== "morning" && tab !== "evening") {
-      setBcp1962TodayDoc(null);
-      setBcp1962TodayLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setBcp1962TodayDoc(null);
-    setBcp1962TodayLoading(true);
-    void composeBcp1962OfficeForDate(date, tab)
-      .then((doc) => {
-        if (!cancelled) setBcp1962TodayDoc(doc);
-      })
-      .catch(() => {
-        if (!cancelled) setBcp1962TodayDoc(null);
-      })
-      .finally(() => {
-        if (!cancelled) setBcp1962TodayLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [edition, page, tab, date]);
+  const {
+    bcp1662TodayDoc,
+    bcp1662TodayLoading,
+    bcp1662ieTodayDoc,
+    bcp1662ieTodayLoading,
+    bcp1962TodayDoc,
+    bcp1962TodayLoading,
+  } = useTraditionOfficeDocs({ edition, page, tab, date });
   // the app's season context (top bar and status bar) always reflects the
   // real current date, never a date a page happened to be scrolled to; only
   // the Today office body (`document` above) follows the stepped office date
