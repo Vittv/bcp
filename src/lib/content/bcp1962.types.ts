@@ -65,6 +65,7 @@ export type Bcp1962LitanyNode =
       lordsPrayer?: boolean;
       lordsPrayerFirst?: boolean;
       lordsPrayerLast?: boolean;
+      collect?: boolean;
       choiceGroup?: string;
       choiceId?: string;
       choiceLabel?: string;

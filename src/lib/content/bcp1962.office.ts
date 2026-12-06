@@ -5,7 +5,7 @@ import {
   composeBcp1962ForDate,
   findBcp1962Collect,
 } from "./bcp1962.date";
-import { officeLordPrayerNodes } from "./bcp1962.helpers";
+import { officeLordPrayerNodes, titleCaseCollectName } from "./bcp1962.helpers";
 import {
   DEFAULT_BCP1962_SCRIPTURE_SETTINGS,
   resolveBcp1962LessonPassages,
@@ -381,7 +381,7 @@ export function composeBcp1962Office(
   if (collectOfDay) {
     collectNodes.push({
       kind: "rubric",
-      text: collectOfDay.name,
+      text: titleCaseCollectName(collectOfDay.name),
       choiceGroup: "collect",
       choiceId: "suggested",
     });
