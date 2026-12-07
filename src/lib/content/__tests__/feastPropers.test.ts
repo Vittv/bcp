@@ -44,4 +44,15 @@ describe("single-feast propers by church", () => {
     expect(propers.readings).toEqual([]);
     expect(propers.collect).toBeUndefined();
   });
+
+  it("falls back to 1662 liturgy when 1962 has no proper", () => {
+    const feast = allFeasts("acc").find(
+      (f) =>
+        f.canonical === "conception-of-mary" && f.month === 12 && f.day === 8,
+    );
+    if (!feast) throw new Error("missing 1962 Conception of BVM");
+    const propers = propersForFeast(feast, "acc");
+    expect(propers.psalms.length).toBeGreaterThan(0);
+    expect(propers.readings.length).toBeGreaterThan(0);
+  });
 });

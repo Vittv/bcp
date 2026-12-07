@@ -164,15 +164,23 @@ export function propersForFeast(
   const psalms = getBcp1962ProperPsalms(feast.canonical ?? printedName);
   const collect = collect1962(printedName);
   const proper = getBcp1962ScriptureProper(printedName);
+  const fallback =
+    !psalms || !proper ? propersForFeast(feast, "coe", "1662") : undefined;
+  const resolvedPsalms = psalms
+    ? [psalms.mattins, psalms.evensong].filter(
+        (p): p is string => typeof p === "string",
+      )
+    : (fallback?.psalms ?? []);
+  const resolvedReadings = [proper?.epistle, proper?.gospel].filter(
+    (r): r is string => typeof r === "string",
+  );
   return {
-    psalms: psalms
-      ? [psalms.mattins, psalms.evensong].filter(
-          (p): p is string => typeof p === "string",
-        )
-      : [],
-    readings: [proper?.epistle, proper?.gospel].filter(
-      (r): r is string => typeof r === "string",
-    ),
+    psalms: resolvedPsalms,
+    psalmSource: psalms ? undefined : fallback?.psalmSource,
+    readings:
+      resolvedReadings.length > 0
+        ? resolvedReadings
+        : (fallback?.readings ?? []),
     collect: collect
       ? {
           rite: "traditional",
