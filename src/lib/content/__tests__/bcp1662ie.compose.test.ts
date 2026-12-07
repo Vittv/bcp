@@ -117,6 +117,23 @@ describe("bcp1662ie composition", () => {
     ]);
   });
 
+  it("repeats the first Sunday of Advent collect through Advent", async () => {
+    const doc = await composeBcp1662ieOfficeForDate(
+      { year: 2026, month: 12, day: 10 },
+      "morning",
+    );
+    const nodes = doc.sections.find((s) => s.key === "collects")?.nodes ?? [];
+    const texts = nodes
+      .flatMap((n) => (n.kind === "text" ? [n] : []))
+      .filter((n) => n.choiceGroup === "collect");
+    const advent1 = getBcp1662ieProperCollectForDate("2026-11-29");
+    const day = getBcp1662ieProperCollectForDate("2026-12-10");
+    if (!advent1 || !day) throw new Error("missing test fixture");
+    expect(texts).toHaveLength(2);
+    expect(texts[0].text).toBe(day.text);
+    expect(texts[1].text).toBe(advent1.text);
+  });
+
   it("titles the morning second and third collects", async () => {
     const doc = await composeBcp1662ieOfficeForDate(
       { year: 2026, month: 12, day: 2 },

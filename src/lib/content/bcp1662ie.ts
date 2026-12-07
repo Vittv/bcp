@@ -3,7 +3,7 @@
  * and lesson resolutions reuse the 1662 tables; every spoken line comes from
  * the licensed IE text in vendor/bcp1662ie. See that directory's PROVENANCE.md.
  */
-import { athanasianCreedDay } from "../calendar/bcp1662";
+import { adventSunday, athanasianCreedDay } from "../calendar/bcp1662";
 import { sundayOnOrBefore, toDays } from "../calendar/date";
 import { feastsForEasterYear } from "../calendar/feasts";
 import { easterYear, seasonFor } from "../calendar/season";
@@ -84,6 +84,14 @@ function psalmRefsForResolved(resolved: Bcp1662ieResolvedOffice): string[] {
   return (resolved.monthlyPsalms ?? []).map((r) =>
     /^\d/.test(r) ? `Psalm ${r}` : r,
   );
+}
+
+function isInAdventSeason(date: CalendarDate): boolean {
+  const advent = adventSunday(date.year);
+  const d = Date.UTC(date.year, date.month - 1, date.day);
+  const a = Date.UTC(advent.year, advent.month - 1, advent.day);
+  const christmas = Date.UTC(date.year, 11, 25);
+  return d >= a && d < christmas;
 }
 
 /** Resolve IE appointments and lessons. The appointed tables are the 1662 ones. */
@@ -342,6 +350,17 @@ export function composeBcp1662ieOffice(
       choiceLabel: "Collect of the Day",
       choiceHeading: "The Collect of the Day",
     });
+    if (isInAdventSeason(date)) {
+      const advent1 = getBcp1662ieProperCollect("First Sunday of Advent");
+      if (advent1 && advent1.text !== collect.text) {
+        collectNodes.push({
+          kind: "text",
+          text: advent1.text,
+          choiceGroup: "collect",
+          choiceId: "suggested",
+        });
+      }
+    }
   } else {
     collectNodes.push({
       kind: "placeholder",
