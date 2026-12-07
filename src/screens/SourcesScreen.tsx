@@ -31,14 +31,14 @@ export function SourcesScreen() {
           provenance note in the source repository:
         </Text>
         <ExternalLink
-          href={`${REPO_URL}/blob/main/src/lib/content/vendor/dol/PROVENANCE.md`}
+          href={`${REPO_URL}/blob/main/src/lib/content/vendor/bcp1979/dol/PROVENANCE.md`}
           style={web.link}
         >
           1979 lectionary tables, adapted from Reuben Lillie's MIT-licensed
           project
         </ExternalLink>
         <ExternalLink
-          href={`${REPO_URL}/blob/main/src/lib/content/vendor/bcp/PROVENANCE.md`}
+          href={`${REPO_URL}/blob/main/src/lib/content/vendor/bcp1979/PROVENANCE.md`}
           style={web.link}
         >
           1979 Book of Common Prayer, public domain

@@ -157,4 +157,16 @@ describe("lectionaryForDate", () => {
       ref: "Deut 8:1–10",
     });
   });
+
+  test("shifted cycle reads the other year", () => {
+    const date = { year: 2026, month: 10, day: 21 };
+    const standard = lectionaryForDate(date, "standard");
+    const shifted = lectionaryForDate(date, "shifted");
+    expect(standard?.kind).toBe("shared");
+    expect(shifted?.kind).toBe("shared");
+    if (standard?.kind !== "shared" || shifted?.kind !== "shared") return;
+    expect(standard.lessons[0]?.ref).toBe("Sir 7:4–14");
+    expect(shifted.lessons[0]?.ref).toBe("Lam 2:8–15");
+    expect(standard.psalms).toEqual(shifted.psalms);
+  });
 });

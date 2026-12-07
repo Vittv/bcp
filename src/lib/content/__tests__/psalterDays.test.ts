@@ -10,7 +10,7 @@ import {
   psalterDaysForPsalm,
 } from "../psalterDays";
 import { psalterSchema } from "../schemas";
-import psalter from "../vendor/bcp/psalter.min.json";
+import psalter from "../vendor/bcp1979/psalter.min.json";
 
 const raw = psalterSchema.parse(psalter);
 

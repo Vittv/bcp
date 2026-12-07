@@ -17,7 +17,7 @@ import {
 import { type FaceDef, faceStack } from "../../lib/typography/faces";
 import { registerEsc } from "../shell/AppModal";
 import { Chevron } from "../shell/Chevron";
-import { CheckIcon, CloseIcon } from "../shell/Icon";
+import { CloseIcon } from "../shell/Icon";
 
 const IS_WEB = Platform.OS === "web";
 
@@ -178,14 +178,15 @@ export function FontPicker({
                 accessibilityState={{ selected }}
               >
                 <Text
-                  style={[styles.rowText, { fontFamily: faceStack(face) }]}
+                  style={[
+                    styles.rowText,
+                    { fontFamily: faceStack(face) },
+                    selected && styles.rowTextSelected,
+                  ]}
                   numberOfLines={1}
                 >
                   {face.label}
                 </Text>
-                {selected ? (
-                  <CheckIcon size={14} color={v("var(--accent)")} />
-                ) : null}
               </Pressable>
             );
           })}
@@ -474,6 +475,10 @@ const fontPickerStyles = defineThemedStyles({
     fontSize: 15,
     color: "var(--text)",
     flexShrink: 1,
+  },
+  rowTextSelected: {
+    color: "var(--accent)",
+    fontWeight: "600",
   },
   note: {
     fontFamily: CHROME_FONT,

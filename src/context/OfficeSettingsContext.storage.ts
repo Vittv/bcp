@@ -1,3 +1,4 @@
+import type { CalendarEdition as BcpEdition } from "../lib/calendar/types";
 import type { OfficeId } from "../lib/content/types";
 import {
   applyCustomization,
@@ -22,6 +23,7 @@ export const KEY_DEVOTIONS = "devotions";
 export const KEY_SECTIONS = "sections";
 export const KEY_RITE = "rite";
 export const KEY_CUSTOMIZATIONS = "office:customizations:v1";
+export const KEY_LECTIONARY_OVERRIDES = "lectionaryOverrides";
 
 // the printed book always carries rubrics and speakers, so a reader with no
 // stored preference starts with both shown; an explicit off survives
@@ -31,6 +33,7 @@ export const DEFAULT_DEVOTIONS = false;
 export const DEFAULT_SECTIONS = true;
 // the contemporary office is the default
 export const DEFAULT_RITE: OfficeRite = "Two";
+export type LectionaryOverrides = Partial<Record<BcpEdition, BcpEdition>>;
 
 export function loadBoolean(key: string, fallback: boolean): boolean {
   const v = readStorageString(key);
@@ -50,6 +53,33 @@ export function loadRite(): OfficeRite {
 
 export function persistRite(v: OfficeRite): void {
   writeStorageString(KEY_RITE, v);
+}
+
+const EDITIONS = new Set(["1979", "1662", "1962", "1662ie"]);
+
+function isEdition(v: unknown): v is BcpEdition {
+  return typeof v === "string" && EDITIONS.has(v);
+}
+
+export function loadLectionaryOverrides(): LectionaryOverrides {
+  const raw = readStorageJson<Record<string, unknown>>(KEY_LECTIONARY_OVERRIDES);
+  if (!raw || typeof raw !== "object") return {};
+  const out: LectionaryOverrides = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (isEdition(k) && isEdition(v) && k !== v) out[k] = v;
+  }
+  return out;
+}
+
+export function persistLectionaryOverrides(v: LectionaryOverrides): void {
+  writeStorageJson(KEY_LECTIONARY_OVERRIDES, v);
+}
+
+export function lectionaryForEdition(
+  overrides: LectionaryOverrides,
+  edition: BcpEdition,
+): BcpEdition {
+  return overrides[edition] ?? edition;
 }
 
 export function loadCustomizations(): OfficeCustomizations {

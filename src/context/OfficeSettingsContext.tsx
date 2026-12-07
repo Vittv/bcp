@@ -5,7 +5,7 @@ import {
   useContext,
   useState,
 } from "react";
-
+import type { CalendarEdition as BcpEdition } from "../lib/calendar/types";
 import type { OfficeId } from "../lib/content/types";
 import {
   EMPTY_CUSTOMIZATION,
@@ -25,11 +25,15 @@ import {
   KEY_RUBRICS,
   KEY_SECTIONS,
   KEY_SPEAKERS,
+  type LectionaryOverrides,
+  lectionaryForEdition as lectionaryForEditionState,
   loadBoolean,
   loadCustomizations,
+  loadLectionaryOverrides,
   loadRite,
   persistBoolean,
   persistCustomizations,
+  persistLectionaryOverrides,
   persistRite,
   removeOfficeCustomization,
   type ToggleUpdate,
@@ -49,12 +53,15 @@ type OfficeSettingsValue = {
   showSections: boolean;
   devotions: boolean;
   rite: OfficeRite;
+  lectionaryOverrides: LectionaryOverrides;
   customizations: OfficeCustomizations;
   setShowRubrics: (update: ToggleUpdate) => void;
   setShowSpeakers: (update: ToggleUpdate) => void;
   setShowSections: (update: ToggleUpdate) => void;
   setDevotions: (v: boolean) => void;
   setRite: (r: OfficeRite) => void;
+  lectionaryForEdition: (edition: BcpEdition) => BcpEdition;
+  setLectionaryForEdition: (edition: BcpEdition, value: BcpEdition) => void;
   customizationFor: (officeId: OfficeId) => OfficeCustomization;
   setOfficeChoice: (
     officeId: OfficeId,
@@ -69,12 +76,15 @@ const Ctx = createContext<OfficeSettingsValue>({
   showSections: DEFAULT_SECTIONS,
   devotions: DEFAULT_DEVOTIONS,
   rite: DEFAULT_RITE,
+  lectionaryOverrides: {},
   customizations: {},
   setShowRubrics: () => {},
   setShowSpeakers: () => {},
   setShowSections: () => {},
   setDevotions: () => {},
   setRite: () => {},
+  lectionaryForEdition: (edition) => edition,
+  setLectionaryForEdition: () => {},
   customizationFor: () => EMPTY_CUSTOMIZATION,
   setOfficeChoice: () => {},
   resetOffice: () => {},
@@ -94,6 +104,9 @@ export function OfficeSettingsProvider({ children }: { children: ReactNode }) {
     loadBoolean(KEY_DEVOTIONS, DEFAULT_DEVOTIONS),
   );
   const [rite, setRiteState] = useState(loadRite);
+  const [lectionaryOverrides, setLectionaryOverrides] = useState(
+    loadLectionaryOverrides,
+  );
   const [customizations, setCustomizations] =
     useState<OfficeCustomizations>(loadCustomizations);
 
@@ -126,6 +139,24 @@ export function OfficeSettingsProvider({ children }: { children: ReactNode }) {
     setRiteState(r);
     persistRite(r);
   }, []);
+  const lectionaryForEdition = useCallback(
+    (edition: BcpEdition) =>
+      lectionaryForEditionState(lectionaryOverrides, edition),
+    [lectionaryOverrides],
+  );
+
+  const setLectionaryForEdition = useCallback(
+    (edition: BcpEdition, value: BcpEdition) => {
+      setLectionaryOverrides((prev) => {
+        const next = { ...prev };
+        if (value === edition) delete next[edition];
+        else next[edition] = value;
+        persistLectionaryOverrides(next);
+        return next;
+      });
+    },
+    [],
+  );
   const customizationFor = useCallback(
     (officeId: OfficeId) => customizationForState(customizations, officeId),
     [customizations],
@@ -157,12 +188,15 @@ export function OfficeSettingsProvider({ children }: { children: ReactNode }) {
         showSections,
         devotions,
         rite,
+        lectionaryOverrides,
         customizations,
         setShowRubrics,
         setShowSpeakers,
         setShowSections,
         setDevotions,
         setRite,
+        lectionaryForEdition,
+        setLectionaryForEdition,
         customizationFor,
         setOfficeChoice,
         resetOffice,

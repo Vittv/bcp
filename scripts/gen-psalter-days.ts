@@ -17,9 +17,9 @@ import {
   PSALTER_DAY_COUNT,
 } from "../src/lib/content/psalterCycle";
 import { psalterSchema } from "../src/lib/content/schemas";
-import psalter from "../src/lib/content/vendor/bcp/psalter.min.json";
+import psalter from "../src/lib/content/vendor/bcp1979/psalter.min.json";
 
-const OUT = "src/lib/content/vendor/bcp/psalter-days.min.json";
+const OUT = "src/lib/content/vendor/bcp1979/psalter-days.min.json";
 
 const days = derivePsalterDays(psalterSchema.parse(psalter));
 if (days.length !== PSALTER_DAY_COUNT) {

@@ -1,5 +1,5 @@
 import type { DolEntry, DolLessonGroup } from "../content/types";
-import holyDayData from "../content/vendor/dol/dol-holy-days.min.json";
+import holyDayData from "../content/vendor/bcp1979/dol/dol-holy-days.min.json";
 import { SANCTORALE_BIOS } from "./sanctoraleBios";
 import type { CalendarDate } from "./types";
 

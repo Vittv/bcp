@@ -463,10 +463,10 @@ export const settingsStyles = defineThemedStyles({
   option: {
     fontFamily: CHROME_FONT,
     fontWeight: "400",
-    fontSize: 15,
+    fontSize: 13,
     color: "var(--text-secondary)",
-    paddingHorizontal: 16,
-    paddingVertical: 9,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: 4,
     borderWidth: 1,
     borderColor: "var(--border)",

@@ -101,10 +101,11 @@ export function composeOffice(
   // the appointed "Eve of ..." evenings (e.g. Christmas Eve, Eve of Holy
   // Cross), which keep their own printed evening readings and borrow the
   // following day's collect.
-  const slot = resolve(date);
+  const cycle = prefs.cycle ?? "standard";
+  const slot = resolve(date, cycle);
   const eveningSpecial = evening ? entryForEvening(slot) : undefined;
   const litDate = evening && slot.evening ? addDays(date, 1) : date;
-  const litSlot = resolve(litDate);
+  const litSlot = resolve(litDate, cycle);
   const entry =
     eveningSpecial ?? (found.rite === null ? undefined : entryForDay(slot));
 
