@@ -1,4 +1,5 @@
 import {
+  adventSunday,
   athanasianCreedDay,
   resolveBcp1662Observance,
 } from "../calendar/bcp1662";
@@ -53,6 +54,13 @@ function firstCanticleAfterLesson(
     if (toDays(date) >= easter - 63) return "benedicite";
   }
   return "te-deum";
+}
+
+function isInAdventSeason(date: CalendarDate): boolean {
+  const advent = adventSunday(date.year);
+  const d = Date.UTC(date.year, date.month - 1, date.day);
+  const a = Date.UTC(advent.year, advent.month - 1, advent.day);
+  return d >= a && d <= Date.UTC(date.year, 11, 24);
 }
 
 /** Build a sectioned 1662 office composition from resolved appointments/text-ready data. */
@@ -473,6 +481,17 @@ export function composeBcp1662Office(
       choiceLabel: "Collect of the Day",
       choiceHeading: "The Collect of the Day",
     });
+    if (isInAdventSeason(date)) {
+      const advent1 = getBcp1662ProperCollect("First Sunday in Advent");
+      if (advent1 && advent1.text !== collectOfDay.text) {
+        collectNodes.push({
+          kind: "text",
+          text: advent1.text,
+          choiceGroup: "collect",
+          choiceId: "suggested",
+        });
+      }
+    }
   } else {
     collectNodes.push({
       kind: "placeholder",
@@ -512,6 +531,11 @@ export function composeBcp1662Office(
       // the occasional prayers belong before the two final prayers, so they
       // land ahead of Chrysostom and the Grace
       if (p.id === "chrysostom") {
+        closingNodes.push({
+          kind: "section-heading",
+          text: "Prayers and Thanksgivings",
+          menu: "mission",
+        });
         for (const occ of getBcp1662OccasionalPrayers()) {
           closingNodes.push({
             kind: "occasional",

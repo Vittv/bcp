@@ -30,12 +30,14 @@ export function OfficeHeader({
   title,
   editionLabel,
   titleBelowEdition = false,
+  showLectionaryChip = false,
 }: {
   officeName: string;
   date: Parameters<typeof dayLabel>[0];
   title?: string | null;
   editionLabel: string;
   titleBelowEdition?: boolean;
+  showLectionaryChip?: boolean;
 }) {
   const styles = useThemedStyles(officeHeaderStyles);
   const v = useThemeVar();
@@ -57,27 +59,29 @@ export function OfficeHeader({
       <View style={styles.editionRow}>
         <Text style={styles.editionLabel}>{editionLabel}</Text>
         <View style={styles.editionActions}>
-          <Dropdown
-            triggerLabel={
-              <Text style={styles.lectTriggerText} numberOfLines={1}>
-                <Text style={styles.lectYear}>{lectionary}</Text>
-                <Text> Lc</Text>
-              </Text>
-            }
-            accessibilityLabel="Lectionary"
-            width={lectionary === "1662ie" ? 92 : 76}
-            align="end"
-          >
-            {LECT_OPTIONS.map((id) => (
-              <DropdownItem
-                key={id}
-                label={id}
-                selected={id === lectionary}
-                centered
-                onPress={() => setLectionaryForEdition(edition, id)}
-              />
-            ))}
-          </Dropdown>
+          {showLectionaryChip ? (
+            <Dropdown
+              triggerLabel={
+                <Text style={styles.lectTriggerText} numberOfLines={1}>
+                  <Text style={styles.lectYear}>{lectionary}</Text>
+                  <Text> Lc</Text>
+                </Text>
+              }
+              accessibilityLabel="Lectionary"
+              width={lectionary === "1662ie" ? 92 : 76}
+              align="end"
+            >
+              {LECT_OPTIONS.map((id) => (
+                <DropdownItem
+                  key={id}
+                  label={id}
+                  selected={id === lectionary}
+                  centered
+                  onPress={() => setLectionaryForEdition(edition, id)}
+                />
+              ))}
+            </Dropdown>
+          ) : null}
           <Pressable
             style={({ hovered, pressed }) => [
               styles.settingsBtn,

@@ -89,13 +89,24 @@ export function Bcp1662OfficeView({
   const [occasionalValues, setOccasionalValues] = useState<string[]>(
     defaultOccasionalValues,
   );
+  // recover when stale state points at ids no longer present in this office
+  const activeOccasionalValues = occasionalValues.some((id) =>
+    occasionalNodes.some((n) => n.id === id),
+  )
+    ? occasionalValues.filter((id) => occasionalNodes.some((n) => n.id === id))
+    : defaultOccasionalValues;
+  const activeOccasionalSelection =
+    occasionalSelection === "none" ||
+    occasionalNodes.some((n) => n.id === occasionalSelection)
+      ? occasionalSelection
+      : (defaultOccasionalValues[0] ?? "none");
   const [collectSelection, setCollectSelection] = useState("suggested");
   const [absolutionSelection, setAbsolutionSelection] = useState("no-priest");
   const [speakerLabelWidths, setSpeakerLabelWidths] = useState<
     Record<string, number>
   >({});
   const occasionalOptions = [
-    ...(occasionalMulti
+    ...(resolvedOccasionalMulti
       ? []
       : [
           {
@@ -113,36 +124,32 @@ export function Bcp1662OfficeView({
     })),
   ];
   const toggleOccasional = (id: string) =>
-    setOccasionalValues((values) =>
-      values.includes(id)
-        ? values.filter((value) => value !== id)
-        : [...values, id],
-    );
-  const occasionalShown = occasionalNodes.some(
-    (n) => n.id === occasionalSelection,
-  );
+    setOccasionalValues((values) => {
+      const base = values.some((id) => occasionalNodes.some((n) => n.id === id))
+        ? values.filter((id) => occasionalNodes.some((n) => n.id === id))
+        : defaultOccasionalValues;
+      return base.includes(id)
+        ? base.filter((value) => value !== id)
+        : [...base, id];
+    });
   const occasionalMenu = () =>
     resolvedOccasionalMulti ? (
       <MultiChoiceMenu
-        values={occasionalValues}
+        values={activeOccasionalValues}
         options={occasionalOptions}
         onToggle={toggleOccasional}
-        label="Prayers for Mission"
-        accessibilityLabel="Prayers for Mission"
+        label="Prayers and Intercessions"
+        accessibilityLabel="Prayers and Intercessions"
       />
     ) : (
       <ChoiceMenu
-        value={occasionalSelection}
+        value={activeOccasionalSelection}
         options={occasionalOptions}
         label="Prayers and Thanksgivings"
         accessibilityLabel="Prayers and Thanksgivings"
-        fullWidth
         onChange={setOccasionalSelection}
       />
     );
-  const occasionalControl = () => (
-    <MenuAnchor style={styles.controlRow}>{occasionalMenu()}</MenuAnchor>
-  );
   const creedNodes =
     doc.sections
       .find((s) => s.key === "creed")
@@ -277,9 +284,9 @@ export function Bcp1662OfficeView({
         }
         if (node.kind === "creed") return node.id === creedId;
         if (node.kind === "occasional") {
-          return occasionalMulti
-            ? occasionalValues.includes(node.id)
-            : node.id === occasionalSelection;
+          return resolvedOccasionalMulti
+            ? activeOccasionalValues.includes(node.id)
+            : node.id === activeOccasionalSelection;
         }
         return true;
       });
@@ -344,6 +351,9 @@ export function Bcp1662OfficeView({
         title={doc.title}
         editionLabel={resolvedEditionLabel}
         titleBelowEdition
+        showLectionaryChip={
+          doc.office === "morning" || doc.office === "evening"
+        }
       />
       {doc.sections.map((section) => {
         const entries = visibleNodes(section);
@@ -624,15 +634,6 @@ export function Bcp1662OfficeView({
                     const sticky = nodeIsSticky(section.key, i);
                     const content = (
                       <>
-                        {!resolvedOccasionalMulti &&
-                        (node.kind === "occasional" ||
-                          (!occasionalShown &&
-                            occasionalNodes.length > 0 &&
-                            section.key === "closing" &&
-                            node.kind === "heading" &&
-                            node.text === "A Prayer of St. Chrysostom"))
-                          ? occasionalControl()
-                          : null}
                         {node.kind === "text" &&
                         node.choiceGroup === "absolution" &&
                         !fullText ? (
@@ -665,9 +666,7 @@ export function Bcp1662OfficeView({
                             section.key === "prayers" ||
                             section.key === "opening"
                           }
-                          occasionalControl={
-                            occasionalMulti ? occasionalMenu() : undefined
-                          }
+                          occasionalControl={occasionalMenu()}
                           canticlePicker={
                             node.kind === "canticle" && !fullText
                               ? {

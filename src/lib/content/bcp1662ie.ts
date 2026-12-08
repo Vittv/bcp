@@ -383,13 +383,15 @@ export function composeBcp1662ieOffice(
   const closingNodes: Bcp1662OfficeNode[] = [];
   closingNodes.push({
     kind: "section-heading",
-    text: "Prayers for Mission",
+    text: "Prayers and Intercessions",
     menu: "mission",
   });
   if (BCP1662IE_PRAYERS.rubric) {
     closingNodes.push({ kind: "rubric", text: BCP1662IE_PRAYERS.rubric });
   }
+  // mission prayers only; the IE does not present the general thanksgiving here
   for (const p of getBcp1662ieOccasionalPrayers()) {
+    if (p.group !== "Prayers") continue;
     closingNodes.push({
       kind: "occasional",
       id: p.id,

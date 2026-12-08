@@ -1,3 +1,4 @@
+import { adventSunday } from "../calendar/bcp1662";
 import type { Bcp1962Observance } from "../calendar/bcp1962";
 import type { CalendarDate } from "../calendar/types";
 import {
@@ -29,6 +30,13 @@ import {
   getBcp1962PsalmPassages,
   parseBcp1962PsalmAppointment,
 } from "./vendor/bcp1962";
+
+function isInAdventSeason(date: CalendarDate): boolean {
+  const advent = adventSunday(date.year);
+  const d = Date.UTC(date.year, date.month - 1, date.day);
+  const a = Date.UTC(advent.year, advent.month - 1, advent.day);
+  return d >= a && d <= Date.UTC(date.year, 11, 24);
+}
 
 export async function resolveBcp1962OfficeForDate(
   date: CalendarDate,
@@ -394,6 +402,18 @@ export function composeBcp1962Office(
       choiceLabel: "Collect of the Day",
       choiceHeading: "The Collect of the Day",
     });
+    if (isInAdventSeason(date)) {
+      const advent1 = findBcp1962Collect(["First Sunday in Advent"]);
+      if (advent1 && advent1.text !== collectOfDay.text) {
+        collectNodes.push({
+          kind: "text",
+          text: advent1.text,
+          collect: true,
+          choiceGroup: "collect",
+          choiceId: "suggested",
+        });
+      }
+    }
   }
   for (const c of fixedCollects) {
     collectNodes.push({

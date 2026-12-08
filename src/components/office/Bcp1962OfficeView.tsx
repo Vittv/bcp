@@ -485,6 +485,10 @@ export function Bcp1962OfficeView({
         title={doc.title}
         editionLabel={OFFICE_EDITION_LABELS["1962"]}
         titleBelowEdition
+        showLectionaryChip={
+          (doc.office === "morning" || doc.office === "evening") &&
+          !doc.officeName.startsWith("Family Prayers")
+        }
       />
       {doc.sections.map((section) => {
         const entries = visibleNodes(section);

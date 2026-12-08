@@ -375,11 +375,12 @@ describe("bcp1662ie composition", () => {
       n.kind === "occasional" ? [{ group: n.group, title: n.title }] : [],
     );
     expect(occasional.some((p) => p.group === "Prayers")).toBe(true);
-    expect(occasional.some((p) => p.group === "Thanksgivings")).toBe(true);
+    // the IE does not present the general thanksgiving in this mission slot
+    expect(occasional.some((p) => p.group === "Thanksgivings")).toBe(false);
     const missionHeading = nodes.findIndex(
       (n) =>
         n.kind === "section-heading" &&
-        n.text === "Prayers for Mission" &&
+        n.text === "Prayers and Intercessions" &&
         n.menu === "mission",
     );
     expect(missionHeading).toBeGreaterThanOrEqual(0);
@@ -391,9 +392,6 @@ describe("bcp1662ie composition", () => {
     );
     expect(nodes.findIndex((n) => n.kind === "occasional")).toBeLessThan(grace);
     expect(occasional.at(-1)?.title).toBe("A Prayer of St. Chrysostom");
-    expect(
-      occasional.findIndex((p) => p.group === "Thanksgivings"),
-    ).toBeLessThan(occasional.length - 1);
     const defaults = nodes.flatMap((n) =>
       n.kind === "occasional" && n.suggested
         ? [

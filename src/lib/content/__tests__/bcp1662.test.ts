@@ -194,6 +194,7 @@ describe("bcp1662 composition", () => {
       "The Prayers",
       "Suffrages",
       "The Collect",
+      "Prayers and Thanksgivings",
     ]);
     expect(rules.find((n) => n.text === "The Collect")?.menu).toBe("collect");
     const collects =

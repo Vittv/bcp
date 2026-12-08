@@ -494,6 +494,7 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
         title={document.entryTitle}
         editionLabel={OFFICE_EDITION_LABELS["1979"]}
         titleBelowEdition
+        showLectionaryChip={base === "morning" || base === "evening"}
       />
       <OfficeView
         document={document}

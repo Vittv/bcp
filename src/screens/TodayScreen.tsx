@@ -42,6 +42,12 @@ export function TodayScreen({
         title={document.entryTitle}
         editionLabel={OFFICE_EDITION_LABELS["1979"]}
         titleBelowEdition
+        showLectionaryChip={
+          document.office === "morning-rite-one" ||
+          document.office === "morning-rite-two" ||
+          document.office === "evening-rite-one" ||
+          document.office === "evening-rite-two"
+        }
       />
       <OfficeView
         document={document}
