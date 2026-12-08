@@ -171,8 +171,10 @@ export const settingsStyles = defineThemedStyles({
     borderBottomColor: "var(--border)",
   },
   mobileHeadSearch: {
-    flex: 1,
-    minWidth: 0,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: "var(--border)",
   },
   mobileHeadTitle: {
     flex: 1,
