@@ -65,7 +65,7 @@ export function OfficeHeader({
               </Text>
             }
             accessibilityLabel="Lectionary"
-            width={68}
+            width={lectionary === "1662ie" ? 92 : 76}
             align="end"
           >
             {LECT_OPTIONS.map((id) => (
