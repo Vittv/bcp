@@ -33,13 +33,25 @@ export function useUpdateStatus(auto = false) {
       setMessage("");
       try {
         const reg = await navigator.serviceWorker.getRegistration();
-        await reg?.update();
+        if (!reg) {
+          setStatus("upToDate");
+          return;
+        }
+        await reg.update();
         setStatus((current) =>
           current === "available" ? current : "upToDate",
         );
       } catch (error) {
+        const offline =
+          typeof navigator !== "undefined" && navigator.onLine === false;
         setStatus("error");
-        setMessage(error instanceof Error ? error.message : String(error));
+        setMessage(
+          offline
+            ? "You are offline."
+            : error instanceof Error
+              ? error.message
+              : String(error),
+        );
       }
       return;
     }

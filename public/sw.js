@@ -1,7 +1,7 @@
 // runtime-caching service worker for the GitHub Pages deployment.
 // asset filenames are content-hashed by expo export, so anything under
 // _expo/static/ and assets/ is immutable: cache-first is safe and keeps
-// the app fully offline after one visit. the document and manifest go
+// the app fully offline after a successful load. the document and manifest go
 // network-first with a cached fallback so a deploy's new bundle names take
 // effect at once. registered only when not inside the tauri desktop shell
 // (public/index.html skips registration there), because a stale worker
@@ -22,11 +22,11 @@
     return;
   }
 
-  const VERSION = "v3";
+  const VERSION = "v4";
   const CACHE = `bcp-${VERSION}`;
 
   self.addEventListener("install", (event) => {
-    event.waitUntil(caches.open(CACHE));
+    event.waitUntil(precache());
     self.skipWaiting();
   });
 
@@ -46,6 +46,65 @@
       url.pathname.includes("/_expo/static/") ||
       url.pathname.includes("/assets/") ||
       /\.(woff2?|png|svg|ico)$/.test(url.pathname)
+    );
+  }
+
+  // warm the shell and the hashed bundles referenced by index.html so the app
+  // is usable offline after the first successful visit, not only after a second
+  // load that happens to pass through the worker
+  async function precache() {
+    const cache = await caches.open(CACHE);
+    const scope = self.registration.scope;
+    const indexUrl = new URL("./index.html", scope).toString();
+    const rootUrl = new URL("./", scope).toString();
+    const urls = new Set([
+      indexUrl,
+      rootUrl,
+      new URL("./manifest.webmanifest", scope).toString(),
+      new URL("./icons/cross-192.png", scope).toString(),
+    ]);
+    try {
+      const response = await fetch(indexUrl, { cache: "no-cache" });
+      if (!response.ok) {
+        throw new Error(`shell precache failed: ${response.status}`);
+      }
+      await cache.put(indexUrl, response.clone());
+      await cache.put(rootUrl, response.clone());
+      const html = await response.text();
+      for (const match of html.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
+        const raw = match[1];
+        if (
+          !raw ||
+          raw.startsWith("data:") ||
+          /^(?:https?:|mailto:|#)/.test(raw)
+        ) {
+          continue;
+        }
+        const url = new URL(raw, indexUrl);
+        if (url.origin !== self.location.origin) continue;
+        if (
+          isImmutable(url) ||
+          url.pathname.endsWith(".js") ||
+          url.pathname.endsWith(".css")
+        ) {
+          urls.add(url.toString());
+        }
+      }
+    } catch (error) {
+      // keep the old worker if we cannot guarantee a usable offline shell
+      const cached = await cache.match(indexUrl);
+      if (!cached) throw error;
+    }
+    await Promise.allSettled(
+      [...urls].map(async (url) => {
+        const hit = await cache.match(url);
+        if (hit) return;
+        try {
+          await cache.add(url);
+        } catch {
+          // best-effort: runtime caching fills gaps on later visits
+        }
+      }),
     );
   }
 
@@ -70,6 +129,13 @@
     } catch (error) {
       const cached = await cache.match(request);
       if (cached) return cached;
+      if (request.mode === "navigate") {
+        const scope = self.registration.scope;
+        const shell =
+          (await cache.match(new URL("./index.html", scope).toString())) ??
+          (await cache.match(new URL("./", scope).toString()));
+        if (shell) return shell;
+      }
       throw error;
     }
   }
@@ -83,7 +149,7 @@
       event.respondWith(cacheFirst(event.request));
       return;
     }
-    // index.html and the manifest: network first, cache only when offline
+    // index.html, manifest, and other app-shell requests: network first
     event.respondWith(networkFirst(event.request));
   });
 })();

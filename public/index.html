@@ -23,30 +23,103 @@
         flex: 1;
       }
     </style>
+    <style id="app-splash-style">
+      html,
+      body {
+        background: var(--splash-bg, #e0dbd0);
+      }
+      #app-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--splash-bg, #e0dbd0);
+        z-index: 9999;
+      }
+      .splash-mark {
+        position: relative;
+        width: 112px;
+        height: 112px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .splash-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        background: conic-gradient(
+          from 90deg,
+          transparent 68%,
+          var(--splash-accent, #7a3040) 100%
+        );
+        -webkit-mask: radial-gradient(
+          farthest-side,
+          transparent calc(100% - 2px),
+          #000 calc(100% - 2px)
+        );
+        mask: radial-gradient(
+          farthest-side,
+          transparent calc(100% - 2px),
+          #000 calc(100% - 2px)
+        );
+        animation: splash-spin 1s linear infinite;
+      }
+      .splash-cross {
+        width: 56px;
+        height: 56px;
+        background: var(--splash-accent, #7a3040);
+        -webkit-mask: url("icons/cross-192.png") center / contain no-repeat;
+        mask: url("icons/cross-192.png") center / contain no-repeat;
+      }
+      @keyframes splash-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .splash-ring {
+          animation: none;
+        }
+      }
+    </style>
     <!-- pwa headers for the GitHub Pages deployment. Static, so browsers read
          the manifest at parse time and treat the site as installable. Relative
          hrefs keep the same bundle working under any base URL. -->
     <meta name="theme-color" id="theme-color" content="#e0dbd0" />
     <script>
-      // paint the os chrome (status + nav bars) for the saved theme before the
-      // bundle hydrates: on android chrome the runtime theme-color update in
-      // ThemeContext already tints both bars, this just avoids the light-flash
-      // first paint when the app is set to dark. colors mirror the palettes.
+      // paint the os chrome and the loading splash with the saved theme before
+      // the bundle hydrates, so first paint matches the chosen family and mode
+      // instead of flashing the default palette
       (() => {
+        var themes = {"canterbury":{"l":["#e2eaf6","#8a6414"],"d":["#161a39","#d4b356"]},"winchester":{"l":["#e0dbd0","#7a3040"],"d":["#1b191a","#c85f8b"]},"oxford":{"l":["#e7eaef","#2f5fd0"],"d":["#12161c","#6ea8fe"]},"vague":{"l":["#e5e5e7","#4f63c4"],"d":["#171719","#7e98e8"]},"salisbury":{"l":["#eceae4","#4a6b8a"],"d":["#181b1e","#7fa3c4"]},"york":{"l":["#efe6d5","#2f4a8f"],"d":["#1c1913","#6f8fd8"]},"chester":{"l":["#e9ded4","#a4472a"],"d":["#1b1817","#c69c88"]},"lindisfarne":{"l":["#e6ecec","#1f7a8c"],"d":["#0f1719","#56c6d0"]},"durham":{"l":["#e4e1e6","#6b3fa0"],"d":["#17141c","#a98bd8"]},"iona":{"l":["#e9ece6","#3f7d6a"],"d":["#121815","#6fbf9f"]},"washington":{"l":["#e8e8ea","#8f2d3c"],"d":["#141517","#d76b78"]},"st-pauls":{"l":["#e9e6dc","#a87617"],"d":["#1b1a16","#c4b878"]},"st-patricks":{"l":["#e1e8df","#9a8a4f"],"d":["#121a15","#c8bb85"]}};
         var meta;
         var mode;
+        var family;
+        var migrated;
+        var t;
+        var colors;
         try {
           meta = document.querySelector(
             'meta[name="theme-color"][id="theme-color"]',
           );
-          if (!meta) return;
           mode = localStorage.getItem("bcp-theme-mode");
           if (mode !== "light" && mode !== "dark") {
             mode = window.matchMedia("(prefers-color-scheme: dark)").matches
               ? "dark"
               : "light";
           }
-          meta.content = mode === "dark" ? "#1b191a" : "#e0dbd0";
+          family = localStorage.getItem("bcp-theme-family");
+          migrated = localStorage.getItem("bcp-theme-family-renamed") === "1";
+          if (!migrated && family === "canterbury") family = "winchester";
+          if (!family || !themes[family]) family = "winchester";
+          t = themes[family];
+          colors = mode === "dark" ? t.d : t.l;
+          document.documentElement.dataset.theme = mode;
+          document.documentElement.style.setProperty("--splash-bg", colors[0]);
+          document.documentElement.style.setProperty("--splash-accent", colors[1]);
+          if (meta) meta.content = colors[0];
         } catch {}
       })();
     </script>
@@ -68,7 +141,14 @@
       You need to enable JavaScript to run this app.
     </noscript>
     <!-- The root element for your Expo app. -->
-    <div id="root"></div>
+    <div id="root">
+      <div id="app-splash" role="status" aria-label="Loading">
+        <div class="splash-mark">
+          <div class="splash-ring" aria-hidden="true"></div>
+          <div class="splash-cross" role="img" aria-label="BCP"></div>
+        </div>
+      </div>
+    </div>
     <!-- register the service worker statically instead of from the bundle so it
          is in place before first paint and survives bundle errors. the desktop
          shell never registers it: on macos/linux tauri serves a non-http scheme,
