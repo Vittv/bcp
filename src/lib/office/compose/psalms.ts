@@ -9,17 +9,21 @@ export function composePsalms(
   ctx: ComposeContext,
 ): ComposedNode[] {
   const nodes: ComposedNode[] = [];
-  for (const citation of ctx.psalmCitations ?? []) {
-    const parsed = parsePsalmCitation(citation);
-    if (!parsed) continue;
-    const passage = psalmPassage(parsed);
-    if (!passage) continue;
-    nodes.push({
-      kind: "psalm",
-      passage,
-      citation,
-      optional: parsed.optional,
-    });
+  if (ctx.psalmNodes && ctx.psalmNodes.length > 0) {
+    nodes.push(...ctx.psalmNodes);
+  } else {
+    for (const citation of ctx.psalmCitations ?? []) {
+      const parsed = parsePsalmCitation(citation);
+      if (!parsed) continue;
+      const passage = psalmPassage(parsed);
+      if (!passage) continue;
+      nodes.push({
+        kind: "psalm",
+        passage,
+        citation,
+        optional: parsed.optional,
+      });
+    }
   }
   for (const item of section.items) {
     const node = convert(item, ctx.prefs);

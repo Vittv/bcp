@@ -154,6 +154,27 @@ export function OfficeSettingsProvider({ children }: { children: ReactNode }) {
         persistLectionaryOverrides(next);
         return next;
       });
+      // 1979 is the only book with an office/30-day psalm toggle; when using
+      // another book's lectionary, force 30-day so the psalm section is not empty
+      if (edition === "1979" && value !== "1979") {
+        const officeIds: OfficeId[] = [
+          "morning-rite-one",
+          "morning-rite-two",
+          "evening-rite-one",
+          "evening-rite-two",
+        ];
+        setCustomizations((prev) => {
+          let next = prev;
+          for (const officeId of officeIds) {
+            next = applyOfficeChoice(next, officeId, {
+              psalmCycle: "psalter30",
+            });
+          }
+          if (next === prev) return prev;
+          persistCustomizations(next);
+          return next;
+        });
+      }
     },
     [],
   );

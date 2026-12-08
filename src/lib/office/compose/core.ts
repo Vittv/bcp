@@ -22,8 +22,17 @@ import type {
   Office,
   OfficeSection,
 } from "../../content/types";
+import {
+  getBcp1962PsalmPassages,
+  parseBcp1962PsalmAppointment,
+} from "../../content/vendor/bcp1962";
 import type { OfficeCustomization } from "../customization";
-import type { ComposedSection, OfficeDocument, OfficePrefs } from "../types";
+import type {
+  ComposedNode,
+  ComposedSection,
+  OfficeDocument,
+  OfficePrefs,
+} from "../types";
 import { DEFAULT_PREFS } from "../types";
 import { officeChoices } from "./choices";
 import { composeInvitatory } from "./invitatory";
@@ -155,11 +164,13 @@ function officePsalmCitations(
   date: CalendarDate,
   entry: DolEntry | undefined,
   customization: OfficeCustomization | undefined,
+  lectionaryOverrideActive = false,
 ): string[] | undefined {
   const morning = isMorningOffice(officeId);
   const evening = isEveningOffice(officeId);
   if (!(morning || evening)) return undefined;
-  if (customization?.psalmCycle === "psalter30") {
+  // when another lectionary source is selected, use that source's psalms
+  if (customization?.psalmCycle === "psalter30" && !lectionaryOverrideActive) {
     const portion = psalterDay(psalterDayForDate(date));
     const citations = morning ? portion?.morning : portion?.evening;
     if (citations && citations.length > 0) return citations;
@@ -200,6 +211,25 @@ export function composeOffice(
     eveningSpecial ??
     (found.rite === null ? undefined : entryForDay(slot));
 
+  let psalmNodes: ComposedNode[] | undefined;
+  if (source === "1962" && lectionaryOffice) {
+    const composed1962 = composeBcp1962ForDate(date);
+    const morning = isMorningOffice(officeId);
+    const raw = morning
+      ? (composed1962.psalms?.mattins ?? composed1962.weekdayPsalms?.mattins)
+      : (composed1962.psalms?.evensong ?? composed1962.weekdayPsalms?.evensong);
+    const refs = raw ? parseBcp1962PsalmAppointment(raw) : undefined;
+    const passages = getBcp1962PsalmPassages(refs ?? []);
+    if (passages.length > 0) {
+      psalmNodes = passages.map((passage) => ({
+        kind: "psalm",
+        passage,
+        citation: String(passage.psalm),
+        optional: false,
+      }));
+    }
+  }
+
   const ctx: ComposeContext = {
     officeId,
     rite: found.rite ?? prefs.rite,
@@ -221,7 +251,9 @@ export function composeOffice(
       date,
       entry,
       prefs.customization,
+      source !== "1979" && lectionaryOffice,
     ),
+    psalmNodes,
     lessonGroup:
       entry && (isMorningOffice(officeId) || evening)
         ? entryLessonGroup(entry, isMorningOffice(officeId))

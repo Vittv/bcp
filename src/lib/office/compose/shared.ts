@@ -122,6 +122,9 @@ export type ComposeContext = {
   isTrinity: boolean;
   ascensionOrAfter: boolean;
   psalmCitations: string[] | undefined;
+  // pre-resolved psalm nodes (used when a non-1979 lectionary source supplies
+  // psalms in its own format)
+  psalmNodes?: ComposedNode[];
   lessonGroup: DolEntry["lessons"] | undefined;
   prefs: OfficePrefs;
   menuRegions?: MenuRegions;
