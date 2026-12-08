@@ -57,16 +57,20 @@ export function persistRite(v: OfficeRite): void {
 
 const EDITIONS = new Set(["1979", "1662", "1962", "1662ie"]);
 
-function isEdition(v: unknown): v is BcpEdition {
-  return typeof v === "string" && EDITIONS.has(v);
+function isEdition(value: string): value is BcpEdition {
+  return EDITIONS.has(value);
 }
 
 export function loadLectionaryOverrides(): LectionaryOverrides {
-  const raw = readStorageJson<Record<string, unknown>>(KEY_LECTIONARY_OVERRIDES);
+  const raw = readStorageJson<Partial<Record<string, string>>>(
+    KEY_LECTIONARY_OVERRIDES,
+  );
   if (!raw || typeof raw !== "object") return {};
   const out: LectionaryOverrides = {};
   for (const [k, v] of Object.entries(raw)) {
-    if (isEdition(k) && isEdition(v) && k !== v) out[k] = v;
+    if (isEdition(k) && typeof v === "string" && isEdition(v) && k !== v) {
+      out[k] = v;
+    }
   }
   return out;
 }

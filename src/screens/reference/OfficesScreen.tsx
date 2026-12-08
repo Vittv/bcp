@@ -165,7 +165,8 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
 }) {
   const { edition } = useEdition();
   const { officeDate, officeRite } = useReference();
-  const { showRubrics, showSpeakers, customizationFor } = useOfficeSettings();
+  const { showRubrics, showSpeakers, customizationFor, lectionaryForEdition } =
+    useOfficeSettings();
   const [fullText, setFullText] = useState(false);
   // the Litany has its own composer in every edition; compose a safe 1979 id
   // so the office pickers below still get a valid id for other base offices
@@ -176,6 +177,7 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
     officeRite,
   ) as OfficeId;
   const customization = customizationFor(officeId);
+  const lectionaryEdition = lectionaryForEdition(edition);
   const document = useMemo(() => {
     if (edition !== "1979" || base === "litany") return null;
     return composeOffice(officeDate, officeId, {
@@ -185,6 +187,7 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
       showRubrics,
       fullText,
       customization,
+      lectionaryEdition,
     });
   }, [
     edition,
@@ -195,6 +198,7 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
     showRubrics,
     fullText,
     customization,
+    lectionaryEdition,
   ]);
 
   const [bcp1662Doc, setBcp1662Doc] = useState<Bcp1662ComposedOffice | null>(
@@ -220,7 +224,12 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
     let cancelled = false;
     setBcp1662Loading(true);
     setBcp1662Error(null);
-    void composeBcp1662OfficeForDate(officeDate, base)
+    void composeBcp1662OfficeForDate(
+      officeDate,
+      base,
+      undefined,
+      lectionaryEdition,
+    )
       .then((doc) => {
         if (!cancelled) setBcp1662Doc(doc);
       })
@@ -238,7 +247,7 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
     return () => {
       cancelled = true;
     };
-  }, [edition, base, officeDate]);
+  }, [edition, base, officeDate, lectionaryEdition]);
 
   const [bcp1662ieDoc, setBcp1662ieDoc] =
     useState<Bcp1662ieComposedOffice | null>(null);
@@ -256,7 +265,12 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
     let cancelled = false;
     setBcp1662ieLoading(true);
     setBcp1662ieError(null);
-    void composeBcp1662ieOfficeForDate(officeDate, base)
+    void composeBcp1662ieOfficeForDate(
+      officeDate,
+      base,
+      undefined,
+      lectionaryEdition,
+    )
       .then((doc) => {
         if (!cancelled) setBcp1662ieDoc(doc);
       })
@@ -274,7 +288,7 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
     return () => {
       cancelled = true;
     };
-  }, [edition, base, officeDate]);
+  }, [edition, base, officeDate, lectionaryEdition]);
 
   const [bcp1962Doc, setBcp1962Doc] = useState<Bcp1962ComposedOffice | null>(
     null,
@@ -293,7 +307,12 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
     let cancelled = false;
     setBcp1962Loading(true);
     setBcp1962Error(null);
-    void composeBcp1962OfficeForDate(officeDate, base)
+    void composeBcp1962OfficeForDate(
+      officeDate,
+      base,
+      undefined,
+      lectionaryEdition,
+    )
       .then((doc) => {
         if (!cancelled) setBcp1962Doc(doc);
       })
@@ -311,7 +330,7 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
     return () => {
       cancelled = true;
     };
-  }, [edition, base, officeDate]);
+  }, [edition, base, officeDate, lectionaryEdition]);
 
   // full text mode is available wherever the office prints alternatives
   const textModeControl =

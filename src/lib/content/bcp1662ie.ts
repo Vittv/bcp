@@ -519,8 +519,20 @@ export async function composeBcp1662ieOfficeForDate(
   date: CalendarDate,
   office: Bcp1662ieOffice,
   settings: ScriptureSettings = DEFAULT_BCP1662_SCRIPTURE_SETTINGS,
+  lectionaryEdition?: import("../calendar/types").CalendarEdition,
 ): Promise<Bcp1662ieComposedOffice> {
   const composed = composeBcp1662ForDate(date);
   const resolved = await resolveBcp1662ieOfficeForDate(date, office, settings);
-  return composeBcp1662ieOffice(date, office, resolved, composed);
+  const { apply1662LectionaryOverride, mark1662LectionarySource } =
+    await import("./bcp1662");
+  const overridden = await apply1662LectionaryOverride(
+    date,
+    office,
+    resolved,
+    settings,
+    lectionaryEdition,
+  );
+  const doc = composeBcp1662ieOffice(date, office, overridden, composed);
+  const marked = mark1662LectionarySource(doc, lectionaryEdition);
+  return { ...marked, edition: "1662ie" };
 }

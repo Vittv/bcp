@@ -1,5 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 import type { BcpEdition } from "../../context/EditionContext";
+import { useEdition } from "../../context/EditionContext";
+import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import { CHROME_FONT, HEADING_FONT, SUBHEADING_FONT } from "../../lib/fonts";
 import { requestOpenSettingsSection } from "../../lib/modalBridge";
 import { dayLabel } from "../../lib/office";
@@ -8,6 +10,7 @@ import {
   useThemedStyles,
   useThemeVar,
 } from "../../lib/theme/themedStyles";
+import { Dropdown, DropdownItem } from "../dropdown";
 import { SettingsIcon } from "../shell/Icon";
 
 // the masthead above every composed office; Today and the reference offices
@@ -18,6 +21,8 @@ export const OFFICE_EDITION_LABELS: Record<BcpEdition, string> = {
   "1962": "1962 - Anglican Church of Canada BCP",
   "1662ie": "1662 - International Edition (IVP)",
 };
+
+const LECT_OPTIONS: BcpEdition[] = ["1979", "1662", "1962", "1662ie"];
 
 export function OfficeHeader({
   officeName,
@@ -34,6 +39,9 @@ export function OfficeHeader({
 }) {
   const styles = useThemedStyles(officeHeaderStyles);
   const v = useThemeVar();
+  const { edition } = useEdition();
+  const { lectionaryForEdition, setLectionaryForEdition } = useOfficeSettings();
+  const lectionary = lectionaryForEdition(edition);
   const titleNode = title ? (
     <Text
       style={titleBelowEdition ? styles.subheadingTitle : styles.entryTitle}
@@ -48,23 +56,46 @@ export function OfficeHeader({
       {titleBelowEdition ? null : titleNode}
       <View style={styles.editionRow}>
         <Text style={styles.editionLabel}>{editionLabel}</Text>
-        <Pressable
-          style={({ hovered, pressed }) => [
-            styles.settingsBtn,
-            hovered && styles.settingsBtnHover,
-            pressed && styles.settingsBtnPressed,
-          ]}
-          onPress={() => requestOpenSettingsSection("office")}
-          accessibilityRole="button"
-          accessibilityLabel="Office settings"
-        >
-          {({ hovered }) => (
-            <SettingsIcon
-              size={14}
-              color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
-            />
-          )}
-        </Pressable>
+        <View style={styles.editionActions}>
+          <Dropdown
+            triggerLabel={
+              <Text style={styles.lectTriggerText} numberOfLines={1}>
+                <Text style={styles.lectYear}>{lectionary}</Text>
+                <Text> Lc</Text>
+              </Text>
+            }
+            accessibilityLabel="Lectionary"
+            width={68}
+            align="end"
+          >
+            {LECT_OPTIONS.map((id) => (
+              <DropdownItem
+                key={id}
+                label={id}
+                selected={id === lectionary}
+                centered
+                onPress={() => setLectionaryForEdition(edition, id)}
+              />
+            ))}
+          </Dropdown>
+          <Pressable
+            style={({ hovered, pressed }) => [
+              styles.settingsBtn,
+              hovered && styles.settingsBtnHover,
+              pressed && styles.settingsBtnPressed,
+            ]}
+            onPress={() => requestOpenSettingsSection("office")}
+            accessibilityRole="button"
+            accessibilityLabel="Office settings"
+          >
+            {({ hovered }) => (
+              <SettingsIcon
+                size={14}
+                color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+              />
+            )}
+          </Pressable>
+        </View>
       </View>
       {titleBelowEdition ? titleNode : null}
     </View>
@@ -115,6 +146,23 @@ const officeHeaderStyles = defineThemedStyles({
     fontWeight: "500",
     color: "var(--text-secondary)",
     flexShrink: 1,
+  },
+  editionActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flexShrink: 0,
+  },
+  lectTriggerText: {
+    fontFamily: CHROME_FONT,
+    fontWeight: "500",
+    fontSize: 12,
+    color: "var(--text-secondary)",
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  lectYear: {
+    color: "var(--accent)",
   },
   settingsBtn: {
     width: 24,

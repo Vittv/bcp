@@ -7,8 +7,13 @@ import {
   seasonFor,
   toDays,
 } from "../../calendar";
-import type { CalendarDate } from "../../calendar/types";
+import type { CalendarDate, CalendarEdition } from "../../calendar/types";
 import { office } from "../../content";
+import {
+  composeBcp1662ForDate,
+  getBcp1662LessonsForDate,
+} from "../../content/bcp1662";
+import { composeBcp1962ForDate } from "../../content/bcp1962";
 import { entryForDay, entryForEvening } from "../../content/lectionary";
 import { psalterDay, psalterDayForDate } from "../../content/psalterDays";
 import type {
@@ -67,6 +72,85 @@ function entryLessonGroup(
 // the psalms for an office: the lectionary's appointed set, or the 30-day
 // psalter's portion for the calendar day. feasts keep their appointed psalms
 // by default; the reader can still swap the cycle explicitly.
+function sourceLectionaryEntry(
+  date: CalendarDate,
+  source: CalendarEdition,
+): DolEntry | undefined {
+  if (source === "1979") return undefined;
+
+  if (source === "1662" || source === "1662ie") {
+    const composed = composeBcp1662ForDate(date);
+    const morning = getBcp1662LessonsForDate(date, "morning");
+    const evening = getBcp1662LessonsForDate(date, "evening");
+    const morningPsalms =
+      composed.properPsalms?.mattins ??
+      composed.monthlyPsalms?.morning ??
+      undefined;
+    const eveningPsalms =
+      composed.properPsalms?.evensong ??
+      composed.monthlyPsalms?.evening ??
+      undefined;
+    const toGroup = (
+      lessons:
+        | string
+        | { first?: string | null; second?: string | null }
+        | undefined,
+    ): DolLessonGroup | undefined => {
+      if (!lessons) return undefined;
+      if (typeof lessons === "string") return { first: lessons };
+      const first = lessons.first ?? undefined;
+      const second = lessons.second ?? undefined;
+      if (!first && !second) return undefined;
+      return { first, second };
+    };
+    return {
+      day: "Lect",
+      psalms: {
+        morning: morningPsalms?.map(String),
+        evening: eveningPsalms?.map(String),
+      },
+      lessons: {
+        morning: toGroup(morning?.lessons),
+        evening: toGroup(evening?.lessons),
+      },
+    };
+  }
+
+  if (source === "1962") {
+    const composed = composeBcp1962ForDate(date);
+    const toGroup = (
+      lesson: { first?: string | null; second?: string | null } | undefined,
+    ): DolLessonGroup | undefined => {
+      if (!lesson) return undefined;
+      const first = lesson.first ?? undefined;
+      const second = lesson.second ?? undefined;
+      if (!first && !second) return undefined;
+      return { first, second };
+    };
+    return {
+      day: "Lect",
+      psalms: {
+        morning: composed.psalms?.mattins
+          ? [composed.psalms.mattins]
+          : composed.weekdayPsalms?.mattins
+            ? [composed.weekdayPsalms.mattins]
+            : undefined,
+        evening: composed.psalms?.evensong
+          ? [composed.psalms.evensong]
+          : composed.weekdayPsalms?.evensong
+            ? [composed.weekdayPsalms.evensong]
+            : undefined,
+      },
+      lessons: {
+        morning: toGroup(composed.lessons?.morning ?? undefined),
+        evening: toGroup(composed.lessons?.evening ?? undefined),
+      },
+    };
+  }
+
+  return undefined;
+}
+
 function officePsalmCitations(
   officeId: Office["id"],
   date: CalendarDate,
@@ -106,8 +190,17 @@ export function composeOffice(
   const eveningSpecial = evening ? entryForEvening(slot) : undefined;
   const litDate = evening && slot.evening ? addDays(date, 1) : date;
   const litSlot = resolve(litDate, cycle);
+  const source = prefs.lectionaryEdition ?? "1979";
+  const lectionaryOffice =
+    isMorningOffice(officeId) || isEveningOffice(officeId);
+  const overrideEntry =
+    source !== "1979" && lectionaryOffice
+      ? sourceLectionaryEntry(date, source)
+      : undefined;
   const entry =
-    eveningSpecial ?? (found.rite === null ? undefined : entryForDay(slot));
+    overrideEntry ??
+    eveningSpecial ??
+    (found.rite === null ? undefined : entryForDay(slot));
 
   const ctx: ComposeContext = {
     officeId,
@@ -177,6 +270,20 @@ export function composeOffice(
     }
     sections.push(composed);
   }
+  const markedSections =
+    source === "1979" || !lectionaryOffice
+      ? sections
+      : sections.map((section) => {
+          if (section.key !== "psalms" && section.key !== "lessons")
+            return section;
+          const label = source === "1662ie" ? "1662 IE" : source;
+          return {
+            ...section,
+            heading: section.heading
+              ? `${section.heading} (${label})`
+              : section.heading,
+          };
+        });
   return {
     office: officeId,
     officeName: found.name,
@@ -185,7 +292,7 @@ export function composeOffice(
     slot,
     entryTitle: entry?.title ?? null,
     choices,
-    sections,
+    sections: markedSections,
   };
 }
 

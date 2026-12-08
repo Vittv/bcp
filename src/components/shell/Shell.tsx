@@ -137,6 +137,7 @@ export function Shell() {
     rite,
     setRite,
     customizationFor,
+    lectionaryForEdition,
   } = useOfficeSettings();
   const [date, setDate] = useState<CalendarDate>(today);
   // the lectionary keeps its own date, independent of the office date shown
@@ -335,12 +336,14 @@ export function Shell() {
   const officeId = devotions
     ? DEVOTIONS[composeTab]
     : dailyOfficeId(composeTab, rite);
+  const lectionaryEdition = lectionaryForEdition(edition);
   const document = composeOffice(date, officeId, {
     ...DEFAULT_PREFS,
     rite,
     personalMode: false,
     showRubrics,
     customization: customizationFor(officeId),
+    lectionaryEdition,
   });
 
   const {

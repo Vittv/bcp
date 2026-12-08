@@ -426,6 +426,7 @@ const pickerStyles = defineThemedStyles({
     fontWeight: "500",
     color: "var(--text)",
     flexShrink: 1,
+    textAlign: "right",
   },
   backdrop: {
     position: "absolute",
@@ -452,7 +453,7 @@ const pickerStyles = defineThemedStyles({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "flex-end",
     gap: 8,
     paddingHorizontal: 8,
     paddingVertical: 8,
@@ -470,6 +471,7 @@ const pickerStyles = defineThemedStyles({
     fontWeight: "500",
     color: "var(--text)",
     flexShrink: 1,
+    textAlign: "right",
   },
   rowTextSelected: {
     color: "var(--accent)",

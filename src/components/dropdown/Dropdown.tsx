@@ -3,9 +3,13 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
+// @ts-expect-error web-only portal to escape scroll clipping
+import { createPortal } from "react-dom";
 import {
+  Platform,
   Pressable,
   ScrollView,
   type StyleProp,
@@ -14,6 +18,8 @@ import {
   View,
   type ViewStyle,
 } from "react-native";
+
+const IS_WEB = Platform.OS === "web";
 
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { registerEsc } from "../shell/AppModal";
@@ -45,7 +51,7 @@ export function Dropdown({
   children,
   menuStyle,
 }: {
-  triggerLabel: string;
+  triggerLabel: ReactNode;
   accessibilityLabel: string;
   width?: DropdownWidth;
   align?: "start" | "end";
@@ -63,7 +69,15 @@ export function Dropdown({
 }) {
   const styles = useThemedStyles(dropdownStyles);
   const notifyParent = useContext(MenuAnchorContext);
+  const rootRef = useRef<View>(null);
+  const menuRef = useRef<View>(null);
   const [open, setOpen] = useState(false);
+  const [menuRect, setMenuRect] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+  } | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -74,6 +88,42 @@ export function Dropdown({
   useEffect(() => {
     if (!open) return;
     return registerEsc(() => setOpen(false));
+  }, [open]);
+
+  useEffect(() => {
+    if (!IS_WEB || !open) {
+      setMenuRect(null);
+      return;
+    }
+    // SAFETY: on web, react-native-web refs expose DOM elements
+    const el: unknown = rootRef.current;
+    if (!(el instanceof HTMLElement)) return;
+    const r = el.getBoundingClientRect();
+    setMenuRect({
+      top: r.bottom,
+      left: r.left,
+      width: r.width,
+      height: r.height,
+    });
+  }, [open]);
+
+  // web dismissal uses a document listener; a full-screen absolute backdrop
+  // stretches scroll containers on web
+  useEffect(() => {
+    if (!IS_WEB || !open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      // SAFETY: pointerdown targets are DOM nodes; anything else (the document,
+      // a text node) reads as outside and closes the panel
+      const target = e.target as Node | null;
+      const root = rootRef.current;
+      const menu = menuRef.current;
+      if (target && root instanceof Node && root.contains(target)) return;
+      if (target && menu instanceof Node && menu.contains(target)) return;
+      setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () =>
+      document.removeEventListener("pointerdown", onPointerDown, true);
   }, [open]);
 
   const wrapWidth =
@@ -94,6 +144,7 @@ export function Dropdown({
   return (
     <MenuAnchor raised={open}>
       <View
+        ref={rootRef}
         style={[styles.wrap, wrapWidth, align === "end" && styles.alignEnd]}
       >
         <Pressable
@@ -117,16 +168,20 @@ export function Dropdown({
         >
           {variant === "inline" ? (
             <>
-              <Text
-                style={[
-                  styles.triggerText,
-                  width === "full" && styles.triggerTextFull,
-                  accent && styles.triggerTextAccent,
-                  triggerTextStyle,
-                ]}
-              >
-                {triggerLabel}
-              </Text>
+              {typeof triggerLabel === "string" ? (
+                <Text
+                  style={[
+                    styles.triggerText,
+                    width === "full" && styles.triggerTextFull,
+                    accent && styles.triggerTextAccent,
+                    triggerTextStyle,
+                  ]}
+                >
+                  {triggerLabel}
+                </Text>
+              ) : (
+                triggerLabel
+              )}
               <View style={chevronSlotStyle}>
                 <Chevron
                   direction={open ? "up" : "down"}
@@ -140,61 +195,98 @@ export function Dropdown({
               <View style={[styles.chevronSlotCentered, chevronSlotStyle]}>
                 <Chevron direction={open ? "up" : "down"} size={4.5} />
               </View>
-              <Text
-                style={[
-                  styles.triggerText,
-                  width === "full" && styles.triggerTextFull,
-                  accent && styles.triggerTextAccent,
-                  styles.triggerTextCentered,
-                  triggerTextStyle,
-                ]}
-                numberOfLines={1}
-              >
-                {triggerLabel}
-              </Text>
+              {typeof triggerLabel === "string" ? (
+                <Text
+                  style={[
+                    styles.triggerText,
+                    width === "full" && styles.triggerTextFull,
+                    accent && styles.triggerTextAccent,
+                    styles.triggerTextCentered,
+                    triggerTextStyle,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {triggerLabel}
+                </Text>
+              ) : (
+                triggerLabel
+              )}
             </>
           ) : (
             <>
               <Chevron direction={open ? "up" : "down"} size={4.5} />
-              <Text
-                style={[
-                  styles.triggerText,
-                  width === "full" && styles.triggerTextFull,
-                  accent && styles.triggerTextAccent,
-                  triggerTextStyle,
-                ]}
-                numberOfLines={1}
-              >
-                {triggerLabel}
-              </Text>
+              {typeof triggerLabel === "string" ? (
+                <Text
+                  style={[
+                    styles.triggerText,
+                    width === "full" && styles.triggerTextFull,
+                    accent && styles.triggerTextAccent,
+                    triggerTextStyle,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {triggerLabel}
+                </Text>
+              ) : (
+                triggerLabel
+              )}
             </>
           )}
         </Pressable>
         {open ? (
           <DropdownContext.Provider value={() => setOpen(false)}>
-            <Pressable
-              style={styles.backdrop}
-              onPress={() => setOpen(false)}
-              accessibilityLabel="Close menu"
-              accessibilityRole="button"
-            />
-            <View
-              style={[
-                styles.menu,
-                variant === "inline" && styles.menuInline,
-                variant === "inline" && centered && styles.menuInlineCentered,
-                placement === "up" && styles.menuUp,
-                menuStyle,
-              ]}
-            >
-              <ScrollView
-                style={styles.menuList}
-                contentContainerStyle={styles.menuListContent}
-                keyboardShouldPersistTaps="handled"
-              >
-                {children}
-              </ScrollView>
-            </View>
+            {IS_WEB ? null : (
+              <Pressable
+                style={styles.backdrop}
+                onPress={() => setOpen(false)}
+                accessibilityLabel="Close menu"
+                accessibilityRole="button"
+              />
+            )}
+            {(() => {
+              const menu = (
+                <View
+                  ref={menuRef}
+                  style={[
+                    styles.menu,
+                    variant === "inline" && styles.menuInline,
+                    variant === "inline" &&
+                      centered &&
+                      styles.menuInlineCentered,
+                    placement === "up" && styles.menuUp,
+                    IS_WEB && menuRect
+                      ? {
+                          position: "fixed" as const,
+                          top:
+                            placement === "up" ? undefined : menuRect.top + 6,
+                          bottom:
+                            placement === "up"
+                              ? window.innerHeight - menuRect.top + 6
+                              : undefined,
+                          left: menuRect.left,
+                          right: undefined,
+                          width: menuRect.width,
+                          marginTop: 0,
+                          marginBottom: 0,
+                          zIndex: 9999,
+                        }
+                      : null,
+                    menuStyle,
+                  ]}
+                >
+                  <ScrollView
+                    style={styles.menuList}
+                    contentContainerStyle={styles.menuListContent}
+                    keyboardShouldPersistTaps="handled"
+                  >
+                    {children}
+                  </ScrollView>
+                </View>
+              );
+              return IS_WEB && typeof document !== "undefined"
+                ? createPortal(menu, document.body)
+                : menu;
+            })()}
           </DropdownContext.Provider>
         ) : null}
       </View>

@@ -1,4 +1,9 @@
-import type { CalendarDate, DolSlot, LectionaryCycle } from "../calendar/types";
+import type {
+  CalendarDate,
+  CalendarEdition,
+  DolSlot,
+  LectionaryCycle,
+} from "../calendar/types";
 import type {
   CanticlePassage,
   CollectPassage,
@@ -29,6 +34,8 @@ export type OfficePrefs = {
   fullText?: boolean;
   // 1979 Daily Office Lectionary two-year cycle
   cycle?: LectionaryCycle;
+  // override the lectionary source for lessons/psalms/collects
+  lectionaryEdition?: CalendarEdition;
 };
 
 export const DEFAULT_PREFS: OfficePrefs = {
