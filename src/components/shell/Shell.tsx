@@ -353,7 +353,13 @@ export function Shell() {
     bcp1662ieTodayLoading,
     bcp1962TodayDoc,
     bcp1962TodayLoading,
-  } = useTraditionOfficeDocs({ edition, page, tab, date });
+  } = useTraditionOfficeDocs({
+    edition,
+    page,
+    tab,
+    date,
+    lectionaryEdition,
+  });
   // the app's season context (top bar and status bar) always reflects the
   // real current date, never a date a page happened to be scrolled to; only
   // the Today office body (`document` above) follows the stepped office date

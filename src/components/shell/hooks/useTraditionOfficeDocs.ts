@@ -21,11 +21,13 @@ export function useTraditionOfficeDocs({
   page,
   tab,
   date,
+  lectionaryEdition,
 }: {
   edition: BcpEdition;
   page: string;
   tab: TabId;
   date: CalendarDate;
+  lectionaryEdition?: BcpEdition;
 }) {
   const [bcp1662TodayDoc, setBcp1662TodayDoc] =
     useState<Bcp1662ComposedOffice | null>(null);
@@ -51,7 +53,7 @@ export function useTraditionOfficeDocs({
     }
     let cancelled = false;
     setBcp1662TodayLoading(true);
-    void composeBcp1662OfficeForDate(date, tab)
+    void composeBcp1662OfficeForDate(date, tab, undefined, lectionaryEdition)
       .then((doc) => {
         if (!cancelled) setBcp1662TodayDoc(doc);
       })
@@ -64,7 +66,7 @@ export function useTraditionOfficeDocs({
     return () => {
       cancelled = true;
     };
-  }, [edition, page, tab, date]);
+  }, [edition, page, tab, date, lectionaryEdition]);
 
   useEffect(() => {
     if (edition !== "1662ie" || page !== "today") return;
@@ -75,7 +77,7 @@ export function useTraditionOfficeDocs({
     }
     let cancelled = false;
     setBcp1662ieTodayLoading(true);
-    void composeBcp1662ieOfficeForDate(date, tab)
+    void composeBcp1662ieOfficeForDate(date, tab, undefined, lectionaryEdition)
       .then((doc) => {
         if (!cancelled) setBcp1662ieTodayDoc(doc);
       })
@@ -88,7 +90,7 @@ export function useTraditionOfficeDocs({
     return () => {
       cancelled = true;
     };
-  }, [edition, page, tab, date]);
+  }, [edition, page, tab, date, lectionaryEdition]);
 
   useEffect(() => {
     if (edition !== "1962" || page !== "today") return;
@@ -100,7 +102,7 @@ export function useTraditionOfficeDocs({
     let cancelled = false;
     setBcp1962TodayDoc(null);
     setBcp1962TodayLoading(true);
-    void composeBcp1962OfficeForDate(date, tab)
+    void composeBcp1962OfficeForDate(date, tab, undefined, lectionaryEdition)
       .then((doc) => {
         if (!cancelled) setBcp1962TodayDoc(doc);
       })
@@ -113,7 +115,7 @@ export function useTraditionOfficeDocs({
     return () => {
       cancelled = true;
     };
-  }, [edition, page, tab, date]);
+  }, [edition, page, tab, date, lectionaryEdition]);
 
   return {
     bcp1662TodayDoc,
