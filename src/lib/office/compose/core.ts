@@ -70,8 +70,7 @@ function entryLessonGroup(
 }
 
 // the psalms for an office: the lectionary's appointed set, or the 30-day
-// psalter's portion for the calendar day. feasts keep their appointed psalms
-// by default; the reader can still swap the cycle explicitly.
+// psalter's portion for the calendar day.
 function sourceLectionaryEntry(
   date: CalendarDate,
   source: CalendarEdition,
@@ -185,11 +184,10 @@ export function composeOffice(
   // the appointed "Eve of ..." evenings (e.g. Christmas Eve, Eve of Holy
   // Cross), which keep their own printed evening readings and borrow the
   // following day's collect.
-  const cycle = prefs.cycle ?? "standard";
-  const slot = resolve(date, cycle);
+  const slot = resolve(date);
   const eveningSpecial = evening ? entryForEvening(slot) : undefined;
   const litDate = evening && slot.evening ? addDays(date, 1) : date;
-  const litSlot = resolve(litDate, cycle);
+  const litSlot = resolve(litDate);
   const source = prefs.lectionaryEdition ?? "1979";
   const lectionaryOffice =
     isMorningOffice(officeId) || isEveningOffice(officeId);

@@ -2,13 +2,7 @@ import { daysFromCivil, sundayOnOrBefore, toDays, weekday } from "./date";
 import { feastsForEasterYear } from "./feasts";
 import { eveForDate, SANCTORALE_SLUGS, sanctoraleForDate } from "./sanctorale";
 import { easterYear, liturgicalYearStart } from "./season";
-import type {
-  CalendarDate,
-  DolDay,
-  DolSlot,
-  DolWeek,
-  LectionaryCycle,
-} from "./types";
+import type { CalendarDate, DolDay, DolSlot, DolWeek } from "./types";
 
 // the Daily Office Lectionary runs in a two-year cycle. Year One begins on
 // the First Sunday of Advent preceding odd-numbered years; Year Two on the
@@ -40,17 +34,13 @@ function wd(date: CalendarDate): DolDay {
 // which year, which week table, and which day (or named special day). the
 // evening of an "Eve of ..." sanctorale date is overridden to that eve's
 // appointed reading; the day itself and the feast's collect are unaffected.
-export function resolve(
-  date: CalendarDate,
-  cycle: LectionaryCycle = "standard",
-): DolSlot {
+export function resolve(date: CalendarDate): DolSlot {
   const slot = resolveBase(date);
-  const year = cycle === "shifted" ? (slot.year === 1 ? 2 : 1) : slot.year;
   const eve = eveForDate(date);
   if (eve) {
-    return { ...slot, year, evening: { kind: "special", name: eve.slug } };
+    return { ...slot, evening: { kind: "special", name: eve.slug } };
   }
-  return { ...slot, year };
+  return slot;
 }
 
 function resolveBase(date: CalendarDate): DolSlot {

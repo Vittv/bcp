@@ -45,10 +45,6 @@ export type DolDay =
   | { kind: "weekday"; weekday: number }
   | { kind: "special"; name: string };
 
-// the 1979 Daily Office Lectionary's two-year cycle. "standard" follows the
-// book's own alignment; "shifted" reads the other year for parishes a year out.
-export type LectionaryCycle = "standard" | "shifted";
-
 export interface DolSlot {
   year: 1 | 2;
   week: DolWeek;

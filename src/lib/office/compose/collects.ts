@@ -63,7 +63,7 @@ export function flushCollectBuf(
 }
 
 export function collectNode(ctx: ComposeContext): ComposedNode | undefined {
-  const found = collectForDate(ctx.litDate, ctx.litSlot, ctx.prefs.cycle);
+  const found = collectForDate(ctx.litDate, ctx.litSlot);
   if (!found) return undefined;
   const passage = collectPassage(
     ctx.prefs.collectRite,
@@ -79,7 +79,6 @@ export function collectNode(ctx: ComposeContext): ComposedNode | undefined {
 export function collectForDate(
   date: CalendarDate,
   slot: DolSlot,
-  cycle: "standard" | "shifted" = "standard",
 ):
   | { title: string; section: CollectSection; appointment?: string }
   | undefined {
@@ -138,7 +137,7 @@ export function collectForDate(
   if (weekCollect) return { title: weekCollect, section: "church-year" };
   // weeks without a Sunday collect of their own (the Christmas season) borrow
   // from the preceding Sunday.
-  const sunday = resolve(sundayOnOrBefore(date), cycle);
+  const sunday = resolve(sundayOnOrBefore(date));
   if (sunday.day.kind === "special") {
     const direct = SPECIAL_COLLECTS[sunday.day.name];
     if (direct) return { title: direct, section: "church-year" };

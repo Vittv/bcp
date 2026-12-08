@@ -1,10 +1,6 @@
 import { resolve } from "../../calendar/dol";
 import { SANCTORALE_SLUGS } from "../../calendar/sanctorale";
-import type {
-  CalendarDate,
-  DolSlot,
-  LectionaryCycle,
-} from "../../calendar/types";
+import type { CalendarDate, DolSlot } from "../../calendar/types";
 import { parseLessonRef } from "../lessons";
 import { parsePsalmCitation } from "../psalms";
 import { dolYearSchema } from "../schemas";
@@ -368,11 +364,8 @@ export function entryForEvening(slot: DolSlot): DolEntry | undefined {
   return findEntry(slot.year, key, undefined);
 }
 
-export function entryForDate(
-  date: CalendarDate,
-  cycle: LectionaryCycle = "standard",
-): DolEntry | undefined {
-  return entryForDay(resolve(date, cycle));
+export function entryForDate(date: CalendarDate): DolEntry | undefined {
+  return entryForDay(resolve(date));
 }
 
 export type LectionaryLesson = { label: string; ref: string };
@@ -420,9 +413,8 @@ function lessonFields(group: DolLessonGroup | undefined): LectionaryLesson[] {
 
 export function lectionaryForDate(
   date: CalendarDate,
-  cycle: LectionaryCycle = "standard",
 ): LectionaryDay | undefined {
-  const entry = entryForDate(date, cycle);
+  const entry = entryForDate(date);
   if (!entry) return undefined;
   const split = (() => {
     const morning = entry.lessons.morning;

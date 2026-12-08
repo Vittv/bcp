@@ -20,17 +20,6 @@ describe("resolve golden tests", () => {
     expect(slot.day).toEqual({ kind: "weekday", weekday: 0 });
   });
 
-  test("shifted cycle flips the lectionary year only", () => {
-    const date = { year: 2026, month: 10, day: 21 };
-    const standard = resolve(date, "standard");
-    const shifted = resolve(date, "shifted");
-    expect(standard.year).toBe(2);
-    expect(shifted.year).toBe(1);
-    expect(shifted.week).toEqual(standard.week);
-    expect(shifted.day).toEqual(standard.day);
-    expect(shifted.holyDay).toEqual(standard.holyDay);
-  });
-
   test("Lent 1 2025", () => {
     const slot = resolve({ year: 2025, month: 3, day: 9 });
     expect(slot.year).toBe(1);

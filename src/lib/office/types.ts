@@ -1,9 +1,4 @@
-import type {
-  CalendarDate,
-  CalendarEdition,
-  DolSlot,
-  LectionaryCycle,
-} from "../calendar/types";
+import type { CalendarDate, CalendarEdition, DolSlot } from "../calendar/types";
 import type {
   CanticlePassage,
   CollectPassage,
@@ -32,8 +27,6 @@ export type OfficePrefs = {
   // the reference page's Full text mode: every sentence, both invitatory
   // psalms and the office's printed canticle menu, as in the book
   fullText?: boolean;
-  // 1979 Daily Office Lectionary two-year cycle
-  cycle?: LectionaryCycle;
   // override the lectionary source for lessons/psalms/collects
   lectionaryEdition?: CalendarEdition;
 };
@@ -44,7 +37,6 @@ export const DEFAULT_PREFS: OfficePrefs = {
   showRubrics: true,
   showAlternates: false,
   personalMode: true,
-  cycle: "standard",
 };
 
 // the offices offered in the Today view, keyed by rite.
