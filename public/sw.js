@@ -121,6 +121,15 @@
   // the document names hashed bundles, so fetch fresh; the cache is offline-only
   async function networkFirst(request) {
     const cache = await caches.open(CACHE);
+    // when the device is clearly offline, skip the network wait for navigations
+    if (request.mode === "navigate" && self.navigator?.onLine === false) {
+      const scope = self.registration.scope;
+      const cached =
+        (await cache.match(request)) ??
+        (await cache.match(new URL("./index.html", scope).toString())) ??
+        (await cache.match(new URL("./", scope).toString()));
+      if (cached) return cached;
+    }
     try {
       const response = await fetch(request);
       // await the write: the worker can be stopped as soon as respondWith settles
