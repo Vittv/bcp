@@ -1,23 +1,19 @@
-<!-- release-date: 2026-12-04 -->
+<!-- release-date: 2026-12-09 -->
 
 ## Features
 
-- typography: add illuminated drop caps in office prose, with a setting to toggle them.
-- typography: add Grenze Gotisch and Elzevier initial assets for the drop cap treatment.
-
-## Improvements
-
-- office: render prayers and canticles as inline prose and unify speaker alignment across editions.
-- 1979: refine office rendering, rubrics, reading layout, sticky section headings, and side controls.
-- litany: add a 1979 ending picker and improve shared litany rendering.
-- 1662: align speaker labels and add the litany collect drop cap.
-- 1962: add speaker columns, the compline collect of the day, and litany/data fixes.
+- office: add per-book lectionary settings, with readings and psalm resolution following the selected lectionary.
+- office: add a "Reset choices daily" setting so one-off office picks do not carry over.
+- pwa: add a loading splash and improve offline caching.
+- shell: add an offline status chip and tidy the sidebar footer.
 
 ## Fixes
 
-- office: render drop cap initials with SVG so they display consistently across platforms.
-- 1979: add the compline confession and show a compact year label in the status bar.
-- 1662ie: add missing canticle alternatives and render the litany collect as an unspeakered drop cap.
-- 1962: resolve the Sunday collect correctly on weekdays.
+- office: fix prayer pickers, the lectionary chip width, and Advent collects.
+- office: align the edition row in the office header.
+- pwa: skip the network wait for offline navigations.
+- 1962: fall back to 1662 liturgy for missing holy day propers.
+- 1962: fix the litany collect and supplication order.
+- 1662ie: repeat the First Sunday of Advent collect.
 
-**Full Changelog**: https://github.com/Vittv/bcp/compare/v0.9.0...v0.10.0
+**Full Changelog**: https://github.com/Vittv/bcp/compare/v0.10.0...v0.11.0

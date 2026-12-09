@@ -1,6 +1,6 @@
 [package]
 name = "bcp"
-version = "0.10.0"
+version = "0.11.0"
 description = "Daily Office reader for the 1979, 1662, 1662 International Edition, and 1962 Books of Common Prayer"
 edition = "2021"
 
