@@ -83,6 +83,8 @@ import {
   holyDayCountdown,
   IS_WEB,
   isReferencePage,
+  isShellStateStale,
+  loadShellState,
   OFFICE_LABEL,
   OFFICE_LABEL_1662,
   OFFICE_LABEL_1662IE,
@@ -90,6 +92,7 @@ import {
   officeForHour,
   officeForHour1662,
   officeForHour1962,
+  saveShellState,
   type TabId,
   today,
   u,
@@ -137,21 +140,38 @@ export function Shell() {
     setDevotions,
     rite,
     setRite,
+    resetChoicesDaily,
     customizationFor,
     lectionaryForEdition,
   } = useOfficeSettings();
-  const [date, setDate] = useState<CalendarDate>(today);
+  const [savedShell] = useState(() => loadShellState());
+  const shellStale = !savedShell || isShellStateStale(savedShell);
+  const resetOfficeState = resetChoicesDaily && shellStale;
+  const [date, setDate] = useState<CalendarDate>(() =>
+    resetOfficeState ? today() : (savedShell?.date ?? today()),
+  );
   // the lectionary keeps its own date, independent of the office date shown
   // on Today; stepping its prev/next/today never touches the global date
-  const [lectionaryDate, setLectionaryDate] = useState<CalendarDate>(today);
-  const [tab, setTab] = useState<TabId>(() =>
-    edition === "1662ie" || edition === "1662"
+  const [lectionaryDate, setLectionaryDate] = useState<CalendarDate>(() =>
+    resetOfficeState ? today() : (savedShell?.lectionaryDate ?? today()),
+  );
+  const [tab, setTab] = useState<TabId>(() => {
+    if (!resetOfficeState && savedShell) return savedShell.tab;
+    return edition === "1662ie" || edition === "1662"
       ? officeForHour1662(new Date().getHours())
       : edition === "1962"
         ? officeForHour1962(new Date().getHours(), devotions)
-        : officeForHour(new Date().getHours()),
-  );
-  const [page, setPage] = useState<PageId>("today");
+        : officeForHour(new Date().getHours());
+  });
+  const [page, setPage] = useState<PageId>(() => savedShell?.page ?? "today");
+  const shellStateReady = useRef(false);
+  useEffect(() => {
+    if (!shellStateReady.current) {
+      shellStateReady.current = true;
+      return;
+    }
+    saveShellState({ page, tab, date, lectionaryDate });
+  }, [page, tab, date, lectionaryDate]);
   // increments on every navigation (including re-entering the same
   // page), so reference searches reset each time a page is entered
   const [navKey, setNavKey] = useState(0);

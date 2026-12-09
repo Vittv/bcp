@@ -234,7 +234,12 @@ export function OfficeSettingsPanel({
 }: OfficeSettingsProps) {
   const styles = useThemedStyles(settingsStyles);
   const { edition, setEdition } = useEdition();
-  const { lectionaryForEdition, setLectionaryForEdition } = useOfficeSettings();
+  const {
+    lectionaryForEdition,
+    setLectionaryForEdition,
+    resetChoicesDaily,
+    setResetChoicesDaily,
+  } = useOfficeSettings();
 
   const editionOptions = EDITIONS.map((id) => ({
     id,
@@ -334,6 +339,13 @@ export function OfficeSettingsPanel({
           <Text style={styles.groupLabel}>Global</Text>
         </View>
         <View style={styles.fontGroup}>
+          <CompactToggleRow
+            label="Reset choices daily"
+            value={resetChoicesDaily}
+            onChange={setResetChoicesDaily}
+            description="Reset office choices on a new day so a one-off pick does not carry over."
+          />
+          <View style={styles.fontGroupDivider} />
           <CompactToggleRow
             label="Rubrics"
             value={showRubrics}

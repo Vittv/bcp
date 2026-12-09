@@ -1,7 +1,9 @@
 import { Platform } from "react-native";
 import { diffDays } from "../../../lib/calendar";
 import type { CalendarDate } from "../../../lib/calendar/types";
+import { webStorage } from "../../../lib/theme/themePreferences";
 import type { PageId } from "../Sidebar";
+import type { TabId } from "./officeTabUtils";
 
 // a transient history step carries its layer name, so the drawer and modal
 // steps can be told apart even though they snapshot the same app state
@@ -88,6 +90,124 @@ export function isReferencePage(p: PageId): boolean {
     p === "new-testament" ||
     p === "apocrypha"
   );
+}
+
+const SHELL_STATE_KEY = "bcp-shell-state-v1";
+
+const PAGE_IDS = new Set<string>([
+  "today",
+  "calendar",
+  "lectionary",
+  "psalms",
+  "psalter",
+  "collects",
+  "offices",
+  "saints",
+  "lesser-feasts",
+  "proverbs",
+  "canticles",
+  "old-testament",
+  "new-testament",
+  "apocrypha",
+]);
+
+const TAB_IDS = new Set<string>([
+  "morning",
+  "noonday",
+  "evening",
+  "compline",
+  "litany",
+]);
+
+function sameCalendarDay(a: CalendarDate, b: CalendarDate): boolean {
+  return a.year === b.year && a.month === b.month && a.day === b.day;
+}
+
+export type SavedShellState = {
+  page: PageId;
+  tab: TabId;
+  date: CalendarDate;
+  lectionaryDate: CalendarDate;
+  savedDay: CalendarDate;
+};
+
+type ShellStateJson = {
+  page?: unknown;
+  tab?: unknown;
+  date?: unknown;
+  lectionaryDate?: unknown;
+  savedDay?: unknown;
+};
+
+type CalendarDateJson = { year?: unknown; month?: unknown; day?: unknown };
+
+export function loadShellState(): SavedShellState | null {
+  const storage = webStorage();
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(SHELL_STATE_KEY);
+    if (!raw) return null;
+    // SAFETY: JSON payload is untrusted; every field is narrowed before use
+    const v = JSON.parse(raw) as ShellStateJson;
+    const page =
+      typeof v.page === "string" && PAGE_IDS.has(v.page) ? v.page : null;
+    const tab = typeof v.tab === "string" && TAB_IDS.has(v.tab) ? v.tab : null;
+    // SAFETY: date fields are untrusted; numeric fields are checked below
+    const dateRaw = (v.date ?? null) as CalendarDateJson | null;
+    // SAFETY: date fields are untrusted; numeric fields are checked below
+    const lectRaw = (v.lectionaryDate ?? null) as CalendarDateJson | null;
+    // SAFETY: date fields are untrusted; numeric fields are checked below
+    const dayRaw = (v.savedDay ?? null) as CalendarDateJson | null;
+    const date =
+      dateRaw &&
+      typeof dateRaw.year === "number" &&
+      typeof dateRaw.month === "number" &&
+      typeof dateRaw.day === "number"
+        ? { year: dateRaw.year, month: dateRaw.month, day: dateRaw.day }
+        : null;
+    const lectionaryDate =
+      lectRaw &&
+      typeof lectRaw.year === "number" &&
+      typeof lectRaw.month === "number" &&
+      typeof lectRaw.day === "number"
+        ? { year: lectRaw.year, month: lectRaw.month, day: lectRaw.day }
+        : null;
+    const savedDay =
+      dayRaw &&
+      typeof dayRaw.year === "number" &&
+      typeof dayRaw.month === "number" &&
+      typeof dayRaw.day === "number"
+        ? { year: dayRaw.year, month: dayRaw.month, day: dayRaw.day }
+        : null;
+    if (!page || !tab || !date || !lectionaryDate || !savedDay) return null;
+    // SAFETY: page/tab were validated against the known id sets above
+    return {
+      page: page as PageId,
+      tab: tab as TabId,
+      date,
+      lectionaryDate,
+      savedDay,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function isShellStateStale(state: SavedShellState): boolean {
+  return !sameCalendarDay(state.savedDay, today());
+}
+
+export function saveShellState(state: Omit<SavedShellState, "savedDay">): void {
+  const storage = webStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(
+      SHELL_STATE_KEY,
+      JSON.stringify({ ...state, savedDay: today() }),
+    );
+  } catch {
+    // ignore storage failures
+  }
 }
 
 export const SIDEBAR_ANIM_STYLE_ID = "sidebar-anim-style";

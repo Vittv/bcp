@@ -24,6 +24,8 @@ export const KEY_SECTIONS = "sections";
 export const KEY_RITE = "rite";
 export const KEY_CUSTOMIZATIONS = "office:customizations:v1";
 export const KEY_LECTIONARY_OVERRIDES = "lectionaryOverrides";
+export const KEY_RESET_CHOICES_DAILY = "office:reset-choices-daily";
+export const DEFAULT_RESET_CHOICES_DAILY = true;
 
 // the printed book always carries rubrics and speakers, so a reader with no
 // stored preference starts with both shown; an explicit off survives
@@ -86,14 +88,69 @@ export function lectionaryForEdition(
   return overrides[edition] ?? edition;
 }
 
+type CalendarDay = { year: number; month: number; day: number };
+type StoredCustomizations =
+  | OfficeCustomizations
+  | { savedDay?: CalendarDay; data?: OfficeCustomizations };
+
+function localDay(): CalendarDay {
+  const now = new Date();
+  return {
+    year: now.getFullYear(),
+    month: now.getMonth() + 1,
+    day: now.getDate(),
+  };
+}
+
+function sameDay(a: CalendarDay, b: CalendarDay): boolean {
+  return a.year === b.year && a.month === b.month && a.day === b.day;
+}
+
 export function loadCustomizations(): OfficeCustomizations {
-  const raw = readStorageJson<OfficeCustomizations>(KEY_CUSTOMIZATIONS);
-  if (raw != null) return sanitizeCustomizations(raw);
+  const raw = readStorageJson<StoredCustomizations>(KEY_CUSTOMIZATIONS);
+  if (raw == null || typeof raw !== "object") return {};
+  if ("savedDay" in raw || "data" in raw) {
+    // SAFETY: storage payload is untrusted; savedDay/data are narrowed below
+    const rec = raw as { savedDay?: unknown; data?: unknown };
+    const resetDaily = loadBoolean(
+      KEY_RESET_CHOICES_DAILY,
+      DEFAULT_RESET_CHOICES_DAILY,
+    );
+    // SAFETY: date fields are untrusted; numeric fields are checked below
+    const day = (rec.savedDay ?? null) as {
+      year?: unknown;
+      month?: unknown;
+      day?: unknown;
+    } | null;
+    const savedDay =
+      day &&
+      typeof day.year === "number" &&
+      typeof day.month === "number" &&
+      typeof day.day === "number"
+        ? { year: day.year, month: day.month, day: day.day }
+        : null;
+    if (resetDaily && (!savedDay || !sameDay(savedDay, localDay()))) return {};
+    const data = rec.data;
+    if (data && typeof data === "object") {
+      // SAFETY: sanitizeCustomizations validates and drops invalid entries
+      return sanitizeCustomizations(data as OfficeCustomizations);
+    }
+    return {};
+  }
+  // legacy/timestamped shape: treat as stale so old sticky picks reset
+  const resetDaily = loadBoolean(
+    KEY_RESET_CHOICES_DAILY,
+    DEFAULT_RESET_CHOICES_DAILY,
+  );
+  if (!resetDaily) {
+    // SAFETY: sanitizeCustomizations validates and drops invalid entries
+    return sanitizeCustomizations(raw as OfficeCustomizations);
+  }
   return {};
 }
 
 export function persistCustomizations(v: OfficeCustomizations): void {
-  writeStorageJson(KEY_CUSTOMIZATIONS, v);
+  writeStorageJson(KEY_CUSTOMIZATIONS, { savedDay: localDay(), data: v });
 }
 
 export function customizationFor(
