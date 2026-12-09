@@ -37,6 +37,7 @@ const NAMES = [
   "Sun",
   "Typography",
   "BrandDiscord",
+  "WifiOff",
   "X",
 ];
 

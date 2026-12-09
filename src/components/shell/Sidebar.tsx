@@ -135,6 +135,7 @@ export function Sidebar({
   const { edition, setEdition } = useEdition();
   const [editionOpen, setEditionOpen] = useState(false);
   const [hoveredEdition, setHoveredEdition] = useState<string | null>(null);
+  const [narrowFooter, setNarrowFooter] = useState(true);
   useEffect(() => {
     if (!editionOpen) {
       setHoveredEdition(null);
@@ -350,12 +351,19 @@ export function Sidebar({
           <Chevron direction={editionOpen ? "down" : "up"} size={5} />
         </Pressable>
       </View>
-      <View style={styles.footer}>
+      <View
+        style={styles.footer}
+        onLayout={(e) => setNarrowFooter(e.nativeEvent.layout.width < 240)}
+      >
         <View style={styles.footerLabel}>
-          <Text style={styles.footerText} numberOfLines={1}>
-            BCP
-          </Text>
-          <Text style={styles.footerBullet}>•</Text>
+          {narrowFooter ? null : (
+            <>
+              <Text style={styles.footerText} numberOfLines={1}>
+                BCP
+              </Text>
+              <Text style={styles.footerBullet}>•</Text>
+            </>
+          )}
           <Text style={styles.footerText} numberOfLines={1}>
             {`v${version}`}
           </Text>

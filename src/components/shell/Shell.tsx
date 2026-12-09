@@ -95,6 +95,7 @@ import {
   u,
 } from "./model/shellUtils";
 import { DEVOTIONS } from "./OfficeTabs";
+import { OfflineChip } from "./OfflineChip";
 import { ScriptureLoadingBar } from "./ScriptureLoadingBar";
 import { StatusBar } from "./StatusBar";
 import { TopBar } from "./TopBar";
@@ -643,6 +644,7 @@ export function Shell() {
                           flexDirection: "column",
                           boxSizing: "border-box",
                           overflow: "hidden",
+                          position: "relative",
                         }}
                       >
                         {auxRow}
@@ -709,6 +711,7 @@ export function Shell() {
 
                         <ScriptureLoadingBar />
                         <UpdateBanner />
+                        <OfflineChip />
                         <StatusBar
                           season={season}
                           seasonColor={seasonColor}

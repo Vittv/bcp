@@ -108,3 +108,4 @@ export const CrownIcon = tabler("Crown");
 export const CrossIcon = tabler("Cross");
 export const TypographyIcon = tabler("Typography");
 export const DiscordIcon = tabler("BrandDiscord");
+export const WifiOffIcon = tabler("WifiOff");
