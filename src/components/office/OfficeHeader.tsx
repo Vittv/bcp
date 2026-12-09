@@ -140,7 +140,7 @@ const officeHeaderStyles = defineThemedStyles({
   editionRow: {
     marginTop: 6,
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     justifyContent: "space-between",
     gap: 12,
   },
