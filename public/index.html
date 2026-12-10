@@ -191,6 +191,12 @@
       [data-print-view="1"] #office-header > div:last-child > :not(:first-child) {
         display: none !important;
       }
+      [data-print-view="1"] [data-print-content="1"] [style*="position: sticky"],
+      [data-print-view="1"] [data-print-content="1"] [style*="position:sticky"] {
+        position: static !important;
+        top: auto !important;
+        background-color: transparent !important;
+      }
       /* keep inline heading dropdown text, hide only its chevron */
       [data-print-view="1"] [data-print-content="1"] [data-dropdown-variant="inline"],
       [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after reading"],

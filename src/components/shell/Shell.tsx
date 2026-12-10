@@ -1,7 +1,8 @@
+import * as Print from "expo-print";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, Pressable, View } from "react-native";
+import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { SaintPopoverProvider } from "../../components/office/SaintPopover";
-import { PullChevron } from "../../components/shell/Chevron";
+import { Chevron, PullChevron } from "../../components/shell/Chevron";
 import { type HintHandle, HintLayer } from "../../components/shell/HintLayer";
 import { SidebarIcon } from "../../components/shell/Icon";
 import type { PageId, SidebarDetail } from "../../components/shell/Sidebar";
@@ -66,6 +67,11 @@ import {
   useThemedStyles,
   useThemeVar,
 } from "../../lib/theme/themedStyles";
+import {
+  MAX_FONT_PX,
+  MIN_FONT_PX,
+  stepFontSize,
+} from "../../lib/typography/sizes";
 import { useAppVersion } from "../../lib/version";
 import { useViewport, WIDTH_MOBILE } from "../../lib/viewport";
 import { ReferenceProvider } from "../../screens/reference";
@@ -106,14 +112,22 @@ import { TopBar } from "./TopBar";
 import { UpdateBanner } from "./UpdateBanner";
 
 export function Shell() {
-  const { fontScale, uiScale, tokens } = useTheme();
+  const { fontScale, fontPx, setFontPx, uiScale, tokens } = useTheme();
   const { edition } = useEdition();
   const styles = useThemedStyles(shellStyles);
   const v = useThemeVar();
   const [printView, setPrintView] = useState(false);
+  const [printFontPx, setPrintFontPx] = useState(fontPx);
+  const appFontPxRef = useRef(fontPx);
+  const fontPxRef = useRef(fontPx);
+  fontPxRef.current = fontPx;
 
   useEffect(() => {
-    registerOpenPrintView(() => setPrintView(true));
+    registerOpenPrintView(() => {
+      appFontPxRef.current = fontPxRef.current;
+      setPrintFontPx(fontPxRef.current);
+      setPrintView(true);
+    });
     return () => registerOpenPrintView(null);
   }, []);
 
@@ -548,7 +562,7 @@ export function Shell() {
     reportScroll,
   });
 
-  if (printView && IS_WEB) {
+  if (printView) {
     return (
       <HistoryProvider controller={historyController}>
         <ReferenceProvider
@@ -562,67 +576,184 @@ export function Shell() {
             >
               <PaletteProvider>
                 <SaintPopoverProvider>
-                  <div
-                    data-print-view="1"
-                    style={{
-                      height: "100vh",
-                      overflow: "auto",
-                      background: tokens.bg,
-                      color: tokens.text,
-                    }}
+                  <ScrollView
+                    dataSet={{ printView: "1" }}
+                    style={{ flex: 1, backgroundColor: tokens.bg }}
+                    contentContainerStyle={{ flexGrow: 1 }}
                   >
-                    <div
-                      data-print-hide="1"
+                    <View
+                      dataSet={{ printHide: "1" }}
                       style={{
-                        padding: "16px 24px",
-                        display: "flex",
+                        paddingVertical: 16,
+                        paddingHorizontal: 24,
+                        flexDirection: "row",
                         justifyContent: "space-between",
                         alignItems: "center",
                         gap: 12,
                       }}
                     >
-                      <button
-                        type="button"
-                        onClick={() => setPrintView(false)}
-                        style={{
-                          font: "14px/1.2 system-ui, sans-serif",
-                          padding: "8px 12px",
+                      <Pressable
+                        onPress={() => {
+                          setFontPx(appFontPxRef.current);
+                          setPrintView(false);
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel="Back"
+                        style={({ hovered }) => ({
+                          paddingVertical: 8,
+                          paddingHorizontal: 12,
                           borderRadius: 6,
-                          border: "1px solid #ccc",
-                          background: "transparent",
-                          color: "inherit",
-                          cursor: "pointer",
+                          borderWidth: 1,
+                          borderColor: tokens.border,
+                          backgroundColor: hovered
+                            ? tokens.controlHover
+                            : "transparent",
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 8,
+                        })}
+                      >
+                        <Chevron direction="left" size={10} stroke={1.5} />
+                        <Text
+                          style={{
+                            fontFamily: CHROME_FONT,
+                            fontSize: 14,
+                            color: tokens.text,
+                          }}
+                        >
+                          Back
+                        </Text>
+                      </Pressable>
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 8,
                         }}
                       >
-                        ← Back
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => window.print()}
-                        style={{
-                          font: "14px/1.2 system-ui, sans-serif",
-                          padding: "8px 12px",
-                          borderRadius: 6,
-                          border: "1px solid #ccc",
-                          background: "transparent",
-                          color: "inherit",
-                          cursor: "pointer",
-                        }}
-                      >
-                        Print
-                      </button>
-                    </div>
-                    <div
-                      data-print-content="1"
+                        <Text
+                          style={{
+                            fontFamily: CHROME_FONT,
+                            fontSize: 12,
+                            color: tokens.textSecondary,
+                            minWidth: 36,
+                            textAlign: "center",
+                          }}
+                        >
+                          {printFontPx}px
+                        </Text>
+                        <Pressable
+                          onPress={() => {
+                            const next = stepFontSize(printFontPx, -1);
+                            setPrintFontPx(next);
+                            setFontPx(next);
+                          }}
+                          disabled={printFontPx <= MIN_FONT_PX}
+                          accessibilityRole="button"
+                          accessibilityLabel="Decrease text size"
+                          style={({ hovered }) => ({
+                            paddingVertical: 8,
+                            paddingHorizontal: 10,
+                            borderRadius: 6,
+                            borderWidth: 1,
+                            borderColor: tokens.border,
+                            backgroundColor:
+                              hovered && printFontPx > MIN_FONT_PX
+                                ? tokens.controlHover
+                                : "transparent",
+                            opacity: printFontPx <= MIN_FONT_PX ? 0.45 : 1,
+                          })}
+                        >
+                          <Text
+                            style={{
+                              fontFamily: CHROME_FONT,
+                              fontSize: 14,
+                              color: tokens.text,
+                            }}
+                          >
+                            A−
+                          </Text>
+                        </Pressable>
+                        <Pressable
+                          onPress={() => {
+                            const next = stepFontSize(printFontPx, 1);
+                            setPrintFontPx(next);
+                            setFontPx(next);
+                          }}
+                          disabled={printFontPx >= MAX_FONT_PX}
+                          accessibilityRole="button"
+                          accessibilityLabel="Increase text size"
+                          style={({ hovered }) => ({
+                            paddingVertical: 8,
+                            paddingHorizontal: 10,
+                            borderRadius: 6,
+                            borderWidth: 1,
+                            borderColor: tokens.border,
+                            backgroundColor:
+                              hovered && printFontPx < MAX_FONT_PX
+                                ? tokens.controlHover
+                                : "transparent",
+                            opacity: printFontPx >= MAX_FONT_PX ? 0.45 : 1,
+                          })}
+                        >
+                          <Text
+                            style={{
+                              fontFamily: CHROME_FONT,
+                              fontSize: 14,
+                              color: tokens.text,
+                            }}
+                          >
+                            A+
+                          </Text>
+                        </Pressable>
+                        <Pressable
+                          onPress={() => {
+                            if (Platform.OS === "web") {
+                              window.print();
+                              return;
+                            }
+                            void Print.printAsync({
+                              html: "<html><body></body></html>",
+                            });
+                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel="Print"
+                          style={({ hovered }) => ({
+                            paddingVertical: 8,
+                            paddingHorizontal: 12,
+                            borderRadius: 6,
+                            borderWidth: 1,
+                            borderColor: tokens.border,
+                            backgroundColor: hovered
+                              ? tokens.controlHover
+                              : "transparent",
+                          })}
+                        >
+                          <Text
+                            style={{
+                              fontFamily: CHROME_FONT,
+                              fontSize: 14,
+                              color: tokens.text,
+                            }}
+                          >
+                            Print
+                          </Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                    <View
+                      dataSet={{ printContent: "1" }}
                       style={{
-                        maxWidth: "46rem",
-                        margin: "0 auto",
-                        padding: "0 24px 48px",
+                        maxWidth: 736,
+                        width: "100%",
+                        alignSelf: "center",
+                        paddingHorizontal: 24,
+                        paddingBottom: 48,
                       }}
                     >
                       {content}
-                    </div>
-                  </div>
+                    </View>
+                  </ScrollView>
                 </SaintPopoverProvider>
               </PaletteProvider>
             </NavigationContext.Provider>
