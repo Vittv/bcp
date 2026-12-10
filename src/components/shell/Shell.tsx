@@ -67,6 +67,7 @@ import {
   useThemedStyles,
   useThemeVar,
 } from "../../lib/theme/themedStyles";
+import { DEFAULT_THEME } from "../../lib/theme/themes";
 import {
   MAX_FONT_PX,
   MIN_FONT_PX,
@@ -112,7 +113,17 @@ import { TopBar } from "./TopBar";
 import { UpdateBanner } from "./UpdateBanner";
 
 export function Shell() {
-  const { fontScale, fontPx, setFontPx, uiScale, tokens } = useTheme();
+  const {
+    fontScale,
+    fontPx,
+    setFontPx,
+    uiScale,
+    tokens,
+    mode,
+    theme,
+    setMode,
+    setTheme,
+  } = useTheme();
   const { edition } = useEdition();
   const styles = useThemedStyles(shellStyles);
   const v = useThemeVar();
@@ -121,15 +132,25 @@ export function Shell() {
   const appFontPxRef = useRef(fontPx);
   const fontPxRef = useRef(fontPx);
   fontPxRef.current = fontPx;
+  const appModeRef = useRef(mode);
+  const appThemeRef = useRef(theme);
+  const modeRef = useRef(mode);
+  const themeRef = useRef(theme);
+  modeRef.current = mode;
+  themeRef.current = theme;
 
   useEffect(() => {
     registerOpenPrintView(() => {
       appFontPxRef.current = fontPxRef.current;
+      appModeRef.current = modeRef.current;
+      appThemeRef.current = themeRef.current;
       setPrintFontPx(fontPxRef.current);
+      setMode("light");
+      setTheme(DEFAULT_THEME);
       setPrintView(true);
     });
     return () => registerOpenPrintView(null);
-  }, []);
+  }, [setMode, setTheme]);
 
   useEffect(() => {
     if (Platform.OS === "web") ensureSidebarAnimStyle();
@@ -576,15 +597,15 @@ export function Shell() {
             >
               <PaletteProvider>
                 <SaintPopoverProvider>
-                  <ScrollView
+                  <View
+                    nativeID="bcp-print-view"
                     dataSet={{ printView: "1" }}
                     style={{ flex: 1, backgroundColor: tokens.bg }}
-                    contentContainerStyle={{ flexGrow: 1 }}
                   >
                     <View
+                      nativeID="bcp-print-hide"
                       dataSet={{ printHide: "1" }}
                       style={{
-                        paddingVertical: 16,
                         paddingHorizontal: 24,
                         flexDirection: "row",
                         justifyContent: "space-between",
@@ -595,6 +616,8 @@ export function Shell() {
                       <Pressable
                         onPress={() => {
                           setFontPx(appFontPxRef.current);
+                          setMode(appModeRef.current);
+                          setTheme(appThemeRef.current);
                           setPrintView(false);
                         }}
                         accessibilityRole="button"
@@ -629,9 +652,12 @@ export function Shell() {
                           flexDirection: "row",
                           alignItems: "center",
                           gap: 8,
+                          paddingVertical: 16,
                         }}
                       >
                         <Text
+                          nativeID="bcp-print-font-label"
+                          dataSet={{ printHide: "1" }}
                           style={{
                             fontFamily: CHROME_FONT,
                             fontSize: 12,
@@ -741,19 +767,25 @@ export function Shell() {
                         </Pressable>
                       </View>
                     </View>
-                    <View
-                      dataSet={{ printContent: "1" }}
-                      style={{
-                        maxWidth: 736,
-                        width: "100%",
-                        alignSelf: "center",
-                        paddingHorizontal: 24,
-                        paddingBottom: 48,
-                      }}
+                    <ScrollView
+                      style={{ flex: 1 }}
+                      contentContainerStyle={{ flexGrow: 1 }}
                     >
-                      {content}
-                    </View>
-                  </ScrollView>
+                      <View
+                        nativeID="bcp-print-content"
+                        dataSet={{ printContent: "1" }}
+                        style={{
+                          maxWidth: 736,
+                          width: "100%",
+                          alignSelf: "center",
+                          paddingHorizontal: 24,
+                          paddingBottom: 48,
+                        }}
+                      >
+                        {content}
+                      </View>
+                    </ScrollView>
+                  </View>
                 </SaintPopoverProvider>
               </PaletteProvider>
             </NavigationContext.Provider>

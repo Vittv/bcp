@@ -219,8 +219,32 @@
       @media print {
         [data-print-hide="1"],
         [data-print-view] [data-print-hide],
-        [data-print-view] button {
+        [data-print-view] > :first-child,
+        [data-print-view] button:not([aria-label="Show sections"]):not([aria-label="Hide sections"]):not([aria-label^="Canticle after reading"]):not([aria-label^="Canticle for reading"]),
+        #bcp-print-hide,
+        #bcp-print-hide *,
+        #bcp-print-font-label,
+        #bcp-print-view > :first-child,
+        #bcp-print-view > :first-child * {
           display: none !important;
+          height: 0 !important;
+          min-height: 0 !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          overflow: hidden !important;
+        }
+        #bcp-print-content,
+        [data-print-view] [data-print-content] {
+          padding-top: 0 !important;
+          margin-top: 0 !important;
+        }
+        #bcp-print-content > :first-child,
+        [data-print-view] [data-print-content] > :first-child {
+          margin-top: 0 !important;
+          padding-top: 0 !important;
+        }
+        [data-print-view] [data-print-content] {
+          padding-top: 0 !important;
         }
         [data-print-view="1"] [data-print-content="1"] nav[aria-label="Sections"] button span[aria-hidden],
         [data-print-view="1"] [data-print-content="1"] nav[aria-label="Sections"] svg { display: none !important; }
