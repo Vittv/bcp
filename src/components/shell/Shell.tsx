@@ -57,6 +57,7 @@ import {
   IS_WINDOWS_TAURI,
 } from "../../lib/desktop";
 import { CHROME_FONT } from "../../lib/fonts";
+import { registerOpenPrintView } from "../../lib/modalBridge";
 import { composeOffice } from "../../lib/office";
 import { dailyOfficeId } from "../../lib/office/daily";
 import { DEFAULT_PREFS } from "../../lib/office/types";
@@ -109,6 +110,12 @@ export function Shell() {
   const { edition } = useEdition();
   const styles = useThemedStyles(shellStyles);
   const v = useThemeVar();
+  const [printView, setPrintView] = useState(false);
+
+  useEffect(() => {
+    registerOpenPrintView(() => setPrintView(true));
+    return () => registerOpenPrintView(null);
+  }, []);
 
   useEffect(() => {
     if (Platform.OS === "web") ensureSidebarAnimStyle();
@@ -540,6 +547,90 @@ export function Shell() {
     fontScale,
     reportScroll,
   });
+
+  if (printView && IS_WEB) {
+    return (
+      <HistoryProvider controller={historyController}>
+        <ReferenceProvider
+          onReadingChange={setReading}
+          page={page}
+          navKey={navKey}
+        >
+          <BibleProvider page={page} navKey={navKey}>
+            <NavigationContext.Provider
+              value={{ navigateTo: handleNavigateTo }}
+            >
+              <PaletteProvider>
+                <SaintPopoverProvider>
+                  <div
+                    data-print-view="1"
+                    style={{
+                      height: "100vh",
+                      overflow: "auto",
+                      background: tokens.bg,
+                      color: tokens.text,
+                    }}
+                  >
+                    <div
+                      data-print-hide="1"
+                      style={{
+                        padding: "16px 24px",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: 12,
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setPrintView(false)}
+                        style={{
+                          font: "14px/1.2 system-ui, sans-serif",
+                          padding: "8px 12px",
+                          borderRadius: 6,
+                          border: "1px solid #ccc",
+                          background: "transparent",
+                          color: "inherit",
+                          cursor: "pointer",
+                        }}
+                      >
+                        ← Back
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        style={{
+                          font: "14px/1.2 system-ui, sans-serif",
+                          padding: "8px 12px",
+                          borderRadius: 6,
+                          border: "1px solid #ccc",
+                          background: "transparent",
+                          color: "inherit",
+                          cursor: "pointer",
+                        }}
+                      >
+                        Print
+                      </button>
+                    </div>
+                    <div
+                      data-print-content="1"
+                      style={{
+                        maxWidth: "46rem",
+                        margin: "0 auto",
+                        padding: "0 24px 48px",
+                      }}
+                    >
+                      {content}
+                    </div>
+                  </div>
+                </SaintPopoverProvider>
+              </PaletteProvider>
+            </NavigationContext.Provider>
+          </BibleProvider>
+        </ReferenceProvider>
+      </HistoryProvider>
+    );
+  }
 
   if (IS_WEB) {
     return (

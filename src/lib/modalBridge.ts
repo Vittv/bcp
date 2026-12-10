@@ -44,3 +44,13 @@ export function registerOpenPalette(
 ): void {
   openPaletteHandler = handler;
 }
+
+let openPrintViewHandler: (() => void) | null = null;
+
+export function requestOpenPrintView(): void {
+  openPrintViewHandler?.();
+}
+
+export function registerOpenPrintView(handler: (() => void) | null): void {
+  openPrintViewHandler = handler;
+}

@@ -30,6 +30,7 @@ const NAMES = [
   "List",
   "Moon",
   "Music",
+  "Printer",
   "Search",
   "Settings",
   "Sparkles",

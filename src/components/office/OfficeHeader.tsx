@@ -3,7 +3,10 @@ import type { BcpEdition } from "../../context/EditionContext";
 import { useEdition } from "../../context/EditionContext";
 import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import { CHROME_FONT, HEADING_FONT, SUBHEADING_FONT } from "../../lib/fonts";
-import { requestOpenSettingsSection } from "../../lib/modalBridge";
+import {
+  requestOpenPrintView,
+  requestOpenSettingsSection,
+} from "../../lib/modalBridge";
 import { dayLabel } from "../../lib/office";
 import {
   defineThemedStyles,
@@ -11,7 +14,7 @@ import {
   useThemeVar,
 } from "../../lib/theme/themedStyles";
 import { Dropdown, DropdownItem } from "../dropdown";
-import { SettingsIcon } from "../shell/Icon";
+import { PrinterIcon, SettingsIcon } from "../shell/Icon";
 
 // the masthead above every composed office; Today and the reference offices
 // page share it verbatim, and each edition supplies only its own label
@@ -52,7 +55,7 @@ export function OfficeHeader({
     </Text>
   ) : null;
   return (
-    <View style={styles.header}>
+    <View style={styles.header} nativeID="office-header">
       <Text style={styles.officeName}>{officeName}</Text>
       <Text style={styles.dateLabel}>{dayLabel(date)}</Text>
       {titleBelowEdition ? null : titleNode}
@@ -82,6 +85,23 @@ export function OfficeHeader({
               ))}
             </Dropdown>
           ) : null}
+          <Pressable
+            style={({ hovered, pressed }) => [
+              styles.settingsBtn,
+              hovered && styles.settingsBtnHover,
+              pressed && styles.settingsBtnPressed,
+            ]}
+            onPress={requestOpenPrintView}
+            accessibilityRole="button"
+            accessibilityLabel="Print office"
+          >
+            {({ hovered }) => (
+              <PrinterIcon
+                size={14}
+                color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+              />
+            )}
+          </Pressable>
           <Pressable
             style={({ hovered, pressed }) => [
               styles.settingsBtn,

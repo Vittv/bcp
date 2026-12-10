@@ -148,6 +148,7 @@ export function Dropdown({
         style={[styles.wrap, wrapWidth, align === "end" && styles.alignEnd]}
       >
         <Pressable
+          dataSet={{ dropdownVariant: variant }}
           style={({ hovered }) => [
             variant === "inline" ? styles.triggerInline : styles.trigger,
             variant !== "inline" && width === "full" && styles.triggerFull,

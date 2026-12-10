@@ -133,6 +133,148 @@
     <link rel="icon" href="favicon.ico" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <style id="print-style">
+      /* biome-ignore-all lint/complexity/noImportantStyles: print overrides need to beat RN web inline styles */
+      [data-print-view="1"] [data-print-content="1"] [role="button"]:not([aria-label^="Canticle after reading"]):not([aria-label^="Canticle for reading"]),
+      [data-print-view="1"] [data-print-content="1"] [role="menuitem"],
+      [data-print-view="1"] [data-print-content="1"] [role="menuitemradio"],
+      [data-print-view="1"] [data-print-content="1"] [role="radio"],
+      [data-print-view="1"] [data-print-content="1"] [role="tab"],
+      [data-print-view="1"] [data-print-content="1"] [role="combobox"],
+      [data-print-view="1"] [data-print-content="1"] [role="switch"],
+      [data-print-view="1"] [data-print-content="1"] button:not([aria-label="Show sections"]):not([aria-label="Hide sections"]):not([aria-label^="Canticle after reading"]):not([aria-label^="Canticle for reading"]) {
+        display: none !important;
+      }
+      [data-print-view="1"] [data-print-content="1"] nav[aria-label="Sections"] button span[aria-hidden],
+      [data-print-view="1"] [data-print-content="1"] nav[aria-label="Sections"] svg {
+        display: none !important;
+      }
+      [data-print-view="1"] [data-print-content="1"] nav[aria-label="Sections"] button {
+        color: inherit !important;
+        padding-left: 0 !important;
+        margin-left: 0 !important;
+        cursor: default !important;
+      }
+      [data-print-view="1"] [data-print-content="1"] [aria-label="Print office"] {
+        display: none !important;
+      }
+      /* collapse the today TOC grid in print view */
+      [data-print-view="1"] [data-print-content="1"] div[style*="grid-template-columns"] {
+        display: block !important;
+      }
+      [data-print-view="1"] [data-print-content="1"] div[style*="grid-template-columns"] > :first-child,
+      [data-print-view="1"] [data-print-content="1"] div[style*="grid-template-columns"] > :last-child {
+        display: none !important;
+      }
+      [data-print-view="1"] #office-header,
+      [data-print-view="1"] [data-print-content] #office-header {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+      }
+      [data-print-view="1"] #office-header > * {
+        display: block !important;
+        width: auto !important;
+        text-align: center !important;
+      }
+      [data-print-view="1"] #office-header > *:first-child {
+        font-size: 40px !important;
+        line-height: 1.2 !important;
+      }
+      [data-print-view="1"] #office-header > div:last-child {
+        margin-top: 2px !important;
+        display: flex !important;
+        justify-content: center !important;
+        width: 100% !important;
+      }
+      [data-print-view="1"] #office-header > div:last-child > :not(:first-child) {
+        display: none !important;
+      }
+      /* keep inline heading dropdown text, hide only its chevron */
+      [data-print-view="1"] [data-print-content="1"] [data-dropdown-variant="inline"],
+      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after reading"],
+      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle for reading"] {
+        display: inline-flex !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        pointer-events: none !important;
+      }
+      [data-print-view="1"] [data-print-content="1"] [data-dropdown-variant="inline"] svg,
+      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after reading"] svg,
+      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle for reading"] svg,
+      [data-print-view="1"] [data-print-content="1"] [data-dropdown-variant="inline"] > *:last-child,
+      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after reading"] > *:last-child,
+      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle for reading"] > *:last-child {
+        display: none !important;
+      }
+      @media print {
+        [data-print-hide="1"],
+        [data-print-view] [data-print-hide],
+        [data-print-view] button {
+          display: none !important;
+        }
+        [data-print-view="1"] [data-print-content="1"] nav[aria-label="Sections"] button span[aria-hidden],
+        [data-print-view="1"] [data-print-content="1"] nav[aria-label="Sections"] svg { display: none !important; }
+        [data-print-view="1"] [data-print-content="1"] nav[aria-label="Sections"] button { display: inline-flex !important; padding-left: 0 !important; margin-left: 0 !important; }
+        [data-print-view="1"] [data-print-content="1"] [data-dropdown-variant="inline"],
+        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after reading"],
+        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle for reading"] { display: inline-flex !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: transparent !important; }
+        [data-print-view="1"] [data-print-content="1"] [data-dropdown-variant="inline"] svg,
+        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after reading"] svg,
+        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle for reading"] svg,
+        [data-print-view="1"] [data-print-content="1"] [data-dropdown-variant="inline"] > *:last-child,
+        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after reading"] > *:last-child,
+        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle for reading"] > *:last-child { display: none !important; }
+        [data-print-view="1"] { background: #fff !important; }
+        html, body, #root {
+          height: auto !important;
+          min-height: 0 !important;
+          overflow: visible !important;
+          background: #fff !important;
+        }
+        #root,
+        #root > div:not([data-print-view]),
+        #root > div:not([data-print-view]) > div,
+        #root > div:not([data-print-view]) > div > div,
+        #root > div:not([data-print-view]) > div > div > div {
+          display: block !important;
+          height: auto !important;
+          min-height: 0 !important;
+          max-height: none !important;
+          overflow: visible !important;
+          position: static !important;
+          transform: none !important;
+          zoom: 1 !important;
+        }
+        #app-splash,
+        .bcp-sidebar-in,
+        .bcp-drawer,
+        #root > div > :first-child:not([data-print-view="1"]) {
+          display: none !important;
+        }
+        [role="button"]:not([aria-label^="Canticle after reading"]):not([aria-label^="Canticle for reading"]),
+        [role="menuitem"],
+        [role="menuitemradio"],
+        [role="radio"],
+        [role="tab"],
+        [role="combobox"],
+        [role="switch"] {
+          display: none !important;
+        }
+        h1, h2, h3, h4, h5, h6, [role="heading"] {
+          break-after: avoid !important;
+          break-inside: avoid !important;
+        }
+        div:has(> div[style*="float: left"]),
+        div:has(> div[style*="float:left"]) {
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+      }
+    </style>
   </head>
 
   <body>
