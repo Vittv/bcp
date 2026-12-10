@@ -1,4 +1,6 @@
 import { type ReactNode, useEffect } from "react";
+// @ts-expect-error react-dom types are not installed in this project
+import { createPortal } from "react-dom";
 import {
   BackHandler,
   Platform,
@@ -111,7 +113,7 @@ export function AppModal({
     return registerEsc(onClose);
   }, [onClose]);
 
-  return (
+  const modal = (
     <View style={backdropStyle}>
       <Pressable
         style={StyleSheet.absoluteFill}
@@ -152,4 +154,9 @@ export function AppModal({
       </View>
     </View>
   );
+
+  if (Platform.OS === "web" && typeof document !== "undefined") {
+    return createPortal(modal, document.body);
+  }
+  return modal;
 }
