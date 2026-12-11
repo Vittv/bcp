@@ -614,6 +614,7 @@ export function Shell() {
                     edition={edition}
                     lectionaryEdition={lectionaryEdition}
                     printFontPx={printFontPx}
+                    fontScale={fontScale}
                     onFontPxChange={(px) => {
                       setPrintFontPx(px);
                       setFontPx(px);

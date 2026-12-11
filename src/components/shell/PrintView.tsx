@@ -24,6 +24,7 @@ type Props = {
   edition: BcpEdition;
   lectionaryEdition: BcpEdition;
   printFontPx: number;
+  fontScale: number;
   onFontPxChange: (px: number) => void;
   onBack: () => void;
   onPrint: () => void | Promise<void>;
@@ -34,6 +35,7 @@ export function PrintView({
   edition,
   lectionaryEdition,
   printFontPx,
+  fontScale,
   onFontPxChange,
   onBack,
   onPrint,
@@ -192,13 +194,25 @@ export function PrintView({
         <View
           nativeID="bcp-print-content"
           dataSet={{ printContent: "1" }}
-          style={{
-            maxWidth: 736,
-            width: "100%",
-            alignSelf: "center",
-            paddingHorizontal: 24,
-            paddingBottom: 48,
-          }}
+          style={
+            // SAFETY: zoom is a web-only CSS property supported by RN web but absent from RN style types.
+            (fontScale !== 1
+              ? {
+                  maxWidth: 736,
+                  width: "100%",
+                  alignSelf: "center",
+                  paddingHorizontal: 24,
+                  paddingBottom: 48,
+                  zoom: String(fontScale),
+                }
+              : {
+                  maxWidth: 736,
+                  width: "100%",
+                  alignSelf: "center",
+                  paddingHorizontal: 24,
+                  paddingBottom: 48,
+                }) as import("react-native").ViewStyle
+          }
         >
           {content}
           <View
