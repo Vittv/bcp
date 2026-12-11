@@ -135,14 +135,14 @@
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
     <style id="print-style">
       /* biome-ignore-all lint/complexity/noImportantStyles: print overrides need to beat RN web inline styles */
-      [data-print-view="1"] [data-print-content="1"] [role="button"]:not([aria-label^="Canticle after reading"]):not([aria-label^="Canticle for reading"]),
+      [data-print-view="1"] [data-print-content="1"] [role="button"]:not([aria-label^="Canticle after"]):not([aria-label^="Canticle after"]),
       [data-print-view="1"] [data-print-content="1"] [role="menuitem"],
       [data-print-view="1"] [data-print-content="1"] [role="menuitemradio"],
       [data-print-view="1"] [data-print-content="1"] [role="radio"],
       [data-print-view="1"] [data-print-content="1"] [role="tab"],
       [data-print-view="1"] [data-print-content="1"] [role="combobox"],
       [data-print-view="1"] [data-print-content="1"] [role="switch"],
-      [data-print-view="1"] [data-print-content="1"] button:not([aria-label="Show sections"]):not([aria-label="Hide sections"]):not([aria-label^="Canticle after reading"]):not([aria-label^="Canticle for reading"]) {
+      [data-print-view="1"] [data-print-content="1"] button:not([aria-label="Show sections"]):not([aria-label="Hide sections"]):not([aria-label^="Canticle after"]):not([aria-label^="Canticle after"]) {
         display: none !important;
       }
       [data-print-view="1"] [data-print-content="1"] nav[aria-label="Sections"] button span[aria-hidden],
@@ -199,8 +199,8 @@
       }
       /* keep inline heading dropdown text, hide only its chevron */
       [data-print-view="1"] [data-print-content="1"] [data-dropdown-variant="inline"],
-      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after reading"],
-      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle for reading"] {
+      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after"],
+      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after"] {
         display: inline-flex !important;
         padding: 0 !important;
         margin: 0 !important;
@@ -209,18 +209,34 @@
         pointer-events: none !important;
       }
       [data-print-view="1"] [data-print-content="1"] [data-dropdown-variant="inline"] svg,
-      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after reading"] svg,
-      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle for reading"] svg,
+      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after"] svg,
+      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after"] svg,
       [data-print-view="1"] [data-print-content="1"] [data-dropdown-variant="inline"] > *:last-child,
-      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after reading"] > *:last-child,
-      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle for reading"] > *:last-child {
+      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after"] > *:last-child,
+      [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after"] > *:last-child:not(:only-child) {
         display: none !important;
       }
+      #bcp-print-content [aria-label^="Canticle after"],
+      #bcp-print-content [aria-label^="Canticle after"],
+      #bcp-print-content [data-dropdown-variant="inline"] {
+        display: inline-flex !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+      }
+      #bcp-print-content [aria-label^="Canticle after"] > *:last-child:not(:only-child),
+      #bcp-print-content [aria-label^="Canticle after"] > *:last-child:not(:only-child),
+      #bcp-print-content [data-dropdown-variant="inline"] > *:last-child:not(:only-child) {
+        display: none !important;
+      }
+      #bcp-print-attribution { display: none !important; }
       @media print {
+        #bcp-print-attribution { display: block !important; height: auto !important; padding-top: 12px !important; margin-top: 32px !important; overflow: visible !important; }
         [data-print-hide="1"],
         [data-print-view] [data-print-hide],
         [data-print-view] > :first-child,
-        [data-print-view] button:not([aria-label="Show sections"]):not([aria-label="Hide sections"]):not([aria-label^="Canticle after reading"]):not([aria-label^="Canticle for reading"]),
+        [data-print-view] button:not([aria-label="Show sections"]):not([aria-label="Hide sections"]):not([aria-label^="Canticle after"]):not([aria-label^="Canticle after"]),
         #bcp-print-hide,
         #bcp-print-hide *,
         #bcp-print-font-label,
@@ -233,16 +249,7 @@
           margin: 0 !important;
           overflow: hidden !important;
         }
-        #bcp-print-content,
-        [data-print-view] [data-print-content] {
-          padding-top: 0 !important;
-          margin-top: 0 !important;
-        }
-        #bcp-print-content > :first-child,
-        [data-print-view] [data-print-content] > :first-child {
-          margin-top: 0 !important;
-          padding-top: 0 !important;
-        }
+
         [data-print-view] [data-print-content] {
           padding-top: 0 !important;
         }
@@ -250,20 +257,18 @@
         [data-print-view="1"] [data-print-content="1"] nav[aria-label="Sections"] svg { display: none !important; }
         [data-print-view="1"] [data-print-content="1"] nav[aria-label="Sections"] button { display: inline-flex !important; padding-left: 0 !important; margin-left: 0 !important; }
         [data-print-view="1"] [data-print-content="1"] [data-dropdown-variant="inline"],
-        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after reading"],
-        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle for reading"] { display: inline-flex !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: transparent !important; }
+        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after"],
+        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after"] { display: inline-flex !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: transparent !important; }
         [data-print-view="1"] [data-print-content="1"] [data-dropdown-variant="inline"] svg,
-        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after reading"] svg,
-        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle for reading"] svg,
+        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after"] svg,
+        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after"] svg,
         [data-print-view="1"] [data-print-content="1"] [data-dropdown-variant="inline"] > *:last-child,
-        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after reading"] > *:last-child,
-        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle for reading"] > *:last-child { display: none !important; }
-        [data-print-view="1"] { background: #fff !important; }
+        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after"] > *:last-child,
+        [data-print-view="1"] [data-print-content="1"] [aria-label^="Canticle after"] > *:last-child { display: none !important; }
         html, body, #root {
           height: auto !important;
           min-height: 0 !important;
           overflow: visible !important;
-          background: #fff !important;
         }
         #root,
         #root > div:not([data-print-view]),
@@ -285,7 +290,7 @@
         #root > div > :first-child:not([data-print-view="1"]) {
           display: none !important;
         }
-        [role="button"]:not([aria-label^="Canticle after reading"]):not([aria-label^="Canticle for reading"]),
+        [role="button"]:not([aria-label^="Canticle after"]):not([aria-label^="Canticle after"]),
         [role="menuitem"],
         [role="menuitemradio"],
         [role="radio"],

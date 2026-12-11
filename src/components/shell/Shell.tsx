@@ -1,8 +1,8 @@
 import * as Print from "expo-print";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import { SaintPopoverProvider } from "../../components/office/SaintPopover";
-import { Chevron, PullChevron } from "../../components/shell/Chevron";
+import { PullChevron } from "../../components/shell/Chevron";
 import { type HintHandle, HintLayer } from "../../components/shell/HintLayer";
 import { SidebarIcon } from "../../components/shell/Icon";
 import type { PageId, SidebarDetail } from "../../components/shell/Sidebar";
@@ -68,11 +68,6 @@ import {
   useThemeVar,
 } from "../../lib/theme/themedStyles";
 import { DEFAULT_THEME } from "../../lib/theme/themes";
-import {
-  MAX_FONT_PX,
-  MIN_FONT_PX,
-  stepFontSize,
-} from "../../lib/typography/sizes";
 import { useAppVersion } from "../../lib/version";
 import { useViewport, WIDTH_MOBILE } from "../../lib/viewport";
 import { ReferenceProvider } from "../../screens/reference";
@@ -107,6 +102,7 @@ import {
 } from "./model/shellUtils";
 import { DEVOTIONS } from "./OfficeTabs";
 import { OfflineChip } from "./OfflineChip";
+import { PrintView } from "./PrintView";
 import { ScriptureLoadingBar } from "./ScriptureLoadingBar";
 import { StatusBar } from "./StatusBar";
 import { TopBar } from "./TopBar";
@@ -142,15 +138,31 @@ export function Shell() {
   useEffect(() => {
     registerOpenPrintView(() => {
       appFontPxRef.current = fontPxRef.current;
-      appModeRef.current = modeRef.current;
-      appThemeRef.current = themeRef.current;
       setPrintFontPx(fontPxRef.current);
-      setMode("light");
-      setTheme(DEFAULT_THEME);
       setPrintView(true);
     });
     return () => registerOpenPrintView(null);
-  }, [setMode, setTheme]);
+  }, []);
+
+  useEffect(() => {
+    if (!printView || !IS_WEB) return;
+    const before = () => {
+      appModeRef.current = modeRef.current;
+      appThemeRef.current = themeRef.current;
+      setMode("light");
+      setTheme(DEFAULT_THEME);
+    };
+    const after = () => {
+      setMode(appModeRef.current);
+      setTheme(appThemeRef.current);
+    };
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, [printView, setMode, setTheme]);
 
   useEffect(() => {
     if (Platform.OS === "web") ensureSidebarAnimStyle();
@@ -597,195 +609,38 @@ export function Shell() {
             >
               <PaletteProvider>
                 <SaintPopoverProvider>
-                  <View
-                    nativeID="bcp-print-view"
-                    dataSet={{ printView: "1" }}
-                    style={{ flex: 1, backgroundColor: tokens.bg }}
-                  >
-                    <View
-                      nativeID="bcp-print-hide"
-                      dataSet={{ printHide: "1" }}
-                      style={{
-                        paddingHorizontal: 24,
-                        flexDirection: "row",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: 12,
-                      }}
-                    >
-                      <Pressable
-                        onPress={() => {
-                          setFontPx(appFontPxRef.current);
-                          setMode(appModeRef.current);
-                          setTheme(appThemeRef.current);
-                          setPrintView(false);
-                        }}
-                        accessibilityRole="button"
-                        accessibilityLabel="Back"
-                        style={({ hovered }) => ({
-                          paddingVertical: 8,
-                          paddingHorizontal: 12,
-                          borderRadius: 6,
-                          borderWidth: 1,
-                          borderColor: tokens.border,
-                          backgroundColor: hovered
-                            ? tokens.controlHover
-                            : "transparent",
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: 8,
-                        })}
-                      >
-                        <Chevron direction="left" size={10} stroke={1.5} />
-                        <Text
-                          style={{
-                            fontFamily: CHROME_FONT,
-                            fontSize: 14,
-                            color: tokens.text,
-                          }}
-                        >
-                          Back
-                        </Text>
-                      </Pressable>
-                      <View
-                        style={{
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: 8,
-                          paddingVertical: 16,
-                        }}
-                      >
-                        <Text
-                          nativeID="bcp-print-font-label"
-                          dataSet={{ printHide: "1" }}
-                          style={{
-                            fontFamily: CHROME_FONT,
-                            fontSize: 12,
-                            color: tokens.textSecondary,
-                            minWidth: 36,
-                            textAlign: "center",
-                          }}
-                        >
-                          {printFontPx}px
-                        </Text>
-                        <Pressable
-                          onPress={() => {
-                            const next = stepFontSize(printFontPx, -1);
-                            setPrintFontPx(next);
-                            setFontPx(next);
-                          }}
-                          disabled={printFontPx <= MIN_FONT_PX}
-                          accessibilityRole="button"
-                          accessibilityLabel="Decrease text size"
-                          style={({ hovered }) => ({
-                            paddingVertical: 8,
-                            paddingHorizontal: 10,
-                            borderRadius: 6,
-                            borderWidth: 1,
-                            borderColor: tokens.border,
-                            backgroundColor:
-                              hovered && printFontPx > MIN_FONT_PX
-                                ? tokens.controlHover
-                                : "transparent",
-                            opacity: printFontPx <= MIN_FONT_PX ? 0.45 : 1,
-                          })}
-                        >
-                          <Text
-                            style={{
-                              fontFamily: CHROME_FONT,
-                              fontSize: 14,
-                              color: tokens.text,
-                            }}
-                          >
-                            A−
-                          </Text>
-                        </Pressable>
-                        <Pressable
-                          onPress={() => {
-                            const next = stepFontSize(printFontPx, 1);
-                            setPrintFontPx(next);
-                            setFontPx(next);
-                          }}
-                          disabled={printFontPx >= MAX_FONT_PX}
-                          accessibilityRole="button"
-                          accessibilityLabel="Increase text size"
-                          style={({ hovered }) => ({
-                            paddingVertical: 8,
-                            paddingHorizontal: 10,
-                            borderRadius: 6,
-                            borderWidth: 1,
-                            borderColor: tokens.border,
-                            backgroundColor:
-                              hovered && printFontPx < MAX_FONT_PX
-                                ? tokens.controlHover
-                                : "transparent",
-                            opacity: printFontPx >= MAX_FONT_PX ? 0.45 : 1,
-                          })}
-                        >
-                          <Text
-                            style={{
-                              fontFamily: CHROME_FONT,
-                              fontSize: 14,
-                              color: tokens.text,
-                            }}
-                          >
-                            A+
-                          </Text>
-                        </Pressable>
-                        <Pressable
-                          onPress={() => {
-                            if (Platform.OS === "web") {
-                              window.print();
-                              return;
-                            }
-                            void Print.printAsync({
-                              html: "<html><body></body></html>",
-                            });
-                          }}
-                          accessibilityRole="button"
-                          accessibilityLabel="Print"
-                          style={({ hovered }) => ({
-                            paddingVertical: 8,
-                            paddingHorizontal: 12,
-                            borderRadius: 6,
-                            borderWidth: 1,
-                            borderColor: tokens.border,
-                            backgroundColor: hovered
-                              ? tokens.controlHover
-                              : "transparent",
-                          })}
-                        >
-                          <Text
-                            style={{
-                              fontFamily: CHROME_FONT,
-                              fontSize: 14,
-                              color: tokens.text,
-                            }}
-                          >
-                            Print
-                          </Text>
-                        </Pressable>
-                      </View>
-                    </View>
-                    <ScrollView
-                      style={{ flex: 1 }}
-                      contentContainerStyle={{ flexGrow: 1 }}
-                    >
-                      <View
-                        nativeID="bcp-print-content"
-                        dataSet={{ printContent: "1" }}
-                        style={{
-                          maxWidth: 736,
-                          width: "100%",
-                          alignSelf: "center",
-                          paddingHorizontal: 24,
-                          paddingBottom: 48,
-                        }}
-                      >
-                        {content}
-                      </View>
-                    </ScrollView>
-                  </View>
+                  <PrintView
+                    content={content}
+                    edition={edition}
+                    lectionaryEdition={lectionaryEdition}
+                    printFontPx={printFontPx}
+                    onFontPxChange={(px) => {
+                      setPrintFontPx(px);
+                      setFontPx(px);
+                    }}
+                    onBack={() => {
+                      setFontPx(appFontPxRef.current);
+                      setPrintView(false);
+                    }}
+                    onPrint={async () => {
+                      if (Platform.OS === "web") {
+                        window.print();
+                        return;
+                      }
+                      appModeRef.current = modeRef.current;
+                      appThemeRef.current = themeRef.current;
+                      setMode("light");
+                      setTheme(DEFAULT_THEME);
+                      try {
+                        await Print.printAsync({
+                          html: "<html><body></body></html>",
+                        });
+                      } finally {
+                        setMode(appModeRef.current);
+                        setTheme(appThemeRef.current);
+                      }
+                    }}
+                  />
                 </SaintPopoverProvider>
               </PaletteProvider>
             </NavigationContext.Provider>
