@@ -59,67 +59,65 @@ export function OfficeHeader({
       <Text style={styles.officeName}>{officeName}</Text>
       <Text style={styles.dateLabel}>{dayLabel(date)}</Text>
       {titleBelowEdition ? null : titleNode}
-      <View style={styles.editionRow}>
-        <Text style={styles.editionLabel}>{editionLabel}</Text>
-        <View style={styles.editionActions}>
-          {showLectionaryChip ? (
-            <Dropdown
-              triggerLabel={
-                <Text style={styles.lectTriggerText} numberOfLines={1}>
-                  <Text style={styles.lectYear}>{lectionary}</Text>
-                  <Text> Lc</Text>
-                </Text>
-              }
-              accessibilityLabel="Lectionary"
-              width={lectionary === "1662ie" ? 92 : 76}
-              align="end"
-            >
-              {LECT_OPTIONS.map((id) => (
-                <DropdownItem
-                  key={id}
-                  label={id}
-                  selected={id === lectionary}
-                  centered
-                  onPress={() => setLectionaryForEdition(edition, id)}
-                />
-              ))}
-            </Dropdown>
-          ) : null}
-          <Pressable
-            style={({ hovered, pressed }) => [
-              styles.settingsBtn,
-              hovered && styles.settingsBtnHover,
-              pressed && styles.settingsBtnPressed,
-            ]}
-            onPress={requestOpenPrintView}
-            accessibilityRole="button"
-            accessibilityLabel="Print office"
+      <Text style={styles.editionLabel}>{editionLabel}</Text>
+      <View style={styles.editionActions}>
+        {showLectionaryChip ? (
+          <Dropdown
+            triggerLabel={
+              <Text style={styles.lectTriggerText} numberOfLines={1}>
+                <Text style={styles.lectYear}>{lectionary}</Text>
+                <Text> Lc</Text>
+              </Text>
+            }
+            accessibilityLabel="Lectionary"
+            width={lectionary === "1662ie" ? 92 : 76}
+            align="end"
           >
-            {({ hovered }) => (
-              <PrinterIcon
-                size={14}
-                color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+            {LECT_OPTIONS.map((id) => (
+              <DropdownItem
+                key={id}
+                label={id}
+                selected={id === lectionary}
+                centered
+                onPress={() => setLectionaryForEdition(edition, id)}
               />
-            )}
-          </Pressable>
-          <Pressable
-            style={({ hovered, pressed }) => [
-              styles.settingsBtn,
-              hovered && styles.settingsBtnHover,
-              pressed && styles.settingsBtnPressed,
-            ]}
-            onPress={() => requestOpenSettingsSection("office")}
-            accessibilityRole="button"
-            accessibilityLabel="Office settings"
-          >
-            {({ hovered }) => (
-              <SettingsIcon
-                size={14}
-                color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
-              />
-            )}
-          </Pressable>
-        </View>
+            ))}
+          </Dropdown>
+        ) : null}
+        <Pressable
+          style={({ hovered, pressed }) => [
+            styles.settingsBtn,
+            hovered && styles.settingsBtnHover,
+            pressed && styles.settingsBtnPressed,
+          ]}
+          onPress={requestOpenPrintView}
+          accessibilityRole="button"
+          accessibilityLabel="Print office"
+        >
+          {({ hovered }) => (
+            <PrinterIcon
+              size={14}
+              color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+            />
+          )}
+        </Pressable>
+        <Pressable
+          style={({ hovered, pressed }) => [
+            styles.settingsBtn,
+            hovered && styles.settingsBtnHover,
+            pressed && styles.settingsBtnPressed,
+          ]}
+          onPress={() => requestOpenSettingsSection("office")}
+          accessibilityRole="button"
+          accessibilityLabel="Office settings"
+        >
+          {({ hovered }) => (
+            <SettingsIcon
+              size={14}
+              color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+            />
+          )}
+        </Pressable>
       </View>
       {titleBelowEdition ? titleNode : null}
     </View>
@@ -129,7 +127,7 @@ export function OfficeHeader({
 const officeHeaderStyles = defineThemedStyles({
   header: {
     marginBottom: 28,
-    paddingBottom: 20,
+    paddingBottom: 4,
     borderBottomWidth: 1,
     borderBottomColor: "var(--border-content)",
   },
@@ -146,7 +144,7 @@ const officeHeaderStyles = defineThemedStyles({
     fontWeight: "500",
     fontSize: 13,
     color: "var(--text-secondary)",
-    marginTop: 4,
+    marginTop: 6,
   },
   entryTitle: {
     fontFamily: CHROME_FONT,
@@ -157,25 +155,19 @@ const officeHeaderStyles = defineThemedStyles({
     color: "var(--accent)",
     marginTop: 8,
   },
-  editionRow: {
-    marginTop: 6,
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    gap: 12,
-  },
   editionLabel: {
     fontFamily: CHROME_FONT,
     fontSize: 11,
     fontWeight: "500",
     color: "var(--text-secondary)",
-    flexShrink: 1,
+    marginTop: 6,
   },
   editionActions: {
+    marginTop: 4,
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "flex-end",
     gap: 8,
-    flexShrink: 0,
   },
   lectTriggerText: {
     fontFamily: CHROME_FONT,
