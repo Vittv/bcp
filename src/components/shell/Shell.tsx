@@ -134,12 +134,25 @@ export function Shell() {
   const themeRef = useRef(theme);
   modeRef.current = mode;
   themeRef.current = theme;
+  const printHistoryPushedRef = useRef(false);
+
+  const closePrintView = useCallback(() => {
+    setFontPx(appFontPxRef.current);
+    setPrintView(false);
+  }, [setFontPx]);
 
   useEffect(() => {
     registerOpenPrintView(() => {
       appFontPxRef.current = fontPxRef.current;
       setPrintFontPx(fontPxRef.current);
       setPrintView(true);
+      if (IS_WEB) {
+        window.history.pushState(
+          { ...window.history.state, __bcpPrint: true },
+          "",
+        );
+        printHistoryPushedRef.current = true;
+      }
     });
     return () => registerOpenPrintView(null);
   }, []);
@@ -163,6 +176,38 @@ export function Shell() {
       window.removeEventListener("afterprint", after);
     };
   }, [printView, setMode, setTheme]);
+
+  useEffect(() => {
+    if (!printView || !IS_WEB) return;
+    const onPop = () => {
+      if (!printHistoryPushedRef.current) return;
+      // SAFETY: history.state is app-controlled; we only read our optional boolean marker.
+      const state = window.history.state as { __bcpPrint?: boolean } | null;
+      if (state?.__bcpPrint) return;
+      printHistoryPushedRef.current = false;
+      setFontPx(appFontPxRef.current);
+      setPrintView(false);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [printView, setFontPx]);
+
+  useEffect(() => {
+    if (!printView || !IS_WEB) return;
+    const onKey = (e: KeyboardEvent) => {
+      const isBack =
+        e.key === "Escape" ||
+        (e.altKey && e.key === "ArrowLeft") ||
+        (e.metaKey && e.key === "[");
+      if (isBack) {
+        e.preventDefault();
+        e.stopPropagation();
+        closePrintView();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [printView, closePrintView]);
 
   useEffect(() => {
     if (Platform.OS === "web") ensureSidebarAnimStyle();
@@ -619,10 +664,7 @@ export function Shell() {
                       setPrintFontPx(px);
                       setFontPx(px);
                     }}
-                    onBack={() => {
-                      setFontPx(appFontPxRef.current);
-                      setPrintView(false);
-                    }}
+                    onBack={closePrintView}
                     onPrint={async () => {
                       if (Platform.OS === "web") {
                         window.print();
