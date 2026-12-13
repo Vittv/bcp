@@ -1,12 +1,13 @@
+import { officeDocument } from "../../lib/content/bcp1662";
 import {
   BCP1662IE_OFFICES,
   type Bcp1662ieComposedOffice,
 } from "../../lib/content/bcp1662ie";
-import { Bcp1662OfficeView } from "./Bcp1662OfficeView";
-import type { Bcp1662TraditionConfig } from "./Bcp1662OfficeView.helpers";
+import { EditionOfficeView } from "./EditionOfficeView";
+import type { EditionViewConfig } from "./EditionOfficeView.helpers";
 import { OFFICE_EDITION_LABELS } from "./OfficeHeader";
 
-const BCP1662IE_CONFIG: Bcp1662TraditionConfig = {
+const BCP1662IE_CONFIG: EditionViewConfig = {
   editionLabel: OFFICE_EDITION_LABELS["1662ie"],
   openingSentences: BCP1662IE_OFFICES.common.openingSentences ?? [],
   inlineAsterisks: true,
@@ -27,8 +28,8 @@ export function Bcp1662ieOfficeView({
   fullText?: boolean;
 }) {
   return (
-    <Bcp1662OfficeView
-      doc={doc}
+    <EditionOfficeView
+      doc={officeDocument(doc)}
       showRubrics={showRubrics}
       showSpeakers={showSpeakers}
       fullText={fullText}

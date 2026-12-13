@@ -2,7 +2,10 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import type { BcpEdition } from "../../../context/EditionContext";
 import type { CalendarDate } from "../../../lib/calendar/types";
-import type { Bcp1662ComposedOffice } from "../../../lib/content/bcp1662";
+import {
+  type Bcp1662ComposedOffice,
+  officeDocument,
+} from "../../../lib/content/bcp1662";
 import {
   type Bcp1662ieComposedOffice,
   composeBcp1662ieLitany,
@@ -39,9 +42,9 @@ import {
 } from "../../../screens/reference";
 import { TodayScreen } from "../../../screens/TodayScreen";
 import { Bcp1662ieOfficeView } from "../../office/Bcp1662ieOfficeView";
-import { Bcp1662OfficeView } from "../../office/Bcp1662OfficeView";
 import { Bcp1962LitanyView, LitanyView } from "../../office/Bcp1962LitanyView";
 import { Bcp1962OfficeView } from "../../office/Bcp1962OfficeView";
+import { EditionOfficeView } from "../../office/EditionOfficeView";
 import { OfficeTabs } from "../OfficeTabs";
 import type { PageId } from "../Sidebar";
 import {
@@ -300,8 +303,8 @@ export function renderContent(ctx: ContentContext): ReactNode {
         }
         if (!bcp1662TodayDoc) return null;
         return (
-          <Bcp1662OfficeView
-            doc={bcp1662TodayDoc}
+          <EditionOfficeView
+            doc={officeDocument(bcp1662TodayDoc)}
             showRubrics={showRubrics}
             showSpeakers={showSpeakers}
           />

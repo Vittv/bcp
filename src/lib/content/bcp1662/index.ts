@@ -83,6 +83,7 @@ export {
   feastLiturgy,
   type ProperCollect,
 } from "./feast";
+export { officeDocument } from "./officeDocument";
 
 export async function apply1662LectionaryOverride(
   date: CalendarDate,

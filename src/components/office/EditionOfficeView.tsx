@@ -1,22 +1,22 @@
 /* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
 import { Fragment, useState } from "react";
 import { Text, View } from "react-native";
-import {
-  BCP1662_OFFICE_TEXT,
-  type Bcp1662ComposedSection,
-  type Bcp1662OfficeNode,
-} from "../../lib/content/bcp1662";
+import { BCP1662_OFFICE_TEXT } from "../../lib/content/bcp1662";
+import type {
+  EditionOfficeDocument,
+  EditionOfficeSection,
+  OfficeDocumentNode,
+} from "../../lib/content/officeDocument";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { useSectionHeading } from "./contentHeadings";
 import {
-  type Bcp1662TraditionConfig,
   choiceOf,
-  type OfficeDocument,
+  type EditionViewConfig,
   type OpeningSentence,
   SPEAKER_LABEL,
-} from "./Bcp1662OfficeView.helpers";
-import { NodeView } from "./Bcp1662OfficeView.nodes";
-import { bcp1662Styles } from "./Bcp1662OfficeView.styles";
-import { useSectionHeading } from "./contentHeadings";
+} from "./EditionOfficeView.helpers";
+import { NodeView } from "./EditionOfficeView.nodes";
+import { bcp1662Styles } from "./EditionOfficeView.styles";
 import {
   ChoiceMenu,
   ControlChip,
@@ -31,7 +31,7 @@ import { isSelectedChoice } from "./officeChoice";
 import { computeSpeakerColWidths, SpeakerMeasure } from "./SpeakerLayout";
 import { StickyHeading } from "./StickyHeading";
 
-export function Bcp1662OfficeView({
+export function EditionOfficeView({
   doc,
   showRubrics = true,
   showSpeakers = true,
@@ -42,7 +42,7 @@ export function Bcp1662OfficeView({
   occasionalMulti = false,
   config,
 }: {
-  doc: OfficeDocument;
+  doc: EditionOfficeDocument;
   showRubrics?: boolean;
   showSpeakers?: boolean;
   fullText?: boolean;
@@ -50,7 +50,7 @@ export function Bcp1662OfficeView({
   openingSentences?: OpeningSentence[];
   inlineAsterisks?: boolean;
   occasionalMulti?: boolean;
-  config?: Bcp1662TraditionConfig;
+  config?: EditionViewConfig;
 }) {
   const styles = useThemedStyles(bcp1662Styles);
   const sectionHeading = useSectionHeading();
@@ -64,7 +64,7 @@ export function Bcp1662OfficeView({
   const psalmNode = doc.sections
     .find((s) => s.key === "psalms")
     ?.nodes.find((n) => n.kind === "psalm");
-  const psalmRefs = psalmNode?.kind === "psalm" ? psalmNode.refs : [];
+  const psalmRefs = psalmNode?.kind === "psalm" ? (psalmNode.refs ?? []) : [];
   const [psalmSelection, setPsalmSelection] = useState<string>("suggested");
   const [lessonSelection, setLessonSelection] = useState("suggested");
   const [canticleFirst, setCanticleFirst] = useState("suggested");
@@ -76,7 +76,7 @@ export function Bcp1662OfficeView({
     doc.sections
       .find((s) => s.key === "closing")
       ?.nodes.filter(
-        (n): n is Extract<Bcp1662OfficeNode, { kind: "occasional" }> =>
+        (n): n is Extract<OfficeDocumentNode, { kind: "occasional" }> =>
           n.kind === "occasional",
       ) ?? [];
   // the rubric's five prayers include the General Thanksgiving, so it is the default
@@ -154,7 +154,7 @@ export function Bcp1662OfficeView({
     doc.sections
       .find((s) => s.key === "creed")
       ?.nodes.filter(
-        (n): n is Extract<Bcp1662OfficeNode, { kind: "creed" }> =>
+        (n): n is Extract<OfficeDocumentNode, { kind: "creed" }> =>
           n.kind === "creed",
       ) ?? [];
   const creedSuggested = creedNodes.find((n) => n.suggested)?.id ?? "apostles";
@@ -163,11 +163,14 @@ export function Bcp1662OfficeView({
     doc.sections
       .find((s) => s.key === "lessons")
       ?.nodes.filter(
-        (n): n is Extract<Bcp1662OfficeNode, { kind: "canticle" }> =>
+        (n): n is Extract<OfficeDocumentNode, { kind: "canticle" }> =>
           n.kind === "canticle",
       ) ?? [];
   const canticleOptions = (slot: "first" | "second") => {
-    const inSlot = canticleNodes.filter((n) => n.slot === slot);
+    const inSlot = canticleNodes.filter(
+      (n): n is typeof n & { id: string; title: string } =>
+        n.slot === slot && n.id !== undefined && n.title !== undefined,
+    );
     const suggested = inSlot.find((n) => n.suggested);
     return [
       ...(suggested
@@ -200,7 +203,7 @@ export function Bcp1662OfficeView({
   const collectNodes = doc.sections
     .flatMap((s) => s.nodes)
     .filter(
-      (n): n is Extract<Bcp1662OfficeNode, { kind: "text" }> =>
+      (n): n is Extract<OfficeDocumentNode, { kind: "text" }> =>
         n.kind === "text" && n.choiceGroup === "collect",
     );
   const collectOptions: ControlOption[] = collectNodes.map((n) => ({
@@ -216,7 +219,7 @@ export function Bcp1662OfficeView({
   const absolutionNodes = doc.sections
     .flatMap((s) => s.nodes)
     .filter(
-      (n): n is Extract<Bcp1662OfficeNode, { kind: "text" }> =>
+      (n): n is Extract<OfficeDocumentNode, { kind: "text" }> =>
         n.kind === "text" && n.choiceGroup === "absolution",
     );
   const absolutionOptions: ControlOption[] = absolutionNodes.map((n) => ({
@@ -242,10 +245,10 @@ export function Bcp1662OfficeView({
     setCollectSelection("suggested");
     setAbsolutionSelection("no-priest");
   };
-  type Entry = { node: Bcp1662OfficeNode; index: number };
+  type Entry = { node: OfficeDocumentNode; index: number };
   // the same filter drives the document's sticky keys and what renders, so
   // an inline rule's key stays stable when the reader picks another option
-  const visibleNodes = (section: Bcp1662ComposedSection): Entry[] =>
+  const visibleNodes = (section: EditionOfficeSection): Entry[] =>
     section.nodes
       .map((node, index) => ({ node, index }))
       .filter(({ node }) => {
@@ -360,7 +363,7 @@ export function Bcp1662OfficeView({
         const groups = groupsFor(section.key, entries);
         const dropCapKeys = new Set<string>();
         const canticleTextKeys = new Set<string>();
-        const isDropCapText = (node: Bcp1662OfficeNode) =>
+        const isDropCapText = (node: OfficeDocumentNode) =>
           node.kind === "text" && !node.speaker && node.text.length >= 60;
         for (let i = 0; i < entries.length; i++) {
           const { node } = entries[i];
@@ -613,10 +616,10 @@ export function Bcp1662OfficeView({
                           ? node
                           : {
                               ...node,
-                              refs: node.refs.filter(
+                              refs: (node.refs ?? []).filter(
                                 (r) => r === psalmSelection,
                               ),
-                              passages: node.passages.filter(
+                              passages: (node.passages ?? []).filter(
                                 (p) =>
                                   (p.ref.startsWith("Psalm")
                                     ? p.ref
@@ -650,6 +653,7 @@ export function Bcp1662OfficeView({
                         ) : null}
                         <NodeView
                           node={renderedNode}
+                          styles={styles}
                           showRubrics={showRubrics}
                           showSpeakers={showSpeakers}
                           collect={section.key === "collects"}
@@ -669,21 +673,24 @@ export function Bcp1662OfficeView({
                           occasionalControl={occasionalMenu()}
                           canticlePicker={
                             node.kind === "canticle" && !fullText
-                              ? {
-                                  value:
-                                    node.slot === "first"
+                              ? (() => {
+                                  const firstSlot =
+                                    node.slot === "first" || node.slot === 1;
+                                  return {
+                                    value: firstSlot
                                       ? canticleFirst
                                       : canticleSecond,
-                                  options: canticleOptions(node.slot),
-                                  label:
-                                    node.slot === "first"
+                                    options: canticleOptions(
+                                      firstSlot ? "first" : "second",
+                                    ),
+                                    label: firstSlot
                                       ? "Canticle after the First Lesson"
                                       : "Canticle after the Second Lesson",
-                                  onChange:
-                                    node.slot === "first"
+                                    onChange: firstSlot
                                       ? setCanticleFirst
                                       : setCanticleSecond,
-                                }
+                                  };
+                                })()
                               : null
                           }
                           speakerColWidth={speakerColWidths.get(key)}

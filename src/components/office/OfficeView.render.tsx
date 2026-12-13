@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import { getScripturePassagesFromDolRef } from "../../lib/content/bible";
 import { appointmentInCollectTitle } from "../../lib/content/collects";
+import type { OfficeDocumentNode } from "../../lib/content/officeDocument";
 import type {
   CanticlePassage,
   KjvPassage,
@@ -37,7 +38,7 @@ import { SectionHeadingRule } from "./SectionHeadingRule";
 import { computeSpeakerColWidths } from "./SpeakerLayout";
 
 type NodeViewProps = {
-  node: ComposedNode;
+  node: OfficeDocumentNode;
   showRubrics: boolean;
   showSpeakers: boolean;
   todaySlug?: string;
@@ -428,18 +429,19 @@ export function NodeView({
       );
     }
     case "psalm": {
-      const parts = node.citation.split(":");
+      const citation = node.citation ?? "";
+      const parts = citation.split(":");
       const title =
         parts.length > 1
           ? `Psalm ${parts[0]}:${parts[1]}`
-          : `Psalm ${node.citation}`;
+          : `Psalm ${citation}`;
       return (
         <View style={styles.psalmBlock}>
           <Text style={styles.psalmTitle}>
             {title}
             {node.optional ? "  (optional)" : ""}
           </Text>
-          <PsalmText passage={node.passage} />
+          {node.passage ? <PsalmText passage={node.passage} /> : null}
         </View>
       );
     }
@@ -453,17 +455,19 @@ export function NodeView({
       );
     case "reading":
       return <LessonRow lesson={node.lesson} scripture={scripture} />;
-    case "canticle":
+    case "canticle": {
+      const slot = node.slot === "first" || node.slot === 1 ? 1 : 2;
       return (
         <CanticleView
-          passage={node.passage}
-          slot={node.slot}
-          suggestedNumber={choices.canticleSuggested[node.slot - 1]}
+          passage={node.passage ?? null}
+          slot={slot}
+          suggestedNumber={choices.canticleSuggested[slot - 1]}
           officeId={officeId}
           rite={rite}
           fullText={fullText}
         />
       );
+    }
     case "collect":
       return (
         <View style={styles.collectBlock}>
@@ -589,7 +593,7 @@ export function SectionView({
   if (nodes.length === 0) return null;
   const keys = sectionKeys(nodes);
   const dropCapKeys = new Set<string>();
-  const isDropCapText = (node: ComposedNode) =>
+  const isDropCapText = (node: OfficeDocumentNode) =>
     node.kind === "text" &&
     !node.speaker &&
     !node.text.includes(" * ") &&

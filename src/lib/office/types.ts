@@ -1,4 +1,5 @@
 import type { CalendarDate, CalendarEdition, DolSlot } from "../calendar/types";
+import type { ComposedLesson } from "../content/officeDocument";
 import type {
   CanticlePassage,
   CollectPassage,
@@ -48,12 +49,7 @@ export const DAILY_OFFICES: Record<
   evening: { One: "evening-rite-one", Two: "evening-rite-two" },
 };
 
-export type ComposedLesson = {
-  number: 1 | 2 | 3;
-  label: string;
-  ref: string;
-  optional?: boolean;
-};
+export type { ComposedLesson } from "../content/officeDocument";
 
 // one rendered unit of a composed office.
 // the printed menus noonday and compline keep inside their single section

@@ -1,5 +1,6 @@
 import type { Bcp1962OfficeNode } from "../../lib/content/bcp1962";
 import { ALL_SCRIPTURE_BOOKS } from "../../lib/content/bible";
+import type { OfficeMenuKey } from "../../lib/content/officeDocument";
 import { getBookMeta } from "../../lib/content/scripture";
 import type { ControlOption } from "./OfficeControls";
 
@@ -23,9 +24,7 @@ export type ChoiceNode = Extract<Bcp1962OfficeNode, { kind: "text" }> & {
   choiceId: string;
   choiceLabel: string;
 };
-export type MenuKey = NonNullable<
-  Extract<Bcp1962OfficeNode, { kind: "section-heading" }>["menu"]
->;
+export type MenuKey = OfficeMenuKey;
 export type MenuSet = {
   options: ControlOption[];
   value: string;

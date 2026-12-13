@@ -2,10 +2,10 @@
 import { Fragment, useState } from "react";
 import { Text, View } from "react-native";
 import type {
-  Bcp1962ComposedOffice,
-  Bcp1962ComposedSection,
-  Bcp1962OfficeNode,
-} from "../../lib/content/bcp1962";
+  EditionOfficeDocument,
+  EditionOfficeSection,
+  OfficeDocumentNode,
+} from "../../lib/content/officeDocument";
 import type { LessonSlot } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import {
@@ -21,9 +21,10 @@ import {
   type SentenceNode,
   SPEAKERS,
 } from "./Bcp1962OfficeView.helpers";
-import { NodeView } from "./Bcp1962OfficeView.nodes";
 import { bcp1962Styles } from "./Bcp1962OfficeView.styles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
+import type { EditionNodePresentation } from "./EditionOfficeView.helpers";
+import { NodeView } from "./EditionOfficeView.nodes";
 import {
   ChoiceMenu,
   ControlChip,
@@ -39,13 +40,20 @@ import { ScriptureText } from "./ScriptureText";
 import { computeSpeakerColWidths, SpeakerMeasure } from "./SpeakerLayout";
 import { StickyHeading } from "./StickyHeading";
 
+// the 1962 office prints collect markers and canticles as continuous prose
+const NODE_PRESENTATION: EditionNodePresentation = {
+  text: "plain",
+  canticle: "printed",
+  dropCaps: "simple",
+};
+
 export function Bcp1962OfficeView({
   doc,
   showRubrics = true,
   showSpeakers = true,
   fullText = false,
 }: {
-  doc: Bcp1962ComposedOffice;
+  doc: EditionOfficeDocument;
   showRubrics?: boolean;
   showSpeakers?: boolean;
   fullText?: boolean;
@@ -176,7 +184,7 @@ export function Bcp1962OfficeView({
     doc.sections
       .find((s) => s.key === "lessons")
       ?.nodes.filter(
-        (n): n is Extract<Bcp1962OfficeNode, { kind: "lesson" }> =>
+        (n): n is Extract<OfficeDocumentNode, { kind: "lesson" }> =>
           n.kind === "lesson",
       ) ?? [];
   const readingSlots: LessonSlot[] = lessonNodes.map((n) => ({
@@ -338,8 +346,12 @@ export function Bcp1962OfficeView({
       ...inSlot.map((n) => ({ id: n.id, label: n.title, group: "Canticles" })),
     ];
   };
-  type Entry = { node: Bcp1962OfficeNode; index: number };
-  const visibleNodes = (section: Bcp1962ComposedSection): Entry[] => {
+  type Entry = { node: OfficeDocumentNode; index: number };
+  const canticleSlotOf = (node: OfficeDocumentNode): "first" | "second" =>
+    node.kind === "canticle" && (node.slot === "first" || node.slot === 1)
+      ? "first"
+      : "second";
+  const visibleNodes = (section: EditionOfficeSection): Entry[] => {
     const filtered = section.nodes
       .map((node, index) => ({ node, index }))
       .filter(({ node }) => {
@@ -376,11 +388,11 @@ export function Bcp1962OfficeView({
           return readingAll || keepsLesson(node.slot);
         }
         if (node.kind === "canticle") {
-          if (!readingAll && !keepsLesson(node.slot)) {
+          const slot = canticleSlotOf(node);
+          if (!readingAll && !keepsLesson(slot)) {
             return false;
           }
-          const selection =
-            node.slot === "first" ? canticleFirst : canticleSecond;
+          const selection = slot === "first" ? canticleFirst : canticleSecond;
           return selection === "suggested"
             ? node.suggested
             : node.id === selection;
@@ -426,7 +438,7 @@ export function Bcp1962OfficeView({
     return merged;
   };
 
-  const isRule = (node: Bcp1962OfficeNode) =>
+  const isRule = (node: OfficeDocumentNode) =>
     node.kind === "section-heading" ||
     (node.kind === "heading" && node.rule === true);
   const nodeKey = (sectionKey: string, index: number) =>
@@ -494,7 +506,7 @@ export function Bcp1962OfficeView({
         const entries = visibleNodes(section);
         const groups = groupsFor(section.key, entries);
         const dropCapKeys = new Set<number>();
-        const isDropCapText = (node: Bcp1962OfficeNode) =>
+        const isDropCapText = (node: OfficeDocumentNode) =>
           node.kind === "text" &&
           !node.speaker &&
           !node.lordsPrayer &&
@@ -726,16 +738,20 @@ export function Bcp1962OfficeView({
                           />
                         ) : (
                           <NodeView
+                            styles={styles}
+                            presentation={NODE_PRESENTATION}
+                            speakerLabels={SPEAKERS}
+                            gateLessonError
                             node={
                               node.kind === "psalm" &&
                               psalmSelection !== "suggested" &&
                               (section.key === "psalms" || hasPsalmRule)
                                 ? {
                                     ...node,
-                                    refs: node.refs.filter(
+                                    refs: (node.refs ?? []).filter(
                                       (r) => r === psalmSelection,
                                     ),
-                                    passages: node.passages.filter(
+                                    passages: (node.passages ?? []).filter(
                                       (p) => p.ref === psalmSelection,
                                     ),
                                   }
@@ -761,16 +777,18 @@ export function Bcp1962OfficeView({
                               doc.office !== "compline"
                                 ? {
                                     value:
-                                      node.slot === "first"
+                                      canticleSlotOf(node) === "first"
                                         ? canticleFirst
                                         : canticleSecond,
-                                    options: canticleOptions(node.slot),
+                                    options: canticleOptions(
+                                      canticleSlotOf(node),
+                                    ),
                                     label:
-                                      node.slot === "first"
+                                      canticleSlotOf(node) === "first"
                                         ? "Canticle after the First Lesson"
                                         : "Canticle after the Second Lesson",
                                     onChange:
-                                      node.slot === "first"
+                                      canticleSlotOf(node) === "first"
                                         ? setCanticleFirst
                                         : setCanticleSecond,
                                   }
