@@ -4,9 +4,11 @@ import {
   searchCollects,
   searchLesserFeasts,
   searchPalette,
-  searchPsalms,
+  searchPsalmsForEdition,
   searchSaints,
 } from "../search";
+
+const searchPsalms = (query: string) => searchPsalmsForEdition("1979", query);
 
 describe("searchPsalms", () => {
   test("empty query lists every psalm without snippets", () => {
@@ -463,5 +465,16 @@ describe("searchPalette", () => {
       prov3.some((e) => e.run.kind === "proverb" && e.run.chapter === 3),
     ).toBe(true);
     expect(prov3.length).toBeLessThan(31);
+  });
+});
+
+describe("palette psalm search", () => {
+  test("follows the selected edition", () => {
+    const has58 = (edition: "1979" | "1962") =>
+      searchPalette("psalm 58", "web", edition).some(
+        (e) => e.section === "psalms" && e.id === "psalm:58",
+      );
+    expect(has58("1979")).toBe(true);
+    expect(has58("1962")).toBe(false);
   });
 });

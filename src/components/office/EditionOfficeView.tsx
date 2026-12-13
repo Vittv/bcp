@@ -8,6 +8,7 @@ import type {
   OfficeDocumentNode,
 } from "../../lib/content/officeDocument";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { NodeView } from "./Bcp1662Nodes";
 import { useSectionHeading } from "./contentHeadings";
 import {
   choiceOf,
@@ -15,7 +16,6 @@ import {
   type OpeningSentence,
   SPEAKER_LABEL,
 } from "./EditionOfficeView.helpers";
-import { NodeView } from "./EditionOfficeView.nodes";
 import { bcp1662Styles } from "./EditionOfficeView.styles";
 import {
   ChoiceMenu,

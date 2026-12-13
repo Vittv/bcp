@@ -45,17 +45,6 @@ export type EditionMenu = {
 
 export type EditionMenus = Partial<Record<OfficeMenuKey, EditionMenu>>;
 
-// how one edition presents the pieces it prints differently. data only: the
-// renderer switches on these modes, never on an edition.
-export type EditionNodePresentation = {
-  /** office layout adds opening-sentence citations and half-verse lines. */
-  text?: "office" | "plain";
-  /** printed canticles split on punctuation and gate their rubric. */
-  canticle?: "office" | "printed";
-  /** simple drop caps use DropCapText for creed and occasional prayers. */
-  dropCaps?: "web" | "simple";
-};
-
 // the style keys the shared node renderer reads. every key is optional so one
 // edition's sheet can supply its own subset, and the union names each key once.
 export type EditionNodeTextStyleKey =

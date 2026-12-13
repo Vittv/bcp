@@ -24,7 +24,7 @@ import { visibleSettings } from "../../settings";
 import {
   psalterDaySummary,
   searchCollects,
-  searchPsalms,
+  searchPsalmsForEdition,
   searchPsalterDays,
 } from "./individual";
 import {
@@ -53,8 +53,12 @@ function pushEntries(out: PaletteEntry[], entries: PaletteEntry[]): void {
   }
 }
 
-function psalmEntries(query: string, cap = Infinity): PaletteEntry[] {
-  return searchPsalms(query)
+function psalmEntries(
+  edition: CalendarEdition,
+  query: string,
+  cap = Infinity,
+): PaletteEntry[] {
+  return searchPsalmsForEdition(edition, query)
     .slice(0, cap)
     .map((h) => ({
       id: `psalm:${h.psalm}`,
@@ -305,7 +309,7 @@ function expandSection(
 ): PaletteEntry[] {
   switch (section) {
     case "psalms":
-      return psalmEntries("");
+      return psalmEntries(edition, "");
     case "psalter":
       return psalterEntries("");
     case "proverbs":
@@ -451,7 +455,7 @@ export function searchPalette(
   const refIds = new Set(refHits.map((h) => h.id));
 
   pushEntries(out, pageEntries(q, PER_SECTION_CAP));
-  pushEntries(out, psalmEntries(q, PER_SECTION_CAP));
+  pushEntries(out, psalmEntries(edition, q, PER_SECTION_CAP));
   pushEntries(out, psalterEntries(q, PER_SECTION_CAP));
   pushEntries(out, proverbEntries(lower, PER_SECTION_CAP));
   pushEntries(out, canticleEntries(edition, lower, PER_SECTION_CAP));

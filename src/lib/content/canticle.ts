@@ -28,7 +28,7 @@ export type CanticleSource = {
 };
 
 /** split a printed block of text into unnumbered verse lines. */
-export function versesFromText(text: string, split: RegExp = /\n/): string[] {
+function versesFromText(text: string, split: RegExp = /\n/): string[] {
   return text
     .split(split)
     .map((line) => line.trim())

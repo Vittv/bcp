@@ -2,20 +2,17 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import type { OfficeDocumentNode } from "../../lib/content/officeDocument";
-import { useSectionHeading, useSubheading } from "./contentHeadings";
+import { useSubheading } from "./contentHeadings";
 import { DropCapInitial } from "./DropCapInitial";
 import { DropCapText } from "./DropCapText";
 import { LessonBlock, PsalmBlock } from "./EditionNodeBlocks";
 import {
-  type EditionMenus,
-  type EditionNodePresentation,
   type EditionNodeStyles,
   type OpeningSentence,
   SPEAKER_LABEL,
 } from "./EditionOfficeView.helpers";
-import { ChoiceMenu, type ControlOption, Segmented } from "./OfficeControls";
+import { ChoiceMenu, type ControlOption } from "./OfficeControls";
 import { SectionHeadingRule } from "./SectionHeadingRule";
-import { StickyHeading } from "./StickyHeading";
 
 function halfVerseLine(
   text: string,
@@ -44,23 +41,19 @@ export function NodeView({
   showSpeakers,
   collect,
   sticky = false,
-  menus,
-  presentation,
-  collectOptions = [],
-  collectSelection = "",
-  onCollectChange = () => {},
+  collectOptions,
+  collectSelection,
+  onCollectChange,
   fullText,
-  openingSentences = [],
-  inlineAsterisks = false,
+  openingSentences,
+  inlineAsterisks,
   occasionalControl,
   canticlePicker,
   speakerColWidth,
   continuationSpeaker,
-  speakerLabels = SPEAKER_LABEL,
   dropCap = false,
   inlineBlock = false,
   canticleStyle = false,
-  gateLessonError = false,
 }: {
   node: OfficeDocumentNode;
   styles: EditionNodeStyles;
@@ -68,14 +61,12 @@ export function NodeView({
   showSpeakers: boolean;
   collect?: boolean;
   sticky?: boolean;
-  menus?: EditionMenus;
-  presentation?: EditionNodePresentation;
-  collectOptions?: ControlOption[];
-  collectSelection?: string;
-  onCollectChange?: (id: string) => void;
+  collectOptions: ControlOption[];
+  collectSelection: string;
+  onCollectChange: (id: string) => void;
   fullText: boolean;
-  openingSentences?: OpeningSentence[];
-  inlineAsterisks?: boolean;
+  openingSentences: OpeningSentence[];
+  inlineAsterisks: boolean;
   occasionalControl?: ReactNode;
   canticlePicker?: {
     value: string;
@@ -85,14 +76,11 @@ export function NodeView({
   } | null;
   speakerColWidth?: number;
   continuationSpeaker?: string;
-  speakerLabels?: Record<string, string>;
   dropCap?: boolean;
   inlineBlock?: boolean;
   canticleStyle?: boolean;
-  gateLessonError?: boolean;
 }) {
   const subheading = useSubheading();
-  const sectionHeading = useSectionHeading();
   const dropCapText =
     node.kind === "text" && (node.dropCap || dropCap)
       ? node.text
@@ -113,59 +101,8 @@ export function NodeView({
   }, [dropCapText.length]);
   switch (node.kind) {
     case "heading":
-      if (node.rule) {
-        return (
-          <StickyHeading sticky={sticky}>
-            <Text style={sectionHeading}>{node.text}</Text>
-          </StickyHeading>
-        );
-      }
-      if (node.scripture) {
-        return (
-          <Text style={styles.verse}>
-            {node.text}
-            {node.citation ? (
-              <Text style={styles.rubricInline}> {node.citation}</Text>
-            ) : null}
-          </Text>
-        );
-      }
       return <Text style={subheading}>{node.text}</Text>;
     case "section-heading": {
-      const menu = node.menu ? menus?.[node.menu] : undefined;
-      if (menu) {
-        const withPicker = menu.options.length > 1 && !fullText;
-        return (
-          <SectionHeadingRule
-            text={node.text}
-            sticky={sticky}
-            layout={menu.segmented ? "stacked" : "row"}
-            control={
-              withPicker ? (
-                menu.segmented ? (
-                  <Segmented
-                    value={menu.value}
-                    options={menu.options.map((option) => ({
-                      id: option.id,
-                      label: option.label,
-                    }))}
-                    accessibilityLabel={menu.label}
-                    onChange={menu.onChange}
-                  />
-                ) : (
-                  <ChoiceMenu
-                    value={menu.value}
-                    options={menu.options}
-                    label={menu.label}
-                    accessibilityLabel={menu.label}
-                    onChange={menu.onChange}
-                  />
-                )
-              ) : undefined
-            }
-          />
-        );
-      }
       const withCollect =
         node.menu === "collect" && collectOptions.length > 1 && !fullText;
       const withMission =
@@ -194,103 +131,11 @@ export function NodeView({
       if (!showRubrics) return null;
       return <Text style={styles.rubric}>{node.text}</Text>;
     case "text": {
-      if (presentation?.text === "plain") {
-        const speakerLabel =
-          showSpeakers && node.speaker
-            ? (speakerLabels[node.speaker] ?? null)
-            : null;
-        const continuation =
-          showSpeakers && !node.speaker ? continuationSpeaker : undefined;
-        const isLordsPrayer = /^our father\b/i.test(node.text.trimStart());
-        const body =
-          ((inlineBlock || node.collect) && !speakerLabel && !continuation) ||
-          isLordsPrayer
-            ? node.text.replace(/\s*\n\s*/g, " ").trim()
-            : node.text;
-        const lordsPrayerDropCap =
-          !!node.lordsPrayer && !!node.lordsPrayerFirst;
-        const isPeople =
-          node.speaker === "people" ||
-          node.speaker === "all" ||
-          continuation === "people" ||
-          continuation === "all";
-        if (
-          (node.collect || dropCap || lordsPrayerDropCap) &&
-          !speakerLabel &&
-          !continuation &&
-          !node.seasonLabel &&
-          (!node.lordsPrayer || lordsPrayerDropCap)
-        ) {
-          return (
-            <View>
-              <DropCapText
-                text={body}
-                styles={styles}
-                textStyle={[styles.text, styles.collectText]}
-              />
-              {node.citation ? (
-                <Text style={styles.rubricInline}> {node.citation}</Text>
-              ) : null}
-            </View>
-          );
-        }
-        const textStyle = [
-          styles.text,
-          node.collect && styles.collectText,
-          node.choiceGroup === "compline-reading" && styles.readingText,
-          node.lordsPrayerFirst && styles.lordsPrayerStart,
-          node.lordsPrayerLast && styles.lordsPrayerEnd,
-          isPeople && styles.textPeople,
-        ];
-        const inner = (
-          <>
-            {node.seasonLabel ? (
-              <Text style={styles.rubricInline}>{node.seasonLabel} </Text>
-            ) : null}
-            {body}
-            {node.citation ? (
-              <Text style={styles.rubricInline}> {node.citation}</Text>
-            ) : null}
-          </>
-        );
-        if (
-          showSpeakers &&
-          speakerColWidth !== undefined &&
-          (speakerLabel || continuation)
-        ) {
-          return (
-            <View style={styles.speakerRow}>
-              <View
-                style={[styles.speakerLabelCol, { width: speakerColWidth }]}
-              >
-                {speakerLabel ? (
-                  <Text style={[styles.speaker, styles.speakerLabelLeft]}>
-                    {speakerLabel}
-                  </Text>
-                ) : null}
-              </View>
-              <View style={styles.speakerTextCol}>
-                <Text style={[...textStyle, styles.speakerTextColText]}>
-                  {inner}
-                </Text>
-              </View>
-            </View>
-          );
-        }
-        return (
-          <Text style={textStyle}>
-            {speakerLabel ? (
-              <Text style={styles.speaker}>{speakerLabel} </Text>
-            ) : null}
-            {inner}
-          </Text>
-        );
-      }
       const sp =
-        showSpeakers && node.speaker && speakerLabels[node.speaker]
+        showSpeakers && node.speaker && SPEAKER_LABEL[node.speaker]
           ? node.speaker
           : undefined;
-      const speakerLabel = sp ? speakerLabels[sp] : null;
+      const speakerLabel = sp ? SPEAKER_LABEL[sp] : null;
       const opening = openingSentences;
       const isOpening = opening.some((s) => s.text === node.text);
       let body = node.text;
@@ -408,26 +253,8 @@ export function NodeView({
     case "psalm":
       return <PsalmBlock node={node} styles={styles} />;
     case "lesson":
-      return (
-        <LessonBlock
-          node={node}
-          showError={gateLessonError ? showRubrics : true}
-          styles={styles}
-        />
-      );
+      return <LessonBlock node={node} showError styles={styles} />;
     case "occasional": {
-      if (presentation?.dropCaps === "simple") {
-        return (
-          <View style={styles.lessonBlock}>
-            <Text style={subheading}>{node.title}</Text>
-            <DropCapText
-              text={node.text}
-              styles={styles}
-              textStyle={styles.text}
-            />
-          </View>
-        );
-      }
       const body = node.text.replace(/\s*\n\s*/g, " ").trim();
       const canDropCap = body.length >= 2;
       const first = body.slice(0, 1);
@@ -531,16 +358,6 @@ export function NodeView({
     }
     case "creed": {
       const text = node.text.replace(/\s*\n\s*/g, " ").trim();
-      if (presentation?.dropCaps === "simple") {
-        return (
-          <View style={styles.lessonBlock}>
-            {node.rubric && showRubrics ? (
-              <Text style={styles.rubric}>{node.rubric}</Text>
-            ) : null}
-            <DropCapText text={text} styles={styles} textStyle={styles.text} />
-          </View>
-        );
-      }
       const chunks = [text];
       return (
         <View style={styles.lessonBlock}>
@@ -662,13 +479,10 @@ export function NodeView({
       );
     }
     case "canticle": {
-      const printed = presentation?.canticle === "printed";
-      const lines = printed
-        ? (node.text ?? "").split(/\n|(?<=[;.:])\s+(?=[A-Z])/)
-        : (node.text ?? "").split("\n");
+      const lines = (node.text ?? "").split("\n");
       return (
         <View style={styles.canticleBlock}>
-          {node.rubric && (!printed || showRubrics) ? (
+          {node.rubric ? (
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}
           {canticlePicker && !fullText ? (

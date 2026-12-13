@@ -3,7 +3,7 @@ import type { CalendarDate } from "../../calendar/types";
 import { entryForDay } from "./lectionary";
 
 /** the DOL lessons and psalms one office of a date appoints. */
-export type DolOfficeAppointment = {
+type DolOfficeAppointment = {
   lessons?: { first: string; second: string | null };
   psalms?: string[];
 };

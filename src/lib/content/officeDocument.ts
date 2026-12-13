@@ -176,8 +176,3 @@ export type EditionOfficeDocument = {
   sections: EditionOfficeSection[];
   notes: string[];
 };
-
-/** compiler-checked fallback: a new node kind fails the renderer until handled. */
-export function unhandledNode(node: never): never {
-  throw new Error(`unhandled office node: ${JSON.stringify(node)}`);
-}

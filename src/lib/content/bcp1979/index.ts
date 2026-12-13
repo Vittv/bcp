@@ -12,6 +12,7 @@ export * from "./feast";
 export * from "./lectionary";
 export * from "./litany";
 export * from "./offices";
+export * from "./pages";
 export * from "./psalter";
 export * from "./psalterCycle";
 export * from "./psalterDays";

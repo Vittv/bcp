@@ -19,6 +19,7 @@ import {
   getBcp1662PsalmPassages,
 } from "../vendor/bcp1662";
 import { composeBcp1662ForDate } from "./date";
+import { DAILY_OFFICE_PAGES } from "./pages";
 import type {
   Bcp1662ComposedDate,
   Bcp1662ComposedOffice,
@@ -26,10 +27,6 @@ import type {
   Bcp1662OfficeNode,
   Bcp1662ResolvedOffice,
 } from "./types";
-
-function bcp1662OfficeName(office: Bcp1662Office): string {
-  return office === "morning" ? "Matins" : "Evensong";
-}
 
 function psalmRefsForResolved(resolved: Bcp1662ResolvedOffice): string[] {
   if (resolved.psalms && resolved.psalms.length > 0) {
@@ -71,8 +68,9 @@ export function composeBcp1662Office(
   composed?: Bcp1662ComposedDate,
 ): Bcp1662ComposedOffice {
   const source = composed ?? composeBcp1662ForDate(date);
+  const page = DAILY_OFFICE_PAGES[office];
   const officeDef = getBcp1662OfficeText(office);
-  const officeName = officeDef?.name ?? bcp1662OfficeName(office);
+  const officeName = officeDef?.name ?? page.name;
   const title =
     resolved.name ??
     source.observance.holyDay ??
@@ -204,7 +202,7 @@ export function composeBcp1662Office(
     resolved.name === "Monday in Easter Week" ||
     resolved.name === "Tuesday in Easter Week";
 
-  if (office === "morning") {
+  if (page.invitatory) {
     if (officeDef?.invitatory?.rubric) {
       openingNodes.push({ kind: "rubric", text: officeDef.invitatory.rubric });
     }
@@ -332,7 +330,7 @@ export function composeBcp1662Office(
         : (officeDef?.canticles?.afterSecond ?? []);
     if (
       canticleKey === "afterFirst" &&
-      office === "morning" &&
+      page.benedicitePreference &&
       canticleIds.includes("benedicite")
     ) {
       const preferred = firstCanticleAfterLesson(date);
@@ -367,7 +365,7 @@ export function composeBcp1662Office(
   }
 
   const useAthanasian =
-    office === "morning" && athanasianCreedDay(source.observance);
+    page.athanasianCreed === true && athanasianCreedDay(source.observance);
   const creedNodes: Bcp1662OfficeNode[] = [
     {
       kind: "creed",
@@ -520,7 +518,7 @@ export function composeBcp1662Office(
     });
   }
   const statePrayersRubric =
-    office === "morning"
+    page.stateRubric === "morning"
       ? BCP1662_OFFICE_TEXT.common.state_prayers_rubric_morning
       : BCP1662_OFFICE_TEXT.common.state_prayers_rubric_evening;
   if (statePrayersRubric) {

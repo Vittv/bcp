@@ -29,10 +29,6 @@ import type { CollectHit, LesserFeastHit, PsalmHit, SaintHit } from "./types";
 // an empty query yields the full list with no snippets. a leading "psalm"
 // or "ps" prefix (e.g. "Psalm 20") is parsed as an exact psalm number so
 // natural phrasing navigates to that psalm rather than matching no text.
-export function searchPsalms(query: string): PsalmHit[] {
-  return searchPsalmsForEdition("1979", query);
-}
-
 export function searchPsalmsForEdition(
   edition: CalendarEdition,
   query: string,

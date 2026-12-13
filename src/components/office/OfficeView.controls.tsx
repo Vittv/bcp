@@ -23,6 +23,7 @@ import {
   truncate,
 } from "./OfficeView.shared";
 import { officeViewStyles } from "./OfficeView.styles";
+import { menuControl } from "./officeMenus";
 
 export function SectionControl({
   sectionKey,
@@ -326,25 +327,19 @@ export function MenuView({
 }) {
   const styles = useThemedStyles(officeViewStyles);
   const { customizationFor, setOfficeChoice } = useOfficeSettings();
-  const customization = customizationFor(officeId);
-  const meta = MENU_META[menu];
-  const stored = customization[meta.key];
+  const control = menuControl(menu, set, customizationFor(officeId), (change) =>
+    setOfficeChoice(officeId, change),
+  );
   return (
     <MenuAnchor style={fullWidth ? styles.menuControlRow : undefined}>
       <ChoiceMenu
         fullWidth={fullWidth}
         variant="chip"
-        value={stored ?? "suggested"}
-        options={set.options}
-        label={meta.label}
-        accessibilityLabel={meta.a11y}
-        onChange={(id) => {
-          if (id === "suggested") {
-            setOfficeChoice(officeId, { [meta.key]: undefined });
-            return;
-          }
-          setOfficeChoice(officeId, { [meta.key]: id });
-        }}
+        value={control.value}
+        options={control.options}
+        label={control.label}
+        accessibilityLabel={MENU_META[menu].a11y}
+        onChange={control.onChange}
       />
     </MenuAnchor>
   );

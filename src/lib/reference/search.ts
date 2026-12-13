@@ -1,7 +1,6 @@
 export {
   searchCollects,
   searchLesserFeasts,
-  searchPsalms,
   searchPsalmsForEdition,
   searchPsalterDays,
   searchSaints,

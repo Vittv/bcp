@@ -8,6 +8,7 @@ import type {
 } from "../../lib/content/officeDocument";
 import type { LessonSlot } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { NodeView } from "./Bcp1962Nodes";
 import {
   type CanticleNode,
   CHOICE_LABELS,
@@ -23,8 +24,6 @@ import {
 } from "./Bcp1962OfficeView.helpers";
 import { bcp1962Styles } from "./Bcp1962OfficeView.styles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
-import type { EditionNodePresentation } from "./EditionOfficeView.helpers";
-import { NodeView } from "./EditionOfficeView.nodes";
 import {
   ChoiceMenu,
   ControlChip,
@@ -39,13 +38,6 @@ import { isSelectedChoice } from "./officeChoice";
 import { ScriptureText } from "./ScriptureText";
 import { computeSpeakerColWidths, SpeakerMeasure } from "./SpeakerLayout";
 import { StickyHeading } from "./StickyHeading";
-
-// the 1962 office prints collect markers and canticles as continuous prose
-const NODE_PRESENTATION: EditionNodePresentation = {
-  text: "plain",
-  canticle: "printed",
-  dropCaps: "simple",
-};
 
 export function Bcp1962OfficeView({
   doc,
@@ -738,10 +730,6 @@ export function Bcp1962OfficeView({
                           />
                         ) : (
                           <NodeView
-                            styles={styles}
-                            presentation={NODE_PRESENTATION}
-                            speakerLabels={SPEAKERS}
-                            gateLessonError
                             node={
                               node.kind === "psalm" &&
                               psalmSelection !== "suggested" &&
