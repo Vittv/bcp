@@ -1,13 +1,13 @@
 import { memo, useCallback, useDeferredValue, useMemo } from "react";
 import { Text, View } from "react-native";
 
-import { useBible } from "../context/BibleContext";
-import { getAllProgress } from "../lib/content/bibleProgress";
-import type { ScriptureBookMeta } from "../lib/content/scripture";
-import { useThemedStyles } from "../lib/theme/themedStyles";
-import { EmptyMessage, IndexRow } from "./reference/shared";
-import { sharedStyles as styleDef } from "./reference/styles";
-import { useIndexKeyboard } from "./reference/useIndexKeyboard";
+import { useBible } from "../../context/BibleContext";
+import { getAllProgress } from "../../lib/content/bibleProgress";
+import type { ScriptureBookMeta } from "../../lib/content/scripture";
+import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { EmptyMessage, IndexRow } from "../reference/shared";
+import { sharedStyles as styleDef } from "../reference/styles";
+import { useIndexKeyboard } from "../reference/useIndexKeyboard";
 
 // memoized book row: a cursor flip re-renders only the two rows whose
 // active state changed, instead of rebuilding the whole list every move

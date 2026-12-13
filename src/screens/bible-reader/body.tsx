@@ -1,15 +1,15 @@
 import { memo, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { ScriptureView } from "../components/office/ScriptureView";
-import { Chevron } from "../components/shell/Chevron";
-import { bibleBookName, useBible } from "../context/BibleContext";
-import { useTranslation } from "../context/TranslationContext";
-import { loadScriptureBook } from "../lib/content/bible";
-import { sliceKjvPassage } from "../lib/content/kjv";
-import type { KjvBook } from "../lib/content/types";
-import { useThemedStyles } from "../lib/theme/themedStyles";
-import { sharedStyles as styleDef } from "./reference/styles";
+import { ScriptureView } from "../../components/office/ScriptureView";
+import { Chevron } from "../../components/shell/Chevron";
+import { bibleBookName, useBible } from "../../context/BibleContext";
+import { useTranslation } from "../../context/TranslationContext";
+import { loadScriptureBook } from "../../lib/content/bible";
+import { sliceKjvPassage } from "../../lib/content/kjv";
+import type { KjvBook } from "../../lib/content/types";
+import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { sharedStyles as styleDef } from "../reference/styles";
 
 export const BibleChapterBody = memo(function BibleChapterBody() {
   const { book, chapter, nextChapter, prevChapter, selectBook, books } =

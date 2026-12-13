@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { BarDropdown } from "../components/shell/BarDropdown";
-import { Chevron } from "../components/shell/Chevron";
-import { bibleBookName, useBible } from "../context/BibleContext";
-import { usePalette } from "../context/PaletteContext";
-import { useTranslation } from "../context/TranslationContext";
-import { useThemedStyles } from "../lib/theme/themedStyles";
-import { APOCRYPHA_OPTIONS, TRANSLATION_OPTIONS } from "../lib/translations";
-import { noSelect, PickerButton } from "./reference/shared";
-import { sharedStyles as styleDef } from "./reference/styles";
+import { BarDropdown } from "../../components/shell/BarDropdown";
+import { Chevron } from "../../components/shell/Chevron";
+import { bibleBookName, useBible } from "../../context/BibleContext";
+import { usePalette } from "../../context/PaletteContext";
+import { useTranslation } from "../../context/TranslationContext";
+import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { APOCRYPHA_OPTIONS, TRANSLATION_OPTIONS } from "../../lib/translations";
+import { noSelect, PickerButton } from "../reference/shared";
+import { sharedStyles as styleDef } from "../reference/styles";
 
 export function BibleBar({ leading }: { leading?: ReactNode }) {
   const {

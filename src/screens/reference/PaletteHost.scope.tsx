@@ -3,7 +3,7 @@ import { bibleBookName, useBible } from "../../context/BibleContext";
 import { type PaletteScope, usePalette } from "../../context/PaletteContext";
 import { getMark } from "../../lib/content/bibleProgress";
 import type { PaletteEntry } from "../../lib/reference/search";
-import { BibleBookList, BibleChapterList } from "../BibleReaderScreen";
+import { BibleBookList, BibleChapterList } from "../bible-reader";
 import { CanticleIndex } from "./CanticlesScreen";
 import { CollectIndex } from "./CollectsScreen";
 import { GlobalIndex } from "./GlobalIndex";

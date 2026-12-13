@@ -3,8 +3,8 @@ import {
   HEADING_FONT,
   SERIF_ITALIC_FONT,
   SUBHEADING_FONT,
-} from "../lib/fonts";
-import { defineThemedStyles } from "../lib/theme/themedStyles";
+} from "../../lib/fonts";
+import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 export const lectionaryStyles = defineThemedStyles({
   header: {

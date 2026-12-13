@@ -16,15 +16,9 @@ import {
 } from "../../../lib/content/bcp1962";
 import { composeBcp1979Litany } from "../../../lib/content/litany";
 import type { OfficeDocument, OfficeRite } from "../../../lib/office/types";
-import {
-  BibleBar,
-  BibleReaderScreen,
-} from "../../../screens/BibleReaderScreen";
+import { BibleBar, BibleReaderScreen } from "../../../screens/bible-reader";
 import { CalendarScreen } from "../../../screens/CalendarScreen";
-import {
-  LectionaryBar,
-  LectionaryScreen,
-} from "../../../screens/LectionaryScreen";
+import { LectionaryBar, LectionaryScreen } from "../../../screens/lectionary";
 import {
   CanticlesBar,
   CanticlesScreen,

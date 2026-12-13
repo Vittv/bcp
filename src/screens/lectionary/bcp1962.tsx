@@ -1,24 +1,24 @@
 import { useEffect, useState } from "react";
 import { Platform, ScrollView, Text, View } from "react-native";
 
-import { useSectionHeading } from "../components/office/contentHeadings";
-import { OFFICE_EDITION_LABELS } from "../components/office/OfficeHeader";
-import { PsalmText } from "../components/office/PsalmText";
-import { ScriptureView } from "../components/office/ScriptureView";
-import { StickyHeading } from "../components/office/StickyHeading";
-import { useEdition } from "../context/EditionContext";
-import { useTranslation } from "../context/TranslationContext";
-import type { CalendarDate } from "../lib/calendar/types";
+import { useSectionHeading } from "../../components/office/contentHeadings";
+import { OFFICE_EDITION_LABELS } from "../../components/office/OfficeHeader";
+import { PsalmText } from "../../components/office/PsalmText";
+import { ScriptureView } from "../../components/office/ScriptureView";
+import { StickyHeading } from "../../components/office/StickyHeading";
+import { useEdition } from "../../context/EditionContext";
+import { useTranslation } from "../../context/TranslationContext";
+import type { CalendarDate } from "../../lib/calendar/types";
 import {
   type Bcp1962ResolvedOffice,
   type Bcp1962ResolvedPassage,
   composeBcp1962ForDate,
   getBcp1962PsalmPassage,
   resolveBcp1962OfficeForDate,
-} from "../lib/content/bcp1962";
-import { dayLabel } from "../lib/office";
-import { useThemedStyles } from "../lib/theme/themedStyles";
-import { lectionaryStyles } from "./LectionaryScreen.styles";
+} from "../../lib/content/bcp1962";
+import { dayLabel } from "../../lib/office";
+import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { lectionaryStyles } from "./styles";
 
 const IS_WEB = Platform.OS === "web";
 

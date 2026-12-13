@@ -1,29 +1,30 @@
 import { useEffect, useState } from "react";
 import { Platform, ScrollView, Text, View } from "react-native";
 
-import { useSectionHeading } from "../components/office/contentHeadings";
-import { OFFICE_EDITION_LABELS } from "../components/office/OfficeHeader";
-import { PsalmText } from "../components/office/PsalmText";
-import { ScriptureView } from "../components/office/ScriptureView";
-import { StickyHeading } from "../components/office/StickyHeading";
-import { useEdition } from "../context/EditionContext";
-import { useTranslation } from "../context/TranslationContext";
-import type { CalendarDate } from "../lib/calendar/types";
+import { useSectionHeading } from "../../components/office/contentHeadings";
+import { OFFICE_EDITION_LABELS } from "../../components/office/OfficeHeader";
+import { PsalmText } from "../../components/office/PsalmText";
+import { ScriptureView } from "../../components/office/ScriptureView";
+import { StickyHeading } from "../../components/office/StickyHeading";
+import { useEdition } from "../../context/EditionContext";
+import { useTranslation } from "../../context/TranslationContext";
+import type { CalendarDate } from "../../lib/calendar/types";
 import {
   type Bcp1662ResolvedOffice,
   type Bcp1662ResolvedPassage,
   composeBcp1662ForDate,
   resolveBcp1662OfficeForDate,
-} from "../lib/content/bcp1662";
-import { editionPsalmPassage } from "../lib/content/psalmsEdition";
-import { dayLabel } from "../lib/office";
-import { useThemedStyles } from "../lib/theme/themedStyles";
-import { lectionaryStyles } from "./LectionaryScreen.styles";
+} from "../../lib/content/bcp1662";
+import { editionPsalmPassage } from "../../lib/content/psalmsEdition";
+import { dayLabel } from "../../lib/office";
+import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { lectionaryStyles } from "./styles";
 
 const IS_WEB = Platform.OS === "web";
 
-const OFFICE_LABEL = { morning: "Matins", evening: "Evensong" } as const;
-const OFFICE_LABEL_IE = { morning: "Morning", evening: "Evening" } as const;
+export type OfficeLabels = { morning: string; evening: string };
+
+const OFFICE_LABEL: OfficeLabels = { morning: "Matins", evening: "Evensong" };
 const LESSON_LABEL = ["First Lesson", "Second Lesson"];
 
 function LessonRow({
@@ -80,10 +81,14 @@ function PsalmsBlock({ refs }: { refs: string[] }) {
   );
 }
 
-function OfficeBlock({ office }: { office: Bcp1662ResolvedOffice }) {
+function OfficeBlock({
+  office,
+  labels,
+}: {
+  office: Bcp1662ResolvedOffice;
+  labels: OfficeLabels;
+}) {
   const heading = useSectionHeading();
-  const { edition } = useEdition();
-  const labels = edition === "1662ie" ? OFFICE_LABEL_IE : OFFICE_LABEL;
   const psalms = office.psalms?.map(String) ?? office.monthlyPsalms ?? [];
   return (
     <View>
@@ -107,7 +112,13 @@ type Offices = {
   evening?: Bcp1662ResolvedOffice;
 };
 
-export function Lectionary1662Screen({ date }: { date: CalendarDate }) {
+export function Lectionary1662Screen({
+  date,
+  officeLabels = OFFICE_LABEL,
+}: {
+  date: CalendarDate;
+  officeLabels?: OfficeLabels;
+}) {
   const styles = useThemedStyles(lectionaryStyles);
   const { edition } = useEdition();
   const { translation, apocrypha } = useTranslation();
@@ -148,8 +159,12 @@ export function Lectionary1662Screen({ date }: { date: CalendarDate }) {
         ))}
         {title ? <Text style={styles.properTitle}>{title}</Text> : null}
       </View>
-      {offices.morning ? <OfficeBlock office={offices.morning} /> : null}
-      {offices.evening ? <OfficeBlock office={offices.evening} /> : null}
+      {offices.morning ? (
+        <OfficeBlock office={offices.morning} labels={officeLabels} />
+      ) : null}
+      {offices.evening ? (
+        <OfficeBlock office={offices.evening} labels={officeLabels} />
+      ) : null}
     </>
   );
 

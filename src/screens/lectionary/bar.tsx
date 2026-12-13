@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { Chevron } from "../components/shell/Chevron";
-import { useThemedStyles } from "../lib/theme/themedStyles";
-import { lectionaryStyles } from "./LectionaryScreen.styles";
-import { noSelect } from "./reference/shared";
-import { sharedStyles } from "./reference/styles";
+import { Chevron } from "../../components/shell/Chevron";
+import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { noSelect } from "../reference/shared";
+import { sharedStyles } from "../reference/styles";
+import { lectionaryStyles } from "./styles";
 
 export function LectionaryBar({
   leading,

@@ -1,28 +1,26 @@
 import { useEffect, useState } from "react";
 import { Platform, ScrollView, Text, View } from "react-native";
 
-import { useSectionHeading } from "../components/office/contentHeadings";
-import { OFFICE_EDITION_LABELS } from "../components/office/OfficeHeader";
-import { PsalmText } from "../components/office/PsalmText";
-import { ScriptureView } from "../components/office/ScriptureView";
-import { StickyHeading } from "../components/office/StickyHeading";
-import { useEdition } from "../context/EditionContext";
-import { useTranslation } from "../context/TranslationContext";
-import type { CalendarDate } from "../lib/calendar/types";
-import { lectionaryForDate } from "../lib/content";
-import { getScripturePassagesFromDolRef } from "../lib/content/bible";
+import { useSectionHeading } from "../../components/office/contentHeadings";
+import { OFFICE_EDITION_LABELS } from "../../components/office/OfficeHeader";
+import { PsalmText } from "../../components/office/PsalmText";
+import { ScriptureView } from "../../components/office/ScriptureView";
+import { StickyHeading } from "../../components/office/StickyHeading";
+import { useEdition } from "../../context/EditionContext";
+import { useTranslation } from "../../context/TranslationContext";
+import type { CalendarDate } from "../../lib/calendar/types";
+import { lectionaryForDate } from "../../lib/content";
+import { getScripturePassagesFromDolRef } from "../../lib/content/bible";
 import type {
   LectionaryLesson,
   LectionaryOffice,
-} from "../lib/content/lectionary";
-import { parsePsalmCitation } from "../lib/content/psalms";
-import { psalmPassage } from "../lib/content/psalter";
-import type { KjvPassage } from "../lib/content/types";
-import { dayLabel } from "../lib/office";
-import { useThemedStyles } from "../lib/theme/themedStyles";
-import { Lectionary1662Screen } from "./LectionaryScreen.bcp1662";
-import { Lectionary1962Screen } from "./LectionaryScreen.bcp1962";
-import { lectionaryStyles } from "./LectionaryScreen.styles";
+} from "../../lib/content/lectionary";
+import { parsePsalmCitation } from "../../lib/content/psalms";
+import { psalmPassage } from "../../lib/content/psalter";
+import type { KjvPassage } from "../../lib/content/types";
+import { dayLabel } from "../../lib/office";
+import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { lectionaryStyles } from "./styles";
 
 const IS_WEB = Platform.OS === "web";
 
@@ -107,15 +105,7 @@ function OfficeBlock({ office }: { office: LectionaryOffice }) {
   );
 }
 
-export function LectionaryScreen({ date }: { date: CalendarDate }) {
-  const { edition } = useEdition();
-  if (edition === "1662ie" || edition === "1662")
-    return <Lectionary1662Screen date={date} />;
-  if (edition === "1962") return <Lectionary1962Screen date={date} />;
-  return <Lectionary1979Screen date={date} />;
-}
-
-function Lectionary1979Screen({ date }: { date: CalendarDate }) {
+export function Lectionary1979Screen({ date }: { date: CalendarDate }) {
   const styles = useThemedStyles(lectionaryStyles);
   const heading = useSectionHeading();
   const { edition } = useEdition();
