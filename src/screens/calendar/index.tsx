@@ -7,30 +7,30 @@ import {
 } from "react";
 import { Pressable, Text, useWindowDimensions, View } from "react-native";
 
-import { Chevron } from "../components/shell/Chevron";
-import { useSeasonColorMap } from "../components/shell/SeasonDot";
-import { useEdition } from "../context/EditionContext";
-import { useNavigation } from "../context/NavigationContext";
-import { colorFor, daysInMonth, weekday } from "../lib/calendar";
+import { Chevron } from "../../components/shell/Chevron";
+import { useSeasonColorMap } from "../../components/shell/SeasonDot";
+import { useEdition } from "../../context/EditionContext";
+import { useNavigation } from "../../context/NavigationContext";
+import { colorFor, daysInMonth, weekday } from "../../lib/calendar";
 import {
   type DayInfo,
   type DayObservance,
   dayInfo,
-} from "../lib/calendar/observances";
-import type { CalendarDate } from "../lib/calendar/types";
-import { registerPageStepper } from "../lib/input/sequenceNav";
-import { useThemedStyles } from "../lib/theme/themedStyles";
-import { useViewport, WIDTH_COMPACT } from "../lib/viewport";
-import { DayModal, SelectedDayStrip } from "./CalendarScreen.components";
+} from "../../lib/calendar/observances";
+import type { CalendarDate } from "../../lib/calendar/types";
+import { registerPageStepper } from "../../lib/input/sequenceNav";
+import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { useViewport, WIDTH_COMPACT } from "../../lib/viewport";
+import { useReference } from "../reference/shared";
+import { DayModal, SelectedDayStrip } from "./components";
 import {
   cellLabels,
   DAY_LABELS,
   isSameDay,
   MONTH_NAMES,
   noSelect,
-} from "./CalendarScreen.helpers";
-import { calendarStyles } from "./CalendarScreen.styles";
-import { useReference } from "./reference/shared";
+} from "./helpers";
+import { calendarStyles } from "./styles";
 
 type CalendarScreenProps = {
   leading?: ReactNode;

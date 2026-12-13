@@ -18,7 +18,7 @@ import {
   useThemedStyles,
 } from "../../../lib/theme/themedStyles";
 import type { WindowControlStyleId } from "../../../lib/windowDecorations";
-import { SettingsScreen } from "../../../screens/SettingsScreen";
+import { SettingsScreen } from "../../../screens/settings";
 import { ChangelogScreen } from "../../changelog/ChangelogScreen";
 import { AppModal } from "../AppModal";
 import type { ModalType } from "../Sidebar";

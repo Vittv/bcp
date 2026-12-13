@@ -1,5 +1,5 @@
-import { CHROME_FONT } from "../lib/fonts";
-import { defineThemedStyles } from "../lib/theme/themedStyles";
+import { CHROME_FONT } from "../../lib/fonts";
+import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 export const calendarStyles = defineThemedStyles({
   container: {

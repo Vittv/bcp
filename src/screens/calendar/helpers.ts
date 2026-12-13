@@ -1,5 +1,5 @@
-import { type DayInfo, seasonLabel } from "../lib/calendar/observances";
-import type { CalendarDate, CalendarEdition } from "../lib/calendar/types";
+import { type DayInfo, seasonLabel } from "../../lib/calendar/observances";
+import type { CalendarDate, CalendarEdition } from "../../lib/calendar/types";
 
 export const noSelect = {
   userSelect: "none" as const,

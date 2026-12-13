@@ -20,7 +20,7 @@ import {
 import { composeBcp1979Litany } from "../../../lib/content/litany";
 import type { OfficeDocument, OfficeRite } from "../../../lib/office/types";
 import { BibleBar, BibleReaderScreen } from "../../../screens/bible-reader";
-import { CalendarScreen } from "../../../screens/CalendarScreen";
+import { CalendarScreen } from "../../../screens/calendar";
 import { LectionaryBar, LectionaryScreen } from "../../../screens/lectionary";
 import {
   CanticlesBar,

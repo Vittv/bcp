@@ -1,20 +1,20 @@
 import { Pressable, Text, View } from "react-native";
 
-import { AppModal } from "../components/shell/AppModal";
-import { useSeasonColorMap } from "../components/shell/SeasonDot";
-import { useEdition } from "../context/EditionContext";
-import { colorFor } from "../lib/calendar";
+import { AppModal } from "../../components/shell/AppModal";
+import { useSeasonColorMap } from "../../components/shell/SeasonDot";
+import { useEdition } from "../../context/EditionContext";
+import { colorFor } from "../../lib/calendar";
 import {
   type DayInfo,
   type DayObservance,
   dayInfo,
   seasonLabel,
-} from "../lib/calendar/observances";
-import type { CalendarDate } from "../lib/calendar/types";
-import { CHROME_FONT } from "../lib/fonts";
-import { useThemedStyles } from "../lib/theme/themedStyles";
-import { formatDate, noSelect } from "./CalendarScreen.helpers";
-import { calendarStyles } from "./CalendarScreen.styles";
+} from "../../lib/calendar/observances";
+import type { CalendarDate } from "../../lib/calendar/types";
+import { CHROME_FONT } from "../../lib/fonts";
+import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { formatDate, noSelect } from "./helpers";
+import { calendarStyles } from "./styles";
 
 // the strip under the grid: what the selected day observes, and a button
 // to open the fuller modal

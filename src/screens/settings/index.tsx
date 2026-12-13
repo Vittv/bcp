@@ -1,23 +1,20 @@
 import { type ReactNode, useEffect, useState } from "react";
-import type { ModalType } from "../components/shell/Sidebar";
-import { filterSearch } from "../lib/search";
-import type { SettingsSectionId } from "../lib/settings";
-import { useThemedStyles, useThemeVar } from "../lib/theme/themedStyles";
-import { useUpdateStatus } from "../lib/updater";
-import type { WindowControlStyleId } from "../lib/windowDecorations";
-import { SettingsLayout } from "./settings/SettingsLayout";
-import { SettingsSectionContent } from "./settings/SettingsSectionContent";
+import type { ModalType } from "../../components/shell/Sidebar";
+import { filterSearch } from "../../lib/search";
+import type { SettingsSectionId } from "../../lib/settings";
+import { useThemedStyles, useThemeVar } from "../../lib/theme/themedStyles";
+import { useUpdateStatus } from "../../lib/updater";
+import type { WindowControlStyleId } from "../../lib/windowDecorations";
+import { SettingsLayout } from "./SettingsLayout";
+import { SettingsSectionContent } from "./SettingsSectionContent";
 import {
   requestedSection,
   SECTION_BLOCKS,
   type SectionId,
   visibleCategories,
-} from "./settings/settingsCatalog";
-import {
-  loadLastSection,
-  persistLastSection,
-} from "./settings/settingsSession";
-import { settingsStyles as styleDef } from "./settings/settingsStyles";
+} from "./settingsCatalog";
+import { loadLastSection, persistLastSection } from "./settingsSession";
+import { settingsStyles as styleDef } from "./settingsStyles";
 
 type SettingsScreenProps = {
   // phones replace the rail with a settings list that drills into sections;
