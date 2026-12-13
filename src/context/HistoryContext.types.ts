@@ -28,7 +28,7 @@ export type HistorySnapshot = {
   saint: string | null;
   lesserFeast: string | null;
   proverb: number | null;
-  canticle: number | null;
+  canticle: string | null;
   bible: { abbrev: string; chapter: number } | null;
 };
 

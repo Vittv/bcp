@@ -57,7 +57,7 @@ export type PaletteRun =
   | { kind: "psalm"; psalm: number }
   | { kind: "psalterDay"; day: number }
   | { kind: "proverb"; chapter: number }
-  | { kind: "canticle"; number: number }
+  | { kind: "canticle"; key: string }
   | { kind: "collect"; section: string; title: string }
   | { kind: "saint"; slug: string }
   | { kind: "lesserFeast"; slug: string }

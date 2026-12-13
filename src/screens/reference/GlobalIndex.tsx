@@ -2,7 +2,6 @@ import { memo, useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { useBible } from "../../context/BibleContext";
 import { useEdition } from "../../context/EditionContext";
-import { traditionForEdition } from "../../lib/calendar/tradition";
 import {
   PALETTE_SECTION_ORDER,
   type PaletteEntry,
@@ -77,10 +76,9 @@ export function GlobalIndex({
 }) {
   const { corpus } = useBible();
   const { edition } = useEdition();
-  const tradition = traditionForEdition(edition);
   const hits = useMemo(
-    () => searchPalette(query, corpus, tradition),
-    [query, corpus, tradition],
+    () => searchPalette(query, corpus, edition),
+    [query, corpus, edition],
   );
   const onEnter = useCallback(
     (_i: number, entry: PaletteEntry) => onSelect(entry),

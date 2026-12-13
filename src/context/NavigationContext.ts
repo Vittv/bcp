@@ -12,7 +12,7 @@ export type NavigateToRef = {
   saint?: string;
   lesserFeast?: string;
   proverb?: number;
-  canticle?: number;
+  canticle?: string;
 };
 
 type NavigationState = {

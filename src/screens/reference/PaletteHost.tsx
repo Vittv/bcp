@@ -37,8 +37,8 @@ export function PaletteHost() {
         navigateTo({ page: "proverbs", proverb: run.chapter });
         break;
       case "canticle":
-        setPendingReferencePick({ canticle: run.number });
-        navigateTo({ page: "canticles", canticle: run.number });
+        setPendingReferencePick({ canticle: run.key });
+        navigateTo({ page: "canticles", canticle: run.key });
         break;
       case "collect": {
         const collect = {

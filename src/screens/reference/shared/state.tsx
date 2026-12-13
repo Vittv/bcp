@@ -52,8 +52,8 @@ export type ReferenceState = {
   openProvChapter: number | null;
   setOpenProvChapter: (n: number | null) => void;
   // the open Canticle (canticle 1..21); null shows the index
-  openCanticle: number | null;
-  setOpenCanticle: (n: number | null) => void;
+  openCanticle: string | null;
+  setOpenCanticle: (key: string | null) => void;
   // the saints detail pane's two toggles: biography and liturgical
   // content (psalms, readings, collect). standalone so both can be on.
   saintBio: boolean;

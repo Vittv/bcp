@@ -4,21 +4,24 @@ import {
   searchLesserFeastsForTradition,
 } from "../../calendar/feastsByTradition";
 import { monthDayShortLabel } from "../../calendar/sanctorale";
-import type { CalendarTradition } from "../../calendar/tradition";
+import {
+  type CalendarTradition,
+  traditionForEdition,
+} from "../../calendar/tradition";
+import { type CalendarEdition, DEFAULT_EDITION } from "../../calendar/types";
 import {
   ALL_SCRIPTURE_BOOKS,
   type ApocryphaCorpus,
   dcBooks,
   getScriptureBookMeta,
 } from "../../content/bible";
+import { verseCount } from "../../content/canticle";
+import { canticleSourceFor } from "../../content/canticleSources";
 import { getAllKjvBooks } from "../../content/kjv";
 import { parseDolRef } from "../../content/scripture";
 import { filterSearch } from "../../search";
 import { visibleSettings } from "../../settings";
 import {
-  canticleExists,
-  canticlePassage,
-  canticleTitle,
   psalterDaySummary,
   searchCollects,
   searchPsalms,
@@ -90,28 +93,33 @@ function proverbEntries(lower: string, cap = Infinity): PaletteEntry[] {
   return out;
 }
 
-function canticleEntries(lower: string, cap = Infinity): PaletteEntry[] {
+function canticleEntries(
+  edition: CalendarEdition,
+  lower: string,
+  cap = Infinity,
+): PaletteEntry[] {
+  const source = canticleSourceFor(edition);
   const canticleWild = lower.includes("canticle") || /^\d+$/.test(lower);
   const out: PaletteEntry[] = [];
-  for (let n = 1; n <= 21 && out.length < cap; n++) {
-    if (!canticleExists(n)) continue;
-    const title = canticleTitle(n) ?? "";
-    const verses =
-      canticlePassage(n)?.sections.reduce(
-        (sum, s) => sum + s.verses.length,
-        0,
-      ) ?? 0;
+  for (const entry of source.list()) {
+    if (out.length >= cap) break;
+    const verses = verseCount(entry);
+    const printedNumber = /^\d+$/.test(entry.key)
+      ? `Canticle ${entry.key}`
+      : undefined;
     const matched =
       canticleWild ||
-      title.toLowerCase().includes(lower) ||
-      String(n).startsWith(lower);
+      entry.title.toLowerCase().includes(lower) ||
+      entry.key.toLowerCase().startsWith(lower);
     if (!matched) continue;
     out.push({
-      id: `canticle:${n}`,
+      id: `canticle:${entry.key}`,
       section: "canticles",
-      label: title,
-      detail: `Canticle ${n} · ${verses} verse${verses === 1 ? "" : "s"}`,
-      run: { kind: "canticle", number: n },
+      label: entry.title,
+      detail: [printedNumber, `${verses} verse${verses === 1 ? "" : "s"}`]
+        .filter(Boolean)
+        .join(" · "),
+      run: { kind: "canticle", key: entry.key },
     });
   }
   return out;
@@ -293,6 +301,7 @@ function sectionKeyword(lower: string): PaletteSection | null {
 function expandSection(
   section: PaletteSection,
   tradition: CalendarTradition,
+  edition: CalendarEdition,
 ): PaletteEntry[] {
   switch (section) {
     case "psalms":
@@ -302,7 +311,7 @@ function expandSection(
     case "proverbs":
       return proverbEntries("prov");
     case "canticles":
-      return canticleEntries("canticle");
+      return canticleEntries(edition, "canticle");
     case "collects":
       return collectEntries("");
     case "saints":
@@ -398,8 +407,9 @@ function scriptureRefEntries(
 export function searchPalette(
   query: string,
   corpus: ApocryphaCorpus,
-  tradition: CalendarTradition = "tec",
+  edition: CalendarEdition = DEFAULT_EDITION,
 ): PaletteEntry[] {
+  const tradition = traditionForEdition(edition);
   const q = query.trim();
   if (!q) return [];
   const out: PaletteEntry[] = [];
@@ -417,7 +427,7 @@ export function searchPalette(
         detail: "Page",
         run: { kind: "page", page: "saints" },
       },
-      ...expandSection("saints", tradition),
+      ...expandSection("saints", tradition, edition),
     ];
   }
   if (lower === "lesser feasts" || lower === "lesser feast") {
@@ -429,11 +439,11 @@ export function searchPalette(
         detail: "Page",
         run: { kind: "page", page: "lesser-feasts" },
       },
-      ...expandSection("lesser-feasts", tradition),
+      ...expandSection("lesser-feasts", tradition, edition),
     ];
   }
   const section = sectionKeyword(lower);
-  if (section) return expandSection(section, tradition);
+  if (section) return expandSection(section, tradition, edition);
 
   // a direct scripture reference like "John 4" or "Wis 1:1"
   const refHits = scriptureRefEntries(q, corpus);
@@ -444,7 +454,7 @@ export function searchPalette(
   pushEntries(out, psalmEntries(q, PER_SECTION_CAP));
   pushEntries(out, psalterEntries(q, PER_SECTION_CAP));
   pushEntries(out, proverbEntries(lower, PER_SECTION_CAP));
-  pushEntries(out, canticleEntries(lower, PER_SECTION_CAP));
+  pushEntries(out, canticleEntries(edition, lower, PER_SECTION_CAP));
   pushEntries(out, collectEntries(q, PER_SECTION_CAP));
   pushEntries(out, saintEntries(q, tradition, PER_SECTION_CAP));
   pushEntries(out, lesserFeastEntries(q, tradition, PER_SECTION_CAP));

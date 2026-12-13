@@ -1,14 +1,11 @@
 import { memo, type ReactNode, useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { useSubheading } from "../../components/office/contentHeadings";
+import { useEdition } from "../../context/EditionContext";
 import { usePalette } from "../../context/PaletteContext";
-import {
-  CANTICLE_COUNT,
-  canticleExists,
-  canticlePassage,
-  canticleTitle,
-} from "../../lib/content/canticles";
-import type { CanticlePassage } from "../../lib/content/types";
+import type { CanticleEntry, CanticleSource } from "../../lib/content/canticle";
+import { verseCount } from "../../lib/content/canticle";
+import { canticleSourceFor } from "../../lib/content/canticleSources";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import {
   DetailPage,
@@ -22,6 +19,20 @@ import {
 import { sharedStyles as styleDef } from "./styles";
 import { useIndexKeyboard } from "./useIndexKeyboard";
 
+function selectedEntry(
+  source: CanticleSource,
+  key: string | null,
+): CanticleEntry | undefined {
+  return source.byKey(key ?? source.list()[0]?.key ?? "");
+}
+
+function groupLabelFor(
+  source: CanticleSource,
+  key: string,
+): string | undefined {
+  return source.groups?.().find((group) => group.keys.includes(key))?.label;
+}
+
 export function CanticlesScreen({
   isMobile,
   fontScale,
@@ -32,12 +43,15 @@ export function CanticlesScreen({
   onScrollProgress?: (pct: number) => void;
 }) {
   const { openCanticle } = useReference();
+  const { edition } = useEdition();
+  const source = canticleSourceFor(edition);
+  const key = openCanticle ?? source.list()[0]?.key ?? "";
   const styles = useThemedStyles(styleDef);
   if (isMobile) {
     return (
       <View style={styles.container}>
         <DetailPage compact>
-          <CanticleDetailBody number={openCanticle ?? 1} />
+          <CanticleDetailBody canticleKey={key} />
         </DetailPage>
       </View>
     );
@@ -46,12 +60,7 @@ export function CanticlesScreen({
     <SplitPane
       fontScale={fontScale}
       onScrollProgress={onScrollProgress}
-      detail={
-        <CanticleDetailBody
-          number={openCanticle ?? 1}
-          key={`c${openCanticle ?? 1}`}
-        />
-      }
+      detail={<CanticleDetailBody canticleKey={key} key={`c${key}`} />}
       detailOpen
     />
   );
@@ -61,24 +70,21 @@ export function CanticlesScreen({
 // the current-pick chip that re-opens the floating picker
 export function CanticlesBar({ leading }: { leading?: ReactNode }) {
   const { openCanticle } = useReference();
+  const { edition } = useEdition();
+  const source = canticleSourceFor(edition);
   const palette = usePalette();
   const styles = useThemedStyles(styleDef);
-  const n = openCanticle ?? 1;
-  const verses =
-    canticlePassage(n)?.sections.reduce((sum, s) => sum + s.verses.length, 0) ??
-    0;
-  const rite = canticleRite(n);
+  const entry = selectedEntry(source, openCanticle);
+  if (!entry) return null;
+  const verses = verseCount(entry);
+  const group = groupLabelFor(source, entry.key);
   return (
     <View style={[styles.bar, noSelect]}>
       <View style={styles.barLeft}>
         {leading}
         <PickerButton
-          label={canticleTitle(n) ?? `Canticle ${n}`}
-          meta={[
-            `Canticle ${n}`,
-            rite,
-            `${verses} verse${verses === 1 ? "" : "s"}`,
-          ]
+          label={entry.title}
+          meta={[group, `${verses} verse${verses === 1 ? "" : "s"}`]
             .filter(Boolean)
             .join(" · ")}
           onPress={() => palette.open("canticles")}
@@ -88,37 +94,18 @@ export function CanticlesBar({ leading }: { leading?: ReactNode }) {
   );
 }
 
-// the single source of truth for the index: every existing number in
-// order, with its title and a verse count
+// the single source of truth for the index: every entry in order, with its
+// title and a verse count
 function useCanticleMeta() {
+  const { edition } = useEdition();
   return useMemo(() => {
-    const list: { number: number; title: string; verses: number }[] = [];
-    for (let n = 1; n <= CANTICLE_COUNT; n++) {
-      if (!canticleExists(n)) continue;
-      const title = canticleTitle(n) ?? "";
-      const passage = canticlePassage(n);
-      const verses =
-        passage?.sections.reduce((sum, s) => sum + s.verses.length, 0) ?? 0;
-      list.push({ number: n, title, verses });
-    }
-    return list;
-  }, []);
-}
-
-// canticles fall into two wordings, matching the 1979 BCP's S-280 table:
-// 1-7 traditional, 8-21 contemporary. the index groups them like the
-// collects page does, so the paired songs (e.g. 3 and 15 Mary) read as
-// two renditions of the same text rather than two strangers
-const RITE_GROUPS: { label: string; numbers: number[] }[] = [
-  { label: "Traditional", numbers: [1, 2, 3, 4, 5, 6, 7] },
-  {
-    label: "Contemporary",
-    numbers: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
-  },
-];
-
-function canticleRite(number: number): string | undefined {
-  return RITE_GROUPS.find((g) => g.numbers.includes(number))?.label;
+    const source = canticleSourceFor(edition);
+    return source.list().map((entry) => ({
+      key: entry.key,
+      title: entry.title,
+      verses: verseCount(entry),
+    }));
+  }, [edition]);
 }
 
 // memoized canticle row: a cursor flip re-renders only the two rows whose
@@ -129,16 +116,16 @@ const CanticleRow = memo(function CanticleRow({
   selected,
   onSelect,
 }: {
-  item: { number: number; title: string; verses: number };
+  item: { key: string; title: string; verses: number };
   active: boolean;
-  selected: number | null;
-  onSelect: (n: number | null) => void;
+  selected: string | null;
+  onSelect: (key: string | null) => void;
 }) {
   const styles = useThemedStyles(styleDef);
   return (
     <IndexRow
       cursor={active}
-      onPress={() => onSelect(selected === item.number ? null : item.number)}
+      onPress={() => onSelect(selected === item.key ? null : item.key)}
     >
       {(a) => (
         <View style={styles.collectRowInner}>
@@ -163,22 +150,24 @@ export function CanticleIndex({
   onSelect,
 }: {
   query: string;
-  selected: number | null;
-  onSelect: (n: number | null) => void;
+  selected: string | null;
+  onSelect: (key: string | null) => void;
 }) {
+  const { edition } = useEdition();
+  const source = canticleSourceFor(edition);
   const all = useCanticleMeta();
   const q = query.trim().toLowerCase();
   const filtered = useMemo(() => {
     if (q === "") return all;
     return all.filter(
       (c) =>
-        String(c.number).startsWith(q) || c.title.toLowerCase().includes(q),
+        c.key.toLowerCase().startsWith(q) || c.title.toLowerCase().includes(q),
     );
   }, [all, q]);
 
   const onEnter = useCallback(
-    (_i: number, c: { number: number; title: string; verses: number }) =>
-      onSelect(c.number === selected ? null : c.number),
+    (_i: number, c: { key: string; title: string; verses: number }) =>
+      onSelect(c.key === selected ? null : c.key),
     [selected, onSelect],
   );
   const { cursor } = useIndexKeyboard(filtered, onEnter);
@@ -188,18 +177,21 @@ export function CanticleIndex({
     return <EmptyMessage message={`No canticle matches “${query}”.`} />;
   }
 
-  // when the query is empty the list keeps its rite subheadings; a
+  // when the query is empty the list keeps the edition's printed groups; a
   // filtered search collapses to a flat result set
-  const groups = RITE_GROUPS.map((g) => ({
-    ...g,
-    items: filtered.filter((c) => g.numbers.includes(c.number)),
-  })).filter((g) => g.items.length > 0);
+  const printedGroups = source.groups?.() ?? [];
+  const groups = printedGroups
+    .map((group) => ({
+      label: group.label,
+      items: filtered.filter((c) => group.keys.includes(c.key)),
+    }))
+    .filter((group) => group.items.length > 0);
 
   return (
     <View style={styles.indexBody} dataSet={{ indexList: "" }}>
-      {(q === ""
+      {(q === "" && groups.length > 0
         ? groups
-        : [{ label: null, numbers: [], items: filtered }]
+        : [{ label: null, items: filtered }]
       ).map((group) => (
         <View key={group.label ?? "results"} style={styles.collectGroup}>
           {group.label ? (
@@ -209,7 +201,7 @@ export function CanticleIndex({
           ) : null}
           {group.items.map((c) => (
             <CanticleRow
-              key={c.number}
+              key={c.key}
               item={c}
               active={c === cursorItem}
               selected={selected}
@@ -225,42 +217,46 @@ export function CanticleIndex({
 // memoized: query keystrokes re-render the bar and index; the reading
 // pane should sit still unless its canticle actually changes
 const CanticleDetailBody = memo(function CanticleDetailBody({
-  number,
+  canticleKey,
 }: {
-  number: number;
+  canticleKey: string;
 }) {
-  const passage = useMemo(() => canticlePassage(number), [number]);
+  const { edition } = useEdition();
+  const source = canticleSourceFor(edition);
+  const entry = source.byKey(canticleKey);
   const styles = useThemedStyles(styleDef);
-  if (!passage) return null;
-  const verses = passage.sections.reduce((s, x) => s + x.verses.length, 0);
+  if (!entry) return null;
+  const verses = verseCount(entry);
+  const group = groupLabelFor(source, entry.key);
+  const printedNumber = /^\d+$/.test(entry.key)
+    ? `Canticle ${entry.key}`
+    : undefined;
   return (
     <>
-      <Text style={styles.detailTitle}>{passage.title}</Text>
+      <Text style={styles.detailTitle}>{entry.title}</Text>
       <Text style={styles.detailSubtitle}>
-        {"Canticle "}
-        {number}
-        {canticleRite(number) ? ` · ${canticleRite(number)}` : ""}
-        {passage.latin ? ` · ${passage.latin}` : ""}
-        {passage.source ? ` · ${passage.source}` : ""}
-        {" · "}
+        {[printedNumber, group, entry.latin, entry.source]
+          .filter(Boolean)
+          .join(" · ")}
+        {printedNumber || group || entry.latin || entry.source ? " · " : ""}
         {verses} verse{verses === 1 ? "" : "s"}
       </Text>
-      {passage.note ? (
-        <Text style={styles.canticleNote}>{passage.note}</Text>
+      {entry.note ? (
+        <Text style={styles.canticleNote}>{entry.note}</Text>
       ) : null}
-      <CanticleText passage={passage} />
+      <CanticleText entry={entry} />
     </>
   );
 });
 
 // renders one canticle's sections and plain verses; unlike psalms the
 // verses are unnumbered, so each section is a serif block of its own
-function CanticleText({ passage }: { passage: CanticlePassage }) {
+function CanticleText({ entry }: { entry: CanticleEntry }) {
   const styles = useThemedStyles(styleDef);
   const subheading = useSubheading();
   return (
     <View>
-      {passage.sections.map((section, i) => (
+      {entry.sections.map((section, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: static sections, never reorder
         <View key={i} style={styles.canticleSection}>
           {section.title ? (

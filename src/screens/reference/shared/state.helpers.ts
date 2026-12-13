@@ -6,7 +6,7 @@ import {
 import { sanctoraleBySlug } from "../../../lib/calendar/sanctorale";
 import { traditionForEdition } from "../../../lib/calendar/tradition";
 import type { CalendarEdition } from "../../../lib/calendar/types";
-import { canticleTitle } from "../../../lib/content/canticles";
+import { canticleSourceFor } from "../../../lib/content/canticleSources";
 import { firstCollectForEdition } from "../../../lib/content/collectsEdition";
 import { psalmNumbers } from "../../../lib/content/psalter";
 import {
@@ -41,7 +41,7 @@ export function readingLabelFor(args: {
   openSaint: string | null;
   openLesserFeast: string | null;
   openProvChapter: number | null;
-  openCanticle: number | null;
+  openCanticle: string | null;
 }): string | null {
   const {
     edition,
@@ -84,7 +84,11 @@ export function readingLabelFor(args: {
               : page === "proverbs"
                 ? `Proverbs ${openProvChapter ?? 1}`
                 : page === "canticles"
-                  ? (canticleTitle(openCanticle ?? 1) ?? null)
+                  ? (() => {
+                      const source = canticleSourceFor(edition);
+                      const key = openCanticle ?? source.list()[0]?.key ?? "";
+                      return source.byKey(key)?.title ?? null;
+                    })()
                   : null;
 }
 
