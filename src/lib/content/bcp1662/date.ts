@@ -1,17 +1,14 @@
-import { resolveBcp1662Observance } from "../calendar/bcp1662";
-import type { CalendarDate } from "../calendar/types";
-import type {
-  Bcp1662ComposedDate,
-  Bcp1662ResolvedLessons,
-} from "./bcp1662.types";
-import type { Bcp1662LessonPair, Bcp1662Office } from "./vendor/bcp1662";
+import { resolveBcp1662Observance } from "../../calendar/bcp1662";
+import type { CalendarDate } from "../../calendar/types";
+import type { Bcp1662LessonPair, Bcp1662Office } from "../vendor/bcp1662";
 import {
   BCP1662_PROPER_LESSONS,
   bcp1662MonthFromNumber,
   composeBcp1662Day,
   getBcp1662HolyDayProperLessons,
   getBcp1662ProperPsalms,
-} from "./vendor/bcp1662";
+} from "../vendor/bcp1662";
+import type { Bcp1662ComposedDate, Bcp1662ResolvedLessons } from "./types";
 
 function findSundayProper(name: string) {
   for (const season of BCP1662_PROPER_LESSONS.sundays) {

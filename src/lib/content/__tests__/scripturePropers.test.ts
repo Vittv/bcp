@@ -1,7 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import { allFeasts } from "../../calendar/feastsByTradition";
 import { getScripturePassagesFromDolRef } from "../bible";
-import { propersForFeast } from "../feastPropers";
+import { flattenReadings } from "../feast";
+import { feastDayFor } from "../feastPropers";
 import { KJV_BOOKS } from "../kjv";
 import { parseDolRef } from "../scripture";
 
@@ -11,7 +12,7 @@ describe("1962 Eucharistic propers", () => {
       (f) => f.canonical === "st-andrew" && f.month === 11 && f.day === 30,
     );
     if (!andrew) throw new Error("missing Saint Andrew");
-    expect(propersForFeast(andrew, "acc").readings).toEqual([
+    expect(flattenReadings(feastDayFor(andrew, "1962"))).toEqual([
       "Romans 10. 8.",
       "St Matthew 4. 18.",
     ]);
@@ -20,7 +21,7 @@ describe("1962 Eucharistic propers", () => {
   it("handles a proper whose first reading is titled Lesson", () => {
     const saints = allFeasts("acc").find((f) => f.canonical === "all-saints");
     if (!saints) throw new Error("missing All Saints");
-    expect(propersForFeast(saints, "acc").readings).toEqual([
+    expect(flattenReadings(feastDayFor(saints, "1962"))).toEqual([
       "Revelation 7. 9.",
       "St Matthew 5. 1.",
     ]);

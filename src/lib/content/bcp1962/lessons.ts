@@ -1,21 +1,18 @@
-import type {
-  Bcp1962LessonPassage,
-  Bcp1962ResolvedPassage,
-} from "./bcp1962.types";
 import {
   ALL_SCRIPTURE_BOOKS,
   getScripturePassagesFromDolRef,
   loadScriptureBook,
   type ScriptureSettings,
-} from "./bible";
-import { parseLessonRef } from "./lessons";
-import { getBookMeta, getPassageFromDolRef, parseDolRef } from "./scripture";
-import type { KjvPassage, LessonRef } from "./types";
+} from "../bible";
+import { parseLessonRef } from "../lessons";
+import { getBookMeta, getPassageFromDolRef, parseDolRef } from "../scripture";
+import type { KjvPassage, LessonRef } from "../types";
 import {
   type Bcp1962LessonPair,
   expandBcp1962End,
   normalizeBcp1962Citation,
-} from "./vendor/bcp1962";
+} from "../vendor/bcp1962";
+import type { Bcp1962LessonPassage, Bcp1962ResolvedPassage } from "./types";
 
 // app corpus ids used by the 1962 table -> ids understood by parseLessonRef
 const LESSON_BOOK_IDS: Record<string, string> = {

@@ -17,7 +17,7 @@ import type {
   OfficeChoices,
 } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
-import { useSectionHeading, useSubheading } from "./contentHeadings";
+import { useSubheading } from "./contentHeadings";
 import { DropCapParagraph } from "./DropCapParagraph";
 import { MentionedText } from "./MentionedText";
 import { ChoiceMenu, MenuAnchor } from "./OfficeControls";
@@ -33,8 +33,8 @@ import {
 import { officeViewStyles } from "./OfficeView.styles";
 import { PsalmText } from "./PsalmText";
 import { ScriptureView } from "./ScriptureView";
+import { SectionHeadingRule } from "./SectionHeadingRule";
 import { computeSpeakerColWidths } from "./SpeakerLayout";
-import { StickyHeading } from "./StickyHeading";
 
 type NodeViewProps = {
   node: ComposedNode;
@@ -212,7 +212,6 @@ export function NodeView({
 }: NodeViewProps) {
   const styles = useThemedStyles(officeViewStyles);
   const subheading = useSubheading();
-  const sectionHeading = useSectionHeading();
   const { customizationFor, setOfficeChoice } = useOfficeSettings();
   const customization = customizationFor(officeId);
   switch (node.kind) {
@@ -290,18 +289,15 @@ export function NodeView({
     case "section-heading": {
       const set = node.menu ? choices.menus?.[node.menu] : undefined;
       return (
-        <StickyHeading sticky={sticky} withControl={!!set}>
-          {set && node.menu ? (
-            <MenuAnchor style={styles.headingRow}>
-              <Text style={[sectionHeading, styles.headingText]}>
-                {node.text}
-              </Text>
+        <SectionHeadingRule
+          text={node.text}
+          sticky={sticky}
+          control={
+            set && node.menu ? (
               <MenuView menu={node.menu} set={set} officeId={officeId} />
-            </MenuAnchor>
-          ) : (
-            <Text style={sectionHeading}>{node.text}</Text>
-          )}
-        </StickyHeading>
+            ) : undefined
+          }
+        />
       );
     }
     case "menu": {
@@ -539,7 +535,7 @@ export function SectionView({
   lastHeaderKey?: string;
 }) {
   const styles = useThemedStyles(officeViewStyles);
-  const sectionHeading = useSectionHeading();
+
   const filtered =
     section.key === "psalms" && psalmChoice
       ? section.nodes.filter(
@@ -762,21 +758,11 @@ export function SectionView({
           }
         >
           {gi === 0 && section.heading ? (
-            <StickyHeading
+            <SectionHeadingRule
+              text={section.heading}
               sticky={`section:${section.key}` !== lastHeaderKey}
-              withControl={!!control}
-            >
-              {control ? (
-                <MenuAnchor style={styles.headingRow}>
-                  <Text style={[sectionHeading, styles.headingText]}>
-                    {section.heading}
-                  </Text>
-                  {control}
-                </MenuAnchor>
-              ) : (
-                <Text style={sectionHeading}>{section.heading}</Text>
-              )}
-            </StickyHeading>
+              control={control}
+            />
           ) : gi === 0 && control ? (
             <MenuAnchor
               style={

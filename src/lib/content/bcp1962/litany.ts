@@ -1,12 +1,12 @@
-import type { CalendarDate } from "../calendar/types";
+import type { CalendarDate } from "../../calendar/types";
+import { BCP1962_OFFICE_TEXT, getBcp1962Litany } from "../vendor/bcp1962";
 import {
   bcp1962SundayCollectName,
   composeBcp1962ForDate,
   findBcp1962Collect,
-} from "./bcp1962.date";
-import { titleCaseCollectName } from "./bcp1962.helpers";
-import type { Bcp1962LitanyDoc, Bcp1962LitanyNode } from "./bcp1962.types";
-import { BCP1962_OFFICE_TEXT, getBcp1962Litany } from "./vendor/bcp1962";
+} from "./date";
+import { titleCaseCollectName } from "./helpers";
+import type { Bcp1962LitanyDoc, Bcp1962LitanyNode } from "./types";
 
 function lordsPrayerNodes(text: string): Array<{
   kind: "text";

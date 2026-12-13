@@ -132,7 +132,9 @@ describe("bcp1962 observance resolution", () => {
   });
 
   it("notes fixed commemorations without changing the lesson key", () => {
-    const obs = resolveBcp1962Observance(at("2027-06-11"));
+    const obs = resolveBcp1962Observance(at("2027-06-11"), [
+      { month: 6, day: 11, name: "St Barnabas" },
+    ]);
     expect(obs.sectionId).toBe("trinity-2");
     expect(obs.notes.some((n) => n.includes("St Barnabas"))).toBe(true);
   });

@@ -4,7 +4,12 @@ import { feastsForDate } from "./feastsByTradition";
 import { easterYear, seasonFor } from "./season";
 import { sundayName } from "./sundays";
 import { type CalendarTradition, traditionForEdition } from "./tradition";
-import type { CalendarDate, CalendarEdition, Season } from "./types";
+import {
+  type CalendarDate,
+  type CalendarEdition,
+  DEFAULT_EDITION,
+  type Season,
+} from "./types";
 
 // how a day's observance ranks for ordering and display. the Sunday name is
 // the day's baseline title and always closes the list.
@@ -165,7 +170,7 @@ export function dayInfoForTradition(
 
   // the Sunday name is the day's baseline title and always closes the list,
   // so it never outranks a special day or an optional commemoration.
-  const sunday = sundayName(date, tradition === "tec" ? "1979" : "1662");
+  const sunday = sundayName(date, tradition);
   if (sunday) {
     observances.push({ name: sunday, rank: "sunday" });
   }
@@ -181,7 +186,7 @@ export function dayInfoForTradition(
 /** the named observances and season boundaries for a calendar date. */
 export function dayInfo(
   date: CalendarDate,
-  edition: CalendarEdition = "1979",
+  edition: CalendarEdition = DEFAULT_EDITION,
 ): DayInfo {
   return dayInfoForTradition(date, traditionForEdition(edition));
 }
@@ -197,7 +202,7 @@ export function seasonLabelForTradition(
 /** the display label for a season, e.g. "Advent" or "After Trinity". */
 export function seasonLabel(
   season: Season,
-  edition: CalendarEdition = "1979",
+  edition: CalendarEdition = DEFAULT_EDITION,
 ): string {
   return seasonLabelForTradition(season, traditionForEdition(edition));
 }

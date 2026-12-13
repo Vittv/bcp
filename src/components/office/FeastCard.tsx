@@ -18,18 +18,19 @@ import { OLDER_FEAST_WIKI } from "../../lib/calendar/olderFeastWiki";
 import { SANCTORALE_BIOS } from "../../lib/calendar/sanctoraleBios";
 import { SANCTORALE_WIKI } from "../../lib/calendar/sanctoraleWiki";
 import type { CalendarTradition } from "../../lib/calendar/tradition";
-import { getScripturePassagesFromDolRef } from "../../lib/content/bible";
-import { appointmentInCollectTitle } from "../../lib/content/collects";
-import { propersForFeast } from "../../lib/content/feastPropers";
-import { parsePsalmCitation } from "../../lib/content/psalms";
-import { psalmPassage } from "../../lib/content/psalter";
-import type { KjvPassage, PsalmPassage } from "../../lib/content/types";
-import { getBcp1662PsalmPassage } from "../../lib/content/vendor/bcp1662";
-import { getBcp1662iePsalmPassage } from "../../lib/content/vendor/bcp1662ie";
+import { getBcp1662PsalmPassage } from "../../lib/content/bcp1662";
+import { getBcp1662iePsalmPassage } from "../../lib/content/bcp1662ie";
 import {
   getBcp1962PsalmPassages,
   parseBcp1962PsalmAppointment,
-} from "../../lib/content/vendor/bcp1962";
+} from "../../lib/content/bcp1962";
+import { getScripturePassagesFromDolRef } from "../../lib/content/bible";
+import { appointmentInCollectTitle } from "../../lib/content/collects";
+import { flattenPsalms, flattenReadings } from "../../lib/content/feast";
+import { feastDayFor } from "../../lib/content/feastPropers";
+import { parsePsalmCitation } from "../../lib/content/psalms";
+import { psalmPassage } from "../../lib/content/psalter";
+import type { KjvPassage, PsalmPassage } from "../../lib/content/types";
 import { openExternal } from "../../lib/openExternal";
 import {
   defineThemedStyles,
@@ -232,9 +233,10 @@ export function FeastCard({
     SANCTORALE_BIOS[feast.slug] ??
     LESSER_FEAST_BIOS[feast.slug] ??
     OLDER_FEAST_BIOS[feast.slug];
-  const propers = showLiturgy
-    ? propersForFeast(feast, tradition, edition)
-    : null;
+  const day = showLiturgy ? feastDayFor(feast, edition) : null;
+  const psalms = day ? flattenPsalms(day) : [];
+  const readings = day ? flattenReadings(day) : [];
+  const collect = day?.collect;
   const link =
     edition === "1662ie"
       ? IE_HOLY_DAY_LINK
@@ -281,42 +283,42 @@ export function FeastCard({
         </View>
       ) : null}
 
-      {propers && propers.psalms.length > 0 ? (
+      {psalms.length > 0 ? (
         <View style={styles.group}>
           <StickyHeading sticky>
             <Text style={heading}>
-              {propers.psalmSource === "course"
+              {day?.psalmSource === "course"
                 ? "Psalms (ordinary course)"
                 : "Psalms"}
             </Text>
           </StickyHeading>
-          {propers.psalms.map((ref, i) => (
+          {psalms.map((ref, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: an appointment can repeat a citation
             <PsalmRow key={`${ref}-${i}`} ref={ref} tradition={tradition} />
           ))}
         </View>
       ) : null}
 
-      {propers && propers.readings.length > 0 ? (
+      {readings.length > 0 ? (
         <View style={styles.group}>
           <StickyHeading sticky>
             <Text style={heading}>Readings</Text>
           </StickyHeading>
-          {propers.readings.map((ref, i) => (
+          {readings.map((ref, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: an appointment can repeat a citation
             <ReadingRow key={`${ref}-${i}`} ref={ref} />
           ))}
         </View>
       ) : null}
 
-      {propers?.collect ? (
+      {collect ? (
         <View style={styles.group}>
           <Text style={[subheading, styles.tightSubheading]}>Collect</Text>
-          <Text style={styles.collectRite}>{propers.collect.title}</Text>
-          {appointmentInCollectTitle(name, propers.collect.title) ? null : (
+          <Text style={styles.collectRite}>{collect.title}</Text>
+          {appointmentInCollectTitle(name, collect.title) ? null : (
             <Text style={styles.lessonRef}>{`Appointed for ${name}`}</Text>
           )}
-          <Text style={styles.collectText}>{propers.collect.text}</Text>
+          <Text style={styles.collectText}>{collect.text}</Text>
         </View>
       ) : null}
     </View>

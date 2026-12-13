@@ -1,8 +1,8 @@
 import { weekday } from "../../calendar";
 import { canticlePassage } from "../../content";
 import { entryForAlternateYear } from "../../content/lectionary";
+import { suggestedCanticles } from "../../content/suggestedCanticles";
 import type { DolEntry, OfficeSection } from "../../content/types";
-import { suggestedCanticles } from "../suggestedCanticles";
 import type {
   ComposedLesson,
   ComposedNode,

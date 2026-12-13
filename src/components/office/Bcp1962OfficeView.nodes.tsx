@@ -6,9 +6,10 @@ import { bcp1962Styles } from "./Bcp1962OfficeView.styles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
 import { DropCapText } from "./DropCapText";
 import type { ControlOption } from "./OfficeControls";
-import { ChoiceMenu, MenuAnchor, Segmented } from "./OfficeControls";
+import { ChoiceMenu, Segmented } from "./OfficeControls";
 import { PsalmText } from "./PsalmText";
 import { ScriptureView } from "./ScriptureView";
+import { SectionHeadingRule } from "./SectionHeadingRule";
 import { StickyHeading } from "./StickyHeading";
 
 export function NodeView({
@@ -69,28 +70,23 @@ export function NodeView({
       const withPicker =
         menu !== undefined && menu.options.length > 1 && !fullText;
       return (
-        <StickyHeading sticky={sticky} withControl={withPicker}>
-          {withPicker && menu ? (
-            menu.segmented ? (
-              <View>
-                <Text style={sectionHeading}>{node.text}</Text>
-                <MenuAnchor style={styles.segmentedRow}>
-                  <Segmented
-                    value={menu.value}
-                    options={menu.options.map((option) => ({
-                      id: option.id,
-                      label: option.label,
-                    }))}
-                    accessibilityLabel={menu.label}
-                    onChange={menu.onChange}
-                  />
-                </MenuAnchor>
-              </View>
-            ) : (
-              <MenuAnchor style={styles.headingRow}>
-                <Text style={[sectionHeading, styles.headingText]}>
-                  {node.text}
-                </Text>
+        <SectionHeadingRule
+          text={node.text}
+          sticky={sticky}
+          layout={menu?.segmented ? "stacked" : "row"}
+          control={
+            withPicker && menu ? (
+              menu.segmented ? (
+                <Segmented
+                  value={menu.value}
+                  options={menu.options.map((option) => ({
+                    id: option.id,
+                    label: option.label,
+                  }))}
+                  accessibilityLabel={menu.label}
+                  onChange={menu.onChange}
+                />
+              ) : (
                 <ChoiceMenu
                   value={menu.value}
                   options={menu.options}
@@ -98,12 +94,10 @@ export function NodeView({
                   accessibilityLabel={menu.label}
                   onChange={menu.onChange}
                 />
-              </MenuAnchor>
-            )
-          ) : (
-            <Text style={sectionHeading}>{node.text}</Text>
-          )}
-        </StickyHeading>
+              )
+            ) : undefined
+          }
+        />
       );
     }
     case "rubric":

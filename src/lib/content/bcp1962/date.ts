@@ -1,12 +1,12 @@
-import type { Bcp1962Observance } from "../calendar/bcp1962";
+import type { Bcp1962Observance } from "../../calendar/bcp1962";
 import {
   bcp1962YearForDate,
   resolveBcp1962Observance,
-} from "../calendar/bcp1962";
-import type { CalendarDate } from "../calendar/types";
-import type { Bcp1962ComposedDate, Bcp1962LessonSource } from "./bcp1962.types";
-import { normalizeFeastKey } from "./vendor/bcp1662";
+} from "../../calendar/bcp1962";
+import type { CalendarDate } from "../../calendar/types";
+import { normalizeFeastKey } from "../vendor/bcp1662";
 import {
+  BCP1962_FIXED_CALENDAR,
   BCP1962_PROPER_COLLECTS,
   type Bcp1962LessonPair,
   type Bcp1962LessonSet,
@@ -16,7 +16,8 @@ import {
   getBcp1962ProperPsalms,
   getBcp1962Section,
   getBcp1962WeekdayPsalms,
-} from "./vendor/bcp1962";
+} from "../vendor/bcp1962";
+import type { Bcp1962ComposedDate, Bcp1962LessonSource } from "./types";
 
 const trinityAlternativeSections = new Set([
   "trinity-21",
@@ -132,7 +133,7 @@ export function findBcp1962Collect(names: Array<string | null | undefined>) {
  * alternating weekday table.
  */
 export function composeBcp1962ForDate(date: CalendarDate): Bcp1962ComposedDate {
-  const observance = resolveBcp1962Observance(date);
+  const observance = resolveBcp1962Observance(date, BCP1962_FIXED_CALENDAR);
   const notes = [...observance.notes];
   if (observance.marks.length > 0) {
     notes.push(`appointed marks: ${observance.marks.join(", ")}`);

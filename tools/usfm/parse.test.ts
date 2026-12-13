@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { cleanVerseText } from "../../../../tools/usfm/parse";
+import { cleanVerseText } from "./parse";
 
 describe("cleanVerseText footnote stripping", () => {
   it("removes the space a stripped footnote leaves before punctuation", () => {

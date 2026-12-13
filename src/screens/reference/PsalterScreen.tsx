@@ -10,6 +10,16 @@ import {
 import { Chevron } from "../../components/shell/Chevron";
 import { useEdition } from "../../context/EditionContext";
 import { usePalette } from "../../context/PaletteContext";
+import {
+  BCP1662_PSALTER_CYCLE,
+  getBcp1662PsalmPassages,
+} from "../../lib/content/bcp1662";
+import { getBcp1662iePsalmPassages } from "../../lib/content/bcp1662ie";
+import {
+  getBcp1962PsalmPassages,
+  getBcp1962WeekdayPsalms,
+  parseBcp1962PsalmAppointment,
+} from "../../lib/content/bcp1962";
 import { parsePsalmCitation } from "../../lib/content/psalms";
 import { psalmPassage } from "../../lib/content/psalter";
 import {
@@ -19,14 +29,6 @@ import {
   psalterDaySummary,
 } from "../../lib/content/psalterDays";
 import type { PsalterDay } from "../../lib/content/types";
-import { getBcp1662PsalmPassages } from "../../lib/content/vendor/bcp1662";
-import bcp1662PsalterCycle from "../../lib/content/vendor/bcp1662/psalter-cycle.json";
-import { getBcp1662iePsalmPassages } from "../../lib/content/vendor/bcp1662ie";
-import {
-  getBcp1962PsalmPassages,
-  getBcp1962WeekdayPsalms,
-  parseBcp1962PsalmAppointment,
-} from "../../lib/content/vendor/bcp1962";
 import { searchPsalterDays } from "../../lib/reference/search";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import {
@@ -129,12 +131,7 @@ function bcp1662PsalterDay(
   day: number,
 ): { morning: string[]; evening: string[] } | null {
   const d = Math.min(Math.max(day, 1), BCP1662_PSLATER_DAY_COUNT);
-  // SAFETY: vendored 1662 psalter-cycle JSON is keyed by day number.
-  const entry = (
-    bcp1662PsalterCycle as {
-      days: Record<string, { morning: string[]; evening: string[] }>;
-    }
-  ).days[String(d)];
+  const entry = BCP1662_PSALTER_CYCLE.days[String(d)];
   return entry ?? null;
 }
 

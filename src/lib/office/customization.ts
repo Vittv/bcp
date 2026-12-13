@@ -49,7 +49,7 @@ type JsonValue =
   | JsonValue[]
   | { [key: string]: JsonValue };
 
-// the 1979 BCP numbers its daily office canticles 1-21
+// the office numbers its daily canticles 1-21
 const FIRST_CANTICLE = 1;
 const LAST_CANTICLE = 21;
 

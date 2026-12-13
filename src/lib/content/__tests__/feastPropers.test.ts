@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { allFeasts } from "../../calendar/feastsByTradition";
-import { propersForFeast } from "../feastPropers";
+import { flattenPsalms, flattenReadings } from "../feast";
+import { feastDayFor } from "../feastPropers";
 
 const andrew = (tradition: "tec" | "coe" | "acc") => {
   const feast = allFeasts(tradition).find(
@@ -10,11 +11,11 @@ const andrew = (tradition: "tec" | "coe" | "acc") => {
   return feast;
 };
 
-describe("single-feast propers by church", () => {
+describe("single-feast liturgy by church", () => {
   it("gives each church its own collect for a shared feast", () => {
-    const tec = propersForFeast(andrew("tec"), "tec");
-    const coe = propersForFeast(andrew("coe"), "coe");
-    const acc = propersForFeast(andrew("acc"), "acc");
+    const tec = feastDayFor(andrew("tec"), "1979");
+    const coe = feastDayFor(andrew("coe"), "1662");
+    const acc = feastDayFor(andrew("acc"), "1962");
     expect(tec.collect?.title).toBe("Saint Andrew");
     expect(coe.collect?.title).toBe("St. Andrew");
     expect(acc.collect?.title).toContain("SAINT ANDREW");
@@ -24,25 +25,31 @@ describe("single-feast propers by church", () => {
   });
 
   it("uses each church's own psalms and lessons", () => {
-    expect(propersForFeast(andrew("tec"), "tec").psalms).toEqual([
+    expect(flattenPsalms(feastDayFor(andrew("tec"), "1979"))).toEqual([
       "34",
       "96",
       "100",
     ]);
-    expect(propersForFeast(andrew("tec"), "tec").readings).toHaveLength(4);
+    expect(flattenReadings(feastDayFor(andrew("tec"), "1979"))).toHaveLength(4);
     expect(
-      propersForFeast(andrew("coe"), "coe").readings.length,
+      flattenReadings(feastDayFor(andrew("coe"), "1662")).length,
     ).toBeGreaterThan(0);
-    expect(propersForFeast(andrew("acc"), "acc").psalms).toHaveLength(2);
+    expect(flattenPsalms(feastDayFor(andrew("acc"), "1962"))).toHaveLength(2);
+  });
+
+  it("keeps the 1979 psalms in their morning and evening slots", () => {
+    const day = feastDayFor(andrew("tec"), "1979");
+    expect(day.psalms.morning.length).toBeGreaterThan(0);
+    expect(day.psalms.evening.length).toBeGreaterThan(0);
   });
 
   it("gives lesser feasts no liturgy sections", () => {
     const lesser = allFeasts("tec").find((f) => f.rank === "lesser");
     if (!lesser) throw new Error("missing lesser feast");
-    const propers = propersForFeast(lesser, "tec");
-    expect(propers.psalms).toEqual([]);
-    expect(propers.readings).toEqual([]);
-    expect(propers.collect).toBeUndefined();
+    const day = feastDayFor(lesser, "1979");
+    expect(flattenPsalms(day)).toEqual([]);
+    expect(flattenReadings(day)).toEqual([]);
+    expect(day.collect).toBeUndefined();
   });
 
   it("falls back to 1662 liturgy when 1962 has no proper", () => {
@@ -51,8 +58,8 @@ describe("single-feast propers by church", () => {
         f.canonical === "conception-of-mary" && f.month === 12 && f.day === 8,
     );
     if (!feast) throw new Error("missing 1962 Conception of BVM");
-    const propers = propersForFeast(feast, "acc");
-    expect(propers.psalms.length).toBeGreaterThan(0);
-    expect(propers.readings.length).toBeGreaterThan(0);
+    const day = feastDayFor(feast, "1962");
+    expect(flattenPsalms(day).length).toBeGreaterThan(0);
+    expect(flattenReadings(day).length).toBeGreaterThan(0);
   });
 });

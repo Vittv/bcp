@@ -1,14 +1,14 @@
-import type { Bcp1662ResolvedPassage } from "./bcp1662.types";
-import type { ScriptureSettings } from "./bible";
+import type { ScriptureSettings } from "../bible";
 import {
   ALL_SCRIPTURE_BOOKS,
   getScripturePassagesFromDolRef,
   loadScriptureBook,
-} from "./bible";
-import { getBookMeta, getPassageFromDolRef, parseDolRef } from "./scripture";
-import type { KjvPassage } from "./types";
-import type { Bcp1662LessonPair } from "./vendor/bcp1662";
-import { normalizeBcp1662LessonRef } from "./vendor/bcp1662";
+} from "../bible";
+import { getBookMeta, getPassageFromDolRef, parseDolRef } from "../scripture";
+import type { KjvPassage } from "../types";
+import type { Bcp1662LessonPair } from "../vendor/bcp1662";
+import { normalizeBcp1662LessonRef } from "../vendor/bcp1662";
+import type { Bcp1662ResolvedPassage } from "./types";
 
 export const DEFAULT_BCP1662_SCRIPTURE_SETTINGS: ScriptureSettings = {
   translation: "kjv",

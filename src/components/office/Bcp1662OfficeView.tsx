@@ -1,11 +1,11 @@
 /* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
 import { Fragment, useState } from "react";
 import { Text, View } from "react-native";
-import type {
-  Bcp1662ComposedSection,
-  Bcp1662OfficeNode,
+import {
+  BCP1662_OFFICE_TEXT,
+  type Bcp1662ComposedSection,
+  type Bcp1662OfficeNode,
 } from "../../lib/content/bcp1662";
-import { BCP1662_OFFICE_TEXT } from "../../lib/content/vendor/bcp1662";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import {
   type Bcp1662TraditionConfig,

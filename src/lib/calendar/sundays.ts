@@ -1,7 +1,8 @@
 import { toDays, weekday } from "./date";
 import { feastsForEasterYear } from "./feasts";
 import { easterYear, seasonFor } from "./season";
-import type { CalendarDate, CalendarEdition } from "./types";
+import type { CalendarTradition } from "./tradition";
+import type { CalendarDate } from "./types";
 
 // the ordinal words the Prayer Book uses for Sunday names. the season after
 // Pentecost can reach the twenty-seventh Sunday.
@@ -47,7 +48,7 @@ function ordinal(n: number): string | null {
 // the First Sunday of Advent.
 export function sundayName(
   date: CalendarDate,
-  edition: CalendarEdition = "1979",
+  tradition: CalendarTradition = "tec",
 ): string | null {
   if (weekday(date) !== 0) return null;
   const f = feastsForEasterYear(easterYear(date));
@@ -96,7 +97,7 @@ export function sundayName(
       // Trinity Sunday opens its own counting in 1662 and closes the 1979 one.
       if (d === f.trinity) return null;
       const last = d === f.advent1Next - 7;
-      if (edition === "1662" || edition === "1962") {
+      if (tradition !== "tec") {
         const n = (d - f.trinity) / 7;
         const word = ordinal(n);
         return word && n >= 1 ? `The ${word} Sunday after Trinity` : null;

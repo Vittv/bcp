@@ -1,7 +1,7 @@
+import { BCP1662_PROPER_COLLECTS } from "./bcp1662";
+import { BCP1662IE_PROPER_COLLECTS } from "./bcp1662ie";
+import { BCP1962_PROPER_COLLECTS } from "./bcp1962";
 import type { CollectSection } from "./types";
-import { BCP1662_PROPER_COLLECTS } from "./vendor/bcp1662";
-import { BCP1662IE_PROPER_COLLECTS } from "./vendor/bcp1662ie";
-import { BCP1962_PROPER_COLLECTS } from "./vendor/bcp1962";
 
 export type OlderEdition = "1662" | "1962" | "1662ie";
 

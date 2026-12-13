@@ -1,7 +1,7 @@
-import type { Bcp1962Observance } from "../calendar/bcp1962";
-import type { CalendarDate } from "../calendar/types";
-import type { Half, KjvPassage, LessonRef, PsalmPassage } from "./types";
-import type { Bcp1962LessonSet, Bcp1962Office } from "./vendor/bcp1962";
+import type { Bcp1962Observance } from "../../calendar/bcp1962";
+import type { CalendarDate } from "../../calendar/types";
+import type { Half, KjvPassage, LessonRef, PsalmPassage } from "../types";
+import type { Bcp1962LessonSet, Bcp1962Office } from "../vendor/bcp1962";
 
 export type { Bcp1962Observance };
 

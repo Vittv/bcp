@@ -1,7 +1,7 @@
-import { resolveBcp1662Observance } from "../calendar/bcp1662";
-import type { CalendarDate } from "../calendar/types";
-import type { Bcp1662ComposedOffice, Bcp1662OfficeNode } from "./bcp1662";
-import { getBcp1662Litany } from "./vendor/bcp1662";
+import { resolveBcp1662Observance } from "../../calendar/bcp1662";
+import type { CalendarDate } from "../../calendar/types";
+import type { Bcp1662ComposedOffice, Bcp1662OfficeNode } from "../bcp1662";
+import { getBcp1662Litany } from "../vendor/bcp1662";
 
 export function composeBcp1662Litany(
   date: CalendarDate,

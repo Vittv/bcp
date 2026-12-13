@@ -5,7 +5,7 @@
  *
  * This is a typed data-access and normalization slice. The calendar resolver is
  * in src/lib/calendar/bcp1962.ts and the compose layer in
- * src/lib/content/bcp1962.ts, both modeled on their 1662 counterparts.
+ * src/lib/content/bcp1962/, both modeled on their 1662 counterparts.
  */
 import calendarRulesData from "./calendar-rules.min.json";
 import citationMapData from "./citation-map.min.json";

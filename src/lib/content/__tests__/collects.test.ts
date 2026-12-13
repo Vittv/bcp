@@ -22,7 +22,7 @@ describe("collects", () => {
     }
   });
 
-  test("per-rite totals match the printed 142 collects", () => {
+  test("[data pin] per-rite totals match the printed 142 collects", () => {
     for (const rite of ["traditional", "contemporary"] as const) {
       const total = collectSections(rite).reduce(
         (n, section) => n + collectsBySection(rite, section).length,
@@ -32,7 +32,7 @@ describe("collects", () => {
     }
   });
 
-  test("section sizes are stable", () => {
+  test("[data pin] section sizes are stable", () => {
     expect(collectsBySection("traditional", "church-year")).toHaveLength(76);
     expect(collectsBySection("traditional", "holy-days")).toHaveLength(31);
     expect(collectsBySection("traditional", "common-of-saints")).toHaveLength(

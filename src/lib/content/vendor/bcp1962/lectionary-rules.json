@@ -2,7 +2,7 @@
   "meta": {
     "edition": "1962",
     "title": "1962 Canadian BCP, lectionary and appointment rules",
-    "description": "Rule records for the 1962 Daily Office. The resolver in src/lib/content/bcp1962.ts applies these rules in code; the records document intent and support validation.",
+    "description": "Rule records for the 1962 Daily Office. The resolver in src/lib/calendar/bcp1962.ts applies these rules in code; the records document intent and support validation.",
     "sources": [
       {
         "role": "primary witness",

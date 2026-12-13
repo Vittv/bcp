@@ -5,15 +5,22 @@
  * lectionary table in src/lib/content/vendor/bcp1962. The year is keyed to the
  * First Sunday of Advent, and moveable feasts are computed from Easter in the
  * following calendar year. Built on the shared Gregorian computus and date
- * helpers, following the shape of bcp1662.ts.
+ * helpers, following the shape of the bcp1662 calendar module.
  */
 
-import { BCP1962_FIXED_CALENDAR } from "../content/vendor/bcp1962";
 import { addDays, fromDays, sundayOnOrAfter, toDays, weekday } from "./date";
 import { gregorianEaster } from "./easter";
 import type { CalendarDate } from "./types";
 
 export type Bcp1962Year = 1 | 2;
+
+/** fixed-date commemoration row the resolver annotates; the edition supplies it. */
+export type Bcp1962Commemoration = {
+  month: number;
+  day: number;
+  name: string;
+  bracketed?: boolean;
+};
 
 export type Bcp1962Observance = {
   date: CalendarDate;
@@ -144,6 +151,7 @@ function sundayAfterTrinityCount(date: CalendarDate): number {
  */
 export function resolveBcp1962Observance(
   date: CalendarDate,
+  fixedCalendar: readonly Bcp1962Commemoration[] = [],
 ): Bcp1962Observance {
   const ecclesiasticalYear = bcp1962EcclesiasticalYear(date);
   const year = bcp1962YearForDate(date);
@@ -322,7 +330,7 @@ export function resolveBcp1962Observance(
     else if (date.month === 1) dayKey = `january-${date.day}`;
   }
 
-  const commemorations = BCP1962_FIXED_CALENDAR.filter(
+  const commemorations = fixedCalendar.filter(
     (c) => c.month === date.month && c.day === date.day && c.bracketed !== true,
   );
   if (commemorations.length > 0 && !marks.includes("Ember Day")) {

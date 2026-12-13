@@ -1,5 +1,5 @@
-import type { Season } from "../calendar/types";
-import type { OfficeRite } from "./types";
+import type { Season } from "../../calendar/types";
+import type { OfficeRite } from "../../office/types";
 
 // the 1979 BCP Table of Suggested Canticles (pp. 144-145), encoded as the
 // printed rows. a pair is a rite choice: Rite I takes the traditional number

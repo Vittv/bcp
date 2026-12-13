@@ -13,9 +13,9 @@ import {
   type Bcp1962ResolvedOffice,
   type Bcp1962ResolvedPassage,
   composeBcp1962ForDate,
+  getBcp1962PsalmPassage,
   resolveBcp1962OfficeForDate,
 } from "../lib/content/bcp1962";
-import { getBcp1962PsalmPassage } from "../lib/content/vendor/bcp1962";
 import { dayLabel } from "../lib/office";
 import { useThemedStyles } from "../lib/theme/themedStyles";
 import { lectionaryStyles } from "./LectionaryScreen.styles";

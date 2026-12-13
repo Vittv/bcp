@@ -2,21 +2,13 @@ import {
   adventSunday,
   athanasianCreedDay,
   resolveBcp1662Observance,
-} from "../calendar/bcp1662";
-import { sundayOnOrBefore, toDays } from "../calendar/date";
-import { feastsForEasterYear } from "../calendar/feasts";
-import { easterYear, seasonFor } from "../calendar/season";
-import type { CalendarDate } from "../calendar/types";
-import { composeBcp1662ForDate } from "./bcp1662.date";
-import type {
-  Bcp1662ComposedDate,
-  Bcp1662ComposedOffice,
-  Bcp1662ComposedSection,
-  Bcp1662OfficeNode,
-  Bcp1662ResolvedOffice,
-} from "./bcp1662.types";
-import { lordsPrayerLines } from "./lordPrayer";
-import type { Bcp1662Office } from "./vendor/bcp1662";
+} from "../../calendar/bcp1662";
+import { sundayOnOrBefore, toDays } from "../../calendar/date";
+import { feastsForEasterYear } from "../../calendar/feasts";
+import { easterYear, seasonFor } from "../../calendar/season";
+import type { CalendarDate } from "../../calendar/types";
+import { lordsPrayerLines } from "../lordPrayer";
+import type { Bcp1662Office } from "../vendor/bcp1662";
 import {
   BCP1662_OFFICE_TEXT,
   getBcp1662Canticle,
@@ -25,7 +17,15 @@ import {
   getBcp1662OfficeText,
   getBcp1662ProperCollect,
   getBcp1662PsalmPassages,
-} from "./vendor/bcp1662";
+} from "../vendor/bcp1662";
+import { composeBcp1662ForDate } from "./date";
+import type {
+  Bcp1662ComposedDate,
+  Bcp1662ComposedOffice,
+  Bcp1662ComposedSection,
+  Bcp1662OfficeNode,
+  Bcp1662ResolvedOffice,
+} from "./types";
 
 function bcp1662OfficeName(office: Bcp1662Office): string {
   return office === "morning" ? "Matins" : "Evensong";

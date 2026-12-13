@@ -22,7 +22,7 @@ const KJV_APOC: ScriptureSettings = { translation: "kjv", apocrypha: "kjva" };
 const WEB_APOC: ScriptureSettings = { translation: "web", apocrypha: "kjva" };
 
 describe("combined scripture canon", () => {
-  it("has 85 books (66 canonical + 14 KJVA DC + 15 WEB DC - 10 shared)", () => {
+  it("[data pin] has 85 books (66 canonical + 14 KJVA DC + 15 WEB DC - 10 shared)", () => {
     expect(ALL_SCRIPTURE_BOOKS.length).toBe(85);
     expect(getScriptureBooksByTestament("OT").length).toBe(39);
     expect(getScriptureBooksByTestament("NT").length).toBe(27);

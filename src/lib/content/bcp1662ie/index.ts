@@ -3,11 +3,11 @@
  * and lesson resolutions reuse the 1662 tables; every spoken line comes from
  * the licensed IE text in vendor/bcp1662ie. See that directory's PROVENANCE.md.
  */
-import { adventSunday, athanasianCreedDay } from "../calendar/bcp1662";
-import { sundayOnOrBefore, toDays } from "../calendar/date";
-import { feastsForEasterYear } from "../calendar/feasts";
-import { easterYear, seasonFor } from "../calendar/season";
-import type { CalendarDate } from "../calendar/types";
+import { adventSunday, athanasianCreedDay } from "../../calendar/bcp1662";
+import { sundayOnOrBefore, toDays } from "../../calendar/date";
+import { feastsForEasterYear } from "../../calendar/feasts";
+import { easterYear, seasonFor } from "../../calendar/season";
+import type { CalendarDate } from "../../calendar/types";
 import {
   type Bcp1662ComposedOffice,
   type Bcp1662ComposedSection,
@@ -16,12 +16,12 @@ import {
   composeBcp1662ForDate,
   DEFAULT_BCP1662_SCRIPTURE_SETTINGS,
   resolveBcp1662OfficeForDate,
-} from "./bcp1662";
-import type { ScriptureSettings } from "./bible";
-import type { LitanyDoc, LitanyNode } from "./litany";
-import { lordsPrayerNodes } from "./litany";
-import { lordsPrayerLines } from "./lordPrayer";
-import type { Bcp1662Office } from "./vendor/bcp1662";
+} from "../bcp1662";
+import type { ScriptureSettings } from "../bible";
+import type { LitanyDoc, LitanyNode } from "../litany";
+import { lordsPrayerNodes } from "../litany";
+import { lordsPrayerLines } from "../lordPrayer";
+import type { Bcp1662Office } from "../vendor/bcp1662";
 import {
   BCP1662IE_LITANY,
   BCP1662IE_OFFICES,
@@ -33,7 +33,17 @@ import {
   getBcp1662ieProperCollect,
   getBcp1662ieProperCollectForDate,
   getBcp1662iePsalmPassages,
-} from "./vendor/bcp1662ie";
+} from "../vendor/bcp1662ie";
+
+// prepared vendor data for external consumers
+export {
+  BCP1662IE_OFFICES,
+  BCP1662IE_PROPER_COLLECTS,
+  BCP1662IE_PSALTER,
+  getBcp1662ieProperCollect,
+  getBcp1662iePsalmPassage,
+  getBcp1662iePsalmPassages,
+} from "../vendor/bcp1662ie";
 
 export type Bcp1662ieOffice = Bcp1662Office;
 export type Bcp1662ieResolvedOffice = Bcp1662ResolvedOffice;
@@ -521,12 +531,12 @@ export async function composeBcp1662ieOfficeForDate(
   date: CalendarDate,
   office: Bcp1662ieOffice,
   settings: ScriptureSettings = DEFAULT_BCP1662_SCRIPTURE_SETTINGS,
-  lectionaryEdition?: import("../calendar/types").CalendarEdition,
+  lectionaryEdition?: import("../../calendar/types").CalendarEdition,
 ): Promise<Bcp1662ieComposedOffice> {
   const composed = composeBcp1662ForDate(date);
   const resolved = await resolveBcp1662ieOfficeForDate(date, office, settings);
   const { apply1662LectionaryOverride, mark1662LectionarySource } =
-    await import("./bcp1662");
+    await import("../bcp1662");
   const overridden = await apply1662LectionaryOverride(
     date,
     office,

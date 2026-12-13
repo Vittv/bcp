@@ -1,5 +1,7 @@
-import type { Bcp1662ieComposedOffice } from "../../lib/content/bcp1662ie";
-import { BCP1662IE_OFFICES } from "../../lib/content/vendor/bcp1662ie";
+import {
+  BCP1662IE_OFFICES,
+  type Bcp1662ieComposedOffice,
+} from "../../lib/content/bcp1662ie";
 import { Bcp1662OfficeView } from "./Bcp1662OfficeView";
 import type { Bcp1662TraditionConfig } from "./Bcp1662OfficeView.helpers";
 import { OFFICE_EDITION_LABELS } from "./OfficeHeader";

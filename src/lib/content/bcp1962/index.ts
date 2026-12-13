@@ -1,26 +1,38 @@
+// prepared vendor data for external consumers
+export {
+  BCP1962_FIXED_CALENDAR,
+  BCP1962_PROPER_COLLECTS,
+  BCP1962_PSALTER,
+  getBcp1962ProperCollect,
+  getBcp1962ProperPsalms,
+  getBcp1962PsalmPassage,
+  getBcp1962PsalmPassages,
+  getBcp1962ScriptureProper,
+  getBcp1962WeekdayPsalms,
+  parseBcp1962PsalmAppointment,
+} from "../vendor/bcp1962";
 export {
   composeBcp1962ForDate,
   getBcp1962LessonsForDate,
-} from "./bcp1962.date";
+} from "./date";
 export {
   composeBcp1962Compline,
   composeBcp1962FamilyPrayer,
   composeBcp1962FixedOffice,
   composeBcp1962Noonday,
-} from "./bcp1962.fixed";
-export { officeLordPrayerNodes } from "./bcp1962.helpers";
+} from "./fixed";
+export { officeLordPrayerNodes } from "./helpers";
 export {
   DEFAULT_BCP1962_SCRIPTURE_SETTINGS,
   parseBcp1962LessonRef,
   resolveBcp1962LessonPassages,
-} from "./bcp1962.lessons";
-
-export { composeBcp1962Litany } from "./bcp1962.litany";
+} from "./lessons";
+export { composeBcp1962Litany } from "./litany";
 export {
   composeBcp1962Office,
   composeBcp1962OfficeForDate,
   resolveBcp1962OfficeForDate,
-} from "./bcp1962.office";
+} from "./office";
 export type {
   Bcp1962ComposedDate,
   Bcp1962ComposedOffice,
@@ -35,4 +47,4 @@ export type {
   Bcp1962OfficeSectionKey,
   Bcp1962ResolvedOffice,
   Bcp1962ResolvedPassage,
-} from "./bcp1962.types";
+} from "./types";

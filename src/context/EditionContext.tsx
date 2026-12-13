@@ -6,7 +6,7 @@ import {
   useState,
 } from "react";
 import { isCalendarEdition } from "../lib/calendar/tradition";
-import type { CalendarEdition } from "../lib/calendar/types";
+import { type CalendarEdition, DEFAULT_EDITION } from "../lib/calendar/types";
 import { readStorageString, writeStorageString } from "../lib/storage";
 
 export type BcpEdition = CalendarEdition;
@@ -16,7 +16,7 @@ const STORAGE_KEY = "bcp-edition";
 function loadEdition(): BcpEdition {
   const v = readStorageString(STORAGE_KEY);
   if (isCalendarEdition(v)) return v;
-  return "1979";
+  return DEFAULT_EDITION;
 }
 
 function persistEdition(e: BcpEdition): void {
@@ -29,7 +29,7 @@ type EditionContextValue = {
 };
 
 const Ctx = createContext<EditionContextValue>({
-  edition: "1979",
+  edition: DEFAULT_EDITION,
   setEdition: () => {},
 });
 

@@ -12,7 +12,7 @@ import {
 import { kjvBookSchema } from "../schemas";
 
 describe("KJV book metadata", () => {
-  it("has 66 books total", () => {
+  it("[data pin] has 66 books total", () => {
     expect(KJV_BOOKS.length).toBe(66);
   });
 

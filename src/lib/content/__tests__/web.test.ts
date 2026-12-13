@@ -9,7 +9,7 @@ import {
 } from "../web";
 
 describe("WEB combined book list", () => {
-  it("has 81 books total (66 canonical + 15 DC)", () => {
+  it("[data pin] has 81 books total (66 canonical + 15 DC)", () => {
     expect(WEB_BOOKS.length).toBe(81);
   });
 

@@ -8,13 +8,13 @@ import {
   SPEAKER_LABEL,
 } from "./Bcp1662OfficeView.helpers";
 import { bcp1662Styles } from "./Bcp1662OfficeView.styles";
-import { useSectionHeading, useSubheading } from "./contentHeadings";
+import { useSubheading } from "./contentHeadings";
 import { DropCapInitial } from "./DropCapInitial";
 import { DropCapText } from "./DropCapText";
-import { ChoiceMenu, type ControlOption, MenuAnchor } from "./OfficeControls";
+import { ChoiceMenu, type ControlOption } from "./OfficeControls";
 import { PsalmText } from "./PsalmText";
 import { ScriptureView } from "./ScriptureView";
-import { StickyHeading } from "./StickyHeading";
+import { SectionHeadingRule } from "./SectionHeadingRule";
 
 function halfVerseLine(text: string, centered = false): ReactNode {
   const at = text.indexOf(" * ");
@@ -77,7 +77,6 @@ export function NodeView({
   canticleStyle?: boolean;
 }) {
   const styles = useThemedStyles(bcp1662Styles);
-  const sectionHeading = useSectionHeading();
   const subheading = useSubheading();
   const dropCapText =
     node.kind === "text" && (node.dropCap || dropCap)
@@ -105,30 +104,24 @@ export function NodeView({
         node.menu === "collect" && collectOptions.length > 1 && !fullText;
       const withMission =
         node.menu === "mission" && !!occasionalControl && !fullText;
-      const withPicker = withCollect || withMission;
       return (
-        <StickyHeading sticky={sticky} withControl={withPicker}>
-          {withPicker ? (
-            <MenuAnchor style={styles.headingRow}>
-              <Text style={[sectionHeading, styles.headingText]}>
-                {node.text}
-              </Text>
-              {withCollect ? (
-                <ChoiceMenu
-                  value={collectSelection}
-                  options={collectOptions}
-                  label="Collect"
-                  accessibilityLabel="Collect"
-                  onChange={onCollectChange}
-                />
-              ) : (
-                occasionalControl
-              )}
-            </MenuAnchor>
-          ) : (
-            <Text style={sectionHeading}>{node.text}</Text>
-          )}
-        </StickyHeading>
+        <SectionHeadingRule
+          text={node.text}
+          sticky={sticky}
+          control={
+            withCollect ? (
+              <ChoiceMenu
+                value={collectSelection}
+                options={collectOptions}
+                label="Collect"
+                accessibilityLabel="Collect"
+                onChange={onCollectChange}
+              />
+            ) : withMission ? (
+              occasionalControl
+            ) : undefined
+          }
+        />
       );
     }
     case "rubric":

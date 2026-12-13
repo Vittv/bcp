@@ -60,6 +60,7 @@ export function OfficeHeader({
       <Text style={styles.dateLabel}>{dayLabel(date)}</Text>
       {titleBelowEdition ? null : titleNode}
       <Text style={styles.editionLabel}>{editionLabel}</Text>
+      {titleBelowEdition ? titleNode : null}
       <View style={styles.editionActions}>
         {showLectionaryChip ? (
           <Dropdown
@@ -119,7 +120,6 @@ export function OfficeHeader({
           )}
         </Pressable>
       </View>
-      {titleBelowEdition ? titleNode : null}
     </View>
   );
 }

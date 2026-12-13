@@ -9,6 +9,9 @@ export interface CalendarDate {
 // Whitsunday by its English name. the IE is a 1662 revision for calendar purposes.
 export type CalendarEdition = "1979" | "1662" | "1962" | "1662ie";
 
+/** the book the app opens in; every edition is otherwise equal. */
+export const DEFAULT_EDITION: CalendarEdition = "1979";
+
 export type Season =
   | "advent"
   | "christmas"

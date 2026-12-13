@@ -71,14 +71,14 @@ describe("sundayName", () => {
   });
 
   test("counts sundays from Trinity in the 1662 convention", () => {
-    expect(sundayName(d(2025, 6, 15), "1662")).toBeNull();
-    expect(sundayName(d(2025, 6, 22), "1662")).toBe(
+    expect(sundayName(d(2025, 6, 15), "coe")).toBeNull();
+    expect(sundayName(d(2025, 6, 22), "coe")).toBe(
       "The First Sunday after Trinity",
     );
-    expect(sundayName(d(2025, 11, 16), "1662")).toBe(
+    expect(sundayName(d(2025, 11, 16), "coe")).toBe(
       "The Twenty-Second Sunday after Trinity",
     );
-    expect(sundayName(d(2027, 11, 14), "1662")).toBe(
+    expect(sundayName(d(2027, 11, 14), "coe")).toBe(
       "The Twenty-Fifth Sunday after Trinity",
     );
   });

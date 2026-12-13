@@ -4,8 +4,8 @@
  * dates and names that its own calendar prints. the identity layer here is
  * shared so callers can ask one question across all three traditions.
  */
-import bcp1662Daily from "../content/vendor/bcp1662/lectionary-daily.min.json";
-import { BCP1962_FIXED_CALENDAR } from "../content/vendor/bcp1962";
+import { BCP1662_DAILY } from "../content/bcp1662";
+import { BCP1962_FIXED_CALENDAR } from "../content/bcp1962";
 import { BCP1662_FIXED_HOLY_DAYS } from "./bcp1662";
 import { LESSER_FEASTS } from "./lesserFeasts";
 import { SANCTORALE_SLUGS, sanctoraleTitle } from "./sanctorale";
@@ -244,12 +244,7 @@ const monthlyNames: Record<string, number> = {
   november: 11,
   december: 12,
 };
-// SAFETY: the vendored 1662 daily table is month-keyed with per-day feast
-// labels; the cast only narrows the JSON import's literal shape.
-const coeDaily = bcp1662Daily.months as Record<
-  string,
-  Record<string, { feast?: string }>
->;
+const coeDaily = BCP1662_DAILY.months;
 const coeDailyLabels: FeastIdentity[] = [];
 for (const [monthName, days] of Object.entries(coeDaily)) {
   const month = monthlyNames[monthName];

@@ -8,7 +8,7 @@ describe("psalter", () => {
     }
   });
 
-  test("total verses match the BCP psalter", () => {
+  test("[data pin] total verses match the BCP psalter", () => {
     let total = 0;
     for (let n = 1; n <= 150; n++) total += psalmVerseCount(n);
     expect(total).toBe(2507);

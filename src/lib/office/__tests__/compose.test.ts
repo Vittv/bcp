@@ -1050,6 +1050,31 @@ describe("composeOffice: precedence of Sundays and Holy Week", () => {
       "Maundy Thursday",
     );
   });
+
+  test("a Sunday inside Christmas wins over a fixed holy day", () => {
+    // Holy Innocents (Dec 28) is the First Sunday after Christmas in 2025.
+    expect(collectTitle({ year: 2025, month: 12, day: 28 })).toBe(
+      "First Sunday after Christmas Day",
+    );
+    // On a weekday the same holy day is observed.
+    expect(collectTitle({ year: 2026, month: 12, day: 28 })).toBe(
+      "The Holy Innocents",
+    );
+  });
+
+  test("Advent 1 wins over St. Andrew on the same date", () => {
+    // St. Andrew (Nov 30) falls on Advent 1 in 2025.
+    expect(collectTitle({ year: 2025, month: 11, day: 30 })).toBe(
+      "First Sunday of Advent",
+    );
+  });
+
+  test("a lesser feast keeps an ordinary weekday", () => {
+    // St. Matthew (Sep 21) falls on Monday in 2026.
+    expect(collectTitle({ year: 2026, month: 9, day: 21 })).toBe(
+      "Saint Matthew",
+    );
+  });
 });
 
 describe("composeOffice: lectionary override", () => {

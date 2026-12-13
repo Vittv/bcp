@@ -1,26 +1,9 @@
-import { adventSunday } from "../calendar/bcp1662";
-import type { Bcp1962Observance } from "../calendar/bcp1962";
-import type { CalendarDate } from "../calendar/types";
-import {
-  bcp1962SundayCollectName,
-  composeBcp1962ForDate,
-  findBcp1962Collect,
-} from "./bcp1962.date";
-import { officeLordPrayerNodes, titleCaseCollectName } from "./bcp1962.helpers";
-import {
-  DEFAULT_BCP1962_SCRIPTURE_SETTINGS,
-  resolveBcp1962LessonPassages,
-} from "./bcp1962.lessons";
-import type {
-  Bcp1962ComposedDate,
-  Bcp1962ComposedOffice,
-  Bcp1962OfficeNode,
-  Bcp1962OfficeSectionKey,
-  Bcp1962ResolvedOffice,
-  Bcp1962ResolvedPassage,
-} from "./bcp1962.types";
-import type { ScriptureSettings } from "./bible";
-import type { Bcp1962Office } from "./vendor/bcp1962";
+import { adventSunday } from "../../calendar/bcp1662";
+import type { Bcp1962Observance } from "../../calendar/bcp1962";
+import type { CalendarDate } from "../../calendar/types";
+import { dolAppointmentFor } from "../bcp1979/lectionaryOverride";
+import type { ScriptureSettings } from "../bible";
+import type { Bcp1962Office } from "../vendor/bcp1962";
 import {
   BCP1962_OFFICE_TEXT,
   getBcp1962Canticle,
@@ -29,7 +12,25 @@ import {
   getBcp1962PsalmPassage,
   getBcp1962PsalmPassages,
   parseBcp1962PsalmAppointment,
-} from "./vendor/bcp1962";
+} from "../vendor/bcp1962";
+import {
+  bcp1962SundayCollectName,
+  composeBcp1962ForDate,
+  findBcp1962Collect,
+} from "./date";
+import { officeLordPrayerNodes, titleCaseCollectName } from "./helpers";
+import {
+  DEFAULT_BCP1962_SCRIPTURE_SETTINGS,
+  resolveBcp1962LessonPassages,
+} from "./lessons";
+import type {
+  Bcp1962ComposedDate,
+  Bcp1962ComposedOffice,
+  Bcp1962OfficeNode,
+  Bcp1962OfficeSectionKey,
+  Bcp1962ResolvedOffice,
+  Bcp1962ResolvedPassage,
+} from "./types";
 
 function isInAdventSeason(date: CalendarDate): boolean {
   const advent = adventSunday(date.year);
@@ -498,41 +499,26 @@ async function apply1962LectionaryOverride(
   office: Bcp1962Office,
   resolved: Bcp1962ResolvedOffice,
   settings: ScriptureSettings,
-  lectionaryEdition?: import("../calendar/types").CalendarEdition,
+  lectionaryEdition?: import("../../calendar/types").CalendarEdition,
 ): Promise<Bcp1962ResolvedOffice> {
   const source = lectionaryEdition ?? "1962";
   if (source === "1962") return resolved;
   if (source === "1979") {
-    const { resolve } = await import("../calendar/dol");
-    const { entryForDay } = await import("./bcp1979/lectionary");
-    const slot = resolve(date);
-    const entry = entryForDay(slot);
-    const group =
-      (office === "morning"
-        ? entry?.lessons.morning
-        : entry?.lessons.evening) ??
-      (entry?.lessons.first || entry?.lessons.second
-        ? { first: entry?.lessons.first, second: entry?.lessons.second }
-        : undefined);
-    const psalms =
-      office === "morning" ? entry?.psalms.morning : entry?.psalms.evening;
-    const first = typeof group?.first === "string" ? group.first : undefined;
-    const second = typeof group?.second === "string" ? group.second : undefined;
-    const lessonPair = first ? { first, second: second ?? null } : undefined;
-    const { resolveBcp1962LessonPassages } = await import("./bcp1962.lessons");
+    const { lessons: lessonPair, psalms } = dolAppointmentFor(date, office);
+    const { resolveBcp1962LessonPassages } = await import("./lessons");
     const resolvedLessons = lessonPair
       ? await resolveBcp1962LessonPassages(lessonPair, settings)
       : resolved.lessons;
     return {
       ...resolved,
       lessons: resolvedLessons,
-      psalms: psalms?.length ? psalms : resolved.psalms,
-      psalmsSource: psalms?.length ? "proper" : resolved.psalmsSource,
+      psalms: psalms ?? resolved.psalms,
+      psalmsSource: psalms ? "proper" : resolved.psalmsSource,
     };
   }
   if (source === "1662" || source === "1662ie") {
     const { composeBcp1662ForDate, getBcp1662LessonsForDate } = await import(
-      "./bcp1662"
+      "../bcp1662"
     );
     const composed1662 = composeBcp1662ForDate(date);
     const picked = getBcp1662LessonsForDate(
@@ -544,7 +530,7 @@ async function apply1962LectionaryOverride(
     const second =
       typeof lessons === "string" ? undefined : (lessons?.second ?? undefined);
     const lessonPair = first ? { first, second: second ?? null } : undefined;
-    const { resolveBcp1962LessonPassages } = await import("./bcp1962.lessons");
+    const { resolveBcp1962LessonPassages } = await import("./lessons");
     const resolvedLessons = lessonPair
       ? await resolveBcp1962LessonPassages(lessonPair, settings)
       : resolved.lessons;
@@ -566,7 +552,7 @@ async function apply1962LectionaryOverride(
 
 function mark1962LectionarySource(
   doc: Bcp1962ComposedOffice,
-  lectionaryEdition?: import("../calendar/types").CalendarEdition,
+  lectionaryEdition?: import("../../calendar/types").CalendarEdition,
 ): Bcp1962ComposedOffice {
   const source = lectionaryEdition ?? "1962";
   if (source === "1962") return doc;
@@ -590,7 +576,7 @@ export async function composeBcp1962OfficeForDate(
   date: CalendarDate,
   office: Bcp1962Office,
   settings: ScriptureSettings = DEFAULT_BCP1962_SCRIPTURE_SETTINGS,
-  lectionaryEdition?: import("../calendar/types").CalendarEdition,
+  lectionaryEdition?: import("../../calendar/types").CalendarEdition,
 ): Promise<Bcp1962ComposedOffice> {
   const composed = composeBcp1962ForDate(date);
   const resolved = await resolveBcp1962OfficeForDate(date, office, settings);

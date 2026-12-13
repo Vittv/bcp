@@ -1,12 +1,12 @@
-import type { Bcp1662Observance } from "../calendar/bcp1662";
-import type { CalendarDate } from "../calendar/types";
-import type { KjvPassage, PsalmPassage } from "./types";
+import type { Bcp1662Observance } from "../../calendar/bcp1662";
+import type { CalendarDate } from "../../calendar/types";
+import type { KjvPassage, PsalmPassage } from "../types";
 import type {
   Bcp1662DayComposition,
   Bcp1662LessonPair,
   Bcp1662Office,
   getBcp1662HolyDayProperLessons,
-} from "./vendor/bcp1662";
+} from "../vendor/bcp1662";
 
 export type { Bcp1662Observance };
 

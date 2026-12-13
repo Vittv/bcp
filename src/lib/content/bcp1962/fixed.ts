@@ -1,15 +1,4 @@
-import type { CalendarDate } from "../calendar/types";
-import {
-  bcp1962SundayCollectName,
-  composeBcp1962ForDate,
-  findBcp1962Collect,
-} from "./bcp1962.date";
-import { officeLordPrayerNodes } from "./bcp1962.helpers";
-import type {
-  Bcp1962ComposedOffice,
-  Bcp1962OfficeId,
-  Bcp1962OfficeNode,
-} from "./bcp1962.types";
+import type { CalendarDate } from "../../calendar/types";
 import {
   BCP1962_OFFICE_TEXT,
   getBcp1962Compline,
@@ -17,7 +6,18 @@ import {
   getBcp1962FixedCollects,
   getBcp1962MidDayOffice,
   getBcp1962PsalmPassage,
-} from "./vendor/bcp1962";
+} from "../vendor/bcp1962";
+import {
+  bcp1962SundayCollectName,
+  composeBcp1962ForDate,
+  findBcp1962Collect,
+} from "./date";
+import { officeLordPrayerNodes } from "./helpers";
+import type {
+  Bcp1962ComposedOffice,
+  Bcp1962OfficeId,
+  Bcp1962OfficeNode,
+} from "./types";
 
 const COMPLINE_READINGS: Record<number, { id: string; label: string }> = {
   11: { id: "jeremiah", label: "Jeremiah 14. 9" },

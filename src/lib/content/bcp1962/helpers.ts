@@ -1,5 +1,5 @@
-import type { Bcp1962OfficeNode } from "./bcp1962.types";
-import { lordsPrayerLines } from "./lordPrayer";
+import { lordsPrayerLines } from "../lordPrayer";
+import type { Bcp1962OfficeNode } from "./types";
 
 // 1979 prints the Lord's Prayer one petition per line, with the doxology on
 // its own line where the edition includes it
