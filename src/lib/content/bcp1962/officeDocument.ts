@@ -1,3 +1,4 @@
+import { resolveBcp1962Observance } from "../../calendar/bcp1962";
 import type { CalendarEdition } from "../../calendar/types";
 import type {
   EditionOfficeDocument,
@@ -228,6 +229,23 @@ function controlsFor(doc: ComposedLike): OfficeControls {
   return controls;
 }
 
+const WEEKDAY_KEYS = new Set([
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+]);
+
+// ordinary weekdays carry the week's Sunday name; the header prints a title
+// only for the day's own proper (Sunday or named feast)
+function properTitle(doc: ComposedLike): string | undefined {
+  if (!doc.title) return undefined;
+  const { dayKey } = resolveBcp1962Observance(doc.date);
+  return WEEKDAY_KEYS.has(dayKey) ? undefined : doc.title;
+}
+
 /** the composed 1962 office as a shared edition document. */
 export function officeDocument(doc: ComposedLike): EditionOfficeDocument {
   return {
@@ -235,7 +253,7 @@ export function officeDocument(doc: ComposedLike): EditionOfficeDocument {
     office: doc.office,
     officeName: doc.officeName,
     date: doc.date,
-    title: doc.title,
+    title: properTitle(doc),
     sections: doc.sections,
     controls: controlsFor(doc),
     notes: doc.notes,
