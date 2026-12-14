@@ -7,11 +7,6 @@ import {
   sanctoraleNameVariants,
 } from "../../calendar/sanctorale";
 import type { CalendarEdition } from "../../calendar/types";
-import {
-  canticleExists,
-  canticlePassage,
-  canticleTitle,
-} from "../../content/canticles";
 import { allCollects, collectText } from "../../content/collects";
 import { parsePsalmCitation } from "../../content/psalms";
 import {
@@ -172,4 +167,4 @@ export function searchPsalterDays(query: string): PsalterDay[] {
   });
 }
 
-export { canticleExists, canticlePassage, canticleTitle, psalterDaySummary };
+export { psalterDaySummary };

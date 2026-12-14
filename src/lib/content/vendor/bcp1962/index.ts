@@ -635,7 +635,7 @@ export function parseBcp1962PsalmAppointment(input: string | null): string[] {
     const partList =
       /(\d{1,3})\s*,\s*Pts?\s+([\d,\s]+?)(?=\s*,?\s*$|,\s*(?:\d{1,3}\s*,|$))/gi;
     const parts: string[] = [];
-    rest = rest.replace(partList, (whole, chapter: string, nums: string) => {
+    rest = rest.replace(partList, (_whole, chapter: string, nums: string) => {
       parts.push(
         ...nums
           .split(/[,\s]+/)

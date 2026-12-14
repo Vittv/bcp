@@ -1,9 +1,6 @@
 import { type StyleProp, Text, type TextStyle } from "react-native";
 
-export {
-  computeSpeakerColWidths,
-  type SpeakerRunItem,
-} from "../../lib/office/speakerColumns";
+export { computeSpeakerColWidths } from "../../lib/office/speakerColumns";
 
 export function SpeakerMeasure({
   labels,

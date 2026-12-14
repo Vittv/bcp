@@ -34,7 +34,6 @@ import {
   pageForBook,
   pageTestament,
   resolvePos,
-  type SavedPos,
   saveBookPos,
   savedPositions,
   savePos,
@@ -43,7 +42,7 @@ import {
   type Testament,
 } from "./BibleContext.helpers";
 
-export type { SavedPos, Testament };
+export type { Testament };
 export {
   booksFor,
   clearSavedPositions,

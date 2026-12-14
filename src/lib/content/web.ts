@@ -9,7 +9,7 @@ import {
 import { trackScriptureLoad } from "./scriptureLoading";
 import type { KjvBook, KjvPassage } from "./types";
 
-export type { KjvBook, KjvPassage };
+export type { KjvBook };
 
 export type WebBookMeta = ScriptureBookMeta;
 

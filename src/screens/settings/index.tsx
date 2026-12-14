@@ -2,7 +2,6 @@ import { type ReactNode, useEffect, useState } from "react";
 import type { ModalType } from "../../components/shell/Sidebar";
 import { filterSearch } from "../../lib/search";
 import type { SettingsSectionId } from "../../lib/settings";
-import { useThemedStyles, useThemeVar } from "../../lib/theme/themedStyles";
 import { useUpdateStatus } from "../../lib/updater";
 import type { WindowControlStyleId } from "../../lib/windowDecorations";
 import { SettingsLayout } from "./SettingsLayout";
@@ -14,7 +13,6 @@ import {
   visibleCategories,
 } from "./settingsCatalog";
 import { loadLastSection, persistLastSection } from "./settingsSession";
-import { settingsStyles as styleDef } from "./settingsStyles";
 
 type SettingsScreenProps = {
   // phones replace the rail with a settings list that drills into sections;
@@ -38,8 +36,6 @@ export function SettingsScreen({
   windowControlStyle = "system",
   onWindowControlStyleChange,
 }: SettingsScreenProps) {
-  const _styles = useThemedStyles(styleDef);
-  const _v = useThemeVar();
   const visible = visibleCategories();
   const [activeCategory, setActiveCategory] = useState<SectionId | null>(() => {
     const requestedId = requestedSection(requested);

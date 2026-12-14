@@ -1,6 +1,5 @@
 import type { PageId } from "../../../components/shell/Sidebar";
-import type { ApocryphaCorpus } from "../../content/bible";
-import type { CollectSection, PsalterDay } from "../../content/types";
+import type { CollectSection } from "../../content/types";
 import type { SettingsSectionId } from "../../settings";
 
 export type PsalmHit = {
@@ -94,5 +93,3 @@ export const PALETTE_SECTION_ORDER: PaletteSection[] = [
 // flooding the merged result list
 export const PER_SECTION_CAP = 8;
 export const TOTAL_CAP = 40;
-
-export type { ApocryphaCorpus, PsalterDay };

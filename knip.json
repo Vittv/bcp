@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "index.ts",
+    "App.tsx",
+    "scripts/*.ts",
+    "tools/**/*.ts",
+    "tools/**/*.mjs",
+    "src/lib/content/__tests__/*.contract.ts",
+    "src/lib/content/bcp*/index.ts",
+    "src/lib/content/bcp*/pages/index.ts"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "tools/**/*.{ts,mjs}"],
+  "ignore": ["public/sw.js", "src/lib/content/vendor/**/index.ts"],
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": ["expo-system-ui", "@tabler/icons-react"]
+}

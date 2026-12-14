@@ -5,9 +5,6 @@ import { useTheme } from "../../context/ThemeContext";
 import { resolveString, resolveTokens } from "./resolve";
 import { type ThemeTokens, tokenVars } from "./tokens";
 
-export type { TokenLookup } from "./resolve";
-export { resolveString, resolveTokens } from "./resolve";
-
 type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle };
 
 export function defineThemedStyles<T extends NamedStyles<T>>(styles: T): T {

@@ -13,7 +13,6 @@ import type { HistoryApi, HistorySnapshot } from "./HistoryContext.types";
 export type {
   HistoryApi,
   HistorySnapshot,
-  HistoryTab,
 } from "./HistoryContext.types";
 
 // note: fields within a snapshot are plain JSON values; restore applies them
