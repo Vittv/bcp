@@ -137,7 +137,7 @@ export function OfficeSectionList<T extends EditionOfficeSection>({
                       : undefined
                   }
                 >
-                  {gi === 0 && section.heading
+                  {gi === 0
                     ? renderSectionHeading?.(section, {
                         sticky: `section:${section.key}` !== lastHeaderKey,
                       })

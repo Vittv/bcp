@@ -434,9 +434,9 @@ export function Bcp1662OfficeView({
         }
         return flags;
       },
-      renderSectionHeading: (section, { sticky }) =>
-        section.heading ? (
-          <>
+      renderSectionHeading: (section, { sticky }) => (
+        <>
+          {section.heading ? (
             <StickyHeading sticky={sticky} withControl>
               <MenuAnchor style={styles.headingRow}>
                 <Text style={[sectionHeading, styles.headingText]}>
@@ -502,20 +502,21 @@ export function Bcp1662OfficeView({
                 ) : null}
               </MenuAnchor>
             </StickyHeading>
-            {section.key === "opening" && sentences.length > 0 ? (
-              <MenuAnchor style={styles.controlRow}>
-                <ChoiceMenu
-                  value={openingSelection}
-                  options={options}
-                  label="Opening Sentence"
-                  accessibilityLabel="Opening Sentence"
-                  fullWidth
-                  onChange={setOpeningSelection}
-                />
-              </MenuAnchor>
-            ) : null}
-          </>
-        ) : null,
+          ) : null}
+          {section.key === "opening" && sentences.length > 0 ? (
+            <MenuAnchor style={styles.controlRow}>
+              <ChoiceMenu
+                value={openingSelection}
+                options={options}
+                label="Opening Sentence"
+                accessibilityLabel="Opening Sentence"
+                fullWidth
+                onChange={setOpeningSelection}
+              />
+            </MenuAnchor>
+          ) : null}
+        </>
+      ),
       renderNode: ({
         section,
         entry,
