@@ -117,6 +117,11 @@ export function composeOffice(
   const activeSource = lectionaryOffice ? source : defaultLectionarySource;
   const sourceContext = { date, slot, office: found, morning, evening };
   const entry = activeSource.entry(sourceContext);
+  // an override supplies lessons and psalms, but the day keeps its own printed
+  // title: the Third Sunday of Advent stays the Third Sunday of Advent
+  const dayTitle = activeSource.isDefault
+    ? undefined
+    : defaultLectionarySource.entry(sourceContext)?.title;
   const psalmNodes = activeSource.psalmNodes?.(sourceContext);
 
   const ctx: ComposeContext = {
@@ -208,7 +213,7 @@ export function composeOffice(
     rite: found.rite ?? null,
     date,
     slot,
-    entryTitle: entry?.title ?? null,
+    entryTitle: dayTitle ?? entry?.title ?? null,
     choices,
     sections: markedSections,
   };

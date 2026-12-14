@@ -1094,6 +1094,15 @@ describe("composeOffice: lectionary override", () => {
     expect(headings).toContain("The Lessons (1662)");
   });
 
+  test("keeps the day's own title when an override is active", () => {
+    const date = { year: 2026, month: 12, day: 13 };
+    const doc = composeOffice(date, "morning-rite-two", {
+      ...DEFAULT_PREFS,
+      lectionaryEdition: "1662",
+    });
+    expect(doc.entryTitle).toBe("The Third Sunday of Advent");
+  });
+
   test("does not override fixed offices", () => {
     const date = { year: 2026, month: 12, day: 7 };
     const doc = composeOffice(date, "compline", {
