@@ -1,7 +1,7 @@
 import type { OfficeDocumentNode } from "../../lib/content/officeDocument";
 import { computeSpeakerColWidths } from "../../lib/office/speakerColumns";
 
-type Entry = { node: OfficeDocumentNode; index: number };
+type Entry = { node: OfficeDocumentNode; index: number; key?: string };
 type TextNode = Extract<OfficeDocumentNode, { kind: "text" }>;
 
 /**
@@ -10,15 +10,16 @@ type TextNode = Extract<OfficeDocumentNode, { kind: "text" }>;
  * speaker aliasing, and the cases that end a continuation.
  */
 export function speakerColumnsForEntries({
-  sectionKey,
   entries,
+  keyFor,
   labelFor,
   normalizeSpeaker = (speaker) => speaker,
   canContinue = () => true,
   speakerLabelWidths,
 }: {
-  sectionKey: string;
   entries: Entry[];
+  /** the same key the section list looks widths up with */
+  keyFor: (entry: Entry) => string;
   labelFor: (speaker: string) => string | undefined;
   normalizeSpeaker?: (speaker: string) => string;
   canContinue?: (node: TextNode, index: number) => boolean;
@@ -29,8 +30,9 @@ export function speakerColumnsForEntries({
 } {
   const continuationSpeakers = new Map<string, string>();
   let activeSpeaker: string | undefined;
-  const items = entries.map(({ node, index }) => {
-    const key = `${sectionKey}-${node.kind}-${index}`;
+  const items = entries.map((entry) => {
+    const { node, index } = entry;
+    const key = keyFor(entry);
     if (node.kind === "text" && node.speaker && labelFor(node.speaker)) {
       activeSpeaker = normalizeSpeaker(node.speaker);
       return { key, speaker: activeSpeaker };

@@ -108,8 +108,9 @@ export function OfficeSectionList<T extends EditionOfficeSection>({
               );
               const { speakerColWidths, continuationSpeakers } = showSpeakers
                 ? speakerColumnsForEntries({
-                    sectionKey: section.key,
                     entries: group.entries,
+                    keyFor: (entry) =>
+                      entry.key ?? officeNodeKey(section.key, entry.index),
                     labelFor: (speaker) => speakerLabels[speaker],
                     normalizeSpeaker,
                     canContinue: (node, index) =>
