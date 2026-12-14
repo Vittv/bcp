@@ -42,11 +42,6 @@ export const CHOICE_LABELS: Record<string, string> = {
 };
 
 // the book allows one optional prayer or thanksgiving after the collects
-export const OPTIONAL_PRAYERS = new Set([
-  "all-conditions",
-  "general-thanksgiving",
-]);
-
 export const GOSPELS = new Set(["Matt", "Mark", "Luke", "John"]);
 export const NEW_TESTAMENT = new Set([
   "Matt",

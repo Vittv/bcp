@@ -4,7 +4,10 @@ import { Text, View } from "react-native";
 import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import { getScripturePassagesFromDolRef } from "../../lib/content/bible";
 import { appointmentInCollectTitle } from "../../lib/content/collects";
-import type { OfficeDocumentNode } from "../../lib/content/officeDocument";
+import type {
+  OfficeControls,
+  OfficeDocumentNode,
+} from "../../lib/content/officeDocument";
 import type {
   CanticlePassage,
   KjvPassage,
@@ -41,12 +44,13 @@ type NodeViewProps = {
   officeId: OfficeId;
   rite: "One" | "Two" | null;
   choices: OfficeChoices;
+  controls: OfficeControls;
   fullText: boolean;
   scripture: ScriptureConfig;
   sectionKey: ComposedSection["key"];
   dropCap?: boolean;
   speakerColWidth?: number;
-  continuationSpeaker?: OfficeSpeaker;
+  continuationSpeaker?: string;
   sticky?: boolean;
 };
 
@@ -199,6 +203,7 @@ export function NodeView({
   officeId,
   rite,
   choices,
+  controls,
   fullText,
   scripture,
   sectionKey,
@@ -284,10 +289,10 @@ export function NodeView({
       return <Text style={subheading}>{node.text}</Text>;
     }
     case "section-heading": {
-      const set = node.menu ? choices.menus?.[node.menu] : undefined;
+      const printed = node.menu ? controls[node.menu] : undefined;
       const control =
-        set && node.menu
-          ? menuControl(node.menu, set, customization, (change) =>
+        printed && node.menu
+          ? menuControl(node.menu, printed, customization, (change) =>
               setOfficeChoice(officeId, change),
             )
           : undefined;
@@ -311,9 +316,9 @@ export function NodeView({
       );
     }
     case "menu": {
-      const set = choices.menus?.[node.menu];
-      if (!set) return null;
-      const control = menuControl(node.menu, set, customization, (change) =>
+      const printed = controls[node.menu];
+      if (!printed) return null;
+      const control = menuControl(node.menu, printed, customization, (change) =>
         setOfficeChoice(officeId, change),
       );
       return (

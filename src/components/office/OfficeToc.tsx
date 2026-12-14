@@ -49,7 +49,7 @@ function sectionLabel(key: OfficeSectionKey, heading: string | null): string {
   }
 }
 
-export function officeSectionId(key: OfficeSectionKey): string {
+export function officeSectionId(key: string): string {
   return `office-section-${key}`;
 }
 

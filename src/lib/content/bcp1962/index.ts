@@ -33,6 +33,7 @@ export {
   composeBcp1962OfficeForDate,
   resolveBcp1962OfficeForDate,
 } from "./office";
+export { OPTIONAL_PRAYERS, officeDocument } from "./officeDocument";
 export type {
   Bcp1962ComposedDate,
   Bcp1962ComposedOffice,

@@ -16,6 +16,7 @@ import {
   composeBcp1962FamilyPrayer,
   composeBcp1962Litany,
   composeBcp1962Noonday,
+  officeDocument as officeDocument1962,
 } from "../../../lib/content/bcp1962";
 import { composeBcp1979Litany } from "../../../lib/content/litany";
 import type { OfficeDocument, OfficeRite } from "../../../lib/office/types";
@@ -225,9 +226,11 @@ export function renderContent(ctx: ContentContext): ReactNode {
       if (edition === "1962" && devotions) {
         return (
           <Bcp1962OfficeView
-            doc={composeBcp1962FamilyPrayer(
-              tab === "litany" ? "morning" : tab,
-              date,
+            doc={officeDocument1962(
+              composeBcp1962FamilyPrayer(
+                tab === "litany" ? "morning" : tab,
+                date,
+              ),
             )}
             showRubrics={showRubrics}
             showSpeakers={showSpeakers}
@@ -247,11 +250,11 @@ export function renderContent(ctx: ContentContext): ReactNode {
         if (tab === "noonday" || tab === "compline") {
           return (
             <Bcp1962OfficeView
-              doc={
+              doc={officeDocument1962(
                 tab === "noonday"
                   ? composeBcp1962Noonday(date)
-                  : composeBcp1962Compline(date)
-              }
+                  : composeBcp1962Compline(date),
+              )}
               showRubrics={showRubrics}
               showSpeakers={showSpeakers}
             />
@@ -277,7 +280,7 @@ export function renderContent(ctx: ContentContext): ReactNode {
         if (!bcp1962TodayDoc) return null;
         return (
           <Bcp1962OfficeView
-            doc={bcp1962TodayDoc}
+            doc={officeDocument1962(bcp1962TodayDoc)}
             showRubrics={showRubrics}
             showSpeakers={showSpeakers}
           />

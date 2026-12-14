@@ -39,6 +39,7 @@ import {
   composeBcp1962Litany,
   composeBcp1962Noonday,
   composeBcp1962OfficeForDate,
+  officeDocument as officeDocument1962,
 } from "../../lib/content/bcp1962";
 import { composeBcp1979Litany } from "../../lib/content/litany";
 import type { OfficeId } from "../../lib/content/types";
@@ -396,11 +397,11 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
     if (base === "noonday" || base === "compline") {
       return (
         <Bcp1962OfficeView
-          doc={
+          doc={officeDocument1962(
             base === "noonday"
               ? composeBcp1962Noonday(officeDate)
-              : composeBcp1962Compline(officeDate)
-          }
+              : composeBcp1962Compline(officeDate),
+          )}
           showRubrics={showRubrics}
           showSpeakers={showSpeakers}
         />
@@ -424,7 +425,7 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
       <>
         {textModeControl}
         <Bcp1962OfficeView
-          doc={bcp1962Doc}
+          doc={officeDocument1962(bcp1962Doc)}
           showRubrics={showRubrics}
           showSpeakers={showSpeakers}
           fullText={fullText}

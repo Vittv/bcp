@@ -23,6 +23,26 @@ export type OfficeMenuKey =
   | "blessing"
   | "added-prayer";
 
+/** one printed option a control offers. */
+export type OfficeMenuOption = {
+  id: string;
+  label: string;
+  /** the popover row's text when it should differ from the trigger's */
+  menuLabel?: string;
+  /** rows sharing a group are preceded once by this heading */
+  group?: string;
+};
+
+/** one picker the document offers: its anchor and printed options. */
+export type OfficeControl = {
+  /** the printed menu or choice group this control belongs to */
+  anchor: string;
+  options: OfficeMenuOption[];
+};
+
+/** every picker in the document, keyed by its anchor name. */
+export type OfficeControls = Record<string, OfficeControl>;
+
 /** one appointed lesson as the 1979 office lists it. */
 export type ComposedLesson = {
   number: 1 | 2 | 3;
@@ -174,5 +194,7 @@ export type EditionOfficeDocument = {
   /** the proper title of the day, when the edition prints one. */
   title?: string;
   sections: EditionOfficeSection[];
+  /** the pickers this office prints; selection stays with the view. */
+  controls?: OfficeControls;
   notes: string[];
 };

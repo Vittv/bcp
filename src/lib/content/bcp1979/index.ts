@@ -11,6 +11,7 @@ export * from "./collects";
 export * from "./feast";
 export * from "./lectionary";
 export * from "./litany";
+export * from "./officeDocument";
 export * from "./offices";
 export * from "./pages";
 export * from "./psalter";

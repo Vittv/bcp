@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { useOfficeSettings } from "../../context/OfficeSettingsContext";
+import { officeDocument } from "../../lib/content/bcp1979/officeDocument";
 import type { ComposedSection, OfficeDocument } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 
@@ -33,6 +34,7 @@ export function OfficeView({
   const styles = useThemedStyles(officeViewStyles);
   const { customizationFor, resetOffice } = useOfficeSettings();
   const customization = customizationFor(document.office);
+  const page = officeDocument(document);
   const hasSuffragesA = document.sections.some(
     (section) => section.key === "suffrages-a",
   );
@@ -132,6 +134,7 @@ export function OfficeView({
           officeId={document.office}
           rite={document.rite}
           choices={document.choices}
+          controls={page.controls ?? {}}
           fullText={fullText}
           scripture={scripture}
           speakerLabelWidths={speakerLabelWidths}

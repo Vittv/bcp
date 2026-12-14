@@ -1,29 +1,31 @@
 /* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { Text, View } from "react-native";
+import { OPTIONAL_PRAYERS } from "../../lib/content/bcp1962";
 import type {
   EditionOfficeDocument,
   EditionOfficeSection,
   OfficeDocumentNode,
 } from "../../lib/content/officeDocument";
+import {
+  groupOfficeEntries,
+  lastHeaderKeyOf,
+} from "../../lib/office/officeSections";
 import type { LessonSlot } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { NodeView } from "./Bcp1962Nodes";
 import {
-  type CanticleNode,
   CHOICE_LABELS,
   type ChoiceNode,
   type CreedNode,
   lessonKind,
   type MenuSets,
   type OccasionalNode,
-  OPTIONAL_PRAYERS,
-  type PsalmNode,
-  type SentenceNode,
   SPEAKERS,
 } from "./Bcp1962OfficeView.helpers";
 import { bcp1962Styles } from "./Bcp1962OfficeView.styles";
 import { useSectionHeading, useSubheading } from "./contentHeadings";
+import { EditionOfficeHeader } from "./EditionOfficeHeader";
 import {
   ChoiceMenu,
   ControlChip,
@@ -31,12 +33,12 @@ import {
   MenuAnchor,
   Segmented,
 } from "./OfficeControls";
-import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
+import { OFFICE_EDITION_LABELS } from "./OfficeHeader";
+import { type OfficeNodeFlags, OfficeSectionList } from "./OfficeSectionList";
 import { ReadingsControl } from "./OfficeView.controls";
 import { allPsalmsLabel, truncate } from "./OfficeView.shared";
 import { isSelectedChoice } from "./officeChoice";
 import { ScriptureText } from "./ScriptureText";
-import { computeSpeakerColWidths, SpeakerMeasure } from "./SpeakerLayout";
 import { StickyHeading } from "./StickyHeading";
 
 export function Bcp1962OfficeView({
@@ -95,28 +97,15 @@ export function Bcp1962OfficeView({
     setCanticleSecond("suggested");
     setCreedOverride(null);
   };
-  const complinePsalmNode =
-    doc.office === "compline"
-      ? doc.sections
-          .flatMap((s) => s.nodes)
-          .find((n): n is PsalmNode => n.kind === "psalm")
-      : undefined;
-  const officePsalmNode =
-    doc.sections
-      .find((s) => s.key === "psalms")
-      ?.nodes.find((n): n is PsalmNode => n.kind === "psalm") ?? undefined;
-  const psalmRefs = (officePsalmNode ?? complinePsalmNode)?.refs ?? [];
+  const psalmControls = doc.controls?.psalm?.options ?? [];
+  const psalmRefs = psalmControls.map((option) => option.id);
   const psalmOptions: ControlOption[] = [
     {
       id: "suggested",
       label: allPsalmsLabel(psalmRefs.length),
       group: "Suggested",
     },
-    ...psalmRefs.map((ref) => ({
-      id: ref,
-      label: `Psalm ${ref}`,
-      group: "Psalms",
-    })),
+    ...psalmControls,
   ];
 
   const choiceNodes = doc.sections
@@ -130,37 +119,17 @@ export function Bcp1962OfficeView({
     group === "family-collect"
       ? familyCollect
       : (choiceSelections[group] ?? choicesFor(group)[0]?.choiceId ?? "");
-  const familyCollectOptions: ControlOption[] = [
-    { id: "none", label: "None", group: "Other" },
-    ...choicesFor("family-collect").map((n) => ({
-      id: n.choiceId,
-      label: n.choiceLabel,
-      group: "Collects",
-    })),
-  ];
-  const middayPrayerOptions: ControlOption[] = [
-    { id: "none", label: "None", group: "Other" },
-    ...choicesFor("midday-prayer").map((n) => ({
-      id: n.choiceId,
-      label: n.choiceLabel,
-      group: n.choiceId.startsWith("morning") ? "Collects" : "Prayers",
-    })),
-  ];
+  const familyCollectOptions: ControlOption[] =
+    doc.controls?.["family-collect"]?.options ?? [];
+  const middayPrayerOptions: ControlOption[] =
+    doc.controls?.["midday-prayer"]?.options ?? [];
 
   // the collect menu sits in its rule instead of a full-width row
-  const collectOptions: ControlOption[] = choicesFor("collect").map((n) => ({
-    id: n.choiceId,
-    label: n.choiceLabel,
-    group: n.choiceId === "suggested" ? "Suggested" : "Appointed",
-  }));
+  const collectOptions: ControlOption[] = doc.controls?.collect?.options ?? [];
   const collectSelection = choiceValue("collect");
   const setCollectSelection = (id: string) =>
     setChoiceSelections((prev) => ({ ...prev, collect: id }));
 
-  const canticleNodes =
-    doc.sections
-      .find((s) => s.key === "lessons")
-      ?.nodes.filter((n): n is CanticleNode => n.kind === "canticle") ?? [];
   const creedNodes =
     doc.sections
       .find((s) => s.key === "creed")
@@ -200,18 +169,7 @@ export function Bcp1962OfficeView({
 
   const closingNodes =
     doc.sections.find((s) => s.key === "closing")?.nodes ?? [];
-  const optionalPrayers = closingNodes.filter(
-    (n): n is OccasionalNode =>
-      n.kind === "occasional" && OPTIONAL_PRAYERS.has(n.id),
-  );
-  const prayerOptions: ControlOption[] = [
-    { id: "none", label: "None", group: "Other" },
-    ...optionalPrayers.map((n) => ({
-      id: n.id,
-      label: n.title,
-      group: n.id === "general-thanksgiving" ? "Thanksgivings" : "Prayers",
-    })),
-  ];
+  const prayerOptions: ControlOption[] = doc.controls?.prayer?.options ?? [];
   const prayerControlId =
     (prayerSelection !== "none" ? prayerSelection : null) ??
     closingNodes.find(
@@ -221,22 +179,7 @@ export function Bcp1962OfficeView({
 
   // the book offers one of the sovereign's prayers; the rest stay in the
   // document so full text can print them all
-  const missionNodes = doc.sections
-    .flatMap((s) => s.nodes)
-    .filter(
-      (
-        n,
-      ): n is OccasionalNode & {
-        choiceGroup: string;
-        choiceId: string;
-        choiceLabel?: string;
-      } => n.kind === "occasional" && n.choiceGroup === "mission",
-    );
-  const missionOptions: ControlOption[] = missionNodes.map((n) => ({
-    id: n.choiceId,
-    label: n.choiceLabel ?? n.title,
-    group: n.choiceId === "queen" ? "Suggested" : "Appointed",
-  }));
+  const missionOptions: ControlOption[] = doc.controls?.mission?.options ?? [];
   const storedMission = choiceSelections.mission;
   const missionSelection =
     missionOptions.find((o) => o.id === storedMission)?.id ??
@@ -246,13 +189,7 @@ export function Bcp1962OfficeView({
     setChoiceSelections((prev) => ({ ...prev, mission: id }));
 
   // compline's printed menus live in their section rules
-  const readingOptions: ControlOption[] = choicesFor("compline-reading").map(
-    (n) => ({
-      id: n.choiceId,
-      label: n.choiceLabel,
-      group: n.choiceId === "jeremiah" ? "Suggested" : "Appointed",
-    }),
-  );
+  const readingOptions: ControlOption[] = doc.controls?.reading?.options ?? [];
   const readingSelection = choiceValue("compline-reading");
   const setReadingSelection = (id: string) =>
     setChoiceSelections((prev) => ({ ...prev, "compline-reading": id }));
@@ -303,41 +240,18 @@ export function Bcp1962OfficeView({
     },
   };
 
-  const sentenceNodes =
-    doc.sections
-      .find((s) => s.key === "opening")
-      ?.nodes.filter(
-        (n): n is SentenceNode => n.kind === "text" && n.group !== undefined,
-      ) ?? [];
-  const suggestedSentence = sentenceNodes.find((n) => n.suggested);
-  const sentenceLabel = (n: SentenceNode) =>
-    truncate([n.seasonLabel, n.text, n.citation].filter(Boolean).join(" "), 64);
-  const openingOptions: ControlOption[] = [
-    {
-      id: "suggested",
-      label: suggestedSentence
-        ? truncate(sentenceLabel(suggestedSentence), 52)
-        : "Suggested",
-      group: "Suggested",
-    },
-    ...sentenceNodes.map((n) => ({
-      id: n.text,
-      label: sentenceLabel(n),
-      group: n.group,
-    })),
-    { id: "all", label: "All sentences", group: "Other" },
-  ];
+  const openingOptions: ControlOption[] = (
+    doc.controls?.opening?.options ?? []
+  ).map((option) => ({
+    ...option,
+    label: truncate(option.label, option.id === "suggested" ? 52 : 64),
+  }));
 
-  const canticleOptions = (slot: CanticleNode["slot"]) => {
-    const inSlot = canticleNodes.filter((n) => n.slot === slot);
-    const suggested = inSlot.find((n) => n.suggested);
-    return [
-      ...(suggested
-        ? [{ id: "suggested", label: suggested.title, group: "Suggested" }]
-        : []),
-      ...inSlot.map((n) => ({ id: n.id, label: n.title, group: "Canticles" })),
-    ];
-  };
+  const canticleOptions = (slot: "first" | "second") =>
+    (slot === "first"
+      ? doc.controls?.canticleFirst
+      : doc.controls?.canticleSecond
+    )?.options ?? [];
   type Entry = { node: OfficeDocumentNode; index: number };
   const canticleSlotOf = (node: OfficeDocumentNode): "first" | "second" =>
     node.kind === "canticle" && (node.slot === "first" || node.slot === 1)
@@ -433,410 +347,322 @@ export function Bcp1962OfficeView({
   const isRule = (node: OfficeDocumentNode) =>
     node.kind === "section-heading" ||
     (node.kind === "heading" && node.rule === true);
-  const nodeKey = (sectionKey: string, index: number) =>
-    `node:${sectionKey}:${index}`;
-  // the final header alone stays unsticky, across section and inline rules
-  const lastHeaderKey = (() => {
-    const keys: string[] = [];
-    for (const section of doc.sections) {
-      if (section.heading) keys.push(`section:${section.key}`);
-      for (const entry of visibleNodes(section)) {
-        if (isRule(entry.node)) keys.push(nodeKey(section.key, entry.index));
-      }
-    }
-    return keys.at(-1);
-  })();
-  const sectionIsSticky = (key: string) => `section:${key}` !== lastHeaderKey;
-  const nodeIsSticky = (key: string, index: number) =>
-    nodeKey(key, index) !== lastHeaderKey;
-  const groupsFor = (sectionKey: string, entries: Entry[]) => {
-    const out: { key: string; entries: Entry[] }[] = [];
-    let current: (typeof out)[number] | undefined;
-    for (const entry of entries) {
-      if (isRule(entry.node) || !current) {
-        current = {
-          key: isRule(entry.node)
-            ? nodeKey(sectionKey, entry.index)
-            : `group:${sectionKey}:0`,
-          entries: [],
-        };
-        out.push(current);
-      }
-      current.entries.push(entry);
-    }
-    return out;
-  };
+  const lastHeaderKey = lastHeaderKeyOf(doc.sections, visibleNodes, isRule);
 
   return (
     <View>
-      {showSpeakers ? (
-        <SpeakerMeasure
-          labels={Object.entries(SPEAKERS).map(([speaker, label]) => ({
-            speaker,
-            label,
-          }))}
-          style={styles.speaker}
-          onWidth={(speaker, width) =>
-            setSpeakerLabelWidths((prev) =>
-              prev[speaker] === width ? prev : { ...prev, [speaker]: width },
-            )
-          }
-        />
-      ) : null}
-      <OfficeHeader
-        officeName={doc.officeName}
-        date={doc.date}
-        title={doc.title}
+      <EditionOfficeHeader
+        doc={doc}
         editionLabel={OFFICE_EDITION_LABELS["1962"]}
-        titleBelowEdition
+        speakerLabels={SPEAKERS}
+        speakerStyle={styles.speaker}
+        showSpeakers={showSpeakers}
         showLectionaryChip={
           (doc.office === "morning" || doc.office === "evening") &&
           !doc.officeName.startsWith("Family Prayers")
         }
+        onSpeakerWidth={(speaker, width) =>
+          setSpeakerLabelWidths((prev) =>
+            prev[speaker] === width ? prev : { ...prev, [speaker]: width },
+          )
+        }
       />
-      {doc.sections.map((section) => {
-        const entries = visibleNodes(section);
-        const groups = groupsFor(section.key, entries);
-        const dropCapKeys = new Set<number>();
-        const isDropCapText = (node: OfficeDocumentNode) =>
-          node.kind === "text" &&
-          !node.speaker &&
-          !node.lordsPrayer &&
-          !/^amen\.?$/i.test(node.text.trim()) &&
-          !/^thanks be to god\.?$/i.test(node.text.trim()) &&
-          !/^glory be to the father/i.test(node.text.trim()) &&
-          !/^the grace of our lord jesus christ/i.test(node.text.trim()) &&
-          !/^the lord almighty grant us a quiet night/i.test(
+      <OfficeSectionList
+        sections={doc.sections}
+        visibleNodes={visibleNodes}
+        isRule={isRule}
+        lastHeaderKey={lastHeaderKey}
+        styles={{
+          section: styles.section,
+          beforeSectionHeading: styles.beforeSectionHeading,
+        }}
+        showSpeakers={showSpeakers}
+        speakerLabels={SPEAKERS}
+        canContinue={(node, entry, sectionFlags) =>
+          !node.dropCap &&
+          !sectionFlags.get(entry.index)?.dropCap &&
+          !/^the almighty and (most )?merciful lord\b/i.test(
             node.text.trim(),
           ) &&
-          node.text.trim().length > 40;
-        for (const group of groups) {
-          let armed = true;
-          for (const e of group.entries) {
-            const node = e.node;
-            if (
-              node.kind === "section-heading" ||
-              node.kind === "heading" ||
-              node.kind === "rubric"
-            ) {
-              armed = true;
-              continue;
-            }
-            if (isDropCapText(node)) {
-              if (armed && !("collect" in node && node.collect)) {
-                dropCapKeys.add(e.index);
+          !/^the grace of our lord jesus christ\b/i.test(node.text.trim())
+        }
+        speakerLabelWidths={speakerLabelWidths}
+        sectionFlagsFor={(section, entries) => {
+          const dropCapKeys = new Set<number>();
+          const isDropCapText = (node: OfficeDocumentNode) =>
+            node.kind === "text" &&
+            !node.speaker &&
+            !node.lordsPrayer &&
+            !/^amen\.?$/i.test(node.text.trim()) &&
+            !/^thanks be to god\.?$/i.test(node.text.trim()) &&
+            !/^glory be to the father/i.test(node.text.trim()) &&
+            !/^the grace of our lord jesus christ/i.test(node.text.trim()) &&
+            !/^the lord almighty grant us a quiet night/i.test(
+              node.text.trim(),
+            ) &&
+            node.text.trim().length > 40;
+          const groups = groupOfficeEntries(section.key, entries, isRule);
+          for (const group of groups) {
+            let armed = true;
+            for (const e of group.entries) {
+              const node = e.node;
+              if (
+                node.kind === "section-heading" ||
+                node.kind === "heading" ||
+                node.kind === "rubric"
+              ) {
+                armed = true;
+                continue;
               }
-              continue;
-            }
-            if (node.kind === "text" && node.speaker) {
-              armed = false;
+              if (isDropCapText(node)) {
+                if (armed && !("collect" in node && node.collect)) {
+                  dropCapKeys.add(e.index);
+                }
+                continue;
+              }
+              if (node.kind === "text" && node.speaker) {
+                armed = false;
+              }
             }
           }
-        }
-        return (
-          <MenuAnchor key={section.key} style={styles.section}>
-            {groups.map((group, gi) => {
-              const speakerColWidths = new Map<string, number>();
-              const continuationSpeakers = new Map<string, string>();
-              if (showSpeakers) {
-                let activeSpeaker: string | undefined;
-                const items = group.entries.map(({ node, index: i }) => {
-                  const key = `${section.key}-${node.kind}-${i}`;
-                  if (
-                    node.kind === "text" &&
-                    node.speaker &&
-                    SPEAKERS[node.speaker]
-                  ) {
-                    activeSpeaker = node.speaker;
-                    return { key, speaker: activeSpeaker };
-                  }
-                  if (
-                    node.kind === "text" &&
-                    !node.speaker &&
-                    activeSpeaker &&
-                    !node.dropCap &&
-                    !dropCapKeys.has(i) &&
-                    !/^the almighty and (most )?merciful lord\b/i.test(
-                      node.text.trim(),
-                    ) &&
-                    !/^the grace of our lord jesus christ\b/i.test(
-                      node.text.trim(),
-                    )
-                  ) {
-                    continuationSpeakers.set(key, activeSpeaker);
-                    return { key, continuationOf: activeSpeaker };
-                  }
-                  activeSpeaker = undefined;
-                  return { key };
-                });
-                const widths = computeSpeakerColWidths(
-                  items,
-                  (s) => SPEAKERS[s] ?? s,
-                  speakerLabelWidths,
-                );
-                for (const [k, w] of widths) speakerColWidths.set(k, w);
-                for (const k of continuationSpeakers.keys()) {
-                  if (!widths.has(k)) continuationSpeakers.delete(k);
-                }
-              }
-              return (
-                <MenuAnchor
-                  key={group.key}
-                  style={
-                    groups[gi + 1]?.entries[0]?.node &&
-                    isRule(groups[gi + 1].entries[0].node)
-                      ? styles.beforeSectionHeading
-                      : undefined
-                  }
-                >
-                  {gi === 0 && section.heading ? (
-                    <StickyHeading
-                      sticky={sectionIsSticky(section.key)}
-                      withControl
-                    >
-                      <MenuAnchor style={styles.headingRow}>
-                        <Text style={[sectionHeading, styles.headingText]}>
-                          {section.key === "creed"
-                            ? creedTitle
-                            : section.heading}
-                        </Text>
-                        {section.key === "psalms" && psalmRefs.length > 0 ? (
-                          <ChoiceMenu
-                            value={psalmSelection}
-                            options={psalmOptions}
-                            label="Psalms"
-                            accessibilityLabel="Psalms"
-                            onChange={setPsalmSelection}
-                          />
-                        ) : section.key === "lessons" ? (
-                          <ReadingsControl
-                            choices={{ lessonSlots: readingSlots }}
-                            value={lessonSelection}
-                            onChange={setLessonSelection}
-                          />
-                        ) : section.key === "creed" && creedNodes.length > 1 ? (
-                          <Segmented
-                            value={creedId}
-                            options={[
-                              { id: "apostles", label: "Apostles" },
-                              { id: "athanasian", label: "Athanasian" },
-                            ]}
-                            accessibilityLabel="Creed"
-                            onChange={(id) =>
-                              setCreedOverride(
-                                id === "athanasian" ? "athanasian" : "apostles",
-                              )
-                            }
-                          />
-                        ) : null}
-                      </MenuAnchor>
-                    </StickyHeading>
+          const flags = new Map<number, OfficeNodeFlags>();
+          for (const { index } of entries) {
+            flags.set(index, { dropCap: dropCapKeys.has(index) });
+          }
+          return flags;
+        }}
+        renderSectionHeading={(section, { sticky }) =>
+          section.heading ? (
+            <>
+              <StickyHeading sticky={sticky} withControl>
+                <MenuAnchor style={styles.headingRow}>
+                  <Text style={[sectionHeading, styles.headingText]}>
+                    {section.key === "creed" ? creedTitle : section.heading}
+                  </Text>
+                  {section.key === "psalms" && psalmRefs.length > 0 ? (
+                    <ChoiceMenu
+                      value={psalmSelection}
+                      options={psalmOptions}
+                      label="Psalms"
+                      accessibilityLabel="Psalms"
+                      onChange={setPsalmSelection}
+                    />
+                  ) : section.key === "lessons" ? (
+                    <ReadingsControl
+                      choices={{ lessonSlots: readingSlots }}
+                      value={lessonSelection}
+                      onChange={setLessonSelection}
+                    />
+                  ) : section.key === "creed" && creedNodes.length > 1 ? (
+                    <Segmented
+                      value={creedId}
+                      options={[
+                        { id: "apostles", label: "Apostles" },
+                        { id: "athanasian", label: "Athanasian" },
+                      ]}
+                      accessibilityLabel="Creed"
+                      onChange={(id) =>
+                        setCreedOverride(
+                          id === "athanasian" ? "athanasian" : "apostles",
+                        )
+                      }
+                    />
                   ) : null}
-                  {gi === 0 &&
-                  section.key === "opening" &&
-                  sentenceNodes.length > 0 ? (
-                    <MenuAnchor style={styles.controlRow}>
-                      <ChoiceMenu
-                        value={openingSelection}
-                        options={openingOptions}
-                        label="Opening Sentence"
-                        accessibilityLabel="Opening Sentence"
-                        fullWidth
-                        onChange={setOpeningSelection}
-                      />
-                    </MenuAnchor>
-                  ) : null}
-                  {group.entries.map(({ node, index: i }) => {
-                    const key = `${section.key}-${node.kind}-${i}`;
-                    const sticky = nodeIsSticky(section.key, i);
-                    const content = (
-                      <>
-                        {node.kind === "text" &&
-                        node.choiceGroup === "family-collect" &&
-                        node.choiceId === familyCollect &&
-                        familyCollect !== "none" ? (
-                          <Text style={subheading}>{node.choiceLabel}</Text>
-                        ) : null}
-                        {node.kind === "text" &&
-                        node.choiceGroup === "midday-prayer" &&
-                        node.choiceId === middayPrayer &&
-                        middayPrayer !== "none" ? (
-                          <Text style={subheading}>{node.choiceLabel}</Text>
-                        ) : null}
-                        {node.kind === "text" &&
-                        node.choiceGroup !== undefined &&
-                        node.choiceGroup !== "collect" &&
-                        node.choiceGroup !== "compline-reading" &&
-                        node.choiceGroup !== "family-collect" &&
-                        node.choiceGroup !== "prayer" &&
-                        node.choiceGroup !== "midday-prayer" ? (
-                          <>
-                            <MenuAnchor style={styles.controlRow}>
-                              <ChoiceMenu
-                                value={choiceValue(node.choiceGroup)}
-                                options={choicesFor(node.choiceGroup).map(
-                                  (n) => ({
-                                    id: n.choiceId,
-                                    label: n.choiceLabel,
-                                    group: "Options",
-                                  }),
-                                )}
-                                label={
-                                  CHOICE_LABELS[node.choiceGroup] ?? "Options"
-                                }
-                                accessibilityLabel={
-                                  CHOICE_LABELS[node.choiceGroup] ?? "Options"
-                                }
-                                fullWidth
-                                onChange={(id) =>
-                                  setChoiceSelections((prev) => ({
-                                    ...prev,
-                                    [node.choiceGroup ?? ""]: id,
-                                  }))
-                                }
-                              />
-                            </MenuAnchor>
-                            {node.choiceGroup !== "compline-reading" ? (
-                              <Text style={subheading}>
-                                {node.choiceHeading ?? node.choiceLabel}
-                              </Text>
-                            ) : null}
-                          </>
-                        ) : null}
-                        {section.key === "closing" &&
-                        node.kind === "occasional" &&
-                        node.id === prayerControlId ? (
-                          <MenuAnchor style={styles.controlRow}>
-                            <ChoiceMenu
-                              value={prayerSelection}
-                              options={prayerOptions}
-                              label="Prayers and Thanksgivings"
-                              accessibilityLabel="Prayers and Thanksgivings"
-                              fullWidth
-                              onChange={setPrayerSelection}
-                            />
-                          </MenuAnchor>
-                        ) : null}
-                        {node.kind === "text" &&
-                        node.choiceGroup === "collect" &&
-                        node.choiceHeading ? (
-                          <Text style={subheading}>{node.choiceHeading}</Text>
-                        ) : null}
-                        {node.kind === "text" &&
-                        node.choiceGroup === "compline-reading" ? (
-                          <ScriptureText
-                            text={node.text}
-                            citation={node.choiceLabel}
-                          />
-                        ) : (
-                          <NodeView
-                            node={
-                              node.kind === "psalm" &&
-                              psalmSelection !== "suggested" &&
-                              (section.key === "psalms" || hasPsalmRule)
-                                ? {
-                                    ...node,
-                                    refs: (node.refs ?? []).filter(
-                                      (r) => r === psalmSelection,
-                                    ),
-                                    passages: (node.passages ?? []).filter(
-                                      (p) => p.ref === psalmSelection,
-                                    ),
-                                  }
-                                : node
-                            }
-                            showRubrics={showRubrics}
-                            showSpeakers={showSpeakers}
-                            sticky={sticky}
-                            menus={menus}
-                            fullText={fullText}
-                            dropCap={dropCapKeys.has(i)}
-                            speakerColWidth={speakerColWidths.get(key)}
-                            continuationSpeaker={continuationSpeakers.get(key)}
-                            inlineBlock={
-                              section.key === "collects" ||
-                              section.key === "closing" ||
-                              section.key === "prayers" ||
-                              section.key === "opening"
-                            }
-                            canticlePicker={
-                              node.kind === "canticle" &&
-                              !fullText &&
-                              doc.office !== "compline"
-                                ? {
-                                    value:
-                                      canticleSlotOf(node) === "first"
-                                        ? canticleFirst
-                                        : canticleSecond,
-                                    options: canticleOptions(
-                                      canticleSlotOf(node),
-                                    ),
-                                    label:
-                                      canticleSlotOf(node) === "first"
-                                        ? "Canticle after the First Lesson"
-                                        : "Canticle after the Second Lesson",
-                                    onChange:
-                                      canticleSlotOf(node) === "first"
-                                        ? setCanticleFirst
-                                        : setCanticleSecond,
-                                  }
-                                : null
-                            }
-                          />
-                        )}
-                        {node.kind === "rubric" &&
-                        node.choiceAnchorFor === "family-collect" ? (
-                          <MenuAnchor style={styles.controlRow}>
-                            <ChoiceMenu
-                              value={familyCollect}
-                              options={familyCollectOptions}
-                              label="Collect"
-                              accessibilityLabel="Collect"
-                              fullWidth
-                              onChange={setFamilyCollect}
-                            />
-                          </MenuAnchor>
-                        ) : null}
-                        {node.kind === "rubric" &&
-                        node.choiceAnchorFor === "midday-prayer" ? (
-                          <MenuAnchor style={styles.controlRow}>
-                            <ChoiceMenu
-                              value={middayPrayer}
-                              options={middayPrayerOptions}
-                              label="Additional Prayers"
-                              accessibilityLabel="Additional Prayers"
-                              fullWidth
-                              onChange={setMiddayPrayer}
-                            />
-                          </MenuAnchor>
-                        ) : null}
-                        {node.kind === "rubric" &&
-                        node.choiceAnchorFor === "additional-prayer" ? (
-                          <MenuAnchor style={styles.controlRow}>
-                            <ChoiceMenu
-                              value={addedPrayerSelection}
-                              options={addedPrayerOptions}
-                              label="Additional Prayers"
-                              accessibilityLabel="Additional Prayers"
-                              fullWidth
-                              onChange={setAddedPrayerSelection}
-                            />
-                          </MenuAnchor>
-                        ) : null}
-                      </>
-                    );
-                    return sticky ? (
-                      <Fragment key={key}>{content}</Fragment>
-                    ) : (
-                      <MenuAnchor key={key}>{content}</MenuAnchor>
-                    );
-                  })}
                 </MenuAnchor>
-              );
-            })}
-          </MenuAnchor>
-        );
-      })}
+              </StickyHeading>
+              {section.key === "opening" && openingOptions.length > 1 ? (
+                <MenuAnchor style={styles.controlRow}>
+                  <ChoiceMenu
+                    value={openingSelection}
+                    options={openingOptions}
+                    label="Opening Sentence"
+                    accessibilityLabel="Opening Sentence"
+                    fullWidth
+                    onChange={setOpeningSelection}
+                  />
+                </MenuAnchor>
+              ) : null}
+            </>
+          ) : null
+        }
+        renderNode={({
+          section,
+          entry,
+          sticky,
+          speakerColWidth,
+          continuationSpeaker,
+          flags,
+        }) => {
+          const { node } = entry;
+          return (
+            <>
+              {node.kind === "text" &&
+              node.choiceGroup === "family-collect" &&
+              node.choiceId === familyCollect &&
+              familyCollect !== "none" ? (
+                <Text style={subheading}>{node.choiceLabel}</Text>
+              ) : null}
+              {node.kind === "text" &&
+              node.choiceGroup === "midday-prayer" &&
+              node.choiceId === middayPrayer &&
+              middayPrayer !== "none" ? (
+                <Text style={subheading}>{node.choiceLabel}</Text>
+              ) : null}
+              {node.kind === "text" &&
+              node.choiceGroup !== undefined &&
+              node.choiceGroup !== "collect" &&
+              node.choiceGroup !== "compline-reading" &&
+              node.choiceGroup !== "family-collect" &&
+              node.choiceGroup !== "prayer" &&
+              node.choiceGroup !== "midday-prayer" ? (
+                <>
+                  <MenuAnchor style={styles.controlRow}>
+                    <ChoiceMenu
+                      value={choiceValue(node.choiceGroup)}
+                      options={choicesFor(node.choiceGroup).map((n) => ({
+                        id: n.choiceId,
+                        label: n.choiceLabel,
+                        group: "Options",
+                      }))}
+                      label={CHOICE_LABELS[node.choiceGroup] ?? "Options"}
+                      accessibilityLabel={
+                        CHOICE_LABELS[node.choiceGroup] ?? "Options"
+                      }
+                      fullWidth
+                      onChange={(id) =>
+                        setChoiceSelections((prev) => ({
+                          ...prev,
+                          [node.choiceGroup ?? ""]: id,
+                        }))
+                      }
+                    />
+                  </MenuAnchor>
+                  {node.choiceGroup !== "compline-reading" ? (
+                    <Text style={subheading}>
+                      {node.choiceHeading ?? node.choiceLabel}
+                    </Text>
+                  ) : null}
+                </>
+              ) : null}
+              {section.key === "closing" &&
+              node.kind === "occasional" &&
+              node.id === prayerControlId ? (
+                <MenuAnchor style={styles.controlRow}>
+                  <ChoiceMenu
+                    value={prayerSelection}
+                    options={prayerOptions}
+                    label="Prayers and Thanksgivings"
+                    accessibilityLabel="Prayers and Thanksgivings"
+                    fullWidth
+                    onChange={setPrayerSelection}
+                  />
+                </MenuAnchor>
+              ) : null}
+              {node.kind === "text" &&
+              node.choiceGroup === "collect" &&
+              node.choiceHeading ? (
+                <Text style={subheading}>{node.choiceHeading}</Text>
+              ) : null}
+              {node.kind === "text" &&
+              node.choiceGroup === "compline-reading" ? (
+                <ScriptureText text={node.text} citation={node.choiceLabel} />
+              ) : (
+                <NodeView
+                  node={
+                    node.kind === "psalm" &&
+                    psalmSelection !== "suggested" &&
+                    (section.key === "psalms" || hasPsalmRule)
+                      ? {
+                          ...node,
+                          refs: (node.refs ?? []).filter(
+                            (r) => r === psalmSelection,
+                          ),
+                          passages: (node.passages ?? []).filter(
+                            (p) => p.ref === psalmSelection,
+                          ),
+                        }
+                      : node
+                  }
+                  showRubrics={showRubrics}
+                  showSpeakers={showSpeakers}
+                  sticky={sticky}
+                  menus={menus}
+                  fullText={fullText}
+                  dropCap={flags.dropCap}
+                  speakerColWidth={speakerColWidth}
+                  continuationSpeaker={continuationSpeaker}
+                  inlineBlock={
+                    section.key === "collects" ||
+                    section.key === "closing" ||
+                    section.key === "prayers" ||
+                    section.key === "opening"
+                  }
+                  canticlePicker={
+                    node.kind === "canticle" &&
+                    !fullText &&
+                    doc.office !== "compline"
+                      ? {
+                          value:
+                            canticleSlotOf(node) === "first"
+                              ? canticleFirst
+                              : canticleSecond,
+                          options: canticleOptions(canticleSlotOf(node)),
+                          label:
+                            canticleSlotOf(node) === "first"
+                              ? "Canticle after the First Lesson"
+                              : "Canticle after the Second Lesson",
+                          onChange:
+                            canticleSlotOf(node) === "first"
+                              ? setCanticleFirst
+                              : setCanticleSecond,
+                        }
+                      : null
+                  }
+                />
+              )}
+              {node.kind === "rubric" &&
+              node.choiceAnchorFor === "family-collect" ? (
+                <MenuAnchor style={styles.controlRow}>
+                  <ChoiceMenu
+                    value={familyCollect}
+                    options={familyCollectOptions}
+                    label="Collect"
+                    accessibilityLabel="Collect"
+                    fullWidth
+                    onChange={setFamilyCollect}
+                  />
+                </MenuAnchor>
+              ) : null}
+              {node.kind === "rubric" &&
+              node.choiceAnchorFor === "midday-prayer" ? (
+                <MenuAnchor style={styles.controlRow}>
+                  <ChoiceMenu
+                    value={middayPrayer}
+                    options={middayPrayerOptions}
+                    label="Additional Prayers"
+                    accessibilityLabel="Additional Prayers"
+                    fullWidth
+                    onChange={setMiddayPrayer}
+                  />
+                </MenuAnchor>
+              ) : null}
+              {node.kind === "rubric" &&
+              node.choiceAnchorFor === "additional-prayer" ? (
+                <MenuAnchor style={styles.controlRow}>
+                  <ChoiceMenu
+                    value={addedPrayerSelection}
+                    options={addedPrayerOptions}
+                    label="Additional Prayers"
+                    accessibilityLabel="Additional Prayers"
+                    fullWidth
+                    onChange={setAddedPrayerSelection}
+                  />
+                </MenuAnchor>
+              ) : null}
+            </>
+          );
+        }}
+      />
       <View style={styles.resetRow}>
         <ControlChip
           label="Reset this office"
