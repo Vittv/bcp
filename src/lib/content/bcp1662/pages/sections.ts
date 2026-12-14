@@ -531,6 +531,7 @@ export const collectsSection: OfficeSectionBuilder = ({
           text: advent1.text,
           choiceGroup: "collect",
           choiceId: "suggested",
+          choiceLabel: advent1.name ?? "First Sunday of Advent",
         });
       }
     }

@@ -387,6 +387,9 @@ export const collectsSection: OfficeSectionBuilder = ({
           collect: true,
           choiceGroup: "collect",
           choiceId: "suggested",
+          choiceLabel: advent1.name
+            ? titleCaseCollectName(advent1.name)
+            : "First Sunday of Advent",
         });
       }
     }

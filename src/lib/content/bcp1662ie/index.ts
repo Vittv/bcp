@@ -368,6 +368,7 @@ export function composeBcp1662ieOffice(
           text: advent1.text,
           choiceGroup: "collect",
           choiceId: "suggested",
+          choiceLabel: advent1.name ?? "First Sunday of Advent",
         });
       }
     }
