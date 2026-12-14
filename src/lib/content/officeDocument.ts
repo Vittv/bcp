@@ -185,7 +185,9 @@ export type EditionOfficeSection = {
   nodes: OfficeDocumentNode[];
 };
 
-export type EditionOfficeDocument = {
+export type EditionOfficeDocument<
+  T extends EditionOfficeSection = EditionOfficeSection,
+> = {
   edition: CalendarEdition;
   /** the printed office identity, e.g. "morning" or "evening". */
   office?: string;
@@ -193,7 +195,7 @@ export type EditionOfficeDocument = {
   date: CalendarDate;
   /** the proper title of the day, when the edition prints one. */
   title?: string;
-  sections: EditionOfficeSection[];
+  sections: T[];
   /** the pickers this office prints; selection stays with the view. */
   controls?: OfficeControls;
   notes: string[];

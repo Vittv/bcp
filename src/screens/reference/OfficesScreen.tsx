@@ -8,12 +8,12 @@ import {
   View,
 } from "react-native";
 import { Bcp1662ieOfficeView } from "../../components/office/Bcp1662ieOfficeView";
+import { Bcp1662OfficeView } from "../../components/office/Bcp1662OfficeView";
 import {
   Bcp1962LitanyView,
   LitanyView,
 } from "../../components/office/Bcp1962LitanyView";
 import { Bcp1962OfficeView } from "../../components/office/Bcp1962OfficeView";
-import { EditionOfficeView } from "../../components/office/EditionOfficeView";
 import { Segmented } from "../../components/office/OfficeControls";
 import {
   OFFICE_EDITION_LABELS,
@@ -374,7 +374,7 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
     return (
       <>
         {textModeControl}
-        <EditionOfficeView
+        <Bcp1662OfficeView
           doc={officeDocument(bcp1662Doc)}
           showRubrics={showRubrics}
           showSpeakers={showSpeakers}

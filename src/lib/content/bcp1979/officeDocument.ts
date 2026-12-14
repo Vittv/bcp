@@ -1,4 +1,8 @@
-import type { OfficeChoices, OfficeDocument } from "../../office/types";
+import type {
+  ComposedSection,
+  OfficeChoices,
+  OfficeDocument,
+} from "../../office/types";
 import type { EditionOfficeDocument, OfficeControls } from "../officeDocument";
 
 /** the 1979 menu sets as document controls: anchors and printed options. */
@@ -12,7 +16,9 @@ export function controlsFromChoices(choices: OfficeChoices): OfficeControls {
 }
 
 /** the composed 1979 office as a shared edition document. */
-export function officeDocument(doc: OfficeDocument): EditionOfficeDocument {
+export function officeDocument(
+  doc: OfficeDocument,
+): EditionOfficeDocument<ComposedSection> {
   return {
     edition: "1979",
     office: doc.office,

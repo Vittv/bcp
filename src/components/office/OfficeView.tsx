@@ -4,20 +4,26 @@ import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import { officeDocument } from "../../lib/content/bcp1979/officeDocument";
 import type { ComposedSection, OfficeDocument } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
-
-import { ControlChip } from "./OfficeControls";
+import {
+  EditionOfficeView,
+  type EditionViewAdapter,
+} from "./EditionOfficeView";
+import { NodeView } from "./Office1979Nodes";
+import { MenuAnchor } from "./OfficeControls";
+import { officeSectionId } from "./OfficeToc";
 import {
   MenuView,
   PsalmCycleControl,
   SectionControl,
 } from "./OfficeView.controls";
-import { SectionView } from "./OfficeView.render";
 import {
-  SPEAKER_LABEL,
-  scriptureForRite,
-  sectionKeys,
-} from "./OfficeView.shared";
+  dropCapFlags,
+  lastHeaderKeyFor,
+  sectionEntries,
+} from "./OfficeView.sections";
+import { SPEAKER_LABEL, scriptureForRite } from "./OfficeView.shared";
 import { officeViewStyles } from "./OfficeView.styles";
+import { SectionHeadingRule } from "./SectionHeadingRule";
 import { SpeakerMeasure } from "./SpeakerLayout";
 
 export function OfficeView({
@@ -42,21 +48,7 @@ export function OfficeView({
     () => scriptureForRite(document.rite),
     [document.rite],
   );
-  // the final header in the document is the only one left unsticky. computed
-  // across section rules and inline headings, so every office follows one rule
-  const lastHeaderKey = (() => {
-    const keys: string[] = [];
-    for (const section of document.sections) {
-      if (section.heading) keys.push(`section:${section.key}`);
-      const nodeKeys = sectionKeys(section.nodes);
-      section.nodes.forEach((node, i) => {
-        if (node.kind === "section-heading") {
-          keys.push(`node:${section.key}:${nodeKeys[i]}`);
-        }
-      });
-    }
-    return keys.at(-1);
-  })();
+  const lastHeaderKey = lastHeaderKeyFor(document.sections);
   const [speakerLabelWidths, setSpeakerLabelWidths] = useState<
     Partial<Record<"officiant" | "people" | "all", number>>
   >({});
@@ -105,8 +97,8 @@ export function OfficeView({
     return null;
   };
 
-  return (
-    <View>
+  const adapter: EditionViewAdapter<ComposedSection> = {
+    header: (
       <SpeakerMeasure
         labels={
           // SAFETY: SPEAKER_LABEL is keyed by these exact speaker ids.
@@ -124,10 +116,71 @@ export function OfficeView({
           )
         }
       />
-      {document.sections.map((section) => (
-        <SectionView
-          key={section.key}
-          section={section}
+    ),
+    list: {
+      visibleNodes: (section) =>
+        sectionEntries(
+          section,
+          section.key === "psalms" ? activePsalm : undefined,
+        ),
+      isRule: (node) => node.kind === "section-heading",
+      lastHeaderKey,
+      styles: {
+        section: styles.section,
+        beforeSectionHeading: styles.beforeSectionHeading,
+      },
+      sectionId: (section) => officeSectionId(section.key),
+      wrapNode: ({ content }) => content,
+      showSpeakers,
+      speakerLabels: SPEAKER_LABEL,
+      speakerLabelWidths,
+      canContinue: (_node, entry, flags) => !flags.get(entry.index)?.dropCap,
+      sectionFlagsFor: (section, entries) => dropCapFlags(section, entries),
+      skipEmptySections: true,
+      renderSectionHeading: (section, { sticky }) => {
+        const control = controlFor(section);
+        const bottomControl =
+          section.key === "psalms" &&
+          psalmCitations &&
+          psalmCitations.length > 0 ? (
+            <PsalmCycleControl officeId={document.office} />
+          ) : null;
+        const fullWidthControl = section.key === "opening";
+        return (
+          <>
+            {section.heading ? (
+              <SectionHeadingRule
+                text={section.heading}
+                sticky={sticky}
+                control={control}
+              />
+            ) : control ? (
+              <MenuAnchor
+                style={
+                  fullWidthControl
+                    ? styles.controlOnlyRowFull
+                    : styles.controlOnlyRow
+                }
+              >
+                {control}
+              </MenuAnchor>
+            ) : null}
+            {bottomControl ? (
+              <View style={styles.psalmCycleRow}>{bottomControl}</View>
+            ) : null}
+          </>
+        );
+      },
+      renderNode: ({
+        section,
+        entry,
+        sticky,
+        speakerColWidth,
+        continuationSpeaker,
+        flags,
+      }) => (
+        <NodeView
+          node={entry.node}
           showRubrics={showRubrics}
           showSpeakers={showSpeakers}
           todaySlug={document.slot.holyDay}
@@ -137,28 +190,17 @@ export function OfficeView({
           controls={page.controls ?? {}}
           fullText={fullText}
           scripture={scripture}
-          speakerLabelWidths={speakerLabelWidths}
-          control={controlFor(section)}
-          bottomControl={
-            section.key === "psalms" &&
-            psalmCitations &&
-            psalmCitations.length > 0 ? (
-              <PsalmCycleControl officeId={document.office} />
-            ) : null
-          }
-          psalmChoice={section.key === "psalms" ? activePsalm : undefined}
-          fullWidthControl={section.key === "opening"}
-          lastHeaderKey={lastHeaderKey}
+          sectionKey={section.key}
+          dropCap={flags.dropCap}
+          speakerColWidth={speakerColWidth}
+          continuationSpeaker={continuationSpeaker}
+          sticky={entry.node.kind === "section-heading" && sticky}
         />
-      ))}
-      <View style={styles.resetRow}>
-        <ControlChip
-          label="Reset this office"
-          tooltip="Resets all pickers to default"
-          accessibilityLabel="Reset this office"
-          onPress={() => resetOffice(document.office)}
-        />
-      </View>
-    </View>
-  );
+      ),
+    },
+    reset: () => resetOffice(document.office),
+    resetRowStyle: styles.resetRow,
+  };
+
+  return <EditionOfficeView doc={page} adapter={adapter} />;
 }

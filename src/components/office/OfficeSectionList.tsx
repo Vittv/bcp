@@ -24,7 +24,7 @@ export type OfficeNodeFlags = {
  * sticky keys, and speaker columns. Each edition supplies only its heading row
  * and its node content through the render props.
  */
-export function OfficeSectionList({
+export function OfficeSectionList<T extends EditionOfficeSection>({
   sections,
   visibleNodes,
   isRule,
@@ -33,6 +33,7 @@ export function OfficeSectionList({
   sectionId,
   wrapNode,
   showSpeakers,
+  skipEmptySections,
   speakerLabels,
   normalizeSpeaker,
   canContinue,
@@ -41,8 +42,8 @@ export function OfficeSectionList({
   renderSectionHeading,
   renderNode,
 }: {
-  sections: EditionOfficeSection[];
-  visibleNodes: (section: EditionOfficeSection) => OfficeSectionEntry[];
+  sections: T[];
+  visibleNodes: (section: T) => OfficeSectionEntry[];
   isRule: (node: OfficeDocumentNode) => boolean;
   lastHeaderKey: string | undefined;
   styles: {
@@ -50,6 +51,7 @@ export function OfficeSectionList({
     beforeSectionHeading: StyleProp<ViewStyle>;
   };
   showSpeakers: boolean;
+  skipEmptySections?: boolean;
   speakerLabels: Record<string, string>;
   normalizeSpeaker?: (speaker: string) => string;
   canContinue?: (
@@ -60,7 +62,7 @@ export function OfficeSectionList({
   speakerLabelWidths: Record<string, number>;
   /** per-node presentation flags, keyed by entry index, computed once. */
   sectionFlagsFor?: (
-    section: EditionOfficeSection,
+    section: T,
     entries: OfficeSectionEntry[],
   ) => Map<number, OfficeNodeFlags>;
   /** the section's DOM id, for editions that anchor to sections */
@@ -73,11 +75,11 @@ export function OfficeSectionList({
     flags: OfficeNodeFlags;
   }) => ReactNode;
   renderSectionHeading?: (
-    section: EditionOfficeSection,
+    section: T,
     context: { sticky: boolean },
   ) => ReactNode;
   renderNode: (args: {
-    section: EditionOfficeSection;
+    section: T;
     entry: OfficeSectionEntry;
     sticky: boolean;
     speakerColWidth?: number;
@@ -89,6 +91,7 @@ export function OfficeSectionList({
     <>
       {sections.map((section) => {
         const entries = visibleNodes(section);
+        if (skipEmptySections && entries.length === 0) return null;
         const groups = groupOfficeEntries(section.key, entries, isRule);
         const sectionFlags =
           sectionFlagsFor?.(section, entries) ??

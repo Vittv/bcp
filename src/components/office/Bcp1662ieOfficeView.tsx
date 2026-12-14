@@ -3,7 +3,7 @@ import {
   BCP1662IE_OFFICES,
   type Bcp1662ieComposedOffice,
 } from "../../lib/content/bcp1662ie";
-import { EditionOfficeView } from "./EditionOfficeView";
+import { Bcp1662OfficeView } from "./Bcp1662OfficeView";
 import type { EditionViewConfig } from "./EditionOfficeView.helpers";
 import { OFFICE_EDITION_LABELS } from "./OfficeHeader";
 
@@ -28,7 +28,7 @@ export function Bcp1662ieOfficeView({
   fullText?: boolean;
 }) {
   return (
-    <EditionOfficeView
+    <Bcp1662OfficeView
       doc={officeDocument(doc)}
       showRubrics={showRubrics}
       showSpeakers={showSpeakers}
