@@ -1,6 +1,6 @@
-import type { DailyOfficePage } from "./types";
+import type { OfficePage } from "./types";
 
-export const morningPage: DailyOfficePage = {
+export const morningPage: OfficePage = {
   id: "morning",
   name: "Morning Prayer",
   venite: true,

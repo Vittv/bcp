@@ -5,10 +5,10 @@ import { familyPrayerPage } from "./familyPrayer";
 import { litanyPage } from "./litany";
 import { morningPage } from "./morning";
 import { noondayPage } from "./noonday";
-import type { DailyOfficePage } from "./types";
+import type { OfficePage } from "./types";
 
 // the daily office pages, one file each.
-export const DAILY_OFFICE_PAGES: Record<Bcp1962Office, DailyOfficePage> = {
+export const DAILY_OFFICE_PAGES: Record<Bcp1962Office, OfficePage> = {
   morning: morningPage,
   evening: eveningPage,
 };
@@ -23,4 +23,4 @@ export const OFFICE_PAGES = {
   litany: litanyPage,
 };
 
-export type { DailyOfficePage } from "./types";
+export type { OfficePage } from "./types";
