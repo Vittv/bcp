@@ -80,6 +80,7 @@ import { useShellKeyboard } from "./hooks/useShellKeyboard";
 import { useShellModalFlow } from "./hooks/useShellModalFlow";
 import { useTraditionOfficeDocs } from "./hooks/useTraditionOfficeDocs";
 import { useWindowControlPrefs } from "./hooks/useWindowControlPrefs";
+import { rollOfficeDate, sameCalendarDay } from "./model/officeDate";
 import { renderAuxRow, renderContent } from "./model/pageChrome";
 import {
   ensureSidebarAnimStyle,
@@ -247,7 +248,9 @@ export function Shell() {
   const shellStale = !savedShell || isShellStateStale(savedShell);
   const resetOfficeState = resetChoicesDaily && shellStale;
   const [date, setDate] = useState<CalendarDate>(() =>
-    resetOfficeState ? today() : (savedShell?.date ?? today()),
+    savedShell && sameCalendarDay(savedShell.date, today())
+      ? savedShell.date
+      : today(),
   );
   // the lectionary keeps its own date, independent of the office date shown
   // on Today; stepping its prev/next/today never touches the global date
@@ -271,6 +274,30 @@ export function Shell() {
     }
     saveShellState({ page, tab, date, lectionaryDate });
   }, [page, tab, date, lectionaryDate]);
+  // a page left open past midnight follows the new day, but a date the
+  // reader picked stays put
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      const now = new Date();
+      const previousToday = {
+        year: now.getFullYear(),
+        month: now.getMonth() + 1,
+        day: now.getDate(),
+      };
+      const midnight = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1,
+      );
+      timer = setTimeout(() => {
+        setDate((current) => rollOfficeDate(current, previousToday, today()));
+        schedule();
+      }, midnight.getTime() - now.getTime());
+    };
+    schedule();
+    return () => clearTimeout(timer);
+  }, []);
   // increments on every navigation (including re-entering the same
   // page), so reference searches reset each time a page is entered
   const [navKey, setNavKey] = useState(0);

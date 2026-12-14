@@ -3,6 +3,7 @@ import { diffDays } from "../../../lib/calendar";
 import type { CalendarDate } from "../../../lib/calendar/types";
 import { webStorage } from "../../../lib/theme/themePreferences";
 import type { PageId } from "../Sidebar";
+import { sameCalendarDay } from "./officeDate";
 import type { TabId } from "./officeTabUtils";
 
 // a transient history step carries its layer name, so the drawer and modal
@@ -118,10 +119,6 @@ const TAB_IDS = new Set<string>([
   "compline",
   "litany",
 ]);
-
-function sameCalendarDay(a: CalendarDate, b: CalendarDate): boolean {
-  return a.year === b.year && a.month === b.month && a.day === b.day;
-}
 
 export type SavedShellState = {
   page: PageId;
