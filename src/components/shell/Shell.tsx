@@ -350,6 +350,11 @@ export function Shell() {
     viewportWidth,
   });
 
+  const toggleSidebar = useCallback(() => {
+    if (sidebarVisible) hideSidebar();
+    else openSidebar();
+  }, [sidebarVisible, hideSidebar, openSidebar]);
+
   // scroll-click (middle button) autoscroll, custom where no native gesture
   // is dependable: the Linux and macOS desktop shells (WebKitGTK, WKWebView
   // have none) and Chromium on Linux. Windows WebView2 and the rest of the
@@ -358,7 +363,7 @@ export function Shell() {
     (IS_TAURI && !IS_WINDOWS_TAURI) || IS_LINUX_CHROMIUM,
   );
 
-  const { scrollRef, scrollPct, reportScroll, handleScroll, scrollToTop } =
+  const { scrollRef, reportScroll, handleScroll, scrollToTop } =
     useScrollTracking();
   const hintsRef = useRef<HintHandle>(null);
 
@@ -475,6 +480,7 @@ export function Shell() {
     setMobileOpen,
     scrollRef,
     hintsRef,
+    toggleSidebar,
   });
 
   // the Litany has its own composer in every edition; compose a safe 1979
@@ -815,9 +821,12 @@ export function Shell() {
                             )}
                           </Pressable>
                         </div>
-                      ) : sidebarVisible ? (
+                      ) : (
                         <div
-                          className="bcp-sidebar-in bcp-sidebar-in-left"
+                          data-bcp-sidebar-pane
+                          data-bcp-sidebar-hidden={
+                            sidebarVisible ? undefined : ""
+                          }
                           style={{
                             width: "25%",
                             minWidth: 200,
@@ -835,7 +844,7 @@ export function Shell() {
                             showLabels={toolbarLabels}
                           />
                         </div>
-                      ) : null}
+                      )}
                       <div
                         style={{
                           flex: 1,
@@ -947,7 +956,6 @@ export function Shell() {
                                       }[tab] ?? "")
                                     : document.officeName
                           }
-                          scrollPct={scrollPct}
                           reading={
                             isReferencePage(page)
                               ? reading

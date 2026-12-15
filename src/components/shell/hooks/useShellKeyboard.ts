@@ -31,6 +31,7 @@ export function useShellKeyboard(args: {
   setMobileOpen: (v: boolean) => void;
   scrollRef: MutableRefObject<HTMLDivElement | null>;
   hintsRef: MutableRefObject<HintHandle | null>;
+  toggleSidebar: () => void;
 }) {
   const {
     modal,
@@ -46,6 +47,7 @@ export function useShellKeyboard(args: {
     setMobileOpen,
     scrollRef,
     hintsRef,
+    toggleSidebar,
   } = args;
 
   // global keyboard shortcuts (vim-style). attached in the capture phase
@@ -53,8 +55,6 @@ export function useShellKeyboard(args: {
   // grab them; unhandled keys pass through untouched.
   useEffect(() => {
     if (!IS_WEB) return;
-    let goPending = false;
-    let goTimer: ReturnType<typeof setTimeout> | null = null;
     // the page-to-picker map for Ctrl+/: opens the same scope the visible
     // bar would, so the hotkey lands on whichever section the user is on
     const SCOPE_FOR_PAGE: Partial<Record<PageId, PaletteScope>> = {
@@ -80,15 +80,45 @@ export function useShellKeyboard(args: {
       }
       return t.isContentEditable === true;
     };
-    // scroll the currently-focused scroller by a fraction of its height. a
-    // negative factor scrolls up. j/k and d/u share this, differ only in step.
+    // one line per press, like ZenNotes: the step is the reading text's own
+    // line box, measured once per scroller and cached
+    const lineHeightCache = new WeakMap<HTMLElement, number>();
+    const lineStep = (el: HTMLElement): number => {
+      const cached = lineHeightCache.get(el);
+      if (cached !== undefined) return cached;
+      // the longest text run is body text, so its line box is the reading one
+      let sample: HTMLElement | undefined;
+      let longest = -1;
+      for (const node of el.querySelectorAll<HTMLElement>("[dir='auto']")) {
+        const length = node.textContent?.length ?? 0;
+        if (length > longest) {
+          longest = length;
+          sample = node;
+        }
+      }
+      const measured = sample
+        ? Number.parseFloat(getComputedStyle(sample).lineHeight)
+        : Number.NaN;
+      const step = Number.isFinite(measured) ? Math.max(20, measured) : 28;
+      lineHeightCache.set(el, step);
+      return step;
+    };
+    // discrete steps, like native arrow keys: the os repeat rate supplies the
+    // acceleration, and an instant step never fights a running animation
+    const scrollByStep = (step: number) => {
+      const el = activeScrollTarget(scrollRef.current);
+      if (!el) return;
+      el.scrollBy({ top: step, behavior: "auto" });
+    };
     const scrollByFraction = (factor: number) => {
       const el = activeScrollTarget(scrollRef.current);
       if (!el) return;
-      // sign-preserving step: never stall at 0, and never flip direction
-      const raw = Math.round(el.clientHeight * factor);
-      const top = raw === 0 ? (factor > 0 ? 1 : -1) : raw;
-      el.scrollBy({ top, behavior: "auto" });
+      scrollByStep(Math.round(el.clientHeight * factor));
+    };
+    const scrollLines = (direction: 1 | -1) => {
+      const el = activeScrollTarget(scrollRef.current);
+      if (!el) return;
+      scrollByStep(lineStep(el) * direction);
     };
     const scrollActiveTop = () => {
       const el = activeScrollTarget(scrollRef.current);
@@ -109,11 +139,6 @@ export function useShellKeyboard(args: {
       const next = addDays(date, delta);
       setDate(next);
       goToPage("today", { date: next });
-    };
-    const clearGo = () => {
-      if (goTimer) clearTimeout(goTimer);
-      goPending = false;
-      goTimer = null;
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (isEditable(e.target)) {
@@ -179,18 +204,6 @@ export function useShellKeyboard(args: {
         hint.handleKey(e);
         return;
       }
-      if (goPending) {
-        const k = e.key.toLowerCase();
-        if (k === "g") {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          clearGo();
-          scrollActiveTop();
-          return;
-        }
-        clearGo();
-        return;
-      }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const key = e.key;
       switch (key) {
@@ -226,27 +239,19 @@ export function useShellKeyboard(args: {
             e.stopImmediatePropagation();
             setModal("help");
           }
-          clearGo();
           return;
         case "Escape":
           e.preventDefault();
           // any open modal (AppModal-registered, e.g. the saint lookup)
-          // closes first; then the full-screen mobile drawer; the go-chord
-          // state clears either way
+          // closes first, then the full-screen mobile drawer
           dismissEscapeConsumers();
           if (isMobile && mobileOpenRef.current) setMobileOpen(false);
           e.stopImmediatePropagation();
-          clearGo();
           return;
         case "g":
           e.preventDefault();
           e.stopImmediatePropagation();
-          clearGo();
-          // the only latched chord left is "gg" for the top of the page; the
-          // page-jump letters that shared this latch are gone, so any other
-          // second key just cancels it
-          goPending = true;
-          goTimer = setTimeout(clearGo, 900);
+          scrollActiveTop();
           return;
         case "n":
           e.preventDefault();
@@ -263,12 +268,12 @@ export function useShellKeyboard(args: {
           // their cursor with ctrl+j/ctrl+k instead (see useIndexKeyboard)
           e.preventDefault();
           e.stopImmediatePropagation();
-          scrollByFraction(0.14);
+          scrollLines(1);
           return;
         case "k":
           e.preventDefault();
           e.stopImmediatePropagation();
-          scrollByFraction(-0.14);
+          scrollLines(-1);
           return;
         case "d":
           e.preventDefault();
@@ -288,8 +293,12 @@ export function useShellKeyboard(args: {
         case "f":
           e.preventDefault();
           e.stopImmediatePropagation();
-          clearGo();
           hintsRef.current?.start();
+          return;
+        case "b":
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          toggleSidebar();
           return;
         case "Home":
           e.preventDefault();
@@ -308,7 +317,6 @@ export function useShellKeyboard(args: {
     window.addEventListener("keydown", onKeyDown, true);
     return () => {
       window.removeEventListener("keydown", onKeyDown, true);
-      if (goTimer) clearTimeout(goTimer);
     };
   }, [
     modal,
@@ -324,5 +332,6 @@ export function useShellKeyboard(args: {
     setMobileOpen,
     scrollRef,
     hintsRef,
+    toggleSidebar,
   ]);
 }

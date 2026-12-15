@@ -1,20 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
+import { setScrollProgress } from "../../../lib/input/scrollProgress";
 import { IS_WEB } from "../model/shellUtils";
 
 export function useScrollTracking() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollRafRef = useRef<number | null>(null);
-  const [scrollPct, setScrollPct] = useState(0);
 
   // shared sink for scroll progress: the outer document scroller reports
   // through handleScroll; the offices page's inner ScrollView reports
-  // straight here, since its scrolling never touches the outer element
+  // straight here, since its scrolling never touches the outer element.
+  // one rAF-throttled write per frame keeps the percentage live without
+  // touching React.
   const reportScroll = useCallback((pct: number) => {
     if (scrollRafRef.current !== null) return;
     scrollRafRef.current = requestAnimationFrame(() => {
       scrollRafRef.current = null;
-      setScrollPct(pct);
+      setScrollProgress(pct);
     });
   }, []);
 
@@ -25,7 +27,7 @@ export function useScrollTracking() {
       const el = scrollRef.current;
       if (!el) return;
       const max = el.scrollHeight - el.clientHeight;
-      setScrollPct(max > 0 ? Math.round((el.scrollTop / max) * 100) : 0);
+      setScrollProgress(max > 0 ? Math.round((el.scrollTop / max) * 100) : 0);
     });
   }, []);
 
@@ -35,7 +37,7 @@ export function useScrollTracking() {
       el.scrollTop = 0;
       el.focus({ preventScroll: true });
     }
-    setScrollPct(0);
+    setScrollProgress(0);
     // also reset the SplitPane detail pane scroll (desktop reference pages)
     requestAnimationFrame(() => {
       // SAFETY: querySelector returns Element, we need HTMLElement for scrollTop
@@ -55,8 +57,6 @@ export function useScrollTracking() {
 
   return {
     scrollRef,
-    scrollPct,
-    setScrollPct,
     reportScroll,
     handleScroll,
     scrollToTop,

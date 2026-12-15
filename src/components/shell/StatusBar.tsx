@@ -1,9 +1,13 @@
-import { Fragment, useState } from "react";
+import { Fragment, useState, useSyncExternalStore } from "react";
 import { type LayoutChangeEvent, Text, View } from "react-native";
 import { useEdition } from "../../context/EditionContext";
 import { seasonLabel } from "../../lib/calendar/observances";
 import type { Color, DolSlot, Season } from "../../lib/calendar/types";
 import { CHROME_FONT } from "../../lib/fonts";
+import {
+  getScrollProgress,
+  subscribeScrollProgress,
+} from "../../lib/input/scrollProgress";
 import {
   defineThemedStyles,
   useThemedStyles,
@@ -52,7 +56,6 @@ type StatusBarProps = {
   // short year/Sunday count shown once the long label no longer fits
   compactCycleLabel?: string | null;
   officeName: string;
-  scrollPct: number;
   // label of the reference document currently open (e.g. "Psalm 23");
   // replaces the office name while set
   reading?: string | null;
@@ -70,10 +73,13 @@ export function StatusBar({
   cycleLabel,
   compactCycleLabel,
   officeName,
-  scrollPct,
   reading,
 }: StatusBarProps) {
   const { edition } = useEdition();
+  const scrollPct = useSyncExternalStore(
+    subscribeScrollProgress,
+    getScrollProgress,
+  );
   const styles = useThemedStyles(statusBarStyles);
   const { width: viewportWidth } = useViewport();
   // the window width overstates the bar once the sidebar takes its column, so
