@@ -172,3 +172,24 @@ export function persistIlluminatedDropCaps(enabled: boolean) {
     );
   } catch {}
 }
+
+export const STORAGE_KEY_REDUCED_MOTION = "bcp-reduced-motion";
+
+/** the os-level motion preference, the default until the app overrides it. */
+export function prefersReducedMotion(): boolean {
+  if (Platform.OS !== "web" || typeof window === "undefined") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function loadReducedMotion(): boolean {
+  const stored = webStorage()?.getItem(STORAGE_KEY_REDUCED_MOTION);
+  if (stored === "1") return true;
+  if (stored === "0") return false;
+  return prefersReducedMotion();
+}
+
+export function persistReducedMotion(enabled: boolean) {
+  try {
+    webStorage()?.setItem(STORAGE_KEY_REDUCED_MOTION, enabled ? "1" : "0");
+  } catch {}
+}

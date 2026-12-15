@@ -113,6 +113,10 @@ export const calendarStyles = defineThemedStyles({
     alignItems: "flex-start",
     justifyContent: "flex-start",
     overflow: "hidden",
+    // the tile lifts out of the grid on hover; the exit settles the entry snap
+    transitionProperty: "transform, box-shadow, background-color",
+    transitionDuration: "140ms",
+    transitionTimingFunction: "ease-out",
   },
   cellRight: {
     borderRightWidth: 1,
@@ -130,6 +134,10 @@ export const calendarStyles = defineThemedStyles({
   },
   cellHover: {
     backgroundColor: "var(--control-hover)",
+    transform: [{ scale: 1.025 }],
+    boxShadow: "0 3px 10px var(--shadow-soft)",
+    zIndex: 2,
+    transitionDuration: "80ms",
   },
   cellInner: {
     alignItems: "flex-start",

@@ -216,13 +216,6 @@ export function ensureSidebarAnimStyle(): void {
   const el = document.createElement("style");
   el.id = SIDEBAR_ANIM_STYLE_ID;
   el.textContent = `
-@keyframes bcp-sidebar-in {
-  from { opacity: 0; transform: var(--bcp-from, translateY(-8px)); }
-}
-.bcp-sidebar-in {
-  animation: bcp-sidebar-in 150ms cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-.bcp-sidebar-in-left { --bcp-from: translateX(-8px); }
 .bcp-drawer {
   transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
   will-change: transform;
@@ -233,7 +226,7 @@ export function ensureSidebarAnimStyle(): void {
   border-radius: 6px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .bcp-sidebar-in, .bcp-drawer {
+  .bcp-drawer {
     animation: none; transition: none;
   }
 }`;

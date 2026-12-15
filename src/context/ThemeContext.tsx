@@ -8,7 +8,12 @@ import {
 } from "react";
 import { Platform } from "react-native";
 
-import { applyFonts, applyTokens, fontVarsFor } from "../lib/theme/themeDom";
+import {
+  applyFonts,
+  applyReducedMotion,
+  applyTokens,
+  fontVarsFor,
+} from "../lib/theme/themeDom";
 import {
   getSystemTheme,
   loadFontScale,
@@ -16,6 +21,7 @@ import {
   loadIlluminatedDropCaps,
   loadInterfaceFont,
   loadReadingFont,
+  loadReducedMotion,
   loadSubheadingFont,
   loadThemeFamily,
   loadThemeMode,
@@ -23,13 +29,16 @@ import {
   persistFont,
   persistFontScale,
   persistIlluminatedDropCaps,
+  persistReducedMotion,
   persistThemeFamily,
   persistThemeMode,
   persistUiScale,
   STORAGE_KEY_HEADING_FONT,
   STORAGE_KEY_INTERFACE_FONT,
   STORAGE_KEY_READING_FONT,
+  STORAGE_KEY_REDUCED_MOTION,
   STORAGE_KEY_SUBHEADING_FONT,
+  webStorage,
 } from "../lib/theme/themePreferences";
 import type { ThemeId } from "../lib/theme/themes";
 import { DEFAULT_THEME, themeTokens } from "../lib/theme/themes";
@@ -103,6 +112,8 @@ type ThemeContextValue = {
   readingFont: string;
   /** whether decorative initials are used for drop caps */
   illuminatedDropCaps: boolean;
+  /** whether animations and transitions are suppressed */
+  reducedMotion: boolean;
   /** the faces each role picker offers. */
   interfaceFaces: FaceDef[];
   headingFaces: FaceDef[];
@@ -117,6 +128,7 @@ type ThemeContextValue = {
   setReadingFont: (id: string) => void;
   setUiScale: (scale: number) => void;
   setIlluminatedDropCaps: (v: boolean) => void;
+  setReducedMotion: (v: boolean) => void;
   /** return one role to its default face. */
   resetInterfaceFont: () => void;
   resetHeadingFont: () => void;
@@ -143,6 +155,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   subheadingFont: DEFAULT_SUBHEADING_FONT,
   readingFont: DEFAULT_READING_FONT,
   illuminatedDropCaps: true,
+  reducedMotion: false,
   interfaceFaces: INTERFACE_FACES,
   headingFaces: HEADING_FACES,
   subheadingFaces: SUBHEADING_FACES,
@@ -156,6 +169,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   setReadingFont: () => {},
   setUiScale: () => {},
   setIlluminatedDropCaps: () => {},
+  setReducedMotion: () => {},
   resetInterfaceFont: () => {},
   resetHeadingFont: () => {},
   resetSubheadingFont: () => {},
@@ -176,6 +190,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [illuminatedDropCaps, setIlluminatedDropCapsState] = useState<boolean>(
     loadIlluminatedDropCaps,
   );
+  const [reducedMotion, setReducedMotionState] =
+    useState<boolean>(loadReducedMotion);
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
 
   const resolved: ResolvedTheme = mode === "system" ? systemTheme : mode;
@@ -192,6 +208,23 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     applyFonts(interfaceFont, headingFont, subheadingFont, readingFont);
   }, [interfaceFont, headingFont, subheadingFont, readingFont]);
+
+  useEffect(() => {
+    applyReducedMotion(reducedMotion);
+  }, [reducedMotion]);
+
+  // the os preference is the default; an explicit app choice survives it
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const handler = (e: MediaQueryListEvent) => {
+      if (webStorage()?.getItem(STORAGE_KEY_REDUCED_MOTION) == null) {
+        setReducedMotionState(e.matches);
+      }
+    };
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
 
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined") return;
@@ -259,6 +292,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     persistIlluminatedDropCaps(v);
   }, []);
 
+  const setReducedMotion = useCallback((v: boolean) => {
+    setReducedMotionState(v);
+    persistReducedMotion(v);
+  }, []);
+
   const resetInterfaceFont = useCallback(() => {
     setInterfaceFontState(DEFAULT_INTERFACE_FONT);
     persistFont(STORAGE_KEY_INTERFACE_FONT, DEFAULT_INTERFACE_FONT);
@@ -294,6 +332,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       subheadingFont,
       readingFont,
       illuminatedDropCaps,
+      reducedMotion,
       interfaceFaces: INTERFACE_FACES,
       headingFaces: HEADING_FACES,
       subheadingFaces: SUBHEADING_FACES,
@@ -307,6 +346,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setReadingFont,
       setUiScale,
       setIlluminatedDropCaps,
+      setReducedMotion,
       resetInterfaceFont,
       resetHeadingFont,
       resetSubheadingFont,
@@ -326,6 +366,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       subheadingFont,
       readingFont,
       illuminatedDropCaps,
+      reducedMotion,
       setMode,
       setTheme,
       setFontPx,
@@ -335,6 +376,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setReadingFont,
       setUiScale,
       setIlluminatedDropCaps,
+      setReducedMotion,
       resetInterfaceFont,
       resetHeadingFont,
       resetSubheadingFont,

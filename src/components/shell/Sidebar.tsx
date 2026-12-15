@@ -49,6 +49,26 @@ const EDITION_OPTIONS: readonly { id: BcpEdition; label: string }[] = [
 
 // a toolbar pill: bordered, icon plus optional label, hover fill, no pressed
 // state; `subtle` drops border and plate while keeping the pill anatomy
+function SidebarTooltip({
+  label,
+  keycap,
+  below = false,
+}: {
+  label: string;
+  keycap?: string;
+  below?: boolean;
+}) {
+  const styles = useThemedStyles(sidebarStyles);
+  return (
+    <View style={[styles.tooltip, below && styles.tooltipBelow]}>
+      <Text style={styles.tooltipText} numberOfLines={1}>
+        {label}
+      </Text>
+      {keycap ? <Text style={styles.tooltipKeycap}>{keycap}</Text> : null}
+    </View>
+  );
+}
+
 function ToolButton({
   label,
   onPress,
@@ -84,11 +104,7 @@ function ToolButton({
         <>
           {children(hovered ? v("var(--text)") : v("var(--text-secondary)"))}
           {footer && !label && hovered ? (
-            <View style={styles.tooltip}>
-              <Text style={styles.tooltipText} numberOfLines={1}>
-                {accessibilityLabel}
-              </Text>
-            </View>
+            <SidebarTooltip label={accessibilityLabel} />
           ) : null}
           {label ? (
             <Text
@@ -154,6 +170,7 @@ export function Sidebar({
     <View style={[styles.sidebar, noSelect]}>
       {editionOpen ? (
         <Pressable
+          dataSet={{ bcpEditionBackdrop: "" }}
           style={styles.editionBackdrop}
           onPress={() => setEditionOpen(false)}
           accessibilityLabel="Close edition picker"
@@ -172,10 +189,15 @@ export function Sidebar({
           accessibilityRole="button"
         >
           {({ hovered }) => (
-            <SidebarIcon
-              size={14}
-              color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
-            />
+            <>
+              <SidebarIcon
+                size={14}
+                color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+              />
+              {hovered ? (
+                <SidebarTooltip label="Hide sidebar" keycap="B" below />
+              ) : null}
+            </>
           )}
         </Pressable>
         <View style={styles.toolbarSpacer} />
@@ -220,9 +242,10 @@ export function Sidebar({
                       if (dragging) return;
                       onSelect(item.id);
                     }}
-                    style={({ hovered }) => [
+                    style={({ hovered, pressed }) => [
                       styles.navItem,
                       hovered && styles.navItemHover,
+                      pressed && styles.navItemPressed,
                     ]}
                   >
                     <View style={styles.navLabel}>
@@ -270,7 +293,7 @@ export function Sidebar({
       </View>
       <View style={styles.editionWrap}>
         {editionOpen ? (
-          <View style={styles.editionList}>
+          <View dataSet={{ bcpEditionList: "" }} style={styles.editionList}>
             {EDITION_OPTIONS.filter((o) => o.id !== edition).map((o) => {
               const [year, sep, ...rest] = o.label.split(" ");
               return (

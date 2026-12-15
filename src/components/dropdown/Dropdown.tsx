@@ -248,6 +248,11 @@ export function Dropdown({
               const menu = (
                 <View
                   ref={menuRef}
+                  dataSet={
+                    placement === "up"
+                      ? { bcpMenu: "", bcpMenuUp: "" }
+                      : { bcpMenu: "" }
+                  }
                   style={[
                     styles.menu,
                     variant === "inline" && styles.menuInline,

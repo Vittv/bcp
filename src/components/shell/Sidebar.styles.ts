@@ -19,6 +19,9 @@ export const sidebarStyles = defineThemedStyles({
     alignItems: "center",
     gap: 4,
     paddingHorizontal: 6,
+    // the footer's stacking, so a hover hint paints over the nav below it
+    position: "relative",
+    zIndex: 5,
   },
   toolbarSpacer: {
     flex: 1,
@@ -36,6 +39,9 @@ export const sidebarStyles = defineThemedStyles({
     borderWidth: 1,
     borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
+    transitionProperty: "transform, box-shadow, background-color",
+    transitionDuration: "140ms",
+    transitionTimingFunction: "ease-out",
   },
   toolBtnSubtle: {
     borderWidth: 0,
@@ -54,6 +60,10 @@ export const sidebarStyles = defineThemedStyles({
   },
   toolBtnHover: {
     backgroundColor: "var(--control-hover)",
+    // small chips lift by shadow alone; scaling every 24px icon reads bouncy
+    boxShadow: "0 1px 3px var(--shadow-soft)",
+    zIndex: 1,
+    transitionDuration: "80ms",
   },
   tooltip: {
     position: "absolute",
@@ -61,6 +71,9 @@ export const sidebarStyles = defineThemedStyles({
     left: "50%",
     transform: [{ translateX: "-50%" }],
     zIndex: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     paddingHorizontal: 6,
     paddingVertical: 3,
     borderRadius: 4,
@@ -73,6 +86,29 @@ export const sidebarStyles = defineThemedStyles({
     fontFamily: CHROME_FONT,
     fontSize: 11,
     color: "var(--text)",
+  },
+  // the same soft key-cap as the top bar's Ctrl K: mono, tabular, recessed
+  tooltipKeycap: {
+    fontFamily: '"JetBrains Mono", monospace',
+    fontWeight: "500",
+    fontSize: 11,
+    lineHeight: 15,
+    fontVariant: ["tabular-nums"],
+    color: "var(--text-secondary)",
+    backgroundColor: "var(--key-bg)",
+    borderRadius: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 1,
+    flexShrink: 0,
+  },
+  // the toolbar's top edge has no room above it, so its hint opens below and
+  // to the right of the icon instead of centered above it
+  tooltipBelow: {
+    top: "100%",
+    bottom: "auto",
+    left: 0,
+    marginTop: 4,
+    transform: [{ translateX: 0 }],
   },
   toolBtnText: {
     fontFamily: CHROME_FONT,
@@ -106,12 +142,18 @@ export const sidebarStyles = defineThemedStyles({
   navItem: {
     paddingVertical: 9,
     paddingHorizontal: 10,
-    marginHorizontal: 8,
+    marginHorizontal: 10,
     borderRadius: 4,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
+    // the row lifts out of the page on hover instead of only tinting; the
+    // exit is slower than the entry so it settles instead of snapping back
+    transitionProperty:
+      "transform, box-shadow, background-color, border-radius",
+    transitionDuration: "140ms",
+    transitionTimingFunction: "ease-out",
   },
   navLabel: {
     flexDirection: "row",
@@ -133,6 +175,17 @@ export const sidebarStyles = defineThemedStyles({
   },
   navItemHover: {
     backgroundColor: "var(--control-hover)",
+    // scale, not padding: the row grows over its neighbours without moving them
+    transform: [{ scale: 1.02 }],
+    borderRadius: 8,
+    boxShadow: "0 2px 8px var(--shadow-soft)",
+    zIndex: 1,
+    // the 80ms entry is the snappy half of the pair
+    transitionDuration: "80ms",
+  },
+  navItemPressed: {
+    transform: [{ scale: 0.99 }],
+    transitionDuration: "60ms",
   },
   navText: {
     fontFamily: CHROME_FONT,

@@ -105,6 +105,87 @@ export function applyTokens(tokens: ThemeTokens, resolved: ResolvedTheme) {
     /* the slider drags horizontally: the nib overhangs the thin track, so the
        hit layer owns the horizontal-resize cursor for the whole control */
     [data-bcp-slider] { cursor: ew-resize; }
+    /* one snappy entrance for menus and the sidebar edition list; the
+       reduced-motion gate above turns these off with everything else */
+    @keyframes bcp-fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes bcp-menu-in {
+      from { opacity: 0; transform: translateY(-3px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes bcp-menu-in-up {
+      from { opacity: 0; transform: translateY(3px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes bcp-edition-list-in {
+      from { opacity: 0; max-height: 0; }
+      to { opacity: 1; max-height: 100px; }
+    }
+    [data-bcp-menu] {
+      animation: bcp-menu-in 90ms cubic-bezier(0.2, 0, 0, 1);
+      transform-origin: top center;
+    }
+    [data-bcp-menu][data-bcp-menu-up] {
+      animation-name: bcp-menu-in-up;
+      transform-origin: bottom center;
+    }
+    [data-bcp-edition-list] {
+      overflow: hidden;
+      animation: bcp-edition-list-in 100ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    [data-bcp-edition-backdrop] { animation: bcp-fade-in 120ms ease-out; }
+    /* the desktop sidebar keeps its width and slides out by exactly its own
+       clamped width, so the reading column expands without reflowing the nav */
+    [data-bcp-sidebar-pane] {
+      visibility: visible;
+      transition:
+        margin-left 180ms cubic-bezier(0.32, 0.72, 0, 1),
+        visibility 0s;
+    }
+    [data-bcp-sidebar-pane][data-bcp-sidebar-hidden] {
+      margin-left: calc(-1 * clamp(200px, 25%, 340px));
+      pointer-events: none;
+      visibility: hidden;
+      transition:
+        margin-left 180ms cubic-bezier(0.32, 0.72, 0, 1),
+        visibility 0s 180ms;
+    }
+  `;
+}
+
+// honor the motion preference for every css animation and transition the app
+// adds, so later animation work cannot forget it
+export function applyReducedMotion(enabled: boolean) {
+  if (Platform.OS !== "web" || typeof document === "undefined") return;
+  document.documentElement.dataset.reducedMotion = enabled ? "true" : "false";
+  const id = "reduced-motion-style";
+  // SAFETY: only this function creates a <style> element with this id.
+  let el = document.getElementById(id) as HTMLStyleElement | null;
+  if (!el) {
+    el = document.createElement("style");
+    el.id = id;
+    document.head.appendChild(el);
+  }
+  el.textContent = `
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0s !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    html[data-reduced-motion="true"] *,
+    html[data-reduced-motion="true"] *::before,
+    html[data-reduced-motion="true"] *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+        animation-delay: 0s !important;
+      transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+      scroll-behavior: auto !important;
+    }
   `;
 }
 
