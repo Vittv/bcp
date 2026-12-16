@@ -1,4 +1,5 @@
 import { CHROME_FONT } from "../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { FLOATING_MENU_SURFACE } from "../../lib/theme/surfaces";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
@@ -33,6 +34,7 @@ export const dropdownStyles = defineThemedStyles({
     borderWidth: 1,
     borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
+    ...CONTROL_TRANSITION,
   },
   triggerFull: { width: "100%" },
   triggerHover: {

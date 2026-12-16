@@ -610,13 +610,13 @@ export function Shell() {
         ref={showSidebarBtnRef}
         style={styles.auxShowHit}
         onPress={openSidebar}
-        accessibilityLabel="Show sidebar"
+        accessibilityLabel="Toggle sidebar"
         accessibilityRole="button"
       >
         {({ hovered, pressed }) => (
           <>
             <SidebarTooltip
-              label="Show sidebar"
+              label="Toggle sidebar"
               keycap="B"
               placement="above"
               visible={hovered}

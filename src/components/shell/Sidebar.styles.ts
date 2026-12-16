@@ -1,4 +1,9 @@
 import { CHROME_FONT } from "../../lib/fonts";
+import {
+  CONTROL_HOVER,
+  CONTROL_PRESS,
+  CONTROL_TRANSITION,
+} from "../../lib/theme/motion";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 export const sidebarStyles = defineThemedStyles({
@@ -39,9 +44,7 @@ export const sidebarStyles = defineThemedStyles({
     borderWidth: 1,
     borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
-    transitionProperty: "transform, box-shadow, background-color",
-    transitionDuration: "140ms",
-    transitionTimingFunction: "ease-out",
+    ...CONTROL_TRANSITION,
   },
   toolBtnSubtle: {
     borderWidth: 0,
@@ -60,10 +63,8 @@ export const sidebarStyles = defineThemedStyles({
   },
   toolBtnHover: {
     backgroundColor: "var(--control-hover)",
-    // small chips lift by shadow alone; scaling every 24px icon reads bouncy
-    boxShadow: "0 1px 3px var(--shadow-soft)",
+    // small chips tint alone; scaling every icon reads bouncy
     zIndex: 1,
-    transitionDuration: "80ms",
   },
   tooltip: {
     position: "absolute",
@@ -163,12 +164,8 @@ export const sidebarStyles = defineThemedStyles({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
-    // the row lifts out of the page on hover instead of only tinting; the
-    // exit is slower than the entry so it settles instead of snapping back
-    transitionProperty:
-      "transform, box-shadow, background-color, border-radius",
-    transitionDuration: "140ms",
-    transitionTimingFunction: "ease-out",
+    // the row lifts out of the page on hover instead of only tinting
+    ...CONTROL_TRANSITION,
   },
   navLabel: {
     flexDirection: "row",
@@ -191,16 +188,12 @@ export const sidebarStyles = defineThemedStyles({
   navItemHover: {
     backgroundColor: "var(--control-hover)",
     // scale, not padding: the row grows over its neighbours without moving them
-    transform: [{ scale: 1.02 }],
+    ...CONTROL_HOVER,
     borderRadius: 8,
-    boxShadow: "0 2px 8px var(--shadow-soft)",
     zIndex: 1,
-    // the 80ms entry is the snappy half of the pair
-    transitionDuration: "80ms",
   },
   navItemPressed: {
-    transform: [{ scale: 0.99 }],
-    transitionDuration: "60ms",
+    ...CONTROL_PRESS,
   },
   navText: {
     fontFamily: CHROME_FONT,
@@ -255,6 +248,7 @@ export const sidebarStyles = defineThemedStyles({
   editionItem: {
     paddingVertical: 8,
     paddingHorizontal: 10,
+    ...CONTROL_TRANSITION,
   },
   editionItemActive: {
     backgroundColor: "var(--control-hover)",
@@ -272,6 +266,7 @@ export const sidebarStyles = defineThemedStyles({
     gap: 8,
     paddingVertical: 8,
     paddingHorizontal: 10,
+    ...CONTROL_TRANSITION,
   },
   editionTriggerText: {
     fontFamily: CHROME_FONT,

@@ -1,4 +1,5 @@
 import { CHROME_FONT } from "../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 // transparent-background cross glyph, rendered as an alpha mask and tinted
@@ -81,6 +82,7 @@ export const topBarStyles = defineThemedStyles({
   editionItemTextLong: { fontSize: 12 },
   countdown: {
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   countdownHover: {
     backgroundColor: "var(--control-hover)",
@@ -122,6 +124,7 @@ export const topBarStyles = defineThemedStyles({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   fontBtnDisabled: {
     opacity: 0.4,
@@ -144,6 +147,7 @@ export const topBarStyles = defineThemedStyles({
     borderWidth: 1,
     borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
+    ...CONTROL_TRANSITION,
   },
   searchTriggerHover: {
     backgroundColor: "var(--control-hover)",
@@ -163,6 +167,7 @@ export const topBarStyles = defineThemedStyles({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   controlText: {
     fontSize: 12,

@@ -1,4 +1,5 @@
 import { HEADING_FONT } from "../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 export const appModalStyles = defineThemedStyles({
@@ -59,6 +60,7 @@ export const appModalStyles = defineThemedStyles({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 8,
+    ...CONTROL_TRANSITION,
   },
   closeBtnHover: {
     backgroundColor: "var(--control-hover)",

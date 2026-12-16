@@ -1,4 +1,5 @@
 import { CHROME_FONT } from "../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 // the 30px office bar's shared chrome, kept as a themed definition; every
@@ -38,6 +39,7 @@ export const officeBarStyles = defineThemedStyles({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   tabHover: {
     backgroundColor: "var(--control-hover)",
@@ -59,6 +61,7 @@ export const officeBarStyles = defineThemedStyles({
     justifyContent: "center",
     paddingHorizontal: 10,
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   // the mode switch (Devotions) reads as a primary control: a bordered
   // chip in the left group, accent border while active

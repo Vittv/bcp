@@ -1,3 +1,4 @@
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 export const officeDatePickerStyles = defineThemedStyles({
@@ -13,6 +14,7 @@ export const officeDatePickerStyles = defineThemedStyles({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   hover: {
     backgroundColor: "var(--control-hover)",

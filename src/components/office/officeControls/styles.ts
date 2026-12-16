@@ -1,4 +1,5 @@
 import { CHROME_FONT } from "../../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../../lib/theme/motion";
 import { defineThemedStyles } from "../../../lib/theme/themedStyles";
 
 export const officeControlStyles = defineThemedStyles({
@@ -41,8 +42,11 @@ export const officeControlStyles = defineThemedStyles({
     borderWidth: 1,
     borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
+    ...CONTROL_TRANSITION,
   },
-  triggerHover: { backgroundColor: "var(--control-hover)" },
+  triggerHover: {
+    backgroundColor: "var(--control-hover)",
+  },
   triggerText: {
     fontFamily: CHROME_FONT,
     fontWeight: "500",
