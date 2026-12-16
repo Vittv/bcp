@@ -6,7 +6,7 @@ import { PullChevron } from "../../components/shell/Chevron";
 import { type HintHandle, HintLayer } from "../../components/shell/HintLayer";
 import { SidebarIcon } from "../../components/shell/Icon";
 import type { PageId, SidebarDetail } from "../../components/shell/Sidebar";
-import { Sidebar } from "../../components/shell/Sidebar";
+import { Sidebar, SidebarTooltip } from "../../components/shell/Sidebar";
 import { useAutoscroll } from "../../components/shell/useAutoscroll";
 import {
   BibleProvider,
@@ -136,6 +136,8 @@ export function Shell() {
   modeRef.current = mode;
   themeRef.current = theme;
   const printHistoryPushedRef = useRef(false);
+  // anchors the show-sidebar tooltip to its button in the aux strip
+  const showSidebarBtnRef = useRef<View>(null);
 
   const closePrintView = useCallback(() => {
     setFontPx(appFontPxRef.current);
@@ -605,23 +607,33 @@ export function Shell() {
   const sidebarShowButton =
     !sidebarVisible && !(IS_WEB && isMobile) ? (
       <Pressable
+        ref={showSidebarBtnRef}
         style={styles.auxShowHit}
         onPress={openSidebar}
         accessibilityLabel="Show sidebar"
         accessibilityRole="button"
       >
         {({ hovered, pressed }) => (
-          <View
-            style={[
-              styles.auxShowBtn,
-              (hovered || pressed) && styles.auxShowBtnHover,
-            ]}
-          >
-            <SidebarIcon
-              size={14}
-              color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+          <>
+            <SidebarTooltip
+              label="Show sidebar"
+              keycap="B"
+              placement="above"
+              visible={hovered}
+              anchorRef={showSidebarBtnRef}
             />
-          </View>
+            <View
+              style={[
+                styles.auxShowBtn,
+                (hovered || pressed) && styles.auxShowBtnHover,
+              ]}
+            >
+              <SidebarIcon
+                size={14}
+                color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+              />
+            </View>
+          </>
         )}
       </Pressable>
     ) : null;

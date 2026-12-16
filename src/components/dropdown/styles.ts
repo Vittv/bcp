@@ -35,7 +35,9 @@ export const dropdownStyles = defineThemedStyles({
     backgroundColor: "var(--surface)",
   },
   triggerFull: { width: "100%" },
-  triggerHover: { backgroundColor: "var(--control-hover)" },
+  triggerHover: {
+    backgroundColor: "var(--control-hover)",
+  },
   triggerText: {
     fontFamily: CHROME_FONT,
     fontWeight: "500",
@@ -131,7 +133,9 @@ export const dropdownStyles = defineThemedStyles({
     paddingHorizontal: 8,
     borderRadius: 4,
   },
-  itemActive: { backgroundColor: "var(--control-hover)" },
+  itemActive: {
+    backgroundColor: "var(--control-hover)",
+  },
   itemText: {
     fontFamily: CHROME_FONT,
     fontSize: 14,

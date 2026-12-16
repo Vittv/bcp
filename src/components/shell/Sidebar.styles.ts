@@ -82,6 +82,21 @@ export const sidebarStyles = defineThemedStyles({
     backgroundColor: "var(--surface)",
     pointerEvents: "none",
   },
+  // portaled to body so tooltips never paint under neighboring pressables
+  tooltipFixed: {
+    position: "fixed" as const,
+    bottom: "auto",
+    marginLeft: 0,
+    marginTop: 0,
+  },
+  // opens to the right of the trigger so it stays clear of the top bar
+  tooltipRight: {
+    top: "50%",
+    bottom: "auto",
+    left: "100%",
+    marginLeft: 6,
+    transform: [{ translateY: "-50%" }],
+  },
   tooltipText: {
     fontFamily: CHROME_FONT,
     fontSize: 11,

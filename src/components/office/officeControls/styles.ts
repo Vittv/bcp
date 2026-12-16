@@ -65,6 +65,11 @@ export const officeControlStyles = defineThemedStyles({
     backgroundColor: "var(--surface)",
     pointerEvents: "none",
   },
+  // portaled to body so tooltips never paint under neighboring pressables
+  tooltipFixed: {
+    position: "fixed" as const,
+    bottom: "auto",
+  },
   tooltipText: {
     fontFamily: CHROME_FONT,
     fontSize: 11,

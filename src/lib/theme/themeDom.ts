@@ -133,6 +133,17 @@ export function applyTokens(tokens: ThemeTokens, resolved: ResolvedTheme) {
       animation: bcp-edition-list-in 100ms cubic-bezier(0.2, 0, 0, 1);
     }
     [data-bcp-edition-backdrop] { animation: bcp-fade-in 120ms ease-out; }
+    /* tooltips wait before showing so passing hovers don't flash them, then
+       fade in; hiding is immediate on mouse-out */
+    [data-bcp-tooltip] {
+      opacity: 0;
+      transition: opacity 120ms ease-out;
+      transition-delay: 0ms;
+    }
+    [data-bcp-tooltip][data-visible="true"] {
+      opacity: 1;
+      transition-delay: 200ms;
+    }
     /* the desktop sidebar keeps its width and slides out by exactly its own
        clamped width, so the reading column expands without reflowing the nav */
     [data-bcp-sidebar-pane] {

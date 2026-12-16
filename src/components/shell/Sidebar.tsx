@@ -1,5 +1,14 @@
-import { type ReactNode, useEffect, useState } from "react";
 import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+// @ts-expect-error web-only portal to escape scroll clipping
+import { createPortal } from "react-dom";
+import {
+  Platform,
   Pressable,
   type StyleProp,
   Text,
@@ -37,6 +46,8 @@ import {
 } from "./Sidebar.model";
 import { sidebarStyles } from "./Sidebar.styles";
 
+const IS_WEB = Platform.OS === "web";
+
 export type { ModalType, PageId, SidebarDetail };
 export { REPO_URL };
 
@@ -47,28 +58,67 @@ const EDITION_OPTIONS: readonly { id: BcpEdition; label: string }[] = [
   { id: "1662ie", label: "1662 - International Edition (IVP)" },
 ];
 
-// a toolbar pill: bordered, icon plus optional label, hover fill, no pressed
-// state; `subtle` drops border and plate while keeping the pill anatomy
-function SidebarTooltip({
+export function SidebarTooltip({
   label,
   keycap,
-  below = false,
+  placement = "above",
+  visible = true,
+  anchorRef,
 }: {
   label: string;
   keycap?: string;
-  below?: boolean;
+  placement?: "above" | "below" | "right";
+  visible?: boolean;
+  anchorRef?: RefObject<View | null>;
 }) {
   const styles = useThemedStyles(sidebarStyles);
-  return (
-    <View style={[styles.tooltip, below && styles.tooltipBelow]}>
+  const el: unknown = anchorRef?.current;
+  const r =
+    IS_WEB && el instanceof HTMLElement ? el.getBoundingClientRect() : null;
+  // portaled to body and seated from the trigger's box, so the tooltip escapes
+  // scroll clipping and the sidebar's stacking context
+  const fixedStyle: StyleProp<ViewStyle> = !r
+    ? null
+    : placement === "right"
+      ? {
+          left: r.right + 6,
+          top: r.top + 2,
+          transform: [{ translateY: "-100%" }],
+        }
+      : placement === "below"
+        ? { left: r.left, top: r.bottom + 4 }
+        : {
+            left: r.left,
+            top: r.top - 4,
+            transform: [{ translateY: "-100%" }],
+          };
+
+  const node = (
+    <View
+      dataSet={{ bcpTooltip: "", visible: visible ? "true" : "false" }}
+      style={[
+        styles.tooltip,
+        !fixedStyle && placement === "below" && styles.tooltipBelow,
+        !fixedStyle && placement === "right" && styles.tooltipRight,
+        fixedStyle && styles.tooltipFixed,
+        fixedStyle,
+      ]}
+    >
       <Text style={styles.tooltipText} numberOfLines={1}>
         {label}
       </Text>
       {keycap ? <Text style={styles.tooltipKeycap}>{keycap}</Text> : null}
     </View>
   );
+
+  if (fixedStyle && typeof document !== "undefined") {
+    return createPortal(node, document.body);
+  }
+  return node;
 }
 
+// a toolbar pill: bordered, icon plus optional label, hover fill, no pressed
+// state; `subtle` drops border and plate while keeping the pill anatomy
 function ToolButton({
   label,
   onPress,
@@ -103,8 +153,8 @@ function ToolButton({
       {({ hovered }) => (
         <>
           {children(hovered ? v("var(--text)") : v("var(--text-secondary)"))}
-          {footer && !label && hovered ? (
-            <SidebarTooltip label={accessibilityLabel} />
+          {footer && !label ? (
+            <SidebarTooltip label={accessibilityLabel} visible={hovered} />
           ) : null}
           {label ? (
             <Text
@@ -152,6 +202,8 @@ export function Sidebar({
   const [editionOpen, setEditionOpen] = useState(false);
   const [hoveredEdition, setHoveredEdition] = useState<string | null>(null);
   const [narrowFooter, setNarrowFooter] = useState(true);
+  const hideBtnRef = useRef<View>(null);
+
   useEffect(() => {
     if (!editionOpen) {
       setHoveredEdition(null);
@@ -179,13 +231,14 @@ export function Sidebar({
       ) : null}
       <View style={styles.toolbar}>
         <Pressable
+          ref={hideBtnRef}
           dataSet={{ bcpBtn: "" }}
           style={({ hovered }) => [
             styles.toolBtn,
             hovered && styles.toolBtnHover,
           ]}
           onPress={onHide}
-          accessibilityLabel="Hide sidebar"
+          accessibilityLabel="Toggle sidebar"
           accessibilityRole="button"
         >
           {({ hovered }) => (
@@ -194,9 +247,13 @@ export function Sidebar({
                 size={14}
                 color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
               />
-              {hovered ? (
-                <SidebarTooltip label="Hide sidebar" keycap="B" below />
-              ) : null}
+              <SidebarTooltip
+                label="Toggle sidebar"
+                keycap="B"
+                placement="above"
+                visible={hovered}
+                anchorRef={hideBtnRef}
+              />
             </>
           )}
         </Pressable>
