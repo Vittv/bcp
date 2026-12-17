@@ -28,13 +28,20 @@ export const OFFICE_EDITION_LABELS: Record<BcpEdition, string> = {
 
 const LECT_OPTIONS: BcpEdition[] = ["1979", "1662", "1962", "1662ie"];
 
-// the lectionary source by edition, short enough to share a row with the
-// print and settings buttons
-const LECTIONARY_SHORT: Record<BcpEdition, string> = {
-  "1979": "TEC Lectionary",
-  "1662": "CoE Lectionary",
-  "1962": "ACC Lectionary",
-  "1662ie": "IVP Lectionary",
+// the lectionary source by edition, spelled out in full for the menu
+const LECTIONARY_SOURCE: Record<BcpEdition, string> = {
+  "1979": "The Episcopal Church",
+  "1662": "Church of England",
+  "1962": "Anglican Church of Canada",
+  "1662ie": "International Edition (IVP)",
+};
+
+// the chip leads with what it controls, then the edition's short source
+const LECTIONARY_ACRONYM: Record<BcpEdition, string> = {
+  "1979": "TEC",
+  "1662": "CoE",
+  "1962": "ACC",
+  "1662ie": "IVP",
 };
 
 export function OfficeHeader({
@@ -108,36 +115,38 @@ export function OfficeHeaderActions({
   const { lectionaryForEdition, setLectionaryForEdition } = useOfficeSettings();
   const lectionary = lectionaryForEdition(edition);
   return (
-    <View style={styles.editionActions}>
+    <View style={[styles.editionActions, verbose && styles.editionActionsRail]}>
       {showLectionaryChip ? (
-        <Dropdown
-          triggerLabel={
-            <Text style={styles.lectTriggerText} numberOfLines={1}>
-              <Text style={styles.lectYear}>{lectionary}</Text>
-              <Text>
-                {verbose ? ` ${LECTIONARY_SHORT[lectionary]}` : " Lc"}
+        <View style={verbose ? styles.lectSlot : undefined}>
+          <Dropdown
+            triggerLabel={
+              <Text style={styles.lectTriggerText} numberOfLines={1}>
+                {verbose ? "Lectionary · " : null}
+                <Text style={styles.lectYear}>{lectionary}</Text>
+                {verbose ? ` ${LECTIONARY_ACRONYM[lectionary]}` : " Lc"}
               </Text>
-            </Text>
-          }
-          triggerStyle={verbose ? styles.lectTriggerWide : undefined}
-          accessibilityLabel="Lectionary"
-          width={verbose ? 214 : lectionary === "1662ie" ? 92 : 76}
-          align="end"
-        >
-          {LECT_OPTIONS.map((id) => (
-            <DropdownItem
-              key={id}
-              label={verbose ? `${id} ${LECTIONARY_SHORT[id]}` : id}
-              selected={id === lectionary}
-              centered={!verbose}
-              onPress={() => setLectionaryForEdition(edition, id)}
-            />
-          ))}
-        </Dropdown>
+            }
+            triggerStyle={verbose ? styles.lectTriggerWide : undefined}
+            accessibilityLabel="Lectionary"
+            width={verbose ? "full" : lectionary === "1662ie" ? 92 : 76}
+            align="end"
+          >
+            {LECT_OPTIONS.map((id) => (
+              <DropdownItem
+                key={id}
+                label={verbose ? `${id} ${LECTIONARY_SOURCE[id]} Lc` : id}
+                selected={id === lectionary}
+                centered={!verbose}
+                onPress={() => setLectionaryForEdition(edition, id)}
+              />
+            ))}
+          </Dropdown>
+        </View>
       ) : null}
       <Pressable
         style={({ hovered, pressed }) => [
           styles.settingsBtn,
+          verbose && styles.settingsBtnRail,
           hovered && styles.settingsBtnHover,
           pressed && styles.settingsBtnPressed,
         ]}
@@ -147,7 +156,7 @@ export function OfficeHeaderActions({
       >
         {({ hovered }) => (
           <PrinterIcon
-            size={14}
+            size={verbose ? 16 : 14}
             color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
           />
         )}
@@ -155,6 +164,7 @@ export function OfficeHeaderActions({
       <Pressable
         style={({ hovered, pressed }) => [
           styles.settingsBtn,
+          verbose && styles.settingsBtnRail,
           hovered && styles.settingsBtnHover,
           pressed && styles.settingsBtnPressed,
         ]}
@@ -164,7 +174,7 @@ export function OfficeHeaderActions({
       >
         {({ hovered }) => (
           <SettingsIcon
-            size={14}
+            size={verbose ? 16 : 14}
             color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
           />
         )}
@@ -179,6 +189,9 @@ const officeHeaderStyles = defineThemedStyles({
     paddingBottom: 4,
     borderBottomWidth: 1,
     borderBottomColor: "var(--border-content)",
+    // the masthead only long-presses (zen on native); a click does nothing,
+    // so don't advertise one over its text rows
+    cursor: "auto",
   },
   // the height the action row used to take, so the header rule stays put
   headerTail: {
@@ -223,8 +236,24 @@ const officeHeaderStyles = defineThemedStyles({
     justifyContent: "flex-end",
     gap: 4,
   },
+  // the rail's row spans its column, so the lectionary chip can reach the
+  // full width of the rule under it
+  editionActionsRail: {
+    flexGrow: 1,
+  },
+  // the dropdown's own wrapper sizes to its content inside a row, so the
+  // rail gives it a growing slot to resolve its 100% against
+  lectSlot: {
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
+  },
   lectTriggerWide: {
     maxWidth: "100%",
+    // the rail's header chip runs the width of the rule under it and stands
+    // a touch taller than a bar chip, matching the TOC rows below
+    height: 28,
+    justifyContent: "flex-start",
   },
   lectTriggerText: {
     fontFamily: CHROME_FONT,
@@ -251,6 +280,12 @@ const officeHeaderStyles = defineThemedStyles({
   },
   settingsBtnHover: {
     backgroundColor: "var(--control-hover)",
+  },
+  // in the rail the chip beside these buttons stands 28px tall, so the
+  // buttons grow into matching squares instead of short rectangles
+  settingsBtnRail: {
+    width: 28,
+    height: 28,
   },
   settingsBtnPressed: {
     opacity: 0.7,

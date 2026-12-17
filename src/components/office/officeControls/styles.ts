@@ -16,6 +16,7 @@ export const officeControlStyles = defineThemedStyles({
   segItem: {
     paddingHorizontal: 8,
     paddingVertical: 3,
+    ...CONTROL_TRANSITION,
   },
   segItemActive: {
     backgroundColor: "var(--control-hover)",

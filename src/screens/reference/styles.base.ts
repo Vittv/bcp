@@ -1,4 +1,5 @@
 import { CHROME_FONT } from "../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 export const baseStyles = defineThemedStyles({
@@ -77,6 +78,7 @@ export const baseStyles = defineThemedStyles({
     borderWidth: 1,
     borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
+    ...CONTROL_TRANSITION,
   },
   arrowBtnHover: {
     backgroundColor: "var(--control-hover)",

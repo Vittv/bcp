@@ -14,6 +14,12 @@ export const dropdownAnchorStyles = defineThemedStyles({
 });
 
 export const dropdownStyles = defineThemedStyles({
+  // the anchor never outgrows its container, so a picker in a narrow panel
+  // caps its trigger and menu at the available width
+  anchor: {
+    maxWidth: "100%",
+    minWidth: 0,
+  },
   wrap: {
     position: "relative",
     flexShrink: 0,
@@ -137,6 +143,7 @@ export const dropdownStyles = defineThemedStyles({
     paddingVertical: 6,
     paddingHorizontal: 8,
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   itemActive: {
     backgroundColor: "var(--control-hover)",

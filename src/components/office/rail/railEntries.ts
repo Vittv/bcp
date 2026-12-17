@@ -61,3 +61,20 @@ export function railEntries(document: OfficeDocument): OfficeRailEntry[] {
   }
   return out;
 }
+
+export type OfficeRailGroup = "opening" | "word" | "prayers";
+
+// the office's big movements, so the rail can set an ornament between them
+export function railGroup(key: ComposedSection["key"]): OfficeRailGroup {
+  switch (key) {
+    case "opening":
+    case "confession":
+      return "opening";
+    case "invitatory":
+    case "lessons":
+    case "creed":
+      return "word";
+    default:
+      return "prayers";
+  }
+}

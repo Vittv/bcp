@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { CHROME_FONT } from "../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { FLOATING_MENU_SURFACE } from "../../lib/theme/surfaces";
 import {
   defineThemedStyles,
@@ -306,6 +307,7 @@ const fontPickerStyles = defineThemedStyles({
     borderRadius: 6,
     borderWidth: 1,
     borderColor: "var(--border)",
+    ...CONTROL_TRANSITION,
   },
   triggerHover: {
     backgroundColor: "var(--control-hover)",
@@ -378,6 +380,7 @@ const fontPickerStyles = defineThemedStyles({
     minWidth: 160,
     maxWidth: 240,
     justifyContent: "flex-end",
+    ...CONTROL_TRANSITION,
   },
   compactControlHover: {
     backgroundColor: "var(--control-hover)",
@@ -447,6 +450,7 @@ const fontPickerStyles = defineThemedStyles({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   searchClearHover: {
     backgroundColor: "var(--control-hover)",
@@ -463,6 +467,7 @@ const fontPickerStyles = defineThemedStyles({
     paddingVertical: 8,
     marginHorizontal: 4,
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   rowHover: {
     backgroundColor: "var(--control-hover)",

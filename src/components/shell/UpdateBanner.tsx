@@ -2,6 +2,7 @@ import { Pressable, Text, View } from "react-native";
 import { IS_TAURI } from "../../lib/desktop";
 import { CHROME_FONT } from "../../lib/fonts";
 import { requestOpenChangelog } from "../../lib/modalBridge";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import {
   defineThemedStyles,
   useThemedStyles,
@@ -97,6 +98,7 @@ const updateBannerStyles = defineThemedStyles({
     borderColor: "var(--border-content)",
     overflow: "hidden",
     marginLeft: "auto",
+    ...CONTROL_TRANSITION,
   },
   updateBtnHover: {
     backgroundColor: "var(--control-hover)",
@@ -114,6 +116,7 @@ const updateBannerStyles = defineThemedStyles({
     borderRadius: 4,
     overflow: "hidden",
     borderWidth: 0,
+    ...CONTROL_TRANSITION,
   },
   changelogBtnHover: {
     backgroundColor: "var(--control-hover)",

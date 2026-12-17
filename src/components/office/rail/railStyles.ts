@@ -40,6 +40,7 @@ export const railStyles = defineThemedStyles({
   // the guide line lives on the wrapper so it runs unbroken through an
   // expanded picker, and the active segment colors the same line
   rowWrap: {
+    position: "relative",
     borderLeftWidth: 2,
     borderLeftColor: "var(--border-faint)",
     ...CONTROL_TRANSITION,
@@ -50,12 +51,40 @@ export const railStyles = defineThemedStyles({
     alignItems: "center",
     paddingVertical: 5,
     paddingRight: 6,
+    ...CONTROL_TRANSITION,
   },
   rowHover: {
     backgroundColor: "var(--control-hover)",
   },
   rowActive: {
     borderLeftColor: "var(--accent)",
+  },
+  // the diamond that closes the accent line at its bottom end
+  terminal: {
+    position: "absolute",
+    left: -5,
+    bottom: -4,
+    width: 8,
+    height: 8,
+    borderRadius: 1,
+    backgroundColor: "var(--accent)",
+    transform: [{ rotate: "45deg" }],
+    pointerEvents: "none",
+  },
+  // a plain rule between the office's movements, with the guide continuing
+  // through it
+  divider: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 7,
+    paddingLeft: 8,
+    borderLeftWidth: 2,
+    borderLeftColor: "var(--border-faint)",
+  },
+  dividerRule: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "var(--border-faint)",
   },
   rowText: {
     fontFamily: CHROME_FONT,
@@ -73,6 +102,14 @@ export const railStyles = defineThemedStyles({
     marginRight: 4,
     alignItems: "center",
     justifyContent: "center",
+  },
+  // the mark for a row with nothing to open: a quiet diamond, not a chevron
+  neutralMark: {
+    width: 5,
+    height: 5,
+    borderWidth: 1,
+    borderColor: "var(--text-secondary)",
+    transform: [{ rotate: "45deg" }],
   },
   // the options panel slides open to its measured height
   panel: {

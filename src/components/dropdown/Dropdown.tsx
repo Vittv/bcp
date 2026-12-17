@@ -99,10 +99,18 @@ export function Dropdown({
     const el: unknown = rootRef.current;
     if (!(el instanceof HTMLElement)) return;
     const r = el.getBoundingClientRect();
+    // keep the portaled menu on screen: near the right edge it shifts left
+    // instead of clipping past the window, and it never outgrows the viewport
+    const margin = 8;
+    const width = Math.min(r.width, window.innerWidth - margin * 2);
+    const left = Math.max(
+      margin,
+      Math.min(r.left, window.innerWidth - width - margin),
+    );
     setMenuRect({
       top: r.bottom,
-      left: r.left,
-      width: r.width,
+      left,
+      width,
       height: r.height,
     });
   }, [open]);
@@ -142,7 +150,7 @@ export function Dropdown({
               : styles.wrapWide;
 
   return (
-    <MenuAnchor raised={open}>
+    <MenuAnchor raised={open} style={styles.anchor}>
       <View
         ref={rootRef}
         style={[styles.wrap, wrapWidth, align === "end" && styles.alignEnd]}

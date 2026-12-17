@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { pickActiveEntry, READING_LINE } from "../railTracking";
+import {
+  BACK_HYSTERESIS,
+  pickActiveEntry,
+  READING_LINE,
+} from "../railTracking";
 
 // the rail's marker is the reader's only "you are here" cue, so the line and
 // hysteresis rules are pinned: first entry at the start, last crossed entry
@@ -43,8 +47,26 @@ describe("pickActiveEntry", () => {
     const positions = [
       { id: "opening", top: -200 },
       { id: "psalms", top: -100 },
-      { id: "lessons", top: READING_LINE + 8 },
+      { id: "lessons", top: READING_LINE + BACK_HYSTERESIS + 2 },
     ];
     expect(pickActiveEntry(positions, "lessons")).toBe("psalms");
+  });
+
+  it("holds the current entry when scrolling back just past the line", () => {
+    const positions = [
+      { id: "opening", top: -200 },
+      { id: "psalms", top: 45 },
+      { id: "lessons", top: READING_LINE + 5 },
+    ];
+    expect(pickActiveEntry(positions, "lessons")).toBe("lessons");
+  });
+
+  it("holds until the current entry clears the wider back band", () => {
+    const positions = [
+      { id: "opening", top: -200 },
+      { id: "psalms", top: 45 },
+      { id: "lessons", top: READING_LINE + BACK_HYSTERESIS - 2 },
+    ];
+    expect(pickActiveEntry(positions, "lessons")).toBe("lessons");
   });
 });

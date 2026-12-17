@@ -7,11 +7,16 @@ export const READING_LINE = 120;
 // a switch only lands once the boundary is this far past the line, so short
 // sections and trackpad jitter cannot flip the marker back and forth
 export const HYSTERESIS = 6;
+// moving back to an earlier entry is held until the current one is clearly
+// behind the line: a one-pixel jiggle after a forward switch must not undo it
+export const BACK_HYSTERESIS = 48;
 
 /**
  * The last entry whose top crossed the reading line wins, clamped to the
  * first entry at the top of the document. `current` is held while a boundary
- * sits within the hysteresis band.
+ * sits within the hysteresis band: moving forward needs the new boundary to
+ * clear the line, moving back needs the current entry to drop below it, so a
+ * one-pixel jiggle at a boundary cannot flip the marker back and forth.
  */
 export function pickActiveEntry(
   positions: readonly { id: string; top: number }[],
@@ -27,9 +32,12 @@ export function pickActiveEntry(
     }
   }
   if (current === null || candidate === current) return candidate;
-  const currentTop = positions.find((p) => p.id === current)?.top;
-  const settled =
-    candidateTop <= line - HYSTERESIS ||
-    (currentTop !== undefined && currentTop > line + HYSTERESIS);
-  return settled ? candidate : current;
+  const currentIndex = positions.findIndex((p) => p.id === current);
+  const candidateIndex = positions.findIndex((p) => p.id === candidate);
+  if (currentIndex === -1) return candidate;
+  if (candidateIndex > currentIndex) {
+    return candidateTop <= line - HYSTERESIS ? candidate : current;
+  }
+  const currentTop = positions[currentIndex].top;
+  return currentTop > line + BACK_HYSTERESIS ? candidate : current;
 }

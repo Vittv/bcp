@@ -6,6 +6,7 @@ import {
   SERIF_FONT,
   SERIF_ITALIC_FONT,
 } from "../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 export const DETAIL_COLUMN_WIDTH = 736;
@@ -161,6 +162,7 @@ export const detailStyles = defineThemedStyles({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   dateBtnCompact: {
     paddingHorizontal: 5,
@@ -194,6 +196,7 @@ export const detailStyles = defineThemedStyles({
     borderWidth: 1,
     borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
+    ...CONTROL_TRANSITION,
   },
   pickerBtnHover: {
     backgroundColor: "var(--control-hover)",

@@ -1,3 +1,4 @@
+import { CONTROL_TRANSITION } from "../../../lib/theme/motion";
 import { defineThemedStyles } from "../../../lib/theme/themedStyles";
 
 export const windowControlStyles = defineThemedStyles({
@@ -11,6 +12,7 @@ export const windowControlStyles = defineThemedStyles({
     height: 40,
     alignItems: "center",
     justifyContent: "center",
+    ...CONTROL_TRANSITION,
   },
   flatHover: {
     backgroundColor: "var(--control-hover)",
@@ -31,6 +33,7 @@ export const windowControlStyles = defineThemedStyles({
     borderRadius: 13,
     alignItems: "center",
     justifyContent: "center",
+    ...CONTROL_TRANSITION,
   },
   roundHover: {
     backgroundColor: "var(--control-hover)",
@@ -50,6 +53,7 @@ export const windowControlStyles = defineThemedStyles({
     height: 23,
     alignItems: "center",
     justifyContent: "center",
+    ...CONTROL_TRANSITION,
   },
   macButtonPressed: {
     opacity: 0.65,

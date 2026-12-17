@@ -12,6 +12,7 @@ import { feastBySlug } from "../../lib/calendar/feastsByTradition";
 import { sanctoraleBySlug } from "../../lib/calendar/sanctorale";
 import { traditionForEdition } from "../../lib/calendar/tradition";
 import { CHROME_FONT, HEADING_FONT } from "../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import {
   defineThemedStyles,
   useThemedStyles,
@@ -116,6 +117,7 @@ const saintPopoverStyles = defineThemedStyles({
     borderRadius: 6,
     borderWidth: 1,
     borderColor: "var(--border)",
+    ...CONTROL_TRANSITION,
   },
   saintsBtnHover: {
     backgroundColor: "var(--control-hover)",

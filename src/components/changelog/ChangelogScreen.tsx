@@ -1,5 +1,6 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { CHROME_FONT } from "../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import {
   defineThemedStyles,
   useThemedStyles,
@@ -105,6 +106,7 @@ const changelogStyles = defineThemedStyles({
     paddingVertical: 6,
     paddingHorizontal: 8,
     borderRadius: 6,
+    ...CONTROL_TRANSITION,
   },
   toggleHover: {
     backgroundColor: "var(--control-hover)",
@@ -145,6 +147,7 @@ const changelogStyles = defineThemedStyles({
     borderColor: "var(--border-content)",
     backgroundColor: "transparent",
     overflow: "hidden",
+    ...CONTROL_TRANSITION,
   },
   doneBtnHover: {
     backgroundColor: "var(--control-hover)",

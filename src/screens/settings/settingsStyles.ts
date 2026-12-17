@@ -5,6 +5,7 @@ import {
   SERIF_ITALIC_FONT,
   SUBHEADING_FONT,
 } from "../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 const MONO = '"JetBrains Mono", monospace';
@@ -85,6 +86,7 @@ export const settingsStyles = defineThemedStyles({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   searchClearHover: {
     backgroundColor: "var(--control-hover)",
@@ -119,6 +121,7 @@ export const settingsStyles = defineThemedStyles({
     paddingHorizontal: 8,
     paddingVertical: 8,
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   railRowHover: {
     backgroundColor: "var(--control-hover)",
@@ -195,6 +198,7 @@ export const settingsStyles = defineThemedStyles({
     height: 34,
     paddingHorizontal: 8,
     borderRadius: 8,
+    ...CONTROL_TRANSITION,
   },
   backButtonHover: {
     backgroundColor: "var(--control-hover)",
@@ -230,6 +234,7 @@ export const settingsStyles = defineThemedStyles({
     marginHorizontal: 8,
     paddingHorizontal: 8,
     borderRadius: 8,
+    ...CONTROL_TRANSITION,
   },
   mobileRowHover: {
     backgroundColor: "var(--control-hover)",
@@ -278,6 +283,7 @@ export const settingsStyles = defineThemedStyles({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 8,
+    ...CONTROL_TRANSITION,
   },
   paneCloseBtnHover: {
     backgroundColor: "var(--control-hover)",
@@ -441,6 +447,7 @@ export const settingsStyles = defineThemedStyles({
     borderRadius: 4,
     borderWidth: 1,
     borderColor: "var(--border)",
+    ...CONTROL_TRANSITION,
   },
   resetHover: {
     backgroundColor: "var(--control-hover)",
@@ -474,6 +481,7 @@ export const settingsStyles = defineThemedStyles({
     borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
     overflow: "hidden",
+    ...CONTROL_TRANSITION,
   },
   optionActive: {
     color: "var(--accent)",
@@ -536,6 +544,7 @@ export const settingsStyles = defineThemedStyles({
     borderWidth: 1,
     padding: 8,
     overflow: "hidden",
+    ...CONTROL_TRANSITION,
   },
   // selection wears the live accent, so it reads even before the card's own
   // palette has been applied
@@ -605,6 +614,7 @@ export const settingsStyles = defineThemedStyles({
     backgroundColor: "var(--surface)",
     borderBottomWidth: 1,
     borderBottomColor: "var(--border)",
+    ...CONTROL_TRANSITION,
   },
   dataGroupHeaderPressable: {
     cursor: "pointer",

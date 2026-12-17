@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { CHROME_FONT } from "../lib/fonts";
+import { CONTROL_TRANSITION } from "../lib/theme/motion";
 import {
   defineThemedStyles,
   useThemedStyles,
@@ -140,6 +141,7 @@ const codeBlockStyles = defineThemedStyles({
     borderLeftColor: "var(--border)",
     backgroundColor: "transparent",
     marginLeft: 6,
+    ...CONTROL_TRANSITION,
   },
   copyBtnHover: {
     backgroundColor: "var(--control-hover)",

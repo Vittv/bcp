@@ -1,6 +1,7 @@
 import { monthPickerStyles } from "../../components/shell/MonthPicker.styles";
 import { officeBarStyles } from "../../components/shell/officeBarStyles";
 import { CHROME_FONT, HEADING_FONT } from "../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 export const overlayStyles = defineThemedStyles({
@@ -89,6 +90,7 @@ export const overlayStyles = defineThemedStyles({
     paddingVertical: 4,
     borderRadius: 4,
     marginLeft: 6,
+    ...CONTROL_TRANSITION,
   },
   officeBtnCompact: {
     paddingHorizontal: 5,
@@ -183,6 +185,7 @@ export const overlayStyles = defineThemedStyles({
     borderWidth: 1,
     borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
+    ...CONTROL_TRANSITION,
   },
   bibleNavBtnHover: {
     backgroundColor: "var(--control-hover)",

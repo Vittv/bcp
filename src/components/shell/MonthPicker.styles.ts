@@ -1,4 +1,5 @@
 import { CHROME_FONT } from "../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { FLOATING_MENU_SURFACE } from "../../lib/theme/surfaces";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
@@ -22,6 +23,7 @@ export const monthPickerStyles = defineThemedStyles({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   rowHover: {
     backgroundColor: "var(--control-hover)",
@@ -48,6 +50,7 @@ export const monthPickerStyles = defineThemedStyles({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   popCellToday: {
     borderWidth: 1,
@@ -73,6 +76,7 @@ export const monthPickerStyles = defineThemedStyles({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 4,
+    ...CONTROL_TRANSITION,
   },
   popTodayText: {
     fontFamily: CHROME_FONT,

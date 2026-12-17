@@ -1,4 +1,5 @@
 import { CHROME_FONT } from "../../lib/fonts";
+import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 export const listStyles = defineThemedStyles({
@@ -9,6 +10,7 @@ export const listStyles = defineThemedStyles({
   // 18px padding sits the search text and row text on the same left edge
   row: {
     position: "relative",
+    ...CONTROL_TRANSITION,
   },
   // the tiny red ▸ cursor that marks the active row, aligned with the
   // search field's text (16px inset) and drawn in the gutter the item

@@ -109,19 +109,19 @@ export function applyTokens(tokens: ThemeTokens, resolved: ResolvedTheme) {
        reduced-motion gate above turns these off with everything else */
     @keyframes bcp-fade-in { from { opacity: 0; } to { opacity: 1; } }
     @keyframes bcp-menu-in {
-      from { opacity: 0; transform: translateY(-3px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     @keyframes bcp-menu-in-up {
-      from { opacity: 0; transform: translateY(3px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     @keyframes bcp-edition-list-in {
       from { opacity: 0; max-height: 0; }
       to { opacity: 1; max-height: 100px; }
     }
     [data-bcp-menu] {
-      animation: bcp-menu-in 90ms cubic-bezier(0.2, 0, 0, 1);
+      animation: bcp-menu-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
       transform-origin: top center;
     }
     [data-bcp-menu][data-bcp-menu-up] {
