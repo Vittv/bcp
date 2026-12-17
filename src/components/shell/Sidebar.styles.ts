@@ -66,66 +66,6 @@ export const sidebarStyles = defineThemedStyles({
     // small chips tint alone; scaling every icon reads bouncy
     zIndex: 1,
   },
-  tooltip: {
-    position: "absolute",
-    bottom: "100%",
-    left: "50%",
-    transform: [{ translateX: "-50%" }],
-    zIndex: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "var(--border)",
-    backgroundColor: "var(--surface)",
-    pointerEvents: "none",
-  },
-  // portaled to body so tooltips never paint under neighboring pressables
-  tooltipFixed: {
-    position: "fixed" as const,
-    bottom: "auto",
-    marginLeft: 0,
-    marginTop: 0,
-  },
-  // opens to the right of the trigger so it stays clear of the top bar
-  tooltipRight: {
-    top: "50%",
-    bottom: "auto",
-    left: "100%",
-    marginLeft: 6,
-    transform: [{ translateY: "-50%" }],
-  },
-  tooltipText: {
-    fontFamily: CHROME_FONT,
-    fontSize: 11,
-    color: "var(--text)",
-  },
-  // the same soft key-cap as the top bar's Ctrl K: mono, tabular, recessed
-  tooltipKeycap: {
-    fontFamily: '"JetBrains Mono", monospace',
-    fontWeight: "500",
-    fontSize: 11,
-    lineHeight: 15,
-    fontVariant: ["tabular-nums"],
-    color: "var(--text-secondary)",
-    backgroundColor: "var(--key-bg)",
-    borderRadius: 4,
-    paddingHorizontal: 7,
-    paddingVertical: 1,
-    flexShrink: 0,
-  },
-  // the toolbar's top edge has no room above it, so its hint opens below and
-  // to the right of the icon instead of centered above it
-  tooltipBelow: {
-    top: "100%",
-    bottom: "auto",
-    left: 0,
-    marginTop: 4,
-    transform: [{ translateX: 0 }],
-  },
   toolBtnText: {
     fontFamily: CHROME_FONT,
     fontSize: 11,

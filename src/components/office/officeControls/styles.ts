@@ -55,28 +55,4 @@ export const officeControlStyles = defineThemedStyles({
     flexShrink: 1,
     minWidth: 0,
   },
-  tooltip: {
-    position: "absolute",
-    bottom: "100%",
-    left: "50%",
-    transform: [{ translateX: "-50%" }],
-    zIndex: 20,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "var(--border)",
-    backgroundColor: "var(--surface)",
-    pointerEvents: "none",
-  },
-  // portaled to body so tooltips never paint under neighboring pressables
-  tooltipFixed: {
-    position: "fixed" as const,
-    bottom: "auto",
-  },
-  tooltipText: {
-    fontFamily: CHROME_FONT,
-    fontSize: 11,
-    color: "var(--text)",
-  },
 });

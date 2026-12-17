@@ -15,7 +15,8 @@ import { PullChevron } from "../../components/shell/Chevron";
 import { type HintHandle, HintLayer } from "../../components/shell/HintLayer";
 import { SidebarIcon } from "../../components/shell/Icon";
 import type { PageId, SidebarDetail } from "../../components/shell/Sidebar";
-import { Sidebar, SidebarTooltip } from "../../components/shell/Sidebar";
+import { Sidebar } from "../../components/shell/Sidebar";
+import { Tooltip } from "../../components/shell/Tooltip";
 import { useAutoscroll } from "../../components/shell/useAutoscroll";
 import {
   BibleProvider,
@@ -77,6 +78,7 @@ import {
   useThemeVar,
 } from "../../lib/theme/themedStyles";
 import { DEFAULT_THEME } from "../../lib/theme/themes";
+import { stepFontSize } from "../../lib/typography/sizes";
 import { useAppVersion } from "../../lib/version";
 import { useViewport, WIDTH_MOBILE } from "../../lib/viewport";
 import { ReferenceProvider } from "../../screens/reference";
@@ -485,6 +487,9 @@ export function Shell() {
     writeRailOpen(open);
   };
   const toggleRail = () => setRail(!railOpen);
+  // the same step the top bar's A- / A+ buttons take, so the shortcut and
+  // the settings slider stay on one value
+  const stepFont = (dir: number) => setFontPx(stepFontSize(fontPx, dir));
 
   useShellKeyboard({
     modal,
@@ -502,6 +507,7 @@ export function Shell() {
     hintsRef,
     toggleSidebar,
     toggleRail,
+    stepFont,
   });
 
   // the Litany has its own composer in every edition; compose a safe 1979
@@ -634,10 +640,9 @@ export function Shell() {
       >
         {({ hovered, pressed }) => (
           <>
-            <SidebarTooltip
+            <Tooltip
               label="Toggle sidebar"
-              keycap="B"
-              placement="above"
+              keybind="B"
               visible={hovered}
               anchorRef={showSidebarBtnRef}
             />
@@ -1210,16 +1215,26 @@ const shellStyles = defineThemedStyles({
     left: 0,
     right: 0,
     top: 0,
-    bottom: 0,
+    bottom: "auto",
+    maxHeight: "72%",
     zIndex: 30,
+    overflow: "hidden",
     backgroundColor: "var(--bg)",
     borderBottomWidth: 1,
     borderBottomColor: "var(--border)",
+    boxShadow: "var(--panel-shadow)",
+    // slides down from under the office bar
+    animationKeyframes: {
+      "0%": { opacity: 0, transform: [{ translateY: -8 }] },
+      "100%": { opacity: 1, transform: [{ translateY: 0 }] },
+    },
+    animationDuration: "140ms",
+    animationTimingFunction: "ease-out",
   },
   mobileRailBar: {
     flexDirection: "row",
     justifyContent: "flex-end",
-    paddingHorizontal: 8,
+    paddingHorizontal: 16,
     paddingTop: 8,
   },
   auxStrip: {

@@ -1,0 +1,154 @@
+import type { RefObject } from "react";
+// @ts-expect-error web-only portal to escape scroll clipping
+import { createPortal } from "react-dom";
+import {
+  type StyleProp,
+  Text,
+  View,
+  type ViewStyle,
+  type View as ViewType,
+} from "react-native";
+import { CHROME_FONT } from "../../lib/fonts";
+import {
+  defineThemedStyles,
+  useThemedStyles,
+} from "../../lib/theme/themedStyles";
+
+const IS_WEB = typeof document !== "undefined";
+
+const MONO = '"JetBrains Mono", monospace';
+
+/**
+ * The app's one tooltip bubble: a label, an optional key-cap, and a placement.
+ * Pass `anchorRef` to seat it from the element's box (portaled to body so
+ * scroll containers and stacking contexts cannot clip it); without it, the
+ * tooltip positions itself against its parent.
+ */
+export function Tooltip({
+  label,
+  keybind,
+  placement = "above",
+  visible = true,
+  anchorRef,
+}: {
+  label: string;
+  /** shown as a key-cap after the label */
+  keybind?: string;
+  placement?: "above" | "below" | "left" | "right";
+  visible?: boolean;
+  anchorRef?: RefObject<ViewType | null>;
+}) {
+  const styles = useThemedStyles(tooltipStyles);
+  const el: unknown = anchorRef?.current;
+  const r =
+    IS_WEB && el instanceof HTMLElement ? el.getBoundingClientRect() : null;
+  const fixedStyle: StyleProp<ViewStyle> = !r
+    ? null
+    : placement === "right"
+      ? {
+          left: r.right + 6,
+          top: r.top + 2,
+          transform: [{ translateY: "-100%" }],
+        }
+      : placement === "left"
+        ? {
+            right: window.innerWidth - r.left + 6,
+            top: r.top + r.height / 2,
+            transform: [{ translateY: "-50%" }],
+          }
+        : placement === "below"
+          ? { left: r.left, top: r.bottom + 4 }
+          : {
+              left: r.left,
+              top: r.top - 4,
+              transform: [{ translateY: "-100%" }],
+            };
+
+  const node = (
+    <View
+      dataSet={{ bcpTooltip: "", visible: visible ? "true" : "false" }}
+      style={[
+        styles.tooltip,
+        !fixedStyle && styles[placement],
+        fixedStyle && styles.fixed,
+        fixedStyle,
+      ]}
+    >
+      <Text style={styles.label} numberOfLines={1}>
+        {label}
+      </Text>
+      {keybind ? <Text style={styles.keycap}>{keybind}</Text> : null}
+    </View>
+  );
+
+  if (fixedStyle && typeof document !== "undefined") {
+    return createPortal(node, document.body);
+  }
+  return node;
+}
+
+const tooltipStyles = defineThemedStyles({
+  tooltip: {
+    position: "absolute",
+    zIndex: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: "var(--border)",
+    backgroundColor: "var(--surface)",
+    pointerEvents: "none",
+  },
+  // the four placements used when there is no anchored box to measure
+  above: {
+    bottom: "100%",
+    left: "50%",
+    transform: [{ translateX: "-50%" }],
+  },
+  below: {
+    top: "100%",
+    left: 0,
+    marginTop: 4,
+  },
+  right: {
+    top: "50%",
+    left: "100%",
+    marginLeft: 6,
+    transform: [{ translateY: "-50%" }],
+  },
+  left: {
+    top: "50%",
+    right: "100%",
+    marginRight: 6,
+    transform: [{ translateY: "-50%" }],
+  },
+  // portaled to body: the measured style carries the real offsets
+  fixed: {
+    position: "fixed",
+    bottom: "auto",
+    marginLeft: 0,
+    marginTop: 0,
+  },
+  label: {
+    fontFamily: CHROME_FONT,
+    fontSize: 11,
+    color: "var(--text)",
+  },
+  // the same soft key-cap as the sidebar's shortcuts
+  keycap: {
+    fontFamily: MONO,
+    fontWeight: "500",
+    fontSize: 11,
+    lineHeight: 15,
+    fontVariant: ["tabular-nums"],
+    color: "var(--text-secondary)",
+    backgroundColor: "var(--key-bg)",
+    borderRadius: 4,
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    flexShrink: 0,
+  },
+});

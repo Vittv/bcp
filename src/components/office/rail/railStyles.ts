@@ -106,26 +106,4 @@ export const railStyles = defineThemedStyles({
   tocChipHover: {
     backgroundColor: "var(--control-hover)",
   },
-  // extends left of the chip, away from the screen edge; sized to keep
-  // "Toggle TOC" on one line without stretching past it
-  tocTooltip: {
-    position: "absolute",
-    right: "100%",
-    top: "50%",
-    marginRight: 8,
-    width: 76,
-    transform: [{ translateY: "-50%" }],
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "var(--border)",
-    backgroundColor: "var(--surface)",
-    pointerEvents: "none",
-  },
-  tocTooltipText: {
-    fontFamily: CHROME_FONT,
-    fontSize: 11,
-    color: "var(--text)",
-  },
 });

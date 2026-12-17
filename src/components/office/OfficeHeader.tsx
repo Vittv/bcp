@@ -28,20 +28,13 @@ export const OFFICE_EDITION_LABELS: Record<BcpEdition, string> = {
 
 const LECT_OPTIONS: BcpEdition[] = ["1979", "1662", "1962", "1662ie"];
 
-// the lectionary source spelled out, for the rail where there is room
-const LECTIONARY_NAMES: Record<BcpEdition, string> = {
-  "1979": "The Episcopal Church Lectionary",
-  "1662": "Church of England Lectionary",
-  "1962": "Anglican Church of Canada Lectionary",
-  "1662ie": "International Edition Lectionary",
-};
-
-// the same sources shortened for the rail's trigger, which shares its row
+// the lectionary source by edition, short enough to share a row with the
+// print and settings buttons
 const LECTIONARY_SHORT: Record<BcpEdition, string> = {
   "1979": "TEC Lectionary",
   "1662": "CoE Lectionary",
-  "1962": "ACoC Lectionary",
-  "1662ie": "IE Lectionary",
+  "1962": "ACC Lectionary",
+  "1662ie": "IVP Lectionary",
 };
 
 export function OfficeHeader({
@@ -118,7 +111,6 @@ export function OfficeHeaderActions({
             </Text>
           }
           triggerStyle={verbose ? styles.lectTriggerWide : undefined}
-          menuStyle={verbose ? styles.lectMenuWide : undefined}
           accessibilityLabel="Lectionary"
           width={verbose ? 214 : lectionary === "1662ie" ? 92 : 76}
           align="end"
@@ -126,7 +118,7 @@ export function OfficeHeaderActions({
           {LECT_OPTIONS.map((id) => (
             <DropdownItem
               key={id}
-              label={verbose ? `${id} - ${LECTIONARY_NAMES[id]}` : id}
+              label={verbose ? `${id} ${LECTIONARY_SHORT[id]}` : id}
               selected={id === lectionary}
               centered={!verbose}
               onPress={() => setLectionaryForEdition(edition, id)}
@@ -224,10 +216,6 @@ const officeHeaderStyles = defineThemedStyles({
   },
   lectTriggerWide: {
     maxWidth: "100%",
-  },
-  // the menu keeps the full names even though the trigger is snug
-  lectMenuWide: {
-    width: 268,
   },
   lectTriggerText: {
     fontFamily: CHROME_FONT,

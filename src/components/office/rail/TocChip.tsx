@@ -1,6 +1,7 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable } from "react-native";
 import { useThemedStyles, useThemeVar } from "../../../lib/theme/themedStyles";
 import { ListIcon } from "../../shell/Icon";
+import { Tooltip } from "../../shell/Tooltip";
 import { railStyles } from "./railStyles";
 
 /**
@@ -30,15 +31,12 @@ export function TocChip({
             size={14}
             color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
           />
-          {/* kept mounted so the shared fade-in delay applies on hover */}
-          <View
-            dataSet={{ bcpTooltip: "", visible: hovered ? "true" : "false" }}
-            style={styles.tocTooltip}
-          >
-            <Text style={styles.tocTooltipText} numberOfLines={1}>
-              Toggle TOC
-            </Text>
-          </View>
+          <Tooltip
+            label="Toggle TOC"
+            keybind="T"
+            placement="left"
+            visible={hovered}
+          />
         </>
       )}
     </Pressable>

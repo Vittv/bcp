@@ -22,6 +22,7 @@ import { HOTKEY_MOD, KeyCap } from "../../screens/reference/shared";
 import { Dropdown, DropdownItem } from "../dropdown";
 import { useSaintPopover } from "../office/SaintPopover";
 import { MagnifierIcon, MoonIcon, SunIcon, SystemIcon } from "./Icon";
+import { Tooltip } from "./Tooltip";
 import {
   DRAG_DATA,
   formatHolyDay,
@@ -230,7 +231,17 @@ export function TopBar({
             accessibilityLabel="Decrease text size"
             accessibilityState={{ disabled: atMinSize }}
           >
-            <Text style={styles.controlText}>A−</Text>
+            {({ hovered, pressed }) => (
+              <>
+                <Text style={styles.controlText}>A−</Text>
+                <Tooltip
+                  label="Decrease text size"
+                  keybind={`${HOTKEY_MOD} -`}
+                  placement="below"
+                  visible={hovered && !pressed}
+                />
+              </>
+            )}
           </Pressable>
           <Pressable
             dataSet={{ bcpBtn: "" }}
@@ -246,7 +257,17 @@ export function TopBar({
             accessibilityLabel="Increase text size"
             accessibilityState={{ disabled: atMaxSize }}
           >
-            <Text style={styles.controlText}>A+</Text>
+            {({ hovered, pressed }) => (
+              <>
+                <Text style={styles.controlText}>A+</Text>
+                <Tooltip
+                  label="Increase text size"
+                  keybind={`${HOTKEY_MOD} +`}
+                  placement="below"
+                  visible={hovered && !pressed}
+                />
+              </>
+            )}
           </Pressable>
         </View>
 

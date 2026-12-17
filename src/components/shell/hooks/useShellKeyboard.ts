@@ -33,6 +33,7 @@ export function useShellKeyboard(args: {
   hintsRef: MutableRefObject<HintHandle | null>;
   toggleSidebar: () => void;
   toggleRail: () => void;
+  stepFont: (dir: number) => void;
 }) {
   const {
     modal,
@@ -50,6 +51,7 @@ export function useShellKeyboard(args: {
     hintsRef,
     toggleSidebar,
     toggleRail,
+    stepFont,
   } = args;
 
   // global keyboard shortcuts (vim-style). attached in the capture phase
@@ -198,6 +200,23 @@ export function useShellKeyboard(args: {
         requestPalette("search");
         return;
       }
+      // Ctrl/Cmd with minus or equal steps the text size, matching the
+      // terminals' zoom keys; the key codes stay layout-independent so the
+      // shifted variants (Ctrl+Shift+- and Ctrl++) land here too
+      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        if (e.code === "Minus") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          stepFont(-1);
+          return;
+        }
+        if (e.code === "Equal") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          stepFont(1);
+          return;
+        }
+      }
       // while hint mode is open every key drives the hint layer
       const hint = hintsRef.current;
       if (hint?.isActive()) {
@@ -341,5 +360,6 @@ export function useShellKeyboard(args: {
     hintsRef,
     toggleSidebar,
     toggleRail,
+    stepFont,
   ]);
 }
