@@ -177,12 +177,12 @@ export type ContentContext = {
   bcp1962TodayLoading: boolean;
   showRubrics: boolean;
   showSpeakers: boolean;
-  showSections: boolean;
   sidebarShowButton: ReactNode;
   lectionaryDate: CalendarDate;
   isMobile: boolean;
   fontScale: number;
   reportScroll: (pct: number) => void;
+  controlsInRail: boolean;
 };
 
 export function renderContent(ctx: ContentContext): ReactNode {
@@ -203,12 +203,12 @@ export function renderContent(ctx: ContentContext): ReactNode {
     bcp1962TodayLoading,
     showRubrics,
     showSpeakers,
-    showSections,
     sidebarShowButton,
     lectionaryDate,
     isMobile,
     fontScale,
     reportScroll,
+    controlsInRail,
   } = ctx;
 
   switch (page) {
@@ -350,7 +350,7 @@ export function renderContent(ctx: ContentContext): ReactNode {
           document={document}
           showRubrics={showRubrics}
           showSpeakers={showSpeakers}
-          showSections={showSections}
+          controlsInRail={controlsInRail}
         />
       );
     case "calendar":

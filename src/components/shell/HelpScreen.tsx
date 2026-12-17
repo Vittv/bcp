@@ -22,6 +22,7 @@ export const SHORTCUTS: {
       { keys: ["G"], label: "Bottom of page" },
       { keys: ["f"], label: "Open link hints" },
       { keys: ["b"], label: "Toggle sidebar" },
+      { keys: ["t"], label: "Toggle sections" },
       { keys: ["Ctrl+K"], label: "Search the whole prayer book" },
     ],
   },

@@ -3,7 +3,6 @@ import {
   OFFICE_EDITION_LABELS,
   OfficeHeader,
 } from "../components/office/OfficeHeader";
-import { OfficeToc, useOfficeTocVisible } from "../components/office/OfficeToc";
 import { OfficeView } from "../components/office/OfficeView";
 import type { TabId } from "../components/shell/OfficeTabs";
 import type { CalendarDate } from "../lib/calendar/types";
@@ -18,20 +17,15 @@ type TodayScreenProps = {
   document: OfficeDocument;
   showRubrics: boolean;
   showSpeakers: boolean;
-  showSections: boolean;
+  controlsInRail: boolean;
 };
 
 export function TodayScreen({
   document,
   showRubrics,
   showSpeakers,
-  showSections,
+  controlsInRail,
 }: TodayScreenProps) {
-  const isDailyOffice =
-    document.office.startsWith("morning") ||
-    document.office.startsWith("evening");
-  const showToc = useOfficeTocVisible(isDailyOffice, showSections);
-
   // the incoming document is always the composed 1979 office; IE routes to its
   // own renderer in pageChrome and must never land on this screen
   const inner = (
@@ -42,6 +36,7 @@ export function TodayScreen({
         title={document.entryTitle}
         editionLabel={OFFICE_EDITION_LABELS["1979"]}
         titleBelowEdition
+        showActions={!controlsInRail}
         showLectionaryChip={
           document.office === "morning-rite-one" ||
           document.office === "morning-rite-two" ||
@@ -53,40 +48,11 @@ export function TodayScreen({
         document={document}
         showRubrics={showRubrics}
         showSpeakers={showSpeakers}
+        controlsInRail={controlsInRail}
       />
     </>
   );
 
-  if (IS_WEB) {
-    if (!showToc) return inner;
-    return (
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr minmax(0, 46rem) 1fr",
-          alignItems: "stretch",
-          width: "100%",
-        }}
-      >
-        <div aria-hidden />
-        <div
-          style={{
-            width: "100%",
-            maxWidth: "46rem",
-            justifySelf: "center",
-            alignSelf: "start",
-          }}
-        >
-          {inner}
-        </div>
-        <div style={{ paddingLeft: 24, minWidth: 0, alignSelf: "stretch" }}>
-          <div style={{ position: "sticky", top: 24 }}>
-            <OfficeToc document={document} />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+  if (IS_WEB) return inner;
   return <ScrollView>{inner}</ScrollView>;
 }

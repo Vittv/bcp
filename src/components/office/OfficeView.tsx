@@ -10,7 +10,6 @@ import {
 } from "./EditionOfficeView";
 import { NodeView } from "./Office1979Nodes";
 import { MenuAnchor } from "./OfficeControls";
-import { officeSectionId } from "./OfficeToc";
 import {
   MenuView,
   PsalmCycleControl,
@@ -23,6 +22,7 @@ import {
 } from "./OfficeView.sections";
 import { SPEAKER_LABEL, scriptureForRite } from "./OfficeView.shared";
 import { officeViewStyles } from "./OfficeView.styles";
+import { officeSectionId } from "./rail/railEntries";
 import { SectionHeadingRule } from "./SectionHeadingRule";
 import { SpeakerMeasure } from "./SpeakerLayout";
 
@@ -31,11 +31,14 @@ export function OfficeView({
   showRubrics,
   showSpeakers,
   fullText = false,
+  controlsInRail = false,
 }: {
   document: OfficeDocument;
   showRubrics: boolean;
   showSpeakers: boolean;
   fullText?: boolean;
+  // the desktop rail shows the pickers, so the prose drops them
+  controlsInRail?: boolean;
 }) {
   const styles = useThemedStyles(officeViewStyles);
   const { customizationFor, resetOffice } = useOfficeSettings();
@@ -138,7 +141,7 @@ export function OfficeView({
       sectionFlagsFor: (section, entries) => dropCapFlags(section, entries),
       skipEmptySections: true,
       renderSectionHeading: (section, { sticky }) => {
-        const control = controlFor(section);
+        const control = controlsInRail ? null : controlFor(section);
         const bottomControl =
           section.key === "psalms" &&
           psalmCitations &&

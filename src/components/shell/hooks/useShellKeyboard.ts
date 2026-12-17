@@ -32,6 +32,7 @@ export function useShellKeyboard(args: {
   scrollRef: MutableRefObject<HTMLDivElement | null>;
   hintsRef: MutableRefObject<HintHandle | null>;
   toggleSidebar: () => void;
+  toggleRail: () => void;
 }) {
   const {
     modal,
@@ -48,6 +49,7 @@ export function useShellKeyboard(args: {
     scrollRef,
     hintsRef,
     toggleSidebar,
+    toggleRail,
   } = args;
 
   // global keyboard shortcuts (vim-style). attached in the capture phase
@@ -300,6 +302,11 @@ export function useShellKeyboard(args: {
           e.stopImmediatePropagation();
           toggleSidebar();
           return;
+        case "t":
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          toggleRail();
+          return;
         case "Home":
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -333,5 +340,6 @@ export function useShellKeyboard(args: {
     scrollRef,
     hintsRef,
     toggleSidebar,
+    toggleRail,
   ]);
 }

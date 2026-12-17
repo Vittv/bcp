@@ -1,6 +1,15 @@
 import * as Print from "expo-print";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
+import {
+  OfficeRail,
+  RAIL_COLUMN,
+} from "../../components/office/rail/OfficeRail";
+import {
+  readRailOpen,
+  writeRailOpen,
+} from "../../components/office/rail/railStorage";
+import { TocChip } from "../../components/office/rail/TocChip";
 import { SaintPopoverProvider } from "../../components/office/SaintPopover";
 import { PullChevron } from "../../components/shell/Chevron";
 import { type HintHandle, HintLayer } from "../../components/shell/HintLayer";
@@ -468,6 +477,15 @@ export function Shell() {
     [goToPage],
   );
 
+  // the rail opens by default on desktop; mobile starts closed since its
+  // version is a full-width bar
+  const [railOpen, setRailOpen] = useState(() => readRailOpen() ?? !isMobile);
+  const setRail = (open: boolean) => {
+    setRailOpen(open);
+    writeRailOpen(open);
+  };
+  const toggleRail = () => setRail(!railOpen);
+
   useShellKeyboard({
     modal,
     setModal,
@@ -483,6 +501,7 @@ export function Shell() {
     scrollRef,
     hintsRef,
     toggleSidebar,
+    toggleRail,
   });
 
   // the Litany has its own composer in every edition; compose a safe 1979
@@ -660,6 +679,18 @@ export function Shell() {
     stepLectionary,
     resetLectionaryDate,
   });
+  // the reading rail: a column in the reading band beside the page, so it can
+  // open and close without cutting the office bar or the status bar
+  const railEnabled =
+    IS_WEB &&
+    page === "today" &&
+    showSections &&
+    edition === "1979" &&
+    (document.office.startsWith("morning") ||
+      document.office.startsWith("evening"));
+  // while the rail shows the pickers, the prose drops them
+  const controlsInRail = railEnabled && railOpen;
+
   const content = renderContent({
     page,
     date,
@@ -677,12 +708,12 @@ export function Shell() {
     bcp1962TodayLoading,
     showRubrics,
     showSpeakers,
-    showSections,
     sidebarShowButton,
     lectionaryDate,
     isMobile,
     fontScale,
     reportScroll,
+    controlsInRail,
   });
 
   if (printView) {
@@ -869,64 +900,137 @@ export function Shell() {
                       >
                         {auxRow}
                         <div
-                          ref={scrollRef}
-                          tabIndex={-1}
-                          onScroll={handleScroll}
                           style={{
                             flex: 1,
-                            boxSizing: "border-box",
-                            outline: "none",
-                            position: "relative",
-                            overflowX: "hidden",
-                            overflowY:
-                              page === "calendar" ||
-                              (isReferencePage(page) && !isMobile)
-                                ? "hidden"
-                                : "auto",
                             display: "flex",
-                            flexDirection: "column",
-                            touchAction: "pan-y",
-                            alignItems:
-                              page === "calendar" || isReferencePage(page)
-                                ? "stretch"
-                                : "center",
+                            flexDirection: "row",
+                            minHeight: 0,
+                            position: "relative",
                           }}
                         >
                           <div
-                            key={page}
+                            ref={scrollRef}
+                            tabIndex={-1}
+                            onScroll={handleScroll}
                             style={{
+                              flex: 1,
                               boxSizing: "border-box",
-                              width: "100%",
-                              // on desktop the zoom keeps its reading measure so
-                              // larger text doesn't collapse into a thin strip;
-                              // mobile keeps reflow within the available width
-                              maxWidth:
-                                page === "today" || page === "lectionary"
-                                  ? isMobile
-                                    ? `${u(46 / fontScale)}rem`
-                                    : "46rem"
-                                  : "100%",
-                              padding:
-                                page === "today" || page === "lectionary"
-                                  ? isMobile
-                                    ? `clamp(${u(1 / fontScale)}rem, ${u(4 / fontScale)}vw, ${u(32 / fontScale)}px) clamp(${u(1 / fontScale)}rem, ${u(5 / fontScale)}vw, ${u(40 / fontScale)}px)`
-                                    : "clamp(1rem, 4vw, 32px) clamp(1rem, 5vw, 40px)"
-                                  : "0",
-                              height:
+                              outline: "none",
+                              position: "relative",
+                              overflowX: "hidden",
+                              overflowY:
                                 page === "calendar" ||
                                 (isReferencePage(page) && !isMobile)
-                                  ? "100%"
-                                  : undefined,
-                              zoom:
-                                page !== "calendar" &&
-                                !(isReferencePage(page) && !isMobile) &&
-                                fontScale !== 1
-                                  ? String(fontScale)
-                                  : undefined,
+                                  ? "hidden"
+                                  : "auto",
+                              display: "flex",
+                              flexDirection: "column",
+                              touchAction: "pan-y",
+                              alignItems:
+                                page === "calendar" || isReferencePage(page)
+                                  ? "stretch"
+                                  : "center",
                             }}
                           >
-                            {content}
+                            {railEnabled && !(isMobile && railOpen) ? (
+                              <div
+                                style={{
+                                  position: "sticky",
+                                  top: 8,
+                                  height: 0,
+                                  width: "100%",
+                                  zIndex: 45,
+                                  pointerEvents: "none",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    pointerEvents: "auto",
+                                    width: 26,
+                                    // hugs the reading column's right edge,
+                                    // clamped so it never leaves the scroll area
+                                    marginLeft:
+                                      "min(calc(50% + min(23rem, 50%) + 8px), calc(100% - 34px))",
+                                  }}
+                                >
+                                  <TocChip
+                                    open={railOpen}
+                                    onToggle={() => setRail(!railOpen)}
+                                  />
+                                </div>
+                              </div>
+                            ) : null}
+                            <div
+                              key={page}
+                              style={{
+                                boxSizing: "border-box",
+                                width: "100%",
+                                // on desktop the zoom keeps its reading measure so
+                                // larger text doesn't collapse into a thin strip;
+                                // mobile keeps reflow within the available width
+                                maxWidth:
+                                  page === "today" || page === "lectionary"
+                                    ? isMobile
+                                      ? `${u(46 / fontScale)}rem`
+                                      : "46rem"
+                                    : "100%",
+                                padding:
+                                  page === "today" || page === "lectionary"
+                                    ? isMobile
+                                      ? `clamp(${u(1 / fontScale)}rem, ${u(4 / fontScale)}vw, ${u(32 / fontScale)}px) clamp(${u(1 / fontScale)}rem, ${u(5 / fontScale)}vw, ${u(40 / fontScale)}px)`
+                                      : "clamp(1rem, 4vw, 32px) clamp(1rem, 5vw, 40px)"
+                                    : "0",
+                                height:
+                                  page === "calendar" ||
+                                  (isReferencePage(page) && !isMobile)
+                                    ? "100%"
+                                    : undefined,
+                                zoom:
+                                  page !== "calendar" &&
+                                  !(isReferencePage(page) && !isMobile) &&
+                                  fontScale !== 1
+                                    ? String(fontScale)
+                                    : undefined,
+                              }}
+                            >
+                              {content}
+                            </div>
                           </div>
+                          {railEnabled && isMobile && railOpen ? (
+                            <View style={styles.mobileRailSheet}>
+                              <View style={styles.mobileRailBar}>
+                                <TocChip open onToggle={() => setRail(false)} />
+                              </View>
+                              <OfficeRail document={document} fullWidth />
+                            </View>
+                          ) : null}
+                          {railEnabled && !isMobile ? (
+                            <div
+                              data-bcp-rail
+                              style={{
+                                width: RAIL_COLUMN,
+                                flexShrink: 0,
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "flex-end",
+                                justifyContent: "center",
+                                // slides out to the right like the sidebar
+                                // slides left, keeping its inner layout
+                                marginRight: railOpen ? 0 : -RAIL_COLUMN,
+                                visibility: railOpen ? "visible" : "hidden",
+                                pointerEvents: railOpen ? "auto" : "none",
+                                transitionProperty: "margin-right, visibility",
+                                transitionDuration: "180ms, 0s",
+                                transitionTimingFunction:
+                                  "cubic-bezier(0.32, 0.72, 0, 1)",
+                                transitionDelay: railOpen
+                                  ? "0s, 0s"
+                                  : "0s, 180ms",
+                              }}
+                            >
+                              <OfficeRail document={document} />
+                            </div>
+                          ) : null}
                         </div>
 
                         <ScriptureLoadingBar />
@@ -1099,6 +1203,24 @@ const shellStyles = defineThemedStyles({
   },
   mainCol: {
     flex: 1,
+  },
+  // mobile's version is a full-width settings bar, not a column
+  mobileRailSheet: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    zIndex: 30,
+    backgroundColor: "var(--bg)",
+    borderBottomWidth: 1,
+    borderBottomColor: "var(--border)",
+  },
+  mobileRailBar: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    paddingHorizontal: 8,
+    paddingTop: 8,
   },
   auxStrip: {
     height: 30,

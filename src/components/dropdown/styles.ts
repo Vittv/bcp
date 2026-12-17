@@ -17,12 +17,14 @@ export const dropdownStyles = defineThemedStyles({
   wrap: {
     position: "relative",
     flexShrink: 0,
+    // a control never outgrows the panel it sits in; its text ellipsizes
+    maxWidth: "100%",
   },
   wrapWide: { width: 260 },
   wrapCompact: { width: 210 },
   wrapNarrow: { width: 150 },
   wrapNarrowCompact: { width: 130 },
-  wrapFull: { width: "100%", flexShrink: 1 },
+  wrapFull: { width: "100%", maxWidth: "100%", flexShrink: 1 },
   alignEnd: { alignSelf: "flex-end" },
   trigger: {
     flexDirection: "row",
@@ -34,6 +36,7 @@ export const dropdownStyles = defineThemedStyles({
     borderWidth: 1,
     borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
+    maxWidth: "100%",
     ...CONTROL_TRANSITION,
   },
   triggerFull: { width: "100%" },
