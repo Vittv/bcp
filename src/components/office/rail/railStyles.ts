@@ -125,6 +125,14 @@ export const railStyles = defineThemedStyles({
     paddingRight: 8,
     paddingBottom: 8,
   },
+  // titles a picker that would otherwise be anonymous in a stacked panel
+  controlCaption: {
+    fontFamily: CHROME_FONT,
+    fontSize: 11,
+    fontWeight: "500",
+    color: "var(--text-secondary)",
+    marginTop: 2,
+  },
   // the TOC switch: a square chip in the same language as the offline
   // indicator, seated beside the reading column by the shell
   chipBtn: {

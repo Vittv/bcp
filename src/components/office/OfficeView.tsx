@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import { officeDocument } from "../../lib/content/bcp1979/officeDocument";
+import { officeTokenId } from "../../lib/office/tokens";
 import type { ComposedSection, OfficeDocument } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import {
@@ -22,7 +23,7 @@ import {
 } from "./OfficeView.sections";
 import { SPEAKER_LABEL, scriptureForRite } from "./OfficeView.shared";
 import { officeViewStyles } from "./OfficeView.styles";
-import { officeSectionId } from "./rail/railEntries";
+import { sectionDomId } from "./rail/railEntries";
 import { SectionHeadingRule } from "./SectionHeadingRule";
 import { SpeakerMeasure } from "./SpeakerLayout";
 
@@ -89,13 +90,7 @@ export function OfficeView({
       key === "suffrages-a" ||
       key === "suffrages-b"
     ) {
-      return (
-        <SectionControl
-          sectionKey={key}
-          officeId={document.office}
-          choices={document.choices}
-        />
-      );
+      return <SectionControl sectionKey={key} document={document} />;
     }
     return null;
   };
@@ -132,8 +127,15 @@ export function OfficeView({
         section: styles.section,
         beforeSectionHeading: styles.beforeSectionHeading,
       },
-      sectionId: (section) => officeSectionId(section.key),
-      wrapNode: ({ content }) => content,
+      sectionId: sectionDomId,
+      wrapNode: ({ content, entry }) =>
+        entry.node.token ? (
+          <MenuAnchor nativeID={officeTokenId(entry.node.token)}>
+            {content}
+          </MenuAnchor>
+        ) : (
+          content
+        ),
       showSpeakers,
       speakerLabels: SPEAKER_LABEL,
       speakerLabelWidths,

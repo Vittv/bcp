@@ -1,6 +1,6 @@
 import * as Print from "expo-print";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { BackHandler, Platform, Pressable, View } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BackHandler, Platform, Pressable, Text, View } from "react-native";
 import {
   OfficeRail,
   RAIL_COLUMN,
@@ -10,7 +10,6 @@ import {
   writeRailOpen,
 } from "../../components/office/rail/railStorage";
 import { TocChip } from "../../components/office/rail/TocChip";
-import { ZenChip } from "../../components/office/rail/ZenChip";
 import { SaintPopoverProvider } from "../../components/office/SaintPopover";
 import { PullChevron } from "../../components/shell/Chevron";
 import { type HintHandle, HintLayer } from "../../components/shell/HintLayer";
@@ -61,6 +60,8 @@ import {
 } from "../../lib/calendar/feastsByTradition";
 import { traditionForEdition } from "../../lib/calendar/tradition";
 import type { CalendarDate } from "../../lib/calendar/types";
+import { officeDocument as officeDocument1662 } from "../../lib/content/bcp1662";
+import { officeDocument as officeDocument1962 } from "../../lib/content/bcp1962";
 import { prefetchAllScripture } from "../../lib/content/prefetchScripture";
 import { psalterDayForDate } from "../../lib/content/psalterDays";
 import {
@@ -484,7 +485,7 @@ export function Shell() {
   // the rail opens by default on desktop; mobile starts closed since its
   // version is a full-width bar
   // the rail is a column only while the office keeps its full measure beside
-  // it; narrower screens drop it first, before the sidebar, and use the sheet
+  // it; narrower screens stack it under the sidebar in the same left container
   const sidebarShare =
     sidebarVisible && !isMobile
       ? Math.min(340, Math.max(200, viewportWidth * 0.25))
@@ -493,17 +494,40 @@ export function Shell() {
     isMobile ||
     viewportWidth - sidebarShare <
       736 * Math.max(fontScale, 1) + RAIL_COLUMN + 32;
+  // tight non-phone screens stack sidebar and TOC in one left container
+  const railStacked = railNarrow && !isMobile;
   const [railOpen, setRailOpen] = useState(() => readRailOpen() ?? !isMobile);
-  // narrow screens get the sheet instead of the column; the sheet is a
-  // transient overlay, so it starts closed and is never persisted
+  // phones get a sheet instead of the column; the sheet is a transient
+  // overlay, so it starts closed and is never persisted
   const [sheetOpen, setSheetOpen] = useState(false);
   const setRail = (open: boolean) => {
     setRailOpen(open);
     writeRailOpen(open);
   };
-  const railShown = railNarrow ? sheetOpen : railOpen;
-  const toggleRail = () =>
-    railNarrow ? setSheetOpen((open) => !open) : setRail(!railOpen);
+  // on tight screens the TOC lives inside the sidebar container, so it only
+  // shows when that container is visible
+  const railShown = isMobile
+    ? sheetOpen
+    : railStacked
+      ? railOpen && sidebarVisible
+      : railOpen;
+  const toggleRail = () => {
+    if (isMobile) {
+      setSheetOpen((open) => !open);
+      return;
+    }
+    if (railStacked) {
+      // TOC lives inside the left container: show both, or hide TOC first
+      if (!sidebarVisible || !railOpen) {
+        openSidebar();
+        setRail(true);
+        return;
+      }
+      setRail(false);
+      return;
+    }
+    setRail(!railOpen);
+  };
   // zen hides every piece of chrome; the keyboard still drives the app
   const [zen, setZen] = useState(false);
   const toggleZen = () => setZen((on) => !on);
@@ -727,14 +751,30 @@ export function Shell() {
     resetLectionaryDate,
   });
   // the reading rail: a column in the reading band beside the page, so it can
-  // open and close without cutting the office bar or the status bar
+  // open and close without cutting the office bar or the status bar. It
+  // outlines whichever document the page shows; only 1979 feeds it live
+  // choices, so only its rows open pickers.
+  const railOutline = useMemo(() => {
+    // the rail belongs to the Daily Office and Offices pages only
+    if (page !== "today") return null;
+    if (tab === "litany") return null;
+    if (edition === "1979") return document;
+    if (edition === "1662")
+      return bcp1662TodayDoc ? officeDocument1662(bcp1662TodayDoc) : null;
+    if (edition === "1662ie")
+      return bcp1662ieTodayDoc ? officeDocument1662(bcp1662ieTodayDoc) : null;
+    return bcp1962TodayDoc ? officeDocument1962(bcp1962TodayDoc) : null;
+  }, [
+    page,
+    tab,
+    edition,
+    document,
+    bcp1662TodayDoc,
+    bcp1662ieTodayDoc,
+    bcp1962TodayDoc,
+  ]);
   const railEnabled =
-    IS_WEB &&
-    page === "today" &&
-    showSections &&
-    edition === "1979" &&
-    (document.office.startsWith("morning") ||
-      document.office.startsWith("evening"));
+    IS_WEB && page === "today" && showSections && railOutline !== null;
   // while the rail shows the pickers, the prose drops them
   const controlsInRail = railEnabled && railShown;
 
@@ -935,6 +975,36 @@ export function Shell() {
                             detail={sidebarDetail}
                             dragging={draggingDrawer}
                             showLabels={toolbarLabels}
+                            toc={
+                              railStacked && railOutline && !zen ? (
+                                <>
+                                  <View style={styles.tocHeader}>
+                                    <Text style={styles.tocTitle}>
+                                      Office Sections
+                                    </Text>
+                                    <TocChip
+                                      open={railShown}
+                                      onToggle={toggleRail}
+                                    />
+                                  </View>
+                                  {railShown ? (
+                                    <View style={styles.tocBody}>
+                                      <OfficeRail
+                                        outline={railOutline}
+                                        document={
+                                          edition === "1979"
+                                            ? document
+                                            : undefined
+                                        }
+                                        fullWidth
+                                        headerActions={false}
+                                      />
+                                    </View>
+                                  ) : null}
+                                </>
+                              ) : undefined
+                            }
+                            tocOpen={railShown}
                           />
                         </div>
                       )}
@@ -984,7 +1054,8 @@ export function Shell() {
                           >
                             {railEnabled &&
                             !zen &&
-                            !(railNarrow && sheetOpen) ? (
+                            !railStacked &&
+                            !(isMobile && sheetOpen) ? (
                               <div
                                 style={{
                                   position: "sticky",
@@ -1012,7 +1083,6 @@ export function Shell() {
                                     open={railShown}
                                     onToggle={toggleRail}
                                   />
-                                  <ZenChip onToggle={toggleZen} />
                                 </div>
                               </div>
                             ) : null}
@@ -1052,7 +1122,7 @@ export function Shell() {
                               {content}
                             </div>
                           </div>
-                          {railEnabled && !zen && railNarrow && sheetOpen ? (
+                          {railOutline && !zen && isMobile && sheetOpen ? (
                             <View style={styles.railSheet}>
                               <View style={styles.railSheetBar}>
                                 <TocChip
@@ -1060,10 +1130,16 @@ export function Shell() {
                                   onToggle={() => setSheetOpen(false)}
                                 />
                               </View>
-                              <OfficeRail document={document} fullWidth />
+                              <OfficeRail
+                                outline={railOutline}
+                                document={
+                                  edition === "1979" ? document : undefined
+                                }
+                                fullWidth
+                              />
                             </View>
                           ) : null}
-                          {railEnabled && !zen && !railNarrow ? (
+                          {railOutline && !zen && !railNarrow ? (
                             <div
                               data-bcp-rail
                               style={{
@@ -1087,7 +1163,12 @@ export function Shell() {
                                   : "0s, 180ms",
                               }}
                             >
-                              <OfficeRail document={document} />
+                              <OfficeRail
+                                outline={railOutline}
+                                document={
+                                  edition === "1979" ? document : undefined
+                                }
+                              />
                             </div>
                           ) : null}
                         </div>
@@ -1296,6 +1377,26 @@ const shellStyles = defineThemedStyles({
     justifyContent: "flex-end",
     paddingHorizontal: 16,
     paddingTop: 8,
+  },
+  // the stacked TOC's title row: plain case, chip beside it
+  tocHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingLeft: 10,
+    paddingRight: 12,
+    paddingTop: 6,
+    paddingBottom: 6,
+  },
+  tocTitle: {
+    fontFamily: CHROME_FONT,
+    fontSize: 12,
+    fontWeight: "600",
+    color: "var(--text-secondary)",
+  },
+  tocBody: {
+    flex: 1,
+    minHeight: 0,
   },
   auxStrip: {
     height: 30,

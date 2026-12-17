@@ -34,6 +34,7 @@ import { OFFICE_EDITION_LABELS } from "./OfficeHeader";
 import type { OfficeNodeFlags } from "./OfficeSectionList";
 import { allPsalmsLabel } from "./OfficeView.shared";
 import { isSelectedChoice } from "./officeChoice";
+import { sectionDomId } from "./rail/railEntries";
 import { StickyHeading } from "./StickyHeading";
 
 export function Bcp1662OfficeView({
@@ -291,6 +292,7 @@ export function Bcp1662OfficeView({
       visibleNodes,
       isRule,
       lastHeaderKey,
+      sectionId: sectionDomId,
       styles: {
         section: styles.section,
         beforeSectionHeading: styles.beforeSectionHeading,

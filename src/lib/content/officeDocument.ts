@@ -51,7 +51,12 @@ export type ComposedLesson = {
   optional?: boolean;
 };
 
-export type OfficeDocumentNode =
+export type OfficeDocumentNode = OfficeDocumentNodeBody & {
+  // the TOC row this node anchors, when it opens one (see office/tokens.ts)
+  token?: string;
+};
+
+type OfficeDocumentNodeBody =
   | {
       kind: "heading";
       text: string;
@@ -183,6 +188,8 @@ export type EditionOfficeSection = {
   key: OfficeDocumentSectionKey;
   heading?: string | null;
   nodes: OfficeDocumentNode[];
+  // the primary TOC row for this section (see lib/office/tokens.ts)
+  token?: string;
 };
 
 export type EditionOfficeDocument<

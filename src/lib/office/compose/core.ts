@@ -45,6 +45,7 @@ import {
   MENU_OFFICES,
 } from "./shared";
 import { composeSuffragesB, suffragesChoice } from "./suffrages";
+import { assignTokens } from "./tokens";
 
 // the collect title for a sanctorale slug; an eve entry takes its feast's
 // collect (a prior-evening celebration uses the collect of the feast day).
@@ -207,7 +208,7 @@ export function composeOffice(
             : section.heading,
         };
       });
-  return {
+  return assignTokens({
     office: officeId,
     officeName: found.name,
     rite: found.rite ?? null,
@@ -216,7 +217,7 @@ export function composeOffice(
     entryTitle: dayTitle ?? entry?.title ?? null,
     choices,
     sections: markedSections,
-  };
+  });
 }
 
 // whether a stored readings choice rules today: digits only where the day

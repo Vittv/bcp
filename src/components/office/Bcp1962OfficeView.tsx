@@ -38,6 +38,7 @@ import { type OfficeNodeFlags, OfficeSectionList } from "./OfficeSectionList";
 import { ReadingsControl } from "./OfficeView.controls";
 import { allPsalmsLabel, truncate } from "./OfficeView.shared";
 import { isSelectedChoice } from "./officeChoice";
+import { sectionDomId } from "./rail/railEntries";
 import { ScriptureText } from "./ScriptureText";
 import { StickyHeading } from "./StickyHeading";
 
@@ -372,6 +373,7 @@ export function Bcp1962OfficeView({
         visibleNodes={visibleNodes}
         isRule={isRule}
         lastHeaderKey={lastHeaderKey}
+        sectionId={sectionDomId}
         styles={{
           section: styles.section,
           beforeSectionHeading: styles.beforeSectionHeading,

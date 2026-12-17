@@ -1,5 +1,6 @@
 import { resolveBcp1962Observance } from "../../calendar/bcp1962";
 import type { CalendarEdition } from "../../calendar/types";
+import { assignEditionTokens } from "../../office/editionTokens";
 import type {
   EditionOfficeDocument,
   OfficeControl,
@@ -248,7 +249,7 @@ function properTitle(doc: ComposedLike): string | undefined {
 
 /** the composed 1962 office as a shared edition document. */
 export function officeDocument(doc: ComposedLike): EditionOfficeDocument {
-  return {
+  return assignEditionTokens({
     edition: doc.edition,
     office: doc.office,
     officeName: doc.officeName,
@@ -257,5 +258,5 @@ export function officeDocument(doc: ComposedLike): EditionOfficeDocument {
     sections: doc.sections,
     controls: controlsFor(doc),
     notes: doc.notes,
-  };
+  });
 }

@@ -20,6 +20,8 @@ import {
   OfficeHeader,
 } from "../../components/office/OfficeHeader";
 import { OfficeView } from "../../components/office/OfficeView";
+import { OfficeRail } from "../../components/office/rail/OfficeRail";
+import type { RailOutlineSource } from "../../components/office/rail/railEntries";
 import { useEdition } from "../../context/EditionContext";
 import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import {
@@ -69,6 +71,8 @@ export function OfficesScreen({
   fontScale?: number;
 }) {
   const { openOffice, officeRite } = useReference();
+  // the rail's outline for whichever document the detail body is showing
+  const [outline, setOutline] = useState<RailOutlineSource | null>(null);
   // the bar picks the office; the page just renders it full-width.
   // height 100% is what bounds the ScrollView: the shell wrapper above
   // is a plain block, so flex alone leaves it unbounded and unscrollable
@@ -108,32 +112,38 @@ export function OfficesScreen({
   if (IS_WEB) {
     return (
       <View style={[styles.container, { height: "100%" }]}>
-        <div
-          key={current}
-          style={{
-            boxSizing: "border-box",
-            flex: 1,
-            minHeight: 0,
-            overflowY: "auto",
-            zoom: fontScale !== 1 ? String(fontScale) : undefined,
-          }}
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            const max = el.scrollHeight - el.clientHeight;
-            onScrollProgress?.(
-              max > 0 ? Math.round((el.scrollTop / max) * 100) : 0,
-            );
-          }}
-        >
-          <View
-            style={[
-              styles.detailPage,
-              detailPageScale(fontScale, { preserveMeasure: true }),
-            ]}
+        <View style={{ flexDirection: "row", flex: 1, minHeight: 0 }}>
+          <div
+            key={current}
+            style={{
+              boxSizing: "border-box",
+              flex: 1,
+              minWidth: 0,
+              minHeight: 0,
+              overflowY: "auto",
+              zoom: fontScale !== 1 ? String(fontScale) : undefined,
+            }}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const max = el.scrollHeight - el.clientHeight;
+              onScrollProgress?.(
+                max > 0 ? Math.round((el.scrollTop / max) * 100) : 0,
+              );
+            }}
           >
-            <OfficeDetailBody base={current} />
-          </View>
-        </div>
+            <View
+              style={[
+                styles.detailPage,
+                detailPageScale(fontScale, { preserveMeasure: true }),
+              ]}
+            >
+              <OfficeDetailBody base={current} onOutline={setOutline} />
+            </View>
+          </div>
+          {outline ? (
+            <OfficeRail outline={outline} headerActions={false} />
+          ) : null}
+        </View>
       </View>
     );
   }
@@ -162,8 +172,11 @@ export { OfficesBar } from "./OfficesScreen.bar";
 // recompose the whole office text
 const OfficeDetailBody = memo(function OfficeDetailBody({
   base,
+  onOutline,
 }: {
   base: RefOfficeBase;
+  // reports the outline of whatever document is on screen, for the rail
+  onOutline?: (outline: RailOutlineSource | null) => void;
 }) {
   const { edition } = useEdition();
   const { officeDate, officeRite } = useReference();
@@ -333,6 +346,36 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
       cancelled = true;
     };
   }, [edition, base, officeDate, lectionaryEdition]);
+
+  // the outline the rail shows: the same document the body renders, in the
+  // shared section contract. memoized so the parent is not told every render
+  const outline = useMemo<RailOutlineSource | null>(() => {
+    if (edition === "1662")
+      return bcp1662Doc ? officeDocument(bcp1662Doc) : null;
+    if (edition === "1662ie")
+      return bcp1662ieDoc ? officeDocument(bcp1662ieDoc) : null;
+    if (edition === "1962") {
+      if (base === "noonday")
+        return officeDocument1962(composeBcp1962Noonday(officeDate));
+      if (base === "compline")
+        return officeDocument1962(composeBcp1962Compline(officeDate));
+      return bcp1962Doc ? officeDocument1962(bcp1962Doc) : null;
+    }
+    if (base === "litany") return null;
+    return document;
+  }, [
+    edition,
+    base,
+    document,
+    bcp1662Doc,
+    bcp1662ieDoc,
+    bcp1962Doc,
+    officeDate,
+  ]);
+
+  useEffect(() => {
+    onOutline?.(outline);
+  }, [outline, onOutline]);
 
   // full text mode is available wherever the office prints alternatives
   const textModeControl =

@@ -77,7 +77,12 @@ export type MenuChoices = {
 
 export type OfficeMenus = Partial<Record<MenuKey, MenuChoices>>;
 
-export type ComposedNode =
+export type ComposedNode = ComposedNodeBody & {
+  // the TOC row this node anchors, when it opens one (see office/tokens.ts)
+  token?: string;
+};
+
+type ComposedNodeBody =
   | { kind: "heading"; text: string; citation?: string }
   // a block title promoted to the section rule: smallcaps, the same voice
   // Noonday and Compline use for their printed section headings. a menu sits
@@ -126,6 +131,8 @@ export type ComposedSection = {
   nodes: ComposedNode[];
   /** the printed menu whose picker sits in this section's heading row */
   menu?: MenuKey;
+  // the primary TOC row for this section (see office/tokens.ts)
+  token?: string;
 };
 
 // the choices the office offers today, so the inline controls can show the

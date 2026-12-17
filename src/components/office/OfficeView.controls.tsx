@@ -1,11 +1,13 @@
 import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import type { OfficeId } from "../../lib/content/types";
 import { readingsApply } from "../../lib/office/compose";
+import { sectionControlAvailable } from "../../lib/office/controlAvailability";
 import type {
   ComposedSection,
   MenuChoices,
   MenuKey,
   OfficeChoices,
+  OfficeDocument,
 } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import {
@@ -16,6 +18,7 @@ import {
 } from "./OfficeControls";
 import {
   allPsalmsLabel,
+  canticleOptions,
   INVITATORY_LABEL,
   MENU_META,
   READING_NO,
@@ -25,17 +28,20 @@ import {
 import { officeViewStyles } from "./OfficeView.styles";
 import { menuControl } from "./officeMenus";
 
+// whether a section offers any picker at all lives in
+// lib/office/controlAvailability.ts so the rail can share it without React
+
 export function SectionControl({
   sectionKey,
-  officeId,
-  choices,
+  document,
 }: {
   sectionKey: ComposedSection["key"];
-  officeId: OfficeId;
-  choices: OfficeChoices;
+  document: OfficeDocument;
 }) {
+  const { office: officeId, choices } = document;
   const { customizationFor, setOfficeChoice } = useOfficeSettings();
   const customization = customizationFor(officeId);
+  if (!sectionControlAvailable(document, sectionKey)) return null;
 
   switch (sectionKey) {
     case "lessons": {
@@ -342,5 +348,52 @@ export function MenuView({
         onChange={control.onChange}
       />
     </MenuAnchor>
+  );
+}
+
+// the canticle slot's stored choice, shared by the prose title menu and the
+// rail row so both read and write the same field
+export function useCanticleChoice(officeId: OfficeId, slot: 1 | 2) {
+  const { customizationFor, setOfficeChoice } = useOfficeSettings();
+  const customization = customizationFor(officeId);
+  const key = slot === 1 ? "canticle1" : "canticle2";
+  const chosen = customization[key];
+  return {
+    value:
+      chosen === undefined
+        ? "suggested"
+        : chosen === null
+          ? "none"
+          : String(chosen),
+    onChange: (id: string) =>
+      setOfficeChoice(officeId, {
+        [key]:
+          id === "suggested" ? undefined : id === "none" ? null : Number(id),
+      }),
+  };
+}
+
+// the rail's canticle picker: options come from the day's suggestion and rite
+export function CanticleControl({
+  document,
+  slot,
+}: {
+  document: OfficeDocument;
+  slot: 1 | 2;
+}) {
+  const { value, onChange } = useCanticleChoice(document.office, slot);
+  const options = canticleOptions(
+    document.choices.canticleSuggested[slot - 1],
+    document.rite,
+  );
+  return (
+    <ChoiceMenu
+      variant="chip"
+      value={value}
+      options={options}
+      label={`Canticle ${slot}`}
+      accessibilityLabel={`Canticle after reading ${slot}`}
+      onChange={onChange}
+    />
   );
 }

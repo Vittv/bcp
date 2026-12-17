@@ -1,4 +1,5 @@
 import type { CalendarEdition } from "../../calendar/types";
+import { assignEditionTokens } from "../../office/editionTokens";
 import type {
   EditionOfficeDocument,
   OfficeControl,
@@ -93,7 +94,7 @@ function controlsFor(doc: ComposedLike): OfficeControls {
  * the renderer reads, without the edition's internal observance state.
  */
 export function officeDocument(doc: ComposedLike): EditionOfficeDocument {
-  return {
+  return assignEditionTokens({
     edition: doc.edition,
     office: doc.office,
     officeName: doc.officeName,
@@ -102,5 +103,5 @@ export function officeDocument(doc: ComposedLike): EditionOfficeDocument {
     sections: doc.sections,
     controls: controlsFor(doc),
     notes: doc.notes,
-  };
+  });
 }

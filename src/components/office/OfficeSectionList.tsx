@@ -10,6 +10,7 @@ import {
   type OfficeSectionEntry,
   officeNodeKey,
 } from "../../lib/office/officeSections";
+import { officeTokenId } from "../../lib/office/tokens";
 import { MenuAnchor } from "./OfficeControls";
 import { speakerColumnsForEntries } from "./officeSpeakerColumns";
 
@@ -161,6 +162,11 @@ export function OfficeSectionList<T extends EditionOfficeSection>({
                     });
                     const wrapped = wrapNode ? (
                       wrapNode({ content, entry, sticky, flags })
+                    ) : entry.node.token ? (
+                      // the row's anchor, so the rail can track and jump here
+                      <MenuAnchor nativeID={officeTokenId(entry.node.token)}>
+                        {content}
+                      </MenuAnchor>
                     ) : sticky ? (
                       content
                     ) : (

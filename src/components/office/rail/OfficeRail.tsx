@@ -1,22 +1,31 @@
 import {
   Fragment,
   type ReactNode,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { Pressable, Text, View } from "react-native";
-import type { OfficeDocument } from "../../../lib/office/types";
+import type { MenuKey, OfficeDocument } from "../../../lib/office/types";
 import { useThemedStyles } from "../../../lib/theme/themedStyles";
 import { Chevron } from "../../shell/Chevron";
 import { OfficeHeaderActions } from "../OfficeHeader";
 import {
+  CanticleControl,
   MenuView,
   PsalmCycleControl,
   SectionControl,
 } from "../OfficeView.controls";
-import { type OfficeRailEntry, railEntries, railGroup } from "./railEntries";
+import {
+  type OfficeRailEntry,
+  type RailControl,
+  type RailOutlineSource,
+  railControlKey,
+  railEntries,
+  railGroup,
+} from "./railEntries";
 import { railStyles } from "./railStyles";
 import { useActiveOfficeEntry } from "./useActiveOfficeEntry";
 
@@ -24,54 +33,72 @@ import { useActiveOfficeEntry } from "./useActiveOfficeEntry";
 // since it only exists on big screens
 export const RAIL_COLUMN = 308;
 
-// the picker a section shows in the rail: the same control the prose renders
-// inline on narrow screens
-function railControl(document: OfficeDocument, sectionKey: string) {
-  const section = document.sections.find((s) => s.key === sectionKey);
-  if (!section) return null;
-  if (section.menu) {
-    const set = document.choices.menus?.[section.menu];
-    return set ? (
-      <MenuView menu={section.menu} set={set} officeId={document.office} />
-    ) : null;
+// one row control as a node; the row decides which ones it opens
+function railControlNode(
+  document: OfficeDocument | undefined,
+  control: RailControl,
+): ReactNode {
+  if (!document) return null;
+  switch (control.kind) {
+    case "section":
+      return (
+        <SectionControl sectionKey={control.sectionKey} document={document} />
+      );
+    case "menu": {
+      const set = document.choices.menus?.[control.menu];
+      return set ? (
+        <MenuView menu={control.menu} set={set} officeId={document.office} />
+      ) : null;
+    }
+    case "canticle":
+      return <CanticleControl document={document} slot={control.slot} />;
+    case "choice":
+      // edition pickers still render in their own prose views; the rail
+      // takes them over once their state moves here
+      return null;
+    case "psalm-cycle":
+      return <PsalmCycleControl officeId={document.office} />;
   }
-  return (
-    <>
-      {/* the source switch reads first: it changes what the picker below means */}
-      {section.key === "psalms" &&
-      (document.choices.psalmCitations?.length ?? 0) > 0 ? (
-        <PsalmCycleControl officeId={document.office} />
-      ) : null}
-      <SectionControl
-        sectionKey={section.key}
-        officeId={document.office}
-        choices={document.choices}
-      />
-    </>
-  );
 }
 
-// whether the rail has anything to offer under a section: the chevron only
-// means something when it does. mirrors the pickers SectionControl and
-// MenuView provide, so keep the two in step.
-function hasRailControl(document: OfficeDocument, sectionKey: string): boolean {
-  const section = document.sections.find((s) => s.key === sectionKey);
-  if (!section) return false;
-  if (section.menu) return Boolean(document.choices.menus?.[section.menu]);
-  switch (section.key) {
-    case "opening":
-      return document.choices.openingGroups.length > 0;
-    case "psalms":
-      return (document.choices.psalmCitations?.length ?? 0) > 0;
-    case "lessons":
-      return (document.choices.lessonSlots?.length ?? 0) > 0;
-    case "invitatory":
-    case "confession":
-    case "suffrages-a":
-    case "suffrages-b":
-      return true;
-    default:
-      return false;
+// what an edition row can configure, printed under the row until the picker
+// itself moves into the rail
+const MENU_CAPTIONS: Record<MenuKey, string> = {
+  psalm: "Psalm",
+  reading: "Reading",
+  collect: "Collect",
+  mission: "Prayers for Mission",
+  blessing: "Closing Blessing",
+  "added-prayer": "Additional Prayer",
+};
+
+function controlCaption(
+  control: RailControl,
+  hasPicker: boolean,
+): string | undefined {
+  if (control.kind === "choice" || control.kind === "canticle")
+    return control.caption;
+  if (control.kind === "menu" && !hasPicker) return MENU_CAPTIONS[control.menu];
+  return undefined;
+}
+
+// moves only the rail, never the page, so a row and its picker stay in view
+function revealRow(container: View | null, row: View | null) {
+  if (!(container instanceof HTMLElement) || !(row instanceof HTMLElement)) {
+    return;
+  }
+  // rect math, so the offsets stay right whatever the scroll's ancestors
+  const containerTop = container.getBoundingClientRect().top;
+  const rowRect = row.getBoundingClientRect();
+  const top = rowRect.top - containerTop + container.scrollTop;
+  const bottom = top + rowRect.height;
+  if (rowRect.height >= container.clientHeight) {
+    // taller than the rail: pin its head so the rest is reachable below
+    container.scrollTop = top - 8;
+  } else if (top < container.scrollTop) {
+    container.scrollTop = top - 8;
+  } else if (bottom > container.scrollTop + container.clientHeight) {
+    container.scrollTop = bottom - container.clientHeight + 8;
   }
 }
 
@@ -83,6 +110,7 @@ function RailRow({
   control,
   onPress,
   onRef,
+  onReveal,
 }: {
   entry: OfficeRailEntry;
   active: boolean;
@@ -91,10 +119,17 @@ function RailRow({
   control: ReactNode;
   onPress: () => void;
   onRef: (el: View | null) => void;
+  onReveal: (id: string) => void;
 }) {
   const styles = useThemedStyles(railStyles);
   const [panelHeight, setPanelHeight] = useState(0);
   const open = active && expanded && expandable;
+  // a picker can outgrow the rail (especially stacked under the sidebar):
+  // once its panel settles, ask the rail to scroll it into view
+  useEffect(() => {
+    if (!open || panelHeight === 0) return;
+    onReveal(entry.id);
+  }, [open, panelHeight, entry.id, onReveal]);
   return (
     <View ref={onRef} style={[styles.rowWrap, active && styles.rowActive]}>
       <Pressable
@@ -159,15 +194,21 @@ function RailDivider() {
  * rail while it is open and at the screen edge while it is closed.
  */
 export function OfficeRail({
+  outline,
   document,
   fullWidth = false,
+  headerActions = true,
 }: {
-  document: OfficeDocument;
+  outline: RailOutlineSource;
+  // the live 1979 document: only it has pickers the rail can open
+  document?: OfficeDocument;
   // mobile's settings bar has no rail column to share
   fullWidth?: boolean;
+  // the Offices page keeps its own masthead actions
+  headerActions?: boolean;
 }) {
   const styles = useThemedStyles(railStyles);
-  const entries = useMemo(() => railEntries(document), [document]);
+  const entries = useMemo(() => railEntries(outline), [outline]);
   const ids = useMemo(() => entries.map((entry) => entry.id), [entries]);
   const { activeId, jumpTo } = useActiveOfficeEntry(ids);
   const scrollRef = useRef<View>(null);
@@ -211,25 +252,22 @@ export function OfficeRail({
     return () => container.removeEventListener("keydown", onKeyDown);
   }, [activeId]);
 
-  // keep the active row visible by moving only the rail, never the page
+  const revealTimers = useRef<Record<string, number>>({});
+  // wait out the panel's max-height transition and any click pinning
+  const scheduleReveal = useCallback((id: string) => {
+    window.clearTimeout(revealTimers.current[id]);
+    const delay = Math.max(200, pinUntil.current - performance.now() + 20);
+    revealTimers.current[id] = window.setTimeout(
+      () => revealRow(scrollRef.current, rowRefs.current[id]),
+      delay,
+    );
+  }, []);
+
+  // keep the active row visible
   useEffect(() => {
     if (!activeId) return;
     if (performance.now() < pinUntil.current) return;
-    const container: unknown = scrollRef.current;
-    const row: unknown = rowRefs.current[activeId];
-    if (!(container instanceof HTMLElement) || !(row instanceof HTMLElement)) {
-      return;
-    }
-    // rect math, so the offsets stay right whatever the scroll's ancestors
-    const containerTop = container.getBoundingClientRect().top;
-    const rowRect = row.getBoundingClientRect();
-    const top = rowRect.top - containerTop + container.scrollTop;
-    const bottom = top + rowRect.height;
-    if (top < container.scrollTop) {
-      container.scrollTop = top - 8;
-    } else if (bottom > container.scrollTop + container.clientHeight) {
-      container.scrollTop = bottom - container.clientHeight + 8;
-    }
+    revealRow(scrollRef.current, rowRefs.current[activeId]);
   }, [activeId]);
 
   // hold the pressed row in place while the open picker swaps to it: the
@@ -260,16 +298,18 @@ export function OfficeRail({
       style={[styles.rail, fullWidth && styles.railFull]}
     >
       {/* the masthead's controls live here on desktop, above the outline */}
-      <View style={styles.railActions}>
-        <OfficeHeaderActions showLectionaryChip verbose />
-      </View>
+      {headerActions ? (
+        <View style={styles.railActions}>
+          <OfficeHeaderActions showLectionaryChip verbose />
+        </View>
+      ) : null}
       <View ref={scrollRef} style={styles.scroll}>
         {entries.map((entry, index) => {
           const previous = entries[index - 1];
           const startsGroup = previous
-            ? railGroup(previous.sectionKey) !== railGroup(entry.sectionKey)
+            ? railGroup(previous) !== railGroup(entry)
             : false;
-          const expandable = hasRailControl(document, entry.sectionKey);
+          const expandable = entry.controls.length > 0;
           return (
             <Fragment key={entry.id}>
               {startsGroup ? <RailDivider /> : null}
@@ -280,7 +320,22 @@ export function OfficeRail({
                 expandable={expandable}
                 control={
                   entry.id === activeId && expandable
-                    ? railControl(document, entry.sectionKey)
+                    ? entry.controls.map((control) => {
+                        const caption = controlCaption(
+                          control,
+                          Boolean(document),
+                        );
+                        return (
+                          <Fragment key={railControlKey(control)}>
+                            {caption ? (
+                              <Text style={styles.controlCaption}>
+                                {caption}
+                              </Text>
+                            ) : null}
+                            {railControlNode(document, control)}
+                          </Fragment>
+                        );
+                      })
                     : null
                 }
                 onPress={() => {
@@ -303,6 +358,7 @@ export function OfficeRail({
                 onRef={(el) => {
                   rowRefs.current[entry.id] = el;
                 }}
+                onReveal={scheduleReveal}
               />
             </Fragment>
           );

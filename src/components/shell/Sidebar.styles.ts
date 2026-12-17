@@ -80,6 +80,33 @@ export const sidebarStyles = defineThemedStyles({
     overflowY: "auto",
     overflowX: "hidden",
   },
+  // stacked mode: nav takes 40% and the TOC the remaining 60%
+  split: {
+    flex: 1,
+    minHeight: 0,
+    display: "flex",
+    flexDirection: "column",
+    gap: 6,
+  },
+  splitPane: {
+    flex: 2,
+    minHeight: 0,
+    overflowY: "auto",
+    overflowX: "hidden",
+  },
+  // closed, the slot shrinks to its header so the chip stays reachable
+  tocSlot: {
+    flexShrink: 0,
+    display: "flex",
+    flexDirection: "column",
+    borderTopWidth: 1,
+    borderTopColor: "var(--border)",
+    overflow: "hidden",
+  },
+  tocSlotOpen: {
+    flex: 3,
+    minHeight: 0,
+  },
   nav: {
     paddingVertical: 4,
   },

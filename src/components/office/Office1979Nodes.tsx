@@ -24,6 +24,7 @@ import { useSubheading } from "./contentHeadings";
 import { DropCapParagraph } from "./DropCapParagraph";
 import { MentionedText } from "./MentionedText";
 import { ChoiceMenu, MenuAnchor } from "./OfficeControls";
+import { useCanticleChoice } from "./OfficeView.controls";
 import {
   canticleOptions,
   INVITATORY_LABEL,
@@ -124,17 +125,7 @@ export function CanticleView({
 }) {
   const styles = useThemedStyles(officeViewStyles);
   const subheading = useSubheading();
-  const { customizationFor, setOfficeChoice } = useOfficeSettings();
-  const customization = customizationFor(officeId);
-  const key = slot === 1 ? "canticle1" : "canticle2";
-  const chosen = customization[key];
-  // canticles render as left-aligned verse lines without drop caps
-  const value =
-    chosen === undefined
-      ? "suggested"
-      : chosen === null
-        ? "none"
-        : String(chosen);
+  const { value, onChange } = useCanticleChoice(officeId, slot);
   const options = canticleOptions(suggestedNumber, rite);
   return (
     <MenuAnchor style={styles.canticleBlock}>
@@ -153,16 +144,7 @@ export function CanticleView({
               accessibilityLabel={`Canticle after reading ${slot}`}
               triggerLabel={passage.title}
               triggerTextStyle={[subheading, styles.canticleHeading]}
-              onChange={(id) =>
-                setOfficeChoice(officeId, {
-                  [key]:
-                    id === "suggested"
-                      ? undefined
-                      : id === "none"
-                        ? null
-                        : Number(id),
-                })
-              }
+              onChange={onChange}
             />
           )}
           {passage.latin ? (
