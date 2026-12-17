@@ -133,6 +133,17 @@ export function applyTokens(tokens: ThemeTokens, resolved: ResolvedTheme) {
       animation: bcp-edition-list-in 100ms cubic-bezier(0.2, 0, 0, 1);
     }
     [data-bcp-edition-backdrop] { animation: bcp-fade-in 120ms ease-out; }
+    /* the size readout pops when its value changes, so the number carries
+       the feedback instead of the text reflowing mid-read */
+    @keyframes bcp-size-bump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    [data-bcp-size-bump] {
+      display: inline-block;
+      animation: bcp-size-bump 160ms ease-out;
+    }
     /* tooltips wait before showing so passing hovers don't flash them, then
        fade in; hiding is immediate on mouse-out */
     [data-bcp-tooltip] {

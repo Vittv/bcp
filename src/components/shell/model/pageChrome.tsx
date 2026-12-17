@@ -183,6 +183,7 @@ export type ContentContext = {
   fontScale: number;
   reportScroll: (pct: number) => void;
   controlsInRail: boolean;
+  toggleZen: () => void;
 };
 
 export function renderContent(ctx: ContentContext): ReactNode {
@@ -209,6 +210,7 @@ export function renderContent(ctx: ContentContext): ReactNode {
     fontScale,
     reportScroll,
     controlsInRail,
+    toggleZen,
   } = ctx;
 
   switch (page) {
@@ -351,6 +353,7 @@ export function renderContent(ctx: ContentContext): ReactNode {
           showRubrics={showRubrics}
           showSpeakers={showSpeakers}
           controlsInRail={controlsInRail}
+          toggleZen={toggleZen}
         />
       );
     case "calendar":

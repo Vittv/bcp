@@ -23,7 +23,7 @@ export function TocChip({
       accessibilityRole="button"
       accessibilityLabel="Toggle TOC"
       accessibilityState={{ expanded: open }}
-      style={({ hovered }) => [styles.tocChip, hovered && styles.tocChipHover]}
+      style={({ hovered }) => [styles.chipBtn, hovered && styles.chipBtnHover]}
     >
       {({ hovered }) => (
         <>

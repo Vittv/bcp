@@ -45,6 +45,7 @@ export function OfficeHeader({
   titleBelowEdition = false,
   showLectionaryChip = false,
   showActions = true,
+  onLongPress,
 }: {
   officeName: string;
   date: Parameters<typeof dayLabel>[0];
@@ -54,6 +55,8 @@ export function OfficeHeader({
   showLectionaryChip?: boolean;
   // the rail holds the actions on desktop, so the masthead drops them
   showActions?: boolean;
+  // native has no z key: a long press on the masthead toggles zen mode
+  onLongPress?: () => void;
 }) {
   const styles = useThemedStyles(officeHeaderStyles);
   const titleNode = title ? (
@@ -64,7 +67,13 @@ export function OfficeHeader({
     </Text>
   ) : null;
   return (
-    <View style={styles.header} nativeID="office-header">
+    <Pressable
+      style={styles.header}
+      nativeID="office-header"
+      onLongPress={onLongPress}
+      delayLongPress={500}
+      accessibilityHint={onLongPress ? "Long press for zen mode" : undefined}
+    >
       <Text style={styles.officeName}>{officeName}</Text>
       <Text style={styles.dateLabel}>{dayLabel(date)}</Text>
       {titleBelowEdition ? null : titleNode}
@@ -77,7 +86,7 @@ export function OfficeHeader({
         // holds the actions
         <View style={styles.headerTail} />
       )}
-    </View>
+    </Pressable>
   );
 }
 

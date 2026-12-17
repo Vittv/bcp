@@ -18,6 +18,7 @@ type TodayScreenProps = {
   showRubrics: boolean;
   showSpeakers: boolean;
   controlsInRail: boolean;
+  toggleZen: () => void;
 };
 
 export function TodayScreen({
@@ -25,6 +26,7 @@ export function TodayScreen({
   showRubrics,
   showSpeakers,
   controlsInRail,
+  toggleZen,
 }: TodayScreenProps) {
   // the incoming document is always the composed 1979 office; IE routes to its
   // own renderer in pageChrome and must never land on this screen
@@ -36,6 +38,7 @@ export function TodayScreen({
         title={document.entryTitle}
         editionLabel={OFFICE_EDITION_LABELS["1979"]}
         titleBelowEdition
+        onLongPress={toggleZen}
         showActions={!controlsInRail}
         showLectionaryChip={
           document.office === "morning-rite-one" ||

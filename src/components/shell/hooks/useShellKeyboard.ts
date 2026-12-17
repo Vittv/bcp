@@ -33,6 +33,8 @@ export function useShellKeyboard(args: {
   hintsRef: MutableRefObject<HintHandle | null>;
   toggleSidebar: () => void;
   toggleRail: () => void;
+  toggleZen: () => void;
+  zen: boolean;
   stepFont: (dir: number) => void;
 }) {
   const {
@@ -51,6 +53,8 @@ export function useShellKeyboard(args: {
     hintsRef,
     toggleSidebar,
     toggleRail,
+    toggleZen,
+    zen,
     stepFont,
   } = args;
 
@@ -264,9 +268,10 @@ export function useShellKeyboard(args: {
         case "Escape":
           e.preventDefault();
           // any open modal (AppModal-registered, e.g. the saint lookup)
-          // closes first, then the full-screen mobile drawer
+          // closes first, then the full-screen mobile drawer, then zen
           dismissEscapeConsumers();
           if (isMobile && mobileOpenRef.current) setMobileOpen(false);
+          if (zen) toggleZen();
           e.stopImmediatePropagation();
           return;
         case "g":
@@ -326,6 +331,11 @@ export function useShellKeyboard(args: {
           e.stopImmediatePropagation();
           toggleRail();
           return;
+        case "z":
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          toggleZen();
+          return;
         case "Home":
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -360,6 +370,8 @@ export function useShellKeyboard(args: {
     hintsRef,
     toggleSidebar,
     toggleRail,
+    toggleZen,
+    zen,
     stepFont,
   ]);
 }

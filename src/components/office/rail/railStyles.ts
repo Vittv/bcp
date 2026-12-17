@@ -15,7 +15,7 @@ export const railStyles = defineThemedStyles({
     paddingRight: 12,
     paddingTop: 8,
   },
-  // the mobile settings bar spans the page
+  // the settings sheet spans the page
   railFull: {
     width: "100%",
     paddingHorizontal: 16,
@@ -90,7 +90,7 @@ export const railStyles = defineThemedStyles({
   },
   // the TOC switch: a square chip in the same language as the offline
   // indicator, seated beside the reading column by the shell
-  tocChip: {
+  chipBtn: {
     alignItems: "center",
     justifyContent: "center",
     width: TOC_CHIP_SIZE,
@@ -103,7 +103,7 @@ export const railStyles = defineThemedStyles({
     cursor: "pointer",
     ...CONTROL_TRANSITION,
   },
-  tocChipHover: {
+  chipBtnHover: {
     backgroundColor: "var(--control-hover)",
   },
 });

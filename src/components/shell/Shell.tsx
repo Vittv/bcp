@@ -1,6 +1,6 @@
 import * as Print from "expo-print";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, Pressable, View } from "react-native";
+import { BackHandler, Platform, Pressable, View } from "react-native";
 import {
   OfficeRail,
   RAIL_COLUMN,
@@ -10,6 +10,7 @@ import {
   writeRailOpen,
 } from "../../components/office/rail/railStorage";
 import { TocChip } from "../../components/office/rail/TocChip";
+import { ZenChip } from "../../components/office/rail/ZenChip";
 import { SaintPopoverProvider } from "../../components/office/SaintPopover";
 import { PullChevron } from "../../components/shell/Chevron";
 import { type HintHandle, HintLayer } from "../../components/shell/HintLayer";
@@ -119,6 +120,7 @@ import { ScriptureLoadingBar } from "./ScriptureLoadingBar";
 import { StatusBar } from "./StatusBar";
 import { TopBar } from "./TopBar";
 import { UpdateBanner } from "./UpdateBanner";
+import { ZenHint } from "./ZenHint";
 
 export function Shell() {
   const {
@@ -481,12 +483,50 @@ export function Shell() {
 
   // the rail opens by default on desktop; mobile starts closed since its
   // version is a full-width bar
+  // the rail is a column only while the office keeps its full measure beside
+  // it; narrower screens drop it first, before the sidebar, and use the sheet
+  const sidebarShare =
+    sidebarVisible && !isMobile
+      ? Math.min(340, Math.max(200, viewportWidth * 0.25))
+      : 0;
+  const railNarrow =
+    isMobile ||
+    viewportWidth - sidebarShare <
+      736 * Math.max(fontScale, 1) + RAIL_COLUMN + 32;
   const [railOpen, setRailOpen] = useState(() => readRailOpen() ?? !isMobile);
+  // narrow screens get the sheet instead of the column; the sheet is a
+  // transient overlay, so it starts closed and is never persisted
+  const [sheetOpen, setSheetOpen] = useState(false);
   const setRail = (open: boolean) => {
     setRailOpen(open);
     writeRailOpen(open);
   };
-  const toggleRail = () => setRail(!railOpen);
+  const railShown = railNarrow ? sheetOpen : railOpen;
+  const toggleRail = () =>
+    railNarrow ? setSheetOpen((open) => !open) : setRail(!railOpen);
+  // zen hides every piece of chrome; the keyboard still drives the app
+  const [zen, setZen] = useState(false);
+  const toggleZen = () => setZen((on) => !on);
+  // a short-lived pill says how to leave zen, since it hides every control
+  const [zenHint, setZenHint] = useState(false);
+  useEffect(() => {
+    if (!zen) {
+      setZenHint(false);
+      return;
+    }
+    setZenHint(true);
+    const timer = setTimeout(() => setZenHint(false), 2200);
+    return () => clearTimeout(timer);
+  }, [zen]);
+  // android's back button leaves zen instead of the app
+  useEffect(() => {
+    if (!zen || Platform.OS !== "android") return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setZen(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [zen]);
   // the same step the top bar's A- / A+ buttons take, so the shortcut and
   // the settings slider stay on one value
   const stepFont = (dir: number) => setFontPx(stepFontSize(fontPx, dir));
@@ -507,6 +547,8 @@ export function Shell() {
     hintsRef,
     toggleSidebar,
     toggleRail,
+    toggleZen,
+    zen,
     stepFont,
   });
 
@@ -694,7 +736,7 @@ export function Shell() {
     (document.office.startsWith("morning") ||
       document.office.startsWith("evening"));
   // while the rail shows the pickers, the prose drops them
-  const controlsInRail = railEnabled && railOpen;
+  const controlsInRail = railEnabled && railShown;
 
   const content = renderContent({
     page,
@@ -719,6 +761,7 @@ export function Shell() {
     fontScale,
     reportScroll,
     controlsInRail,
+    toggleZen,
   });
 
   if (printView) {
@@ -808,14 +851,16 @@ export function Shell() {
                       zoom: String(uiScale),
                     }}
                   >
-                    <TopBar
-                      isMobile={isMobile}
-                      season={season}
-                      daysUntilNext={daysUntilNext}
-                      nextSeason={nextSeason}
-                      holyDay={slot.holyDay ?? null}
-                      windowControlStyle={resolvedWindowControlStyle}
-                    />
+                    {zen ? null : (
+                      <TopBar
+                        isMobile={isMobile}
+                        season={season}
+                        daysUntilNext={daysUntilNext}
+                        nextSeason={nextSeason}
+                        holyDay={slot.holyDay ?? null}
+                        windowControlStyle={resolvedWindowControlStyle}
+                      />
+                    )}
                     <div
                       style={{
                         display: "flex",
@@ -825,7 +870,7 @@ export function Shell() {
                         position: "relative",
                       }}
                     >
-                      {isMobile ? (
+                      {zen ? null : isMobile ? (
                         <div
                           ref={drawerRef}
                           data-bcp-drawer
@@ -903,7 +948,7 @@ export function Shell() {
                           position: "relative",
                         }}
                       >
-                        {auxRow}
+                        {zen ? null : auxRow}
                         <div
                           style={{
                             flex: 1,
@@ -937,7 +982,9 @@ export function Shell() {
                                   : "center",
                             }}
                           >
-                            {railEnabled && !(isMobile && railOpen) ? (
+                            {railEnabled &&
+                            !zen &&
+                            !(railNarrow && sheetOpen) ? (
                               <div
                                 style={{
                                   position: "sticky",
@@ -952,6 +999,9 @@ export function Shell() {
                                   style={{
                                     pointerEvents: "auto",
                                     width: 26,
+                                    display: "flex",
+                                    flexDirection: "column",
+                                    gap: 6,
                                     // hugs the reading column's right edge,
                                     // clamped so it never leaves the scroll area
                                     marginLeft:
@@ -959,9 +1009,10 @@ export function Shell() {
                                   }}
                                 >
                                   <TocChip
-                                    open={railOpen}
-                                    onToggle={() => setRail(!railOpen)}
+                                    open={railShown}
+                                    onToggle={toggleRail}
                                   />
+                                  <ZenChip onToggle={toggleZen} />
                                 </div>
                               </div>
                             ) : null}
@@ -1001,15 +1052,18 @@ export function Shell() {
                               {content}
                             </div>
                           </div>
-                          {railEnabled && isMobile && railOpen ? (
-                            <View style={styles.mobileRailSheet}>
-                              <View style={styles.mobileRailBar}>
-                                <TocChip open onToggle={() => setRail(false)} />
+                          {railEnabled && !zen && railNarrow && sheetOpen ? (
+                            <View style={styles.railSheet}>
+                              <View style={styles.railSheetBar}>
+                                <TocChip
+                                  open
+                                  onToggle={() => setSheetOpen(false)}
+                                />
                               </View>
                               <OfficeRail document={document} fullWidth />
                             </View>
                           ) : null}
-                          {railEnabled && !isMobile ? (
+                          {railEnabled && !zen && !railNarrow ? (
                             <div
                               data-bcp-rail
                               style={{
@@ -1038,55 +1092,57 @@ export function Shell() {
                           ) : null}
                         </div>
 
-                        <ScriptureLoadingBar />
-                        <UpdateBanner />
-                        <OfflineChip />
-                        <StatusBar
-                          season={season}
-                          seasonColor={seasonColor}
-                          slot={slot}
-                          cycleLabel={cycleLabel}
-                          compactCycleLabel={compactCycleLabel}
-                          officeName={
-                            page === "today" && edition === "1662ie"
-                              ? tab === "morning"
-                                ? "Morning Prayer"
-                                : tab === "evening"
-                                  ? "Evening Prayer"
-                                  : tab === "litany"
-                                    ? "The Litany"
-                                    : ""
-                              : page === "today" && edition === "1662"
+                        {zen ? null : <ScriptureLoadingBar />}
+                        {zen ? null : <UpdateBanner />}
+                        {zen ? null : <OfflineChip />}
+                        {zen ? null : (
+                          <StatusBar
+                            season={season}
+                            seasonColor={seasonColor}
+                            slot={slot}
+                            cycleLabel={cycleLabel}
+                            compactCycleLabel={compactCycleLabel}
+                            officeName={
+                              page === "today" && edition === "1662ie"
                                 ? tab === "morning"
-                                  ? "Matins"
+                                  ? "Morning Prayer"
                                   : tab === "evening"
-                                    ? "Evensong"
-                                    : (bcp1662TodayDoc?.officeName ??
-                                      document.officeName)
-                                : page === "today" &&
-                                    edition === "1962" &&
-                                    devotions
-                                  ? "Family Prayers"
-                                  : page === "today" && edition === "1962"
-                                    ? ({
-                                        morning: "Morning Prayer",
-                                        noonday: "Prayers at Mid-day",
-                                        evening: "Evening Prayer",
-                                        compline: "The Order for Compline",
-                                        litany: "The Litany",
-                                      }[tab] ?? "")
-                                    : document.officeName
-                          }
-                          reading={
-                            isReferencePage(page)
-                              ? reading
-                              : page === "lectionary"
-                                ? "Daily Readings"
-                                : null
-                          }
-                        />
+                                    ? "Evening Prayer"
+                                    : tab === "litany"
+                                      ? "The Litany"
+                                      : ""
+                                : page === "today" && edition === "1662"
+                                  ? tab === "morning"
+                                    ? "Matins"
+                                    : tab === "evening"
+                                      ? "Evensong"
+                                      : (bcp1662TodayDoc?.officeName ??
+                                        document.officeName)
+                                  : page === "today" &&
+                                      edition === "1962" &&
+                                      devotions
+                                    ? "Family Prayers"
+                                    : page === "today" && edition === "1962"
+                                      ? ({
+                                          morning: "Morning Prayer",
+                                          noonday: "Prayers at Mid-day",
+                                          evening: "Evening Prayer",
+                                          compline: "The Order for Compline",
+                                          litany: "The Litany",
+                                        }[tab] ?? "")
+                                      : document.officeName
+                            }
+                            reading={
+                              isReferencePage(page)
+                                ? reading
+                                : page === "lectionary"
+                                  ? "Daily Readings"
+                                  : null
+                            }
+                          />
+                        )}
                       </div>
-                      {isMobile && !mobileOpen ? (
+                      {!zen && isMobile && !mobileOpen ? (
                         <Pressable
                           style={styles.edgePullHit}
                           onPress={openSidebar}
@@ -1115,6 +1171,7 @@ export function Shell() {
                   ) : null}
                   {modalContent}
                   <PaletteHost />
+                  <ZenHint visible={zenHint} />
                   <HintLayer ref={hintsRef} />
                 </SaintPopoverProvider>
               </PaletteProvider>
@@ -1137,16 +1194,18 @@ export function Shell() {
             <PaletteProvider>
               <SaintPopoverProvider>
                 <View style={styles.shell} {...swipeHandlers}>
-                  <TopBar
-                    isMobile={isMobile}
-                    season={season}
-                    daysUntilNext={daysUntilNext}
-                    nextSeason={nextSeason}
-                    holyDay={slot.holyDay ?? null}
-                    windowControlStyle={resolvedWindowControlStyle}
-                  />
+                  {zen ? null : (
+                    <TopBar
+                      isMobile={isMobile}
+                      season={season}
+                      daysUntilNext={daysUntilNext}
+                      nextSeason={nextSeason}
+                      holyDay={slot.holyDay ?? null}
+                      windowControlStyle={resolvedWindowControlStyle}
+                    />
+                  )}
                   <View style={styles.body}>
-                    {sidebarVisible ? (
+                    {zen || !sidebarVisible ? null : (
                       <View
                         style={isMobile ? styles.sidebarOverlay : undefined}
                       >
@@ -1160,9 +1219,9 @@ export function Shell() {
                           showLabels={toolbarLabels}
                         />
                       </View>
-                    ) : null}
+                    )}
                     <View style={styles.mainCol}>
-                      {auxRow}
+                      {zen ? null : auxRow}
                       <View
                         style={[
                           styles.content,
@@ -1173,7 +1232,7 @@ export function Shell() {
                         {content}
                       </View>
                     </View>
-                    {isMobile && sidebarVisible ? (
+                    {!zen && isMobile && sidebarVisible ? (
                       <Pressable
                         style={styles.backdrop}
                         onPress={() => setMobileOpen(false)}
@@ -1187,6 +1246,7 @@ export function Shell() {
                   ) : null}
                   {modalContent}
                   <PaletteHost />
+                  <ZenHint visible={zenHint} />
                 </View>
               </SaintPopoverProvider>
             </PaletteProvider>
@@ -1209,8 +1269,8 @@ const shellStyles = defineThemedStyles({
   mainCol: {
     flex: 1,
   },
-  // mobile's version is a full-width settings bar, not a column
-  mobileRailSheet: {
+  // narrow screens get a full-width settings sheet, not a column
+  railSheet: {
     position: "absolute",
     left: 0,
     right: 0,
@@ -1231,7 +1291,7 @@ const shellStyles = defineThemedStyles({
     animationDuration: "140ms",
     animationTimingFunction: "ease-out",
   },
-  mobileRailBar: {
+  railSheetBar: {
     flexDirection: "row",
     justifyContent: "flex-end",
     paddingHorizontal: 16,

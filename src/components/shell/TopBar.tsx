@@ -216,7 +216,14 @@ export function TopBar({
         </Pressable>
 
         <View style={styles.fontControl}>
-          <Text style={styles.fontSizeLabel}>{sizeLabel}</Text>
+          {/* keyed by the value so each change replays the pop */}
+          <Text
+            key={sizeLabel}
+            dataSet={{ bcpSizeBump: "" }}
+            style={styles.fontSizeLabel}
+          >
+            {sizeLabel}
+          </Text>
           <Pressable
             dataSet={{ bcpBtn: "" }}
             style={({ hovered, pressed }) => [
