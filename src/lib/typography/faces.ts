@@ -8,6 +8,7 @@ export type FaceRole =
   | "reading"
   | "heading"
   | "subheading"
+  | "minheading"
   | "code";
 export type FaceStyle = "normal" | "italic";
 
@@ -69,7 +70,7 @@ export const FACES = {
     role: "reading",
     // also offered for headings and subheadings: a body serif is a plausible
     // display pairing
-    roles: ["reading", "heading", "subheading"],
+    roles: ["reading", "heading", "subheading", "minheading"],
     generic: SERIF_GENERIC,
     xHeight: 0.42,
     dropCap: { marginTop: -16, marginTopWeb: -8 },
@@ -84,7 +85,7 @@ export const FACES = {
     label: "Playfair Display",
     role: "heading",
     // the display serif is also a candidate for the block titles
-    roles: ["heading", "subheading"],
+    roles: ["heading", "subheading", "minheading"],
     generic: HEADING_GENERIC,
     xHeight: 0.514,
     dropCap: { marginTop: -14, marginTopWeb: -6 },
@@ -102,7 +103,7 @@ export const FACES = {
     label: "Newsreader",
     role: "heading",
     // one variable file covers the heading and semibold subheading registers
-    roles: ["heading", "subheading"],
+    roles: ["heading", "subheading", "minheading"],
     generic: HEADING_GENERIC,
     variants: [
       {
@@ -117,7 +118,7 @@ export const FACES = {
     id: "grenze-gotisch",
     label: "Grenze Gotisch",
     role: "heading",
-    roles: ["heading", "subheading"],
+    roles: ["heading", "subheading", "minheading"],
     generic: HEADING_GENERIC,
     headingScale: 1.08,
     variants: [
@@ -147,7 +148,7 @@ export const FACES = {
     id: "eb-garamond",
     label: "EB Garamond",
     role: "reading",
-    roles: ["reading", "heading", "subheading"],
+    roles: ["reading", "heading", "subheading", "minheading"],
     generic: SERIF_GENERIC,
     xHeight: 0.4,
     dropCap: { marginTop: -16, marginTopWeb: -8 },
@@ -201,16 +202,18 @@ export function facesByRole(role: FaceRole): FaceDef[] {
   return FACE_LIST.filter((face) => faceHasRole(face, role));
 }
 
-// the roles a picker offers: interface, heading, subheading, and reading. code
-// stays design-fixed for now.
+// the roles a picker offers: interface, heading, subheading, minheading, and
+// reading. code stays design-fixed for now.
 export const INTERFACE_FACES = facesByRole("interface");
 export const HEADING_FACES = facesByRole("heading");
 export const SUBHEADING_FACES = facesByRole("subheading");
+export const MINHEADING_FACES = facesByRole("minheading");
 export const READING_FACES = facesByRole("reading");
 
 export const DEFAULT_INTERFACE_FONT: FaceId = "inter";
 export const DEFAULT_HEADING_FONT: FaceId = "grenze-gotisch";
 export const DEFAULT_SUBHEADING_FONT: FaceId = "eb-garamond";
+export const DEFAULT_MINHEADING_FONT: FaceId = "eb-garamond";
 export const DEFAULT_READING_FONT: FaceId = "libron";
 
 // the reader's three registers: the body face plus the emphasis and italic files

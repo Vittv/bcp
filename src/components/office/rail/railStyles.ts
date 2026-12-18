@@ -26,6 +26,10 @@ export const railStyles = defineThemedStyles({
     overflowX: "hidden",
     paddingRight: 4,
   },
+  // a caller-owned row above the outline
+  railHeader: {
+    paddingBottom: 8,
+  },
   railActions: {
     flexDirection: "row",
     alignItems: "center",
@@ -125,6 +129,11 @@ export const railStyles = defineThemedStyles({
     paddingRight: 8,
     paddingBottom: 8,
   },
+  // the office reset rides at the end of the outline
+  railReset: {
+    paddingTop: 10,
+    paddingBottom: 6,
+  },
   // titles a picker that would otherwise be anonymous in a stacked panel
   controlCaption: {
     fontFamily: CHROME_FONT,
@@ -147,6 +156,14 @@ export const railStyles = defineThemedStyles({
     boxShadow: "var(--panel-shadow)",
     cursor: "pointer",
     ...CONTROL_TRANSITION,
+  },
+  // seated in a control row, the chip takes the toolbar buttons' look
+  chipBtnCompact: {
+    width: 24,
+    height: 24,
+    borderRadius: 4,
+    backgroundColor: "var(--surface)",
+    boxShadow: "none",
   },
   chipBtnHover: {
     backgroundColor: "var(--control-hover)",

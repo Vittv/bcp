@@ -1,6 +1,9 @@
 import * as Print from "expo-print";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BackHandler, Platform, Pressable, Text, View } from "react-native";
+import { BackHandler, Platform, Pressable, View } from "react-native";
+import { OfficeControlHostProvider } from "../../components/office/OfficeControlHost";
+import { OfficeHeaderActions } from "../../components/office/OfficeHeader";
+import { OfficeSectionHighlightProvider } from "../../components/office/OfficeSectionHighlight";
 import {
   OfficeRail,
   RAIL_COLUMN,
@@ -775,8 +778,6 @@ export function Shell() {
   ]);
   const railEnabled =
     IS_WEB && page === "today" && showSections && railOutline !== null;
-  // while the rail shows the pickers, the prose drops them
-  const controlsInRail = railEnabled && railShown;
 
   const content = renderContent({
     page,
@@ -800,59 +801,60 @@ export function Shell() {
     isMobile,
     fontScale,
     reportScroll,
-    controlsInRail,
     toggleZen,
   });
 
   if (printView) {
     return (
       <HistoryProvider controller={historyController}>
-        <ReferenceProvider
-          onReadingChange={setReading}
-          page={page}
-          navKey={navKey}
-        >
-          <BibleProvider page={page} navKey={navKey}>
-            <NavigationContext.Provider
-              value={{ navigateTo: handleNavigateTo }}
-            >
-              <PaletteProvider>
-                <SaintPopoverProvider>
-                  <PrintView
-                    content={content}
-                    edition={edition}
-                    lectionaryEdition={lectionaryEdition}
-                    printFontPx={printFontPx}
-                    fontScale={fontScale}
-                    onFontPxChange={(px) => {
-                      setPrintFontPx(px);
-                      setFontPx(px);
-                    }}
-                    onBack={closePrintView}
-                    onPrint={async () => {
-                      if (Platform.OS === "web") {
-                        window.print();
-                        return;
-                      }
-                      appModeRef.current = modeRef.current;
-                      appThemeRef.current = themeRef.current;
-                      setMode("light");
-                      setTheme(DEFAULT_THEME);
-                      try {
-                        await Print.printAsync({
-                          html: "<html><body></body></html>",
-                        });
-                      } finally {
-                        setMode(appModeRef.current);
-                        setTheme(appThemeRef.current);
-                      }
-                    }}
-                  />
-                </SaintPopoverProvider>
-              </PaletteProvider>
-            </NavigationContext.Provider>
-          </BibleProvider>
-        </ReferenceProvider>
+        <OfficeControlHostProvider>
+          <ReferenceProvider
+            onReadingChange={setReading}
+            page={page}
+            navKey={navKey}
+          >
+            <BibleProvider page={page} navKey={navKey}>
+              <NavigationContext.Provider
+                value={{ navigateTo: handleNavigateTo }}
+              >
+                <PaletteProvider>
+                  <SaintPopoverProvider>
+                    <PrintView
+                      content={content}
+                      edition={edition}
+                      lectionaryEdition={lectionaryEdition}
+                      printFontPx={printFontPx}
+                      fontScale={fontScale}
+                      onFontPxChange={(px) => {
+                        setPrintFontPx(px);
+                        setFontPx(px);
+                      }}
+                      onBack={closePrintView}
+                      onPrint={async () => {
+                        if (Platform.OS === "web") {
+                          window.print();
+                          return;
+                        }
+                        appModeRef.current = modeRef.current;
+                        appThemeRef.current = themeRef.current;
+                        setMode("light");
+                        setTheme(DEFAULT_THEME);
+                        try {
+                          await Print.printAsync({
+                            html: "<html><body></body></html>",
+                          });
+                        } finally {
+                          setMode(appModeRef.current);
+                          setTheme(appThemeRef.current);
+                        }
+                      }}
+                    />
+                  </SaintPopoverProvider>
+                </PaletteProvider>
+              </NavigationContext.Provider>
+            </BibleProvider>
+          </ReferenceProvider>
+        </OfficeControlHostProvider>
       </HistoryProvider>
     );
   }
@@ -860,405 +862,418 @@ export function Shell() {
   if (IS_WEB) {
     return (
       <HistoryProvider controller={historyController}>
-        <ReferenceProvider
-          onReadingChange={setReading}
-          page={page}
-          navKey={navKey}
-        >
-          <BibleProvider
-            page={page}
-            navKey={navKey}
-            onReadingChange={setReading}
-            onChapterChange={scrollToTop}
-          >
-            <NavigationContext.Provider
-              value={{ navigateTo: handleNavigateTo }}
+        <OfficeControlHostProvider>
+          <OfficeSectionHighlightProvider>
+            <ReferenceProvider
+              onReadingChange={setReading}
+              page={page}
+              navKey={navKey}
             >
-              <PaletteProvider>
-                <SaintPopoverProvider>
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      // percentage widths resolve inside the zoom, but vh does
-                      // not, so divide the height to keep the frame on screen
-                      height: `calc(100vh / ${uiScale})`,
-                      width: "100%",
-                      boxSizing: "border-box",
-                      overflow: "hidden",
-                      touchAction: "pan-y",
-                      backgroundColor: tokens.bg,
-                      zoom: String(uiScale),
-                    }}
-                  >
-                    {zen ? null : (
-                      <TopBar
-                        isMobile={isMobile}
-                        season={season}
-                        daysUntilNext={daysUntilNext}
-                        nextSeason={nextSeason}
-                        holyDay={slot.holyDay ?? null}
-                        windowControlStyle={resolvedWindowControlStyle}
-                      />
-                    )}
-                    <div
-                      style={{
-                        display: "flex",
-                        flex: 1,
-                        boxSizing: "border-box",
-                        overflow: "hidden",
-                        position: "relative",
-                      }}
-                    >
-                      {zen ? null : isMobile ? (
-                        <div
-                          ref={drawerRef}
-                          data-bcp-drawer
-                          className="bcp-drawer"
-                          style={{
-                            // position rides a CSS variable the drag writes
-                            // imperatively, so React never fights the gesture
-                            transform:
-                              "translate3d(var(--bcp-drawer-x, -100%), 0, 0)",
-                            touchAction: "pan-y",
-                            pointerEvents:
-                              mobileOpen || draggingDrawer ? "auto" : "none",
-                            ...styles.sidebarOverlay,
-                          }}
-                        >
-                          <Sidebar
-                            active={page}
-                            onSelect={handlePageSelect}
-                            onHide={hideSidebar}
-                            onOpenModal={handleOpenModal}
-                            detail={sidebarDetail}
-                            dragging={draggingDrawer}
-                            showLabels={toolbarLabels}
-                          />
-                          <Pressable
-                            style={styles.edgeCloseHit}
-                            onPress={hideSidebar}
-                            accessibilityLabel="Hide sidebar"
-                            accessibilityRole="button"
-                          >
-                            {({ hovered, pressed }) => (
-                              <View
-                                style={[
-                                  styles.edgeClose,
-                                  (hovered || pressed) &&
-                                    styles.edgeCloseActive,
-                                ]}
-                              >
-                                <PullChevron direction="left" />
-                              </View>
-                            )}
-                          </Pressable>
-                        </div>
-                      ) : (
-                        <div
-                          data-bcp-sidebar-pane
-                          data-bcp-sidebar-hidden={
-                            sidebarVisible ? undefined : ""
-                          }
-                          style={{
-                            width: "25%",
-                            minWidth: 200,
-                            maxWidth: 340,
-                            flexShrink: 0,
-                          }}
-                        >
-                          <Sidebar
-                            active={page}
-                            onSelect={handlePageSelect}
-                            onHide={hideSidebar}
-                            onOpenModal={handleOpenModal}
-                            detail={sidebarDetail}
-                            dragging={draggingDrawer}
-                            showLabels={toolbarLabels}
-                            toc={
-                              railStacked && railOutline && !zen ? (
-                                <>
-                                  <View style={styles.tocHeader}>
-                                    <Text style={styles.tocTitle}>
-                                      Office Sections
-                                    </Text>
-                                    <TocChip
-                                      open={railShown}
-                                      onToggle={toggleRail}
-                                    />
-                                  </View>
-                                  {railShown ? (
-                                    <View style={styles.tocBody}>
-                                      <OfficeRail
-                                        outline={railOutline}
-                                        document={
-                                          edition === "1979"
-                                            ? document
-                                            : undefined
-                                        }
-                                        fullWidth
-                                        headerActions={false}
-                                      />
-                                    </View>
-                                  ) : null}
-                                </>
-                              ) : undefined
-                            }
-                            tocOpen={railShown}
-                          />
-                        </div>
-                      )}
+              <BibleProvider
+                page={page}
+                navKey={navKey}
+                onReadingChange={setReading}
+                onChapterChange={scrollToTop}
+              >
+                <NavigationContext.Provider
+                  value={{ navigateTo: handleNavigateTo }}
+                >
+                  <PaletteProvider>
+                    <SaintPopoverProvider>
                       <div
                         style={{
-                          flex: 1,
                           display: "flex",
                           flexDirection: "column",
+                          // percentage widths resolve inside the zoom, but vh does
+                          // not, so divide the height to keep the frame on screen
+                          height: `calc(100vh / ${uiScale})`,
+                          width: "100%",
                           boxSizing: "border-box",
                           overflow: "hidden",
-                          position: "relative",
+                          touchAction: "pan-y",
+                          backgroundColor: tokens.bg,
+                          zoom: String(uiScale),
                         }}
                       >
-                        {zen ? null : auxRow}
+                        {zen ? null : (
+                          <TopBar
+                            isMobile={isMobile}
+                            season={season}
+                            daysUntilNext={daysUntilNext}
+                            nextSeason={nextSeason}
+                            holyDay={slot.holyDay ?? null}
+                            windowControlStyle={resolvedWindowControlStyle}
+                          />
+                        )}
                         <div
                           style={{
-                            flex: 1,
                             display: "flex",
-                            flexDirection: "row",
-                            minHeight: 0,
+                            flex: 1,
+                            boxSizing: "border-box",
+                            overflow: "hidden",
                             position: "relative",
                           }}
                         >
+                          {zen ? null : isMobile ? (
+                            <div
+                              ref={drawerRef}
+                              data-bcp-drawer
+                              className="bcp-drawer"
+                              style={{
+                                // position rides a CSS variable the drag writes
+                                // imperatively, so React never fights the gesture
+                                transform:
+                                  "translate3d(var(--bcp-drawer-x, -100%), 0, 0)",
+                                touchAction: "pan-y",
+                                pointerEvents:
+                                  mobileOpen || draggingDrawer
+                                    ? "auto"
+                                    : "none",
+                                ...styles.sidebarOverlay,
+                              }}
+                            >
+                              <Sidebar
+                                active={page}
+                                onSelect={handlePageSelect}
+                                onHide={hideSidebar}
+                                onOpenModal={handleOpenModal}
+                                detail={sidebarDetail}
+                                dragging={draggingDrawer}
+                                showLabels={toolbarLabels}
+                              />
+                              <Pressable
+                                style={styles.edgeCloseHit}
+                                onPress={hideSidebar}
+                                accessibilityLabel="Hide sidebar"
+                                accessibilityRole="button"
+                              >
+                                {({ hovered, pressed }) => (
+                                  <View
+                                    style={[
+                                      styles.edgeClose,
+                                      (hovered || pressed) &&
+                                        styles.edgeCloseActive,
+                                    ]}
+                                  >
+                                    <PullChevron direction="left" />
+                                  </View>
+                                )}
+                              </Pressable>
+                            </div>
+                          ) : (
+                            <div
+                              data-bcp-sidebar-pane
+                              data-bcp-sidebar-hidden={
+                                sidebarVisible ? undefined : ""
+                              }
+                              style={{
+                                width: "25%",
+                                minWidth: 200,
+                                maxWidth: 340,
+                                flexShrink: 0,
+                              }}
+                            >
+                              <Sidebar
+                                active={page}
+                                onSelect={handlePageSelect}
+                                onHide={hideSidebar}
+                                onOpenModal={handleOpenModal}
+                                detail={sidebarDetail}
+                                dragging={draggingDrawer}
+                                showLabels={toolbarLabels}
+                                toc={
+                                  railStacked && railOutline && !zen ? (
+                                    <>
+                                      <View style={styles.tocActions}>
+                                        <TocChip
+                                          open={railShown}
+                                          onToggle={toggleRail}
+                                          compact
+                                        />
+                                        <OfficeHeaderActions
+                                          showLectionaryChip
+                                          compact
+                                        />
+                                      </View>
+                                      {railShown ? (
+                                        <>
+                                          <View style={styles.tocBody}>
+                                            <OfficeRail
+                                              outline={railOutline}
+                                              document={
+                                                edition === "1979"
+                                                  ? document
+                                                  : undefined
+                                              }
+                                              fullWidth
+                                              headerActions={false}
+                                            />
+                                          </View>
+                                        </>
+                                      ) : null}
+                                    </>
+                                  ) : undefined
+                                }
+                                tocOpen={railShown}
+                              />
+                            </div>
+                          )}
                           <div
-                            ref={scrollRef}
-                            tabIndex={-1}
-                            onScroll={handleScroll}
                             style={{
                               flex: 1,
-                              boxSizing: "border-box",
-                              outline: "none",
-                              position: "relative",
-                              overflowX: "hidden",
-                              overflowY:
-                                page === "calendar" ||
-                                (isReferencePage(page) && !isMobile)
-                                  ? "hidden"
-                                  : "auto",
                               display: "flex",
                               flexDirection: "column",
-                              touchAction: "pan-y",
-                              alignItems:
-                                page === "calendar" || isReferencePage(page)
-                                  ? "stretch"
-                                  : "center",
+                              boxSizing: "border-box",
+                              overflow: "hidden",
+                              position: "relative",
                             }}
                           >
-                            {railEnabled &&
-                            !zen &&
-                            !railStacked &&
-                            !(isMobile && sheetOpen) ? (
+                            {zen ? null : auxRow}
+                            <div
+                              style={{
+                                flex: 1,
+                                display: "flex",
+                                flexDirection: "row",
+                                minHeight: 0,
+                                position: "relative",
+                              }}
+                            >
                               <div
+                                ref={scrollRef}
+                                tabIndex={-1}
+                                onScroll={handleScroll}
                                 style={{
-                                  position: "sticky",
-                                  top: 8,
-                                  height: 0,
-                                  width: "100%",
-                                  zIndex: 45,
-                                  pointerEvents: "none",
+                                  flex: 1,
+                                  boxSizing: "border-box",
+                                  outline: "none",
+                                  position: "relative",
+                                  overflowX: "hidden",
+                                  overflowY:
+                                    page === "calendar" ||
+                                    (isReferencePage(page) && !isMobile)
+                                      ? "hidden"
+                                      : "auto",
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  touchAction: "pan-y",
+                                  alignItems:
+                                    page === "calendar" || isReferencePage(page)
+                                      ? "stretch"
+                                      : "center",
                                 }}
                               >
+                                {railEnabled &&
+                                !zen &&
+                                !railStacked &&
+                                !(isMobile && sheetOpen) ? (
+                                  <div
+                                    style={{
+                                      position: "sticky",
+                                      top: 8,
+                                      height: 0,
+                                      width: "100%",
+                                      zIndex: 45,
+                                      pointerEvents: "none",
+                                    }}
+                                  >
+                                    <div
+                                      style={{
+                                        pointerEvents: "auto",
+                                        width: 26,
+                                        display: "flex",
+                                        flexDirection: "column",
+                                        gap: 6,
+                                        // hugs the reading column's right edge,
+                                        // clamped so it never leaves the scroll area
+                                        marginLeft:
+                                          "min(calc(50% + min(23rem, 50%) + 8px), calc(100% - 34px))",
+                                      }}
+                                    >
+                                      <TocChip
+                                        open={railShown}
+                                        onToggle={toggleRail}
+                                      />
+                                    </div>
+                                  </div>
+                                ) : null}
                                 <div
+                                  key={page}
                                   style={{
-                                    pointerEvents: "auto",
-                                    width: 26,
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    gap: 6,
-                                    // hugs the reading column's right edge,
-                                    // clamped so it never leaves the scroll area
-                                    marginLeft:
-                                      "min(calc(50% + min(23rem, 50%) + 8px), calc(100% - 34px))",
+                                    boxSizing: "border-box",
+                                    width: "100%",
+                                    // on desktop the zoom keeps its reading measure so
+                                    // larger text doesn't collapse into a thin strip;
+                                    // mobile keeps reflow within the available width
+                                    maxWidth:
+                                      page === "today" || page === "lectionary"
+                                        ? isMobile
+                                          ? `${u(46 / fontScale)}rem`
+                                          : "46rem"
+                                        : "100%",
+                                    padding:
+                                      page === "today" || page === "lectionary"
+                                        ? isMobile
+                                          ? `clamp(${u(1 / fontScale)}rem, ${u(4 / fontScale)}vw, ${u(32 / fontScale)}px) clamp(${u(1 / fontScale)}rem, ${u(5 / fontScale)}vw, ${u(40 / fontScale)}px)`
+                                          : "clamp(1rem, 4vw, 32px) clamp(1rem, 5vw, 40px)"
+                                        : "0",
+                                    height:
+                                      page === "calendar" ||
+                                      (isReferencePage(page) && !isMobile)
+                                        ? "100%"
+                                        : undefined,
+                                    zoom:
+                                      page !== "calendar" &&
+                                      !(isReferencePage(page) && !isMobile) &&
+                                      fontScale !== 1
+                                        ? String(fontScale)
+                                        : undefined,
                                   }}
                                 >
-                                  <TocChip
-                                    open={railShown}
-                                    onToggle={toggleRail}
-                                  />
+                                  {content}
                                 </div>
                               </div>
-                            ) : null}
-                            <div
-                              key={page}
-                              style={{
-                                boxSizing: "border-box",
-                                width: "100%",
-                                // on desktop the zoom keeps its reading measure so
-                                // larger text doesn't collapse into a thin strip;
-                                // mobile keeps reflow within the available width
-                                maxWidth:
-                                  page === "today" || page === "lectionary"
-                                    ? isMobile
-                                      ? `${u(46 / fontScale)}rem`
-                                      : "46rem"
-                                    : "100%",
-                                padding:
-                                  page === "today" || page === "lectionary"
-                                    ? isMobile
-                                      ? `clamp(${u(1 / fontScale)}rem, ${u(4 / fontScale)}vw, ${u(32 / fontScale)}px) clamp(${u(1 / fontScale)}rem, ${u(5 / fontScale)}vw, ${u(40 / fontScale)}px)`
-                                      : "clamp(1rem, 4vw, 32px) clamp(1rem, 5vw, 40px)"
-                                    : "0",
-                                height:
-                                  page === "calendar" ||
-                                  (isReferencePage(page) && !isMobile)
-                                    ? "100%"
-                                    : undefined,
-                                zoom:
-                                  page !== "calendar" &&
-                                  !(isReferencePage(page) && !isMobile) &&
-                                  fontScale !== 1
-                                    ? String(fontScale)
-                                    : undefined,
-                              }}
-                            >
-                              {content}
+                              {railOutline && !zen && isMobile && sheetOpen ? (
+                                <View style={styles.railSheet}>
+                                  <View style={styles.railSheetBar}>
+                                    <TocChip
+                                      open
+                                      onToggle={() => setSheetOpen(false)}
+                                    />
+                                  </View>
+                                  <OfficeRail
+                                    outline={railOutline}
+                                    document={
+                                      edition === "1979" ? document : undefined
+                                    }
+                                    fullWidth
+                                  />
+                                </View>
+                              ) : null}
+                              {railOutline && !zen && !railNarrow ? (
+                                <div
+                                  data-bcp-rail
+                                  style={{
+                                    width: RAIL_COLUMN,
+                                    flexShrink: 0,
+                                    display: "flex",
+                                    flexDirection: "column",
+                                    alignItems: "flex-end",
+                                    justifyContent: "center",
+                                    // slides out to the right like the sidebar
+                                    // slides left, keeping its inner layout
+                                    marginRight: railOpen ? 0 : -RAIL_COLUMN,
+                                    visibility: railOpen ? "visible" : "hidden",
+                                    pointerEvents: railOpen ? "auto" : "none",
+                                    transitionProperty:
+                                      "margin-right, visibility",
+                                    transitionDuration: "180ms, 0s",
+                                    transitionTimingFunction:
+                                      "cubic-bezier(0.32, 0.72, 0, 1)",
+                                    transitionDelay: railOpen
+                                      ? "0s, 0s"
+                                      : "0s, 180ms",
+                                  }}
+                                >
+                                  <OfficeRail
+                                    outline={railOutline}
+                                    document={
+                                      edition === "1979" ? document : undefined
+                                    }
+                                  />
+                                </div>
+                              ) : null}
                             </div>
+
+                            {zen ? null : <ScriptureLoadingBar />}
+                            {zen ? null : <UpdateBanner />}
+                            {zen ? null : <OfflineChip />}
+                            {zen ? null : (
+                              <StatusBar
+                                season={season}
+                                seasonColor={seasonColor}
+                                slot={slot}
+                                cycleLabel={cycleLabel}
+                                compactCycleLabel={compactCycleLabel}
+                                officeName={
+                                  page === "today" && edition === "1662ie"
+                                    ? tab === "morning"
+                                      ? "Morning Prayer"
+                                      : tab === "evening"
+                                        ? "Evening Prayer"
+                                        : tab === "litany"
+                                          ? "The Litany"
+                                          : ""
+                                    : page === "today" && edition === "1662"
+                                      ? tab === "morning"
+                                        ? "Matins"
+                                        : tab === "evening"
+                                          ? "Evensong"
+                                          : (bcp1662TodayDoc?.officeName ??
+                                            document.officeName)
+                                      : page === "today" &&
+                                          edition === "1962" &&
+                                          devotions
+                                        ? "Family Prayers"
+                                        : page === "today" && edition === "1962"
+                                          ? ({
+                                              morning: "Morning Prayer",
+                                              noonday: "Prayers at Mid-day",
+                                              evening: "Evening Prayer",
+                                              compline:
+                                                "The Order for Compline",
+                                              litany: "The Litany",
+                                            }[tab] ?? "")
+                                          : document.officeName
+                                }
+                                reading={
+                                  isReferencePage(page)
+                                    ? reading
+                                    : page === "lectionary"
+                                      ? "Daily Readings"
+                                      : null
+                                }
+                              />
+                            )}
                           </div>
-                          {railOutline && !zen && isMobile && sheetOpen ? (
-                            <View style={styles.railSheet}>
-                              <View style={styles.railSheetBar}>
-                                <TocChip
-                                  open
-                                  onToggle={() => setSheetOpen(false)}
-                                />
-                              </View>
-                              <OfficeRail
-                                outline={railOutline}
-                                document={
-                                  edition === "1979" ? document : undefined
-                                }
-                                fullWidth
-                              />
-                            </View>
-                          ) : null}
-                          {railOutline && !zen && !railNarrow ? (
-                            <div
-                              data-bcp-rail
-                              style={{
-                                width: RAIL_COLUMN,
-                                flexShrink: 0,
-                                display: "flex",
-                                flexDirection: "column",
-                                alignItems: "flex-end",
-                                justifyContent: "center",
-                                // slides out to the right like the sidebar
-                                // slides left, keeping its inner layout
-                                marginRight: railOpen ? 0 : -RAIL_COLUMN,
-                                visibility: railOpen ? "visible" : "hidden",
-                                pointerEvents: railOpen ? "auto" : "none",
-                                transitionProperty: "margin-right, visibility",
-                                transitionDuration: "180ms, 0s",
-                                transitionTimingFunction:
-                                  "cubic-bezier(0.32, 0.72, 0, 1)",
-                                transitionDelay: railOpen
-                                  ? "0s, 0s"
-                                  : "0s, 180ms",
-                              }}
+                          {!zen && isMobile && !mobileOpen ? (
+                            <Pressable
+                              style={styles.edgePullHit}
+                              onPress={openSidebar}
+                              accessibilityLabel="Show sidebar"
+                              accessibilityRole="button"
                             >
-                              <OfficeRail
-                                outline={railOutline}
-                                document={
-                                  edition === "1979" ? document : undefined
-                                }
-                              />
-                            </div>
+                              {({ hovered, pressed }) => (
+                                <View
+                                  style={[
+                                    styles.edgePull,
+                                    (hovered || pressed) &&
+                                      styles.edgePullActive,
+                                  ]}
+                                >
+                                  <PullChevron direction="right" />
+                                </View>
+                              )}
+                            </Pressable>
                           ) : null}
                         </div>
-
-                        {zen ? null : <ScriptureLoadingBar />}
-                        {zen ? null : <UpdateBanner />}
-                        {zen ? null : <OfflineChip />}
-                        {zen ? null : (
-                          <StatusBar
-                            season={season}
-                            seasonColor={seasonColor}
-                            slot={slot}
-                            cycleLabel={cycleLabel}
-                            compactCycleLabel={compactCycleLabel}
-                            officeName={
-                              page === "today" && edition === "1662ie"
-                                ? tab === "morning"
-                                  ? "Morning Prayer"
-                                  : tab === "evening"
-                                    ? "Evening Prayer"
-                                    : tab === "litany"
-                                      ? "The Litany"
-                                      : ""
-                                : page === "today" && edition === "1662"
-                                  ? tab === "morning"
-                                    ? "Matins"
-                                    : tab === "evening"
-                                      ? "Evensong"
-                                      : (bcp1662TodayDoc?.officeName ??
-                                        document.officeName)
-                                  : page === "today" &&
-                                      edition === "1962" &&
-                                      devotions
-                                    ? "Family Prayers"
-                                    : page === "today" && edition === "1962"
-                                      ? ({
-                                          morning: "Morning Prayer",
-                                          noonday: "Prayers at Mid-day",
-                                          evening: "Evening Prayer",
-                                          compline: "The Order for Compline",
-                                          litany: "The Litany",
-                                        }[tab] ?? "")
-                                      : document.officeName
-                            }
-                            reading={
-                              isReferencePage(page)
-                                ? reading
-                                : page === "lectionary"
-                                  ? "Daily Readings"
-                                  : null
-                            }
-                          />
-                        )}
                       </div>
-                      {!zen && isMobile && !mobileOpen ? (
-                        <Pressable
-                          style={styles.edgePullHit}
-                          onPress={openSidebar}
-                          accessibilityLabel="Show sidebar"
-                          accessibilityRole="button"
-                        >
-                          {({ hovered, pressed }) => (
-                            <View
-                              style={[
-                                styles.edgePull,
-                                (hovered || pressed) && styles.edgePullActive,
-                              ]}
-                            >
-                              <PullChevron direction="right" />
-                            </View>
-                          )}
-                        </Pressable>
-                      ) : null}
-                    </div>
-                  </div>
-                  {/* the settings modal, palette, and hints stay outside the
+                      {/* the settings modal, palette, and hints stay outside the
                       zoom, so a large scale can never push its own controls
                       out of reach */}
-                  {autoscroll ? (
-                    <AutoscrollGlyph indicator={autoscroll} />
-                  ) : null}
-                  {modalContent}
-                  <PaletteHost />
-                  <ZenHint visible={zenHint} />
-                  <HintLayer ref={hintsRef} />
-                </SaintPopoverProvider>
-              </PaletteProvider>
-            </NavigationContext.Provider>
-          </BibleProvider>
-        </ReferenceProvider>
+                      {autoscroll ? (
+                        <AutoscrollGlyph indicator={autoscroll} />
+                      ) : null}
+                      {modalContent}
+                      <PaletteHost />
+                      <ZenHint visible={zenHint} />
+                      <HintLayer ref={hintsRef} />
+                    </SaintPopoverProvider>
+                  </PaletteProvider>
+                </NavigationContext.Provider>
+              </BibleProvider>
+            </ReferenceProvider>
+          </OfficeSectionHighlightProvider>
+        </OfficeControlHostProvider>
       </HistoryProvider>
     );
   }
@@ -1378,21 +1393,16 @@ const shellStyles = defineThemedStyles({
     paddingHorizontal: 16,
     paddingTop: 8,
   },
-  // the stacked TOC's title row: plain case, chip beside it
-  tocHeader: {
+  // the stacked TOC's one control row: lectionary left, actions and the
+  // toggle right
+  tocActions: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    gap: 4,
     paddingLeft: 10,
     paddingRight: 12,
     paddingTop: 6,
     paddingBottom: 6,
-  },
-  tocTitle: {
-    fontFamily: CHROME_FONT,
-    fontSize: 12,
-    fontWeight: "600",
-    color: "var(--text-secondary)",
   },
   tocBody: {
     flex: 1,

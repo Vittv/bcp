@@ -11,9 +11,12 @@ import { railStyles } from "./railStyles";
 export function TocChip({
   open,
   onToggle,
+  compact = false,
 }: {
   open: boolean;
   onToggle: () => void;
+  // match the 24px control row it sits in
+  compact?: boolean;
 }) {
   const styles = useThemedStyles(railStyles);
   const v = useThemeVar();
@@ -23,7 +26,11 @@ export function TocChip({
       accessibilityRole="button"
       accessibilityLabel="Toggle TOC"
       accessibilityState={{ expanded: open }}
-      style={({ hovered }) => [styles.chipBtn, hovered && styles.chipBtnHover]}
+      style={({ hovered }) => [
+        styles.chipBtn,
+        compact && styles.chipBtnCompact,
+        hovered && styles.chipBtnHover,
+      ]}
     >
       {({ hovered }) => (
         <>

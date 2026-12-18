@@ -1,6 +1,5 @@
 /* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
 import { useState } from "react";
-import { Text } from "react-native";
 import { BCP1662_OFFICE_TEXT } from "../../lib/content/bcp1662";
 import type {
   EditionOfficeDocument,
@@ -10,7 +9,6 @@ import type {
 import { lastHeaderKeyOf } from "../../lib/office/officeSections";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { NodeView } from "./Bcp1662Nodes";
-import { useSectionHeading } from "./contentHeadings";
 import { EditionOfficeHeader } from "./EditionOfficeHeader";
 import {
   EditionOfficeView,
@@ -23,10 +21,10 @@ import {
   SPEAKER_LABEL,
 } from "./EditionOfficeView.helpers";
 import { bcp1662Styles } from "./EditionOfficeView.styles";
+import { OfficePicker } from "./OfficeControlHost";
 import {
   ChoiceMenu,
   type ControlOption,
-  MenuAnchor,
   MultiChoiceMenu,
   Segmented,
 } from "./OfficeControls";
@@ -35,7 +33,7 @@ import type { OfficeNodeFlags } from "./OfficeSectionList";
 import { allPsalmsLabel } from "./OfficeView.shared";
 import { isSelectedChoice } from "./officeChoice";
 import { sectionDomId } from "./rail/railEntries";
-import { StickyHeading } from "./StickyHeading";
+import { SectionHeadingRule } from "./SectionHeadingRule";
 
 export function Bcp1662OfficeView({
   doc,
@@ -59,7 +57,6 @@ export function Bcp1662OfficeView({
   config?: EditionViewConfig;
 }) {
   const styles = useThemedStyles(bcp1662Styles);
-  const sectionHeading = useSectionHeading();
   const resolvedEditionLabel = config?.editionLabel ?? editionLabel;
   const resolvedOpeningSentences = config?.openingSentences ?? openingSentences;
   const resolvedInlineAsterisks = config?.inlineAsterisks ?? inlineAsterisks;
@@ -278,9 +275,6 @@ export function Bcp1662OfficeView({
         )}
         speakerStyle={styles.speaker}
         showSpeakers={showSpeakers}
-        showLectionaryChip={
-          doc.office === "morning" || doc.office === "evening"
-        }
         onSpeakerWidth={(speaker, width) =>
           setSpeakerLabelWidths((prev) =>
             prev[speaker] === width ? prev : { ...prev, [speaker]: width },
@@ -436,15 +430,13 @@ export function Bcp1662OfficeView({
         }
         return flags;
       },
-      renderSectionHeading: (section, { sticky }) => (
+      renderSectionHeading: (section) => (
         <>
           {section.heading ? (
-            <StickyHeading sticky={sticky} withControl>
-              <MenuAnchor style={styles.headingRow}>
-                <Text style={[sectionHeading, styles.headingText]}>
-                  {section.heading}
-                </Text>
-                {section.key === "psalms" && psalmRefs.length > 0 ? (
+            <>
+              <SectionHeadingRule text={section.heading} />
+              {section.key === "psalms" && psalmRefs.length > 0 ? (
+                <OfficePicker anchor="psalm">
                   <ChoiceMenu
                     value={psalmSelection}
                     options={[
@@ -463,7 +455,9 @@ export function Bcp1662OfficeView({
                     accessibilityLabel="Psalms"
                     onChange={setPsalmSelection}
                   />
-                ) : section.key === "lessons" ? (
+                </OfficePicker>
+              ) : section.key === "lessons" ? (
+                <OfficePicker anchor="reading">
                   <ChoiceMenu
                     value={lessonSelection}
                     options={[
@@ -487,7 +481,9 @@ export function Bcp1662OfficeView({
                     accessibilityLabel="Lessons"
                     onChange={setLessonSelection}
                   />
-                ) : section.key === "creed" && creedNodes.length > 1 ? (
+                </OfficePicker>
+              ) : section.key === "creed" && creedNodes.length > 1 ? (
+                <OfficePicker anchor="creed">
                   <Segmented
                     value={creedId}
                     options={[
@@ -501,12 +497,12 @@ export function Bcp1662OfficeView({
                       )
                     }
                   />
-                ) : null}
-              </MenuAnchor>
-            </StickyHeading>
+                </OfficePicker>
+              ) : null}
+            </>
           ) : null}
           {section.key === "opening" && sentences.length > 0 ? (
-            <MenuAnchor style={styles.controlRow}>
+            <OfficePicker anchor="opening" anchorStyle={styles.controlRow}>
               <ChoiceMenu
                 value={openingSelection}
                 options={options}
@@ -515,14 +511,13 @@ export function Bcp1662OfficeView({
                 fullWidth
                 onChange={setOpeningSelection}
               />
-            </MenuAnchor>
+            </OfficePicker>
           ) : null}
         </>
       ),
       renderNode: ({
         section,
         entry,
-        sticky,
         speakerColWidth,
         continuationSpeaker,
         flags,
@@ -547,7 +542,7 @@ export function Bcp1662OfficeView({
             {node.kind === "text" &&
             node.choiceGroup === "absolution" &&
             !fullText ? (
-              <MenuAnchor style={styles.controlRow}>
+              <OfficePicker anchor="absolution" anchorStyle={styles.controlRow}>
                 <ChoiceMenu
                   value={activeAbsolution}
                   options={absolutionOptions}
@@ -556,7 +551,7 @@ export function Bcp1662OfficeView({
                   fullWidth
                   onChange={setAbsolutionSelection}
                 />
-              </MenuAnchor>
+              </OfficePicker>
             ) : null}
             <NodeView
               node={renderedNode}
@@ -564,7 +559,6 @@ export function Bcp1662OfficeView({
               showRubrics={showRubrics}
               showSpeakers={showSpeakers}
               collect={section.key === "collects"}
-              sticky={sticky}
               collectOptions={collectOptions}
               collectSelection={activeCollect}
               onCollectChange={setCollectSelection}

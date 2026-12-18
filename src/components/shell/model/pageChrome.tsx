@@ -182,7 +182,6 @@ export type ContentContext = {
   isMobile: boolean;
   fontScale: number;
   reportScroll: (pct: number) => void;
-  controlsInRail: boolean;
   toggleZen: () => void;
 };
 
@@ -209,7 +208,6 @@ export function renderContent(ctx: ContentContext): ReactNode {
     isMobile,
     fontScale,
     reportScroll,
-    controlsInRail,
     toggleZen,
   } = ctx;
 
@@ -352,7 +350,6 @@ export function renderContent(ctx: ContentContext): ReactNode {
           document={document}
           showRubrics={showRubrics}
           showSpeakers={showSpeakers}
-          controlsInRail={controlsInRail}
           toggleZen={toggleZen}
         />
       );

@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { View } from "react-native";
 import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import { officeDocument } from "../../lib/content/bcp1979/officeDocument";
 import { officeTokenId } from "../../lib/office/tokens";
@@ -11,11 +10,6 @@ import {
 } from "./EditionOfficeView";
 import { NodeView } from "./Office1979Nodes";
 import { MenuAnchor } from "./OfficeControls";
-import {
-  MenuView,
-  PsalmCycleControl,
-  SectionControl,
-} from "./OfficeView.controls";
 import {
   dropCapFlags,
   lastHeaderKeyFor,
@@ -31,23 +25,15 @@ export function OfficeView({
   document,
   showRubrics,
   showSpeakers,
-  fullText = false,
-  controlsInRail = false,
 }: {
   document: OfficeDocument;
   showRubrics: boolean;
   showSpeakers: boolean;
-  fullText?: boolean;
-  // the desktop rail shows the pickers, so the prose drops them
-  controlsInRail?: boolean;
 }) {
   const styles = useThemedStyles(officeViewStyles);
   const { customizationFor, resetOffice } = useOfficeSettings();
   const customization = customizationFor(document.office);
   const page = officeDocument(document);
-  const hasSuffragesA = document.sections.some(
-    (section) => section.key === "suffrages-a",
-  );
   const scripture = useMemo(
     () => scriptureForRite(document.rite),
     [document.rite],
@@ -63,37 +49,6 @@ export function OfficeView({
     storedPsalm && psalmCitations?.includes(storedPsalm)
       ? storedPsalm
       : undefined;
-
-  const controlFor = (section: ComposedSection) => {
-    if (section.menu) {
-      const set = document.choices.menus?.[section.menu];
-      return set ? (
-        <MenuView menu={section.menu} set={set} officeId={document.office} />
-      ) : null;
-    }
-    const key = section.key;
-    // full text prints the book's own menus, so the pickers would have
-    // nothing to act on
-    if (
-      fullText &&
-      (key === "opening" || key === "invitatory" || key === "lessons")
-    ) {
-      return null;
-    }
-    if (key === "suffrages-b" && hasSuffragesA) return null;
-    if (key === "confession" && document.office === "compline") return null;
-    if (
-      key === "lessons" ||
-      key === "opening" ||
-      key === "psalms" ||
-      key === "confession" ||
-      key === "suffrages-a" ||
-      key === "suffrages-b"
-    ) {
-      return <SectionControl sectionKey={key} document={document} />;
-    }
-    return null;
-  };
 
   const adapter: EditionViewAdapter<ComposedSection> = {
     header: (
@@ -142,64 +97,19 @@ export function OfficeView({
       canContinue: (_node, entry, flags) => !flags.get(entry.index)?.dropCap,
       sectionFlagsFor: (section, entries) => dropCapFlags(section, entries),
       skipEmptySections: true,
-      renderSectionHeading: (section, { sticky }) => {
-        const control = controlsInRail ? null : controlFor(section);
-        const bottomControl =
-          section.key === "psalms" &&
-          psalmCitations &&
-          psalmCitations.length > 0 ? (
-            <PsalmCycleControl officeId={document.office} />
-          ) : null;
-        const fullWidthControl = section.key === "opening";
-        return (
-          <>
-            {section.heading ? (
-              <SectionHeadingRule
-                text={section.heading}
-                sticky={sticky}
-                control={control}
-              />
-            ) : control ? (
-              <MenuAnchor
-                style={
-                  fullWidthControl
-                    ? styles.controlOnlyRowFull
-                    : styles.controlOnlyRow
-                }
-              >
-                {control}
-              </MenuAnchor>
-            ) : null}
-            {bottomControl ? (
-              <View style={styles.psalmCycleRow}>{bottomControl}</View>
-            ) : null}
-          </>
-        );
-      },
-      renderNode: ({
-        section,
-        entry,
-        sticky,
-        speakerColWidth,
-        continuationSpeaker,
-        flags,
-      }) => (
+      renderSectionHeading: (section) =>
+        section.heading ? <SectionHeadingRule text={section.heading} /> : null,
+      renderNode: ({ entry, speakerColWidth, continuationSpeaker, flags }) => (
         <NodeView
           node={entry.node}
           showRubrics={showRubrics}
           showSpeakers={showSpeakers}
           todaySlug={document.slot.holyDay}
           officeId={document.office}
-          rite={document.rite}
-          choices={document.choices}
-          controls={page.controls ?? {}}
-          fullText={fullText}
           scripture={scripture}
-          sectionKey={section.key}
           dropCap={flags.dropCap}
           speakerColWidth={speakerColWidth}
           continuationSpeaker={continuationSpeaker}
-          sticky={entry.node.kind === "section-heading" && sticky}
         />
       ),
     },

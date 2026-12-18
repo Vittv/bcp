@@ -1,4 +1,8 @@
-import { SERIF_SEMI_FONT, SUBHEADING_FONT } from "../../lib/fonts";
+import {
+  MINHEADING_FONT,
+  SERIF_SEMI_FONT,
+  SUBHEADING_FONT,
+} from "../../lib/fonts";
 import {
   defineThemedStyles,
   useThemedStyles,
@@ -53,4 +57,22 @@ const subheadingStyles = defineThemedStyles({
 
 export function useSubheading() {
   return useThemedStyles(subheadingStyles).block;
+}
+
+// the office's small block titles (canticles, collects, the Lord's Prayer):
+// one rank under a subheading, so the hierarchy stays three steps deep
+const minheadingStyles = defineThemedStyles({
+  block: {
+    fontFamily: MINHEADING_FONT,
+    fontWeight: "600",
+    fontSize: 20,
+    lineHeight: 27,
+    color: "var(--text)",
+    marginTop: 14,
+    marginBottom: 4,
+  },
+});
+
+export function useMinheading() {
+  return useThemedStyles(minheadingStyles).block;
 }

@@ -24,13 +24,13 @@ import {
   SPEAKERS,
 } from "./Bcp1962OfficeView.helpers";
 import { bcp1962Styles } from "./Bcp1962OfficeView.styles";
-import { useSectionHeading, useSubheading } from "./contentHeadings";
+import { useMinheading } from "./contentHeadings";
 import { EditionOfficeHeader } from "./EditionOfficeHeader";
+import { OFFICE_RESET_TOKEN, OfficePicker } from "./OfficeControlHost";
 import {
   ChoiceMenu,
   ControlChip,
   type ControlOption,
-  MenuAnchor,
   Segmented,
 } from "./OfficeControls";
 import { OFFICE_EDITION_LABELS } from "./OfficeHeader";
@@ -40,7 +40,7 @@ import { allPsalmsLabel, truncate } from "./OfficeView.shared";
 import { isSelectedChoice } from "./officeChoice";
 import { sectionDomId } from "./rail/railEntries";
 import { ScriptureText } from "./ScriptureText";
-import { StickyHeading } from "./StickyHeading";
+import { SectionHeadingRule } from "./SectionHeadingRule";
 
 export function Bcp1962OfficeView({
   doc,
@@ -54,8 +54,7 @@ export function Bcp1962OfficeView({
   fullText?: boolean;
 }) {
   const styles = useThemedStyles(bcp1962Styles);
-  const sectionHeading = useSectionHeading();
-  const subheading = useSubheading();
+  const minheading = useMinheading();
   const [openingSelection, setOpeningSelection] = useState("suggested");
   const [choiceSelections, setChoiceSelections] = useState<
     Record<string, string>
@@ -358,10 +357,6 @@ export function Bcp1962OfficeView({
         speakerLabels={SPEAKERS}
         speakerStyle={styles.speaker}
         showSpeakers={showSpeakers}
-        showLectionaryChip={
-          (doc.office === "morning" || doc.office === "evening") &&
-          !doc.officeName.startsWith("Family Prayers")
-        }
         onSpeakerWidth={(speaker, width) =>
           setSpeakerLabelWidths((prev) =>
             prev[speaker] === width ? prev : { ...prev, [speaker]: width },
@@ -433,15 +428,15 @@ export function Bcp1962OfficeView({
           }
           return flags;
         }}
-        renderSectionHeading={(section, { sticky }) => (
+        renderSectionHeading={(section) => (
           <>
             {section.heading ? (
-              <StickyHeading sticky={sticky} withControl>
-                <MenuAnchor style={styles.headingRow}>
-                  <Text style={[sectionHeading, styles.headingText]}>
-                    {section.key === "creed" ? creedTitle : section.heading}
-                  </Text>
-                  {section.key === "psalms" && psalmRefs.length > 0 ? (
+              <>
+                <SectionHeadingRule
+                  text={section.key === "creed" ? creedTitle : section.heading}
+                />
+                {section.key === "psalms" && psalmRefs.length > 0 ? (
+                  <OfficePicker anchor="psalm">
                     <ChoiceMenu
                       value={psalmSelection}
                       options={psalmOptions}
@@ -449,13 +444,17 @@ export function Bcp1962OfficeView({
                       accessibilityLabel="Psalms"
                       onChange={setPsalmSelection}
                     />
-                  ) : section.key === "lessons" ? (
+                  </OfficePicker>
+                ) : section.key === "lessons" ? (
+                  <OfficePicker anchor="reading">
                     <ReadingsControl
                       choices={{ lessonSlots: readingSlots }}
                       value={lessonSelection}
                       onChange={setLessonSelection}
                     />
-                  ) : section.key === "creed" && creedNodes.length > 1 ? (
+                  </OfficePicker>
+                ) : section.key === "creed" && creedNodes.length > 1 ? (
+                  <OfficePicker anchor="creed">
                     <Segmented
                       value={creedId}
                       options={[
@@ -469,12 +468,12 @@ export function Bcp1962OfficeView({
                         )
                       }
                     />
-                  ) : null}
-                </MenuAnchor>
-              </StickyHeading>
+                  </OfficePicker>
+                ) : null}
+              </>
             ) : null}
             {section.key === "opening" && openingOptions.length > 1 ? (
-              <MenuAnchor style={styles.controlRow}>
+              <OfficePicker anchor="opening" anchorStyle={styles.controlRow}>
                 <ChoiceMenu
                   value={openingSelection}
                   options={openingOptions}
@@ -483,14 +482,13 @@ export function Bcp1962OfficeView({
                   fullWidth
                   onChange={setOpeningSelection}
                 />
-              </MenuAnchor>
+              </OfficePicker>
             ) : null}
           </>
         )}
         renderNode={({
           section,
           entry,
-          sticky,
           speakerColWidth,
           continuationSpeaker,
           flags,
@@ -502,13 +500,13 @@ export function Bcp1962OfficeView({
               node.choiceGroup === "family-collect" &&
               node.choiceId === familyCollect &&
               familyCollect !== "none" ? (
-                <Text style={subheading}>{node.choiceLabel}</Text>
+                <Text style={minheading}>{node.choiceLabel}</Text>
               ) : null}
               {node.kind === "text" &&
               node.choiceGroup === "midday-prayer" &&
               node.choiceId === middayPrayer &&
               middayPrayer !== "none" ? (
-                <Text style={subheading}>{node.choiceLabel}</Text>
+                <Text style={minheading}>{node.choiceLabel}</Text>
               ) : null}
               {node.kind === "text" &&
               node.choiceGroup !== undefined &&
@@ -518,7 +516,10 @@ export function Bcp1962OfficeView({
               node.choiceGroup !== "prayer" &&
               node.choiceGroup !== "midday-prayer" ? (
                 <>
-                  <MenuAnchor style={styles.controlRow}>
+                  <OfficePicker
+                    anchor={node.choiceGroup}
+                    anchorStyle={styles.controlRow}
+                  >
                     <ChoiceMenu
                       value={choiceValue(node.choiceGroup)}
                       options={choicesFor(node.choiceGroup).map((n) => ({
@@ -538,9 +539,9 @@ export function Bcp1962OfficeView({
                         }))
                       }
                     />
-                  </MenuAnchor>
+                  </OfficePicker>
                   {node.choiceGroup !== "compline-reading" ? (
-                    <Text style={subheading}>
+                    <Text style={minheading}>
                       {node.choiceHeading ?? node.choiceLabel}
                     </Text>
                   ) : null}
@@ -549,7 +550,7 @@ export function Bcp1962OfficeView({
               {section.key === "closing" &&
               node.kind === "occasional" &&
               node.id === prayerControlId ? (
-                <MenuAnchor style={styles.controlRow}>
+                <OfficePicker anchor="prayer" anchorStyle={styles.controlRow}>
                   <ChoiceMenu
                     value={prayerSelection}
                     options={prayerOptions}
@@ -558,12 +559,12 @@ export function Bcp1962OfficeView({
                     fullWidth
                     onChange={setPrayerSelection}
                   />
-                </MenuAnchor>
+                </OfficePicker>
               ) : null}
               {node.kind === "text" &&
               node.choiceGroup === "collect" &&
               node.choiceHeading ? (
-                <Text style={subheading}>{node.choiceHeading}</Text>
+                <Text style={minheading}>{node.choiceHeading}</Text>
               ) : null}
               {node.kind === "text" &&
               node.choiceGroup === "compline-reading" ? (
@@ -587,7 +588,6 @@ export function Bcp1962OfficeView({
                   }
                   showRubrics={showRubrics}
                   showSpeakers={showSpeakers}
-                  sticky={sticky}
                   menus={menus}
                   fullText={fullText}
                   dropCap={flags.dropCap}
@@ -624,7 +624,10 @@ export function Bcp1962OfficeView({
               )}
               {node.kind === "rubric" &&
               node.choiceAnchorFor === "family-collect" ? (
-                <MenuAnchor style={styles.controlRow}>
+                <OfficePicker
+                  anchor={node.choiceAnchorFor}
+                  anchorStyle={styles.controlRow}
+                >
                   <ChoiceMenu
                     value={familyCollect}
                     options={familyCollectOptions}
@@ -633,11 +636,14 @@ export function Bcp1962OfficeView({
                     fullWidth
                     onChange={setFamilyCollect}
                   />
-                </MenuAnchor>
+                </OfficePicker>
               ) : null}
               {node.kind === "rubric" &&
               node.choiceAnchorFor === "midday-prayer" ? (
-                <MenuAnchor style={styles.controlRow}>
+                <OfficePicker
+                  anchor={node.choiceAnchorFor}
+                  anchorStyle={styles.controlRow}
+                >
                   <ChoiceMenu
                     value={middayPrayer}
                     options={middayPrayerOptions}
@@ -646,11 +652,11 @@ export function Bcp1962OfficeView({
                     fullWidth
                     onChange={setMiddayPrayer}
                   />
-                </MenuAnchor>
+                </OfficePicker>
               ) : null}
               {node.kind === "rubric" &&
               node.choiceAnchorFor === "additional-prayer" ? (
-                <MenuAnchor style={styles.controlRow}>
+                <OfficePicker anchor="prayer" anchorStyle={styles.controlRow}>
                   <ChoiceMenu
                     value={addedPrayerSelection}
                     options={addedPrayerOptions}
@@ -659,20 +665,22 @@ export function Bcp1962OfficeView({
                     fullWidth
                     onChange={setAddedPrayerSelection}
                   />
-                </MenuAnchor>
+                </OfficePicker>
               ) : null}
             </>
           );
         }}
       />
-      <View style={styles.resetRow}>
-        <ControlChip
-          label="Reset this office"
-          tooltip="Resets all pickers to default"
-          accessibilityLabel="Reset this office"
-          onPress={resetOffice}
-        />
-      </View>
+      <OfficePicker anchor={OFFICE_RESET_TOKEN}>
+        <View style={styles.resetRow}>
+          <ControlChip
+            label="Reset this office"
+            tooltip="Resets all pickers to default"
+            accessibilityLabel="Reset this office"
+            onPress={resetOffice}
+          />
+        </View>
+      </OfficePicker>
     </View>
   );
 }

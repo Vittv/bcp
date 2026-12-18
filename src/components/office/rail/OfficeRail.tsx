@@ -11,7 +11,16 @@ import { Pressable, Text, View } from "react-native";
 import type { MenuKey, OfficeDocument } from "../../../lib/office/types";
 import { useThemedStyles } from "../../../lib/theme/themedStyles";
 import { Chevron } from "../../shell/Chevron";
+import {
+  type HostedControlNode,
+  OFFICE_RESET_TOKEN,
+  useHostedControls,
+} from "../OfficeControlHost";
 import { OfficeHeaderActions } from "../OfficeHeader";
+import {
+  type HighlightTarget,
+  useOfficeSectionHighlight,
+} from "../OfficeSectionHighlight";
 import {
   CanticleControl,
   MenuView,
@@ -19,6 +28,8 @@ import {
   SectionControl,
 } from "../OfficeView.controls";
 import {
+  anchorToken,
+  controlMatchesAnchor,
   type OfficeRailEntry,
   type RailControl,
   type RailOutlineSource,
@@ -111,6 +122,8 @@ function RailRow({
   onPress,
   onRef,
   onReveal,
+  onHoverIn,
+  onHoverOut,
 }: {
   entry: OfficeRailEntry;
   active: boolean;
@@ -120,6 +133,8 @@ function RailRow({
   onPress: () => void;
   onRef: (el: View | null) => void;
   onReveal: (id: string) => void;
+  onHoverIn: () => void;
+  onHoverOut: () => void;
 }) {
   const styles = useThemedStyles(railStyles);
   const [panelHeight, setPanelHeight] = useState(0);
@@ -131,7 +146,13 @@ function RailRow({
     onReveal(entry.id);
   }, [open, panelHeight, entry.id, onReveal]);
   return (
-    <View ref={onRef} style={[styles.rowWrap, active && styles.rowActive]}>
+    <View
+      ref={onRef}
+      style={[styles.rowWrap, active && styles.rowActive]}
+      // the whole expanded container counts, title and picker alike
+      onPointerEnter={onHoverIn}
+      onPointerLeave={onHoverOut}
+    >
       <Pressable
         dataSet={{ railRow: "" }}
         onPress={onPress}
@@ -198,6 +219,7 @@ export function OfficeRail({
   document,
   fullWidth = false,
   headerActions = true,
+  header,
 }: {
   outline: RailOutlineSource;
   // the live 1979 document: only it has pickers the rail can open
@@ -206,11 +228,67 @@ export function OfficeRail({
   fullWidth?: boolean;
   // the Offices page keeps its own masthead actions
   headerActions?: boolean;
+  // a page control the caller owns (the Offices page's text mode)
+  header?: ReactNode;
 }) {
   const styles = useThemedStyles(railStyles);
+  const hosted = useHostedControls();
   const entries = useMemo(() => railEntries(outline), [outline]);
+  // resolve each hosted picker to the row its anchor names, the same way
+  // the outline places its own controls
+  const hostedByToken = useMemo(() => {
+    const byToken = new Map<string, HostedControlNode[]>();
+    const leftovers: HostedControlNode[] = [];
+    for (const [anchor, nodes] of hosted) {
+      if (anchor === OFFICE_RESET_TOKEN) continue;
+      const row =
+        entries.find((entry) =>
+          entry.controls.some((control) =>
+            controlMatchesAnchor(control, anchor),
+          ),
+        ) ?? entries.find((entry) => anchorToken(anchor) === entry.token);
+      if (!row) {
+        leftovers.push(...nodes);
+        continue;
+      }
+      byToken.set(row.token, [...(byToken.get(row.token) ?? []), ...nodes]);
+    }
+    // a picker with no named row joins the last one rather than vanish
+    const last = entries[entries.length - 1];
+    if (last && leftovers.length > 0) {
+      byToken.set(last.token, [
+        ...(byToken.get(last.token) ?? []),
+        ...leftovers,
+      ]);
+    }
+    return byToken;
+  }, [hosted, entries]);
+  const resetControls = hosted.get(OFFICE_RESET_TOKEN) ?? [];
   const ids = useMemo(() => entries.map((entry) => entry.id), [entries]);
   const { activeId, jumpTo } = useActiveOfficeEntry(ids);
+  // the office text tints the section under the pointer, or the last one
+  // picked, until another row takes over
+  const { setHighlighted } = useOfficeSectionHighlight();
+  const [hoveredRow, setHoveredRow] = useState<HighlightTarget | null>(null);
+  const [pickedRow, setPickedRow] = useState<HighlightTarget | null>(null);
+  const pickTimer = useRef(0);
+  // a pick tints only for a moment: a stuck state would keep recoloring the
+  // office as the reader moves on
+  const flashRow = (row: HighlightTarget) => {
+    setPickedRow(row);
+    window.clearTimeout(pickTimer.current);
+    pickTimer.current = window.setTimeout(() => setPickedRow(null), 1600);
+  };
+  useEffect(() => {
+    setHighlighted(hoveredRow ?? pickedRow);
+  }, [hoveredRow, pickedRow, setHighlighted]);
+  useEffect(
+    () => () => {
+      window.clearTimeout(pickTimer.current);
+      setHighlighted(null);
+    },
+    [setHighlighted],
+  );
   const scrollRef = useRef<View>(null);
   const rowRefs = useRef<Record<string, View | null>>({});
   // the active picker folds on a second click; a new active entry reopens it
@@ -297,6 +375,7 @@ export function OfficeRail({
       accessibilityLabel="Office sections"
       style={[styles.rail, fullWidth && styles.railFull]}
     >
+      {header ? <View style={styles.railHeader}>{header}</View> : null}
       {/* the masthead's controls live here on desktop, above the outline */}
       {headerActions ? (
         <View style={styles.railActions}>
@@ -309,7 +388,11 @@ export function OfficeRail({
           const startsGroup = previous
             ? railGroup(previous) !== railGroup(entry)
             : false;
-          const expandable = entry.controls.length > 0;
+          // the mounted office view's own pickers win over the outline's
+          // captions for the same row
+          const hostedNodes = hostedByToken.get(entry.token) ?? [];
+          const controls = hostedNodes.length > 0 ? [] : entry.controls;
+          const expandable = controls.length > 0 || hostedNodes.length > 0;
           return (
             <Fragment key={entry.id}>
               {startsGroup ? <RailDivider /> : null}
@@ -319,8 +402,12 @@ export function OfficeRail({
                 expanded={pickerOpen}
                 expandable={expandable}
                 control={
-                  entry.id === activeId && expandable
-                    ? entry.controls.map((control) => {
+                  entry.id === activeId && expandable ? (
+                    <>
+                      {hostedNodes.map(({ id, node }) => (
+                        <Fragment key={id}>{node}</Fragment>
+                      ))}
+                      {controls.map((control) => {
                         const caption = controlCaption(
                           control,
                           Boolean(document),
@@ -335,10 +422,12 @@ export function OfficeRail({
                             {railControlNode(document, control)}
                           </Fragment>
                         );
-                      })
-                    : null
+                      })}
+                    </>
+                  ) : null
                 }
                 onPress={() => {
+                  flashRow({ id: entry.id, sectionKey: entry.sectionKey });
                   // the active row toggles its picker instead of scrolling
                   // the page again under the reader; a row with nothing to
                   // configure just re-centers its section
@@ -359,10 +448,21 @@ export function OfficeRail({
                   rowRefs.current[entry.id] = el;
                 }}
                 onReveal={scheduleReveal}
+                onHoverIn={() =>
+                  setHoveredRow({ id: entry.id, sectionKey: entry.sectionKey })
+                }
+                onHoverOut={() => setHoveredRow(null)}
               />
             </Fragment>
           );
         })}
+        {resetControls.length > 0 ? (
+          <View style={styles.railReset}>
+            {resetControls.map(({ id, node }) => (
+              <Fragment key={id}>{node}</Fragment>
+            ))}
+          </View>
+        ) : null}
       </View>
     </View>
   );

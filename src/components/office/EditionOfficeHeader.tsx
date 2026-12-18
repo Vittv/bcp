@@ -11,7 +11,6 @@ export function EditionOfficeHeader({
   speakerLabels,
   speakerStyle,
   showSpeakers,
-  showLectionaryChip,
   onSpeakerWidth,
 }: {
   doc: EditionOfficeDocument;
@@ -19,7 +18,6 @@ export function EditionOfficeHeader({
   speakerLabels: Record<string, string>;
   speakerStyle: StyleProp<TextStyle>;
   showSpeakers: boolean;
-  showLectionaryChip: boolean;
   onSpeakerWidth: (speaker: string, width: number) => void;
 }) {
   return (
@@ -39,8 +37,6 @@ export function EditionOfficeHeader({
         date={doc.date}
         title={doc.title}
         editionLabel={editionLabel}
-        titleBelowEdition
-        showLectionaryChip={showLectionaryChip}
       />
     </>
   );

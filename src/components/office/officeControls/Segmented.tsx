@@ -8,15 +8,21 @@ export function Segmented({
   options,
   onChange,
   accessibilityLabel,
+  stretch = false,
 }: {
   value: string;
   options: readonly { id: string; label: string }[];
   onChange: (id: string) => void;
   accessibilityLabel: string;
+  // fill the row, each option taking an equal share
+  stretch?: boolean;
 }) {
   const styles = useThemedStyles(officeControlStyles);
   return (
-    <View style={styles.segmented} accessibilityLabel={accessibilityLabel}>
+    <View
+      style={[styles.segmented, stretch && styles.segmentedStretch]}
+      accessibilityLabel={accessibilityLabel}
+    >
       {options.map((option) => {
         const selected = option.id === value;
         return (
@@ -24,6 +30,7 @@ export function Segmented({
             key={option.id}
             style={({ hovered }) => [
               styles.segItem,
+              stretch && styles.segItemStretch,
               (hovered || selected) && styles.segItemActive,
             ]}
             onPress={() => onChange(option.id)}

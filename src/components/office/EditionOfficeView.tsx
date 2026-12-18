@@ -4,6 +4,7 @@ import type {
   EditionOfficeDocument,
   EditionOfficeSection,
 } from "../../lib/content/officeDocument";
+import { OFFICE_RESET_TOKEN, OfficePicker } from "./OfficeControlHost";
 import { ControlChip } from "./OfficeControls";
 import { OfficeSectionList } from "./OfficeSectionList";
 
@@ -34,14 +35,16 @@ export function EditionOfficeView<T extends EditionOfficeSection>({
       {adapter.header}
       <OfficeSectionList sections={doc.sections} {...adapter.list} />
       {adapter.reset ? (
-        <View style={adapter.resetRowStyle}>
-          <ControlChip
-            label="Reset this office"
-            tooltip="Resets all pickers to default"
-            accessibilityLabel="Reset this office"
-            onPress={adapter.reset}
-          />
-        </View>
+        <OfficePicker anchor={OFFICE_RESET_TOKEN}>
+          <View style={adapter.resetRowStyle}>
+            <ControlChip
+              label="Reset this office"
+              tooltip="Resets all pickers to default"
+              accessibilityLabel="Reset this office"
+              onPress={adapter.reset}
+            />
+          </View>
+        </OfficePicker>
       ) : null}
     </View>
   );

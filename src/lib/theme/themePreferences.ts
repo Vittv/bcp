@@ -3,6 +3,7 @@ import { getLocalStorage } from "../storage";
 import {
   DEFAULT_HEADING_FONT,
   DEFAULT_INTERFACE_FONT,
+  DEFAULT_MINHEADING_FONT,
   DEFAULT_READING_FONT,
   DEFAULT_SUBHEADING_FONT,
 } from "../typography/faces";
@@ -25,6 +26,7 @@ export const STORAGE_KEY_UI_SCALE = "bcp-ui-scale";
 export const STORAGE_KEY_INTERFACE_FONT = "bcp-font-interface";
 export const STORAGE_KEY_HEADING_FONT = "bcp-font-heading";
 export const STORAGE_KEY_SUBHEADING_FONT = "bcp-font-subheading";
+export const STORAGE_KEY_MINHEADING_FONT = "bcp-font-minheading";
 export const STORAGE_KEY_READING_FONT = "bcp-font-reading";
 export const STORAGE_KEY_ILLUMINATED_DROPCAPS = "bcp-illuminated-dropcaps";
 // the retired single font-mode key, read once so an existing chrome-face
@@ -155,6 +157,11 @@ export function loadHeadingFont(): string {
 export function loadSubheadingFont(): string {
   const stored = webStorage()?.getItem(STORAGE_KEY_SUBHEADING_FONT);
   return stored && stored.length > 0 ? stored : DEFAULT_SUBHEADING_FONT;
+}
+
+export function loadMinheadingFont(): string {
+  const stored = webStorage()?.getItem(STORAGE_KEY_MINHEADING_FONT);
+  return stored && stored.length > 0 ? stored : DEFAULT_MINHEADING_FONT;
 }
 
 export function loadIlluminatedDropCaps(): boolean {

@@ -57,12 +57,15 @@ export function SettingsSectionContent({
           headingFont={theme.headingFont}
           setHeadingFont={theme.setHeadingFont}
           subheadingFont={theme.subheadingFont}
+          minheadingFont={theme.minheadingFont}
           setSubheadingFont={theme.setSubheadingFont}
+          setMinheadingFont={theme.setMinheadingFont}
           readingFont={theme.readingFont}
           setReadingFont={theme.setReadingFont}
           interfaceFaces={theme.interfaceFaces}
           headingFaces={theme.headingFaces}
           subheadingFaces={theme.subheadingFaces}
+          minheadingFaces={theme.minheadingFaces}
           readingFaces={theme.readingFaces}
           illuminatedDropCaps={theme.illuminatedDropCaps}
           setIlluminatedDropCaps={theme.setIlluminatedDropCaps}
@@ -70,6 +73,7 @@ export function SettingsSectionContent({
             theme.resetInterfaceFont();
             theme.resetHeadingFont();
             theme.resetSubheadingFont();
+            theme.resetMinheadingFont();
             theme.resetReadingFont();
           }}
         />

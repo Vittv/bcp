@@ -109,13 +109,41 @@ const ANCHOR_TOKENS: Record<string, string> = {
   absolution: TOKEN.confession,
   psalm: TOKEN.psalter,
   reading: TOKEN.lessons,
+  creed: TOKEN.creed,
   canticleFirst: TOKEN.lessons,
   canticleSecond: TOKEN.lessons,
   prayer: TOKEN.lordsPrayer,
   collect: TOKEN.collect,
   "family-collect": TOKEN.collect,
   "midday-prayer": TOKEN.collect,
+  mission: TOKEN.mission,
+  "additional-prayer": TOKEN.conclusion,
 };
+
+// the row a hosted picker falls back to when no node names it
+export function anchorToken(anchor: string): string | undefined {
+  return ANCHOR_TOKENS[anchor];
+}
+
+// whether an outline control is the same picker a view hosts
+export function controlMatchesAnchor(
+  control: RailControl,
+  anchor: string,
+): boolean {
+  switch (control.kind) {
+    case "choice":
+      return control.anchor === anchor;
+    case "menu":
+      return control.menu === anchor;
+    case "canticle":
+      return (
+        anchor === (control.slot === 1 ? "canticleFirst" : "canticleSecond")
+      );
+    case "section":
+    case "psalm-cycle":
+      return false;
+  }
+}
 
 const ANCHOR_CAPTIONS: Record<string, string> = {
   opening: "Opening Sentence",

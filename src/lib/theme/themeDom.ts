@@ -2,6 +2,7 @@ import { Platform } from "react-native";
 import {
   DEFAULT_HEADING_FONT,
   DEFAULT_INTERFACE_FONT,
+  DEFAULT_MINHEADING_FONT,
   DEFAULT_READING_FONT,
   DEFAULT_SUBHEADING_FONT,
   FACES,
@@ -228,6 +229,7 @@ export function fontVarsFor(
   interfaceFont: string,
   headingFont: string,
   subheadingFont: string,
+  minheadingFont: string,
   readingFont: string,
 ): Record<string, string> {
   const iface = resolveFace(
@@ -245,6 +247,11 @@ export function fontVarsFor(
     "subheading",
     FACES[DEFAULT_SUBHEADING_FONT],
   );
+  const minheading = resolveFace(
+    minheadingFont,
+    "minheading",
+    FACES[DEFAULT_MINHEADING_FONT],
+  );
   const reading = resolveFace(
     readingFont,
     "reading",
@@ -254,6 +261,7 @@ export function fontVarsFor(
     "--chrome-font": faceStack(iface, "body"),
     "--heading-font": headingStack(heading, "body"),
     "--subheading-font": faceStack(subheading, "semibold"),
+    "--minheading-font": faceStack(minheading, "semibold"),
     "--reading-font": readingStack(reading, "body"),
     "--reading-font-semibold": readingStack(reading, "semibold"),
     "--reading-font-italic": readingStack(reading, "italic"),
@@ -269,6 +277,7 @@ export function applyFonts(
   interfaceFont: string,
   headingFont: string,
   subheadingFont: string,
+  minheadingFont: string,
   readingFont: string,
 ) {
   if (Platform.OS !== "web" || typeof document === "undefined") return;
@@ -290,6 +299,12 @@ export function applyFonts(
     FACES[DEFAULT_SUBHEADING_FONT],
   );
   if (!subheading.system) ensureFace(subheading);
+  const minheading = resolveFace(
+    minheadingFont,
+    "minheading",
+    FACES[DEFAULT_MINHEADING_FONT],
+  );
+  if (!minheading.system) ensureFace(minheading);
   const reading = resolveFace(
     readingFont,
     "reading",
@@ -298,7 +313,13 @@ export function applyFonts(
   if (!reading.system) ensureReadingFace(reading);
   const r = document.documentElement.style;
   for (const [name, value] of Object.entries(
-    fontVarsFor(interfaceFont, headingFont, subheadingFont, readingFont),
+    fontVarsFor(
+      interfaceFont,
+      headingFont,
+      subheadingFont,
+      minheadingFont,
+      readingFont,
+    ),
   )) {
     r.setProperty(name, value);
   }

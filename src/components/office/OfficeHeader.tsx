@@ -49,30 +49,16 @@ export function OfficeHeader({
   date,
   title,
   editionLabel,
-  titleBelowEdition = false,
-  showLectionaryChip = false,
-  showActions = true,
   onLongPress,
 }: {
   officeName: string;
   date: Parameters<typeof dayLabel>[0];
   title?: string | null;
   editionLabel: string;
-  titleBelowEdition?: boolean;
-  showLectionaryChip?: boolean;
-  // the rail holds the actions on desktop, so the masthead drops them
-  showActions?: boolean;
   // native has no z key: a long press on the masthead toggles zen mode
   onLongPress?: () => void;
 }) {
   const styles = useThemedStyles(officeHeaderStyles);
-  const titleNode = title ? (
-    <Text
-      style={titleBelowEdition ? styles.subheadingTitle : styles.entryTitle}
-    >
-      {title}
-    </Text>
-  ) : null;
   return (
     <Pressable
       style={styles.header}
@@ -82,17 +68,15 @@ export function OfficeHeader({
       accessibilityHint={onLongPress ? "Long press for zen mode" : undefined}
     >
       <Text style={styles.officeName}>{officeName}</Text>
-      <Text style={styles.dateLabel}>{dayLabel(date)}</Text>
-      {titleBelowEdition ? null : titleNode}
-      <Text style={styles.editionLabel}>{editionLabel}</Text>
-      {titleBelowEdition ? titleNode : null}
-      {showActions ? (
-        <OfficeHeaderActions showLectionaryChip={showLectionaryChip} />
-      ) : (
-        // keeps the rule's distance from the edition line when the rail
-        // holds the actions
-        <View style={styles.headerTail} />
-      )}
+      {/* one muted line: the date and the church that published the book */}
+      <Text style={styles.metaLabel}>
+        {dayLabel(date)}
+        {" · "}
+        {editionLabel}
+      </Text>
+      {title ? <Text style={styles.subheadingTitle}>{title}</Text> : null}
+      {/* the actions live in the TOC; the tail keeps the rule's distance */}
+      <View style={styles.headerTail} />
     </Pressable>
   );
 }
@@ -104,10 +88,13 @@ export function OfficeHeader({
 export function OfficeHeaderActions({
   showLectionaryChip = false,
   verbose = false,
+  compact = false,
 }: {
   showLectionaryChip?: boolean;
   // spell the lectionary out; the rail has the width, the masthead does not
   verbose?: boolean;
+  // match a 24px sidebar toolbar row
+  compact?: boolean;
 }) {
   const styles = useThemedStyles(officeHeaderStyles);
   const v = useThemeVar();
@@ -115,9 +102,15 @@ export function OfficeHeaderActions({
   const { lectionaryForEdition, setLectionaryForEdition } = useOfficeSettings();
   const lectionary = lectionaryForEdition(edition);
   return (
-    <View style={[styles.editionActions, verbose && styles.editionActionsRail]}>
+    <View
+      style={[
+        styles.editionActions,
+        verbose && styles.editionActionsRail,
+        compact && styles.editionActionsCompact,
+      ]}
+    >
       {showLectionaryChip ? (
-        <View style={verbose ? styles.lectSlot : undefined}>
+        <View style={styles.lectSlot}>
           <Dropdown
             triggerLabel={
               <Text style={styles.lectTriggerText} numberOfLines={1}>
@@ -126,9 +119,17 @@ export function OfficeHeaderActions({
                 {verbose ? ` ${LECTIONARY_ACRONYM[lectionary]}` : " Lc"}
               </Text>
             }
-            triggerStyle={verbose ? styles.lectTriggerWide : undefined}
+            triggerStyle={
+              verbose
+                ? styles.lectTriggerWide
+                : compact
+                  ? styles.lectTriggerCompact
+                  : undefined
+            }
             accessibilityLabel="Lectionary"
-            width={verbose ? "full" : lectionary === "1662ie" ? 92 : 76}
+            width={
+              verbose || compact ? "full" : lectionary === "1662ie" ? 92 : 76
+            }
             align="end"
           >
             {LECT_OPTIONS.map((id) => (
@@ -147,6 +148,7 @@ export function OfficeHeaderActions({
         style={({ hovered, pressed }) => [
           styles.settingsBtn,
           verbose && styles.settingsBtnRail,
+          compact && styles.settingsBtnCompact,
           hovered && styles.settingsBtnHover,
           pressed && styles.settingsBtnPressed,
         ]}
@@ -165,6 +167,7 @@ export function OfficeHeaderActions({
         style={({ hovered, pressed }) => [
           styles.settingsBtn,
           verbose && styles.settingsBtnRail,
+          compact && styles.settingsBtnCompact,
           hovered && styles.settingsBtnHover,
           pressed && styles.settingsBtnPressed,
         ]}
@@ -201,33 +204,19 @@ const officeHeaderStyles = defineThemedStyles({
   officeName: {
     fontFamily: HEADING_FONT,
     fontWeight: "500",
-    fontSize: 28,
-    lineHeight: 36,
+    fontSize: 38,
+    lineHeight: 46,
     color: "var(--text)",
-    letterSpacing: -0.3,
+    letterSpacing: -0.5,
+    textAlign: "center",
   },
-  dateLabel: {
+  metaLabel: {
     fontFamily: CHROME_FONT,
     fontWeight: "500",
-    fontSize: 13,
-    color: "var(--text-secondary)",
-    marginTop: 6,
-  },
-  entryTitle: {
-    fontFamily: CHROME_FONT,
     fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 1,
-    textTransform: "uppercase",
-    color: "var(--accent)",
-    marginTop: 8,
-  },
-  editionLabel: {
-    fontFamily: CHROME_FONT,
-    fontSize: 11,
-    fontWeight: "500",
     color: "var(--text-secondary)",
-    marginTop: 6,
+    textAlign: "center",
+    marginTop: 8,
   },
   editionActions: {
     marginTop: 4,
@@ -266,6 +255,19 @@ const officeHeaderStyles = defineThemedStyles({
   lectYear: {
     color: "var(--accent)",
   },
+  // the compact row owns all the width left of the toggle
+  editionActionsCompact: {
+    flex: 1,
+  },
+  // a 24px row, matching the sidebar toolbar above it
+  settingsBtnCompact: {
+    height: 24,
+  },
+  // fills the slot's width beside the icon buttons, never its height
+  lectTriggerCompact: {
+    height: 24,
+    alignSelf: "stretch",
+  },
   settingsBtn: {
     width: 24,
     height: 22,
@@ -292,10 +294,11 @@ const officeHeaderStyles = defineThemedStyles({
   },
   subheadingTitle: {
     fontFamily: SUBHEADING_FONT,
-    fontSize: 20,
-    lineHeight: 27,
+    fontSize: 18,
+    lineHeight: 24,
     fontWeight: "600",
     color: "var(--accent)",
-    marginTop: 6,
+    textAlign: "center",
+    marginTop: 8,
   },
 });

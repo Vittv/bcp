@@ -1,62 +1,44 @@
-import type { ReactNode } from "react";
 import { Text, View } from "react-native";
+import { SUBHEADING_FONT } from "../../lib/fonts";
 import {
   defineThemedStyles,
   useThemedStyles,
 } from "../../lib/theme/themedStyles";
-import { useSectionHeading } from "./contentHeadings";
-import { MenuAnchor } from "./OfficeControls";
-import { officeDocumentStyles } from "./officeDocumentStyles";
-import { StickyHeading } from "./StickyHeading";
 
 const styles = defineThemedStyles({
-  headingText: { ...officeDocumentStyles.headingText, flexShrink: 1 },
-  headingRow: officeDocumentStyles.headingRow,
-  stackedRow: {
-    position: "relative",
-    alignSelf: "flex-start",
+  wrap: {
+    alignSelf: "stretch",
+    marginTop: 18,
+    marginBottom: 8,
+  },
+  rule: {
+    fontFamily: SUBHEADING_FONT,
+    fontSize: 24,
+    lineHeight: 31,
+    fontWeight: "600",
+    textAlign: "left",
+    color: "var(--text)",
+  },
+  // the accent hairline, dimmed like the rubrics
+  border: {
+    height: 1,
     marginTop: 6,
-    marginBottom: 4,
+    backgroundColor: "var(--accent)",
+    opacity: 0.5,
   },
 });
 
-/** one section rule, with an optional inline or stacked control. */
-export function SectionHeadingRule({
-  text,
-  sticky = false,
-  control,
-  layout = "row",
-}: {
-  text: string;
-  sticky?: boolean;
-  control?: ReactNode;
-  layout?: "row" | "stacked";
-}) {
-  const sectionHeading = useSectionHeading();
+/**
+ * One section rule: a left-aligned subheading in text color over a dimmed
+ * accent hairline. The rail owns every picker, so the rule carries no control
+ * and no sticky behavior.
+ */
+export function SectionHeadingRule({ text }: { text: string }) {
   const s = useThemedStyles(styles);
-  if (!control) {
-    return (
-      <StickyHeading sticky={sticky}>
-        <Text style={sectionHeading}>{text}</Text>
-      </StickyHeading>
-    );
-  }
-  if (layout === "stacked") {
-    return (
-      <StickyHeading sticky={sticky} withControl>
-        <View>
-          <Text style={sectionHeading}>{text}</Text>
-          <MenuAnchor style={s.stackedRow}>{control}</MenuAnchor>
-        </View>
-      </StickyHeading>
-    );
-  }
   return (
-    <StickyHeading sticky={sticky} withControl>
-      <MenuAnchor style={s.headingRow}>
-        <Text style={[sectionHeading, s.headingText]}>{text}</Text>
-        {control}
-      </MenuAnchor>
-    </StickyHeading>
+    <View style={s.wrap}>
+      <Text style={s.rule}>{text}</Text>
+      <View style={s.border} />
+    </View>
   );
 }

@@ -11,8 +11,12 @@ import { useTheme } from "../../context/ThemeContext";
 import { ELZEVIER_INITIALS } from "./initials/elzevier";
 
 export const DROP_CAP_INITIAL_WIDTH = 84;
+// three body lines (3 × 30): the illuminated initial spans the full block
 const DROP_CAP_HEIGHT_ILLUMINATED = 90;
+// the plain letter stays at two lines
 const DROP_CAP_HEIGHT_PLAIN = 60;
+// narrow enough that the plain letter never spills into the text
+const DROP_CAP_WIDTH_PLAIN = 48;
 
 export function DropCapInitial({
   letter,
@@ -30,14 +34,16 @@ export function DropCapInitial({
   const { tokens, illuminatedDropCaps } = useTheme();
   const initial = ELZEVIER_INITIALS[letter.toUpperCase()];
   const isPlain = !illuminatedDropCaps || !initial;
-  const boxWidth = isPlain ? Math.round(width * 0.6) : width;
+  // the plain letter is narrower than the illuminated block, so it gets a
+  // tighter column; the text hugs each initial the same
+  const boxWidth = isPlain ? DROP_CAP_WIDTH_PLAIN : width;
   const boxHeight = isPlain
     ? DROP_CAP_HEIGHT_PLAIN
     : DROP_CAP_HEIGHT_ILLUMINATED;
   const base: ViewStyle = {
     width: boxWidth,
     height: boxHeight,
-    marginRight: isPlain ? 2 : 6,
+    marginRight: isPlain ? 2 : 4,
     marginTop: bottom ? 2 : 0,
     marginBottom: bottom ? 0 : -2,
     flexShrink: 0,

@@ -3,19 +3,18 @@ import type { OfficeDocumentNode } from "../../lib/content/officeDocument";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { type MenuSets, SPEAKERS } from "./Bcp1962OfficeView.helpers";
 import { bcp1962Styles } from "./Bcp1962OfficeView.styles";
-import { useSectionHeading, useSubheading } from "./contentHeadings";
+import { useMinheading } from "./contentHeadings";
 import { DropCapText } from "./DropCapText";
 import { LessonBlock, PsalmBlock } from "./EditionNodeBlocks";
+import { OfficePicker, useControlsHosted } from "./OfficeControlHost";
 import type { ControlOption } from "./OfficeControls";
 import { ChoiceMenu, Segmented } from "./OfficeControls";
 import { SectionHeadingRule } from "./SectionHeadingRule";
-import { StickyHeading } from "./StickyHeading";
 
 export function NodeView({
   node,
   showRubrics,
   showSpeakers,
-  sticky = false,
   menus,
   fullText,
   canticlePicker,
@@ -27,7 +26,6 @@ export function NodeView({
   node: OfficeDocumentNode;
   showRubrics: boolean;
   showSpeakers: boolean;
-  sticky?: boolean;
   menus: MenuSets;
   fullText: boolean;
   canticlePicker?: {
@@ -42,16 +40,12 @@ export function NodeView({
   continuationSpeaker?: string;
 }) {
   const styles = useThemedStyles(bcp1962Styles);
-  const sectionHeading = useSectionHeading();
-  const subheading = useSubheading();
+  const minheading = useMinheading();
+  const hosted = useControlsHosted();
   switch (node.kind) {
     case "heading":
       if (node.rule) {
-        return (
-          <StickyHeading sticky={sticky}>
-            <Text style={sectionHeading}>{node.text}</Text>
-          </StickyHeading>
-        );
+        return <SectionHeadingRule text={node.text} />;
       }
       if (node.scripture) {
         return (
@@ -63,19 +57,19 @@ export function NodeView({
           </Text>
         );
       }
-      return <Text style={subheading}>{node.text}</Text>;
+      return <Text style={minheading}>{node.text}</Text>;
     case "section-heading": {
-      const menu = node.menu ? menus[node.menu] : undefined;
+      const menuKey = node.menu;
+      const menu = menuKey ? menus[menuKey] : undefined;
       const withPicker =
         menu !== undefined && menu.options.length > 1 && !fullText;
       return (
-        <SectionHeadingRule
-          text={node.text}
-          sticky={sticky}
-          layout={menu?.segmented ? "stacked" : "row"}
-          control={
-            withPicker && menu ? (
-              menu.segmented ? (
+        <>
+          <SectionHeadingRule text={node.text} />
+          {withPicker && menu && menuKey ? (
+            // SAFETY: a rule's menu key is one of the shared printed menus
+            <OfficePicker anchor={menuKey}>
+              {menu.segmented ? (
                 <Segmented
                   value={menu.value}
                   options={menu.options.map((option) => ({
@@ -93,10 +87,10 @@ export function NodeView({
                   accessibilityLabel={menu.label}
                   onChange={menu.onChange}
                 />
-              )
-            ) : undefined
-          }
-        />
+              )}
+            </OfficePicker>
+          ) : null}
+        </>
       );
     }
     case "rubric":
@@ -202,18 +196,33 @@ export function NodeView({
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}
           {canticlePicker && !fullText ? (
-            <ChoiceMenu
-              variant="inline"
-              value={canticlePicker.value}
-              options={canticlePicker.options}
-              label={canticlePicker.label}
-              accessibilityLabel={canticlePicker.label}
-              triggerLabel={node.title}
-              triggerTextStyle={[subheading, styles.canticleTitle]}
-              onChange={canticlePicker.onChange}
-            />
+            <>
+              <OfficePicker
+                anchor={
+                  node.slot === "first" || node.slot === 1
+                    ? "canticleFirst"
+                    : "canticleSecond"
+                }
+              >
+                <ChoiceMenu
+                  variant="inline"
+                  value={canticlePicker.value}
+                  options={canticlePicker.options}
+                  label={canticlePicker.label}
+                  accessibilityLabel={canticlePicker.label}
+                  triggerLabel={node.title}
+                  triggerTextStyle={[minheading, styles.canticleTitle]}
+                  onChange={canticlePicker.onChange}
+                />
+              </OfficePicker>
+              {hosted ? (
+                <Text style={[minheading, styles.canticleTitle]}>
+                  {node.title}
+                </Text>
+              ) : null}
+            </>
           ) : (
-            <Text style={[subheading, styles.canticleTitle]}>{node.title}</Text>
+            <Text style={[minheading, styles.canticleTitle]}>{node.title}</Text>
           )}
           {(node.text ?? "")
             .split(/\n|(?<=[;.:])\s+(?=[A-Z])/)
@@ -239,7 +248,7 @@ export function NodeView({
     case "occasional":
       return (
         <View style={styles.lessonBlock}>
-          <Text style={subheading}>{node.title}</Text>
+          <Text style={minheading}>{node.title}</Text>
           <DropCapText
             text={node.text}
             styles={styles}

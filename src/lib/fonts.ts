@@ -1,5 +1,6 @@
 import {
   DEFAULT_HEADING_FONT,
+  DEFAULT_MINHEADING_FONT,
   DEFAULT_READING_FONT,
   DEFAULT_SUBHEADING_FONT,
   FACES,
@@ -44,6 +45,13 @@ export const HEADING_FONT = `var(--heading-font, ${headingStack(
 // synthesized weight; a variable face reaches its axis through font-weight.
 export const SUBHEADING_FONT = `var(--subheading-font, ${faceStack(
   FACES[DEFAULT_SUBHEADING_FONT],
+  "semibold",
+)})`;
+
+// the minheading face titles the office's small blocks (canticles, collects,
+// the Lord's Prayer). same register rules as the subheading.
+export const MINHEADING_FONT = `var(--minheading-font, ${faceStack(
+  FACES[DEFAULT_MINHEADING_FONT],
   "semibold",
 )})`;
 

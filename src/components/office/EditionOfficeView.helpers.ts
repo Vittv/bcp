@@ -75,6 +75,7 @@ export type EditionNodeTextStyleKey =
 
 export type EditionNodeViewStyleKey =
   | "block"
+  | "controlRow"
   | "canticleBlock"
   | "dropCapRest"
   | "dropCapRow"

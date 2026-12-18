@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import type { StyleProp, ViewStyle } from "react-native";
+import { type StyleProp, View, type ViewStyle } from "react-native";
 import type {
   EditionOfficeSection,
   OfficeDocumentNode,
@@ -12,7 +12,21 @@ import {
 } from "../../lib/office/officeSections";
 import { officeTokenId } from "../../lib/office/tokens";
 import { MenuAnchor } from "./OfficeControls";
+import { useOfficeSectionHighlight } from "./OfficeSectionHighlight";
 import { speakerColumnsForEntries } from "./officeSpeakerColumns";
+
+// the section tint the rail points at: a slow fade so the eye can follow it
+const SECTION_TRANSITION: ViewStyle = {
+  transitionProperty: "background-color, border-radius, box-shadow",
+  transitionDuration: "180ms",
+  transitionTimingFunction: "ease-out",
+};
+// the halo pushes the tint past the text on every side without moving layout
+const SECTION_HIGHLIGHT: ViewStyle = {
+  backgroundColor: "var(--control-hover)",
+  borderRadius: 6,
+  boxShadow: "0 0 0 8px var(--control-hover)",
+};
 
 export type OfficeNodeFlags = {
   dropCap?: boolean;
@@ -88,12 +102,26 @@ export function OfficeSectionList<T extends EditionOfficeSection>({
     flags: OfficeNodeFlags;
   }) => ReactNode;
 }) {
+  const { highlighted } = useOfficeSectionHighlight();
   return (
     <>
       {sections.map((section) => {
         const entries = visibleNodes(section);
         if (skipEmptySections && entries.length === 0) return null;
         const groups = groupOfficeEntries(section.key, entries, isRule);
+        // the row's own token wins; the whole section tints only when the
+        // row has no node to point at
+        const nodeMatched =
+          highlighted !== null &&
+          entries.some(
+            (entry) =>
+              entry.node.token !== undefined &&
+              officeTokenId(entry.node.token) === highlighted.id,
+          );
+        const sectionMatched =
+          highlighted !== null &&
+          (sectionId?.(section) === highlighted.id ||
+            (!nodeMatched && highlighted.sectionKey === section.key));
         const sectionFlags =
           sectionFlagsFor?.(section, entries) ??
           new Map<number, OfficeNodeFlags>();
@@ -101,7 +129,11 @@ export function OfficeSectionList<T extends EditionOfficeSection>({
           <MenuAnchor
             key={section.key}
             nativeID={sectionId?.(section)}
-            style={styles.section}
+            style={[
+              styles.section,
+              SECTION_TRANSITION,
+              sectionMatched && SECTION_HIGHLIGHT,
+            ]}
           >
             {groups.map((group, gi) => {
               const entryByIndex = new Map(
@@ -174,7 +206,21 @@ export function OfficeSectionList<T extends EditionOfficeSection>({
                         {content}
                       </MenuAnchor>
                     );
-                    return <Fragment key={key}>{wrapped}</Fragment>;
+                    const nodeHighlighted =
+                      highlighted !== null &&
+                      entry.node.token !== undefined &&
+                      officeTokenId(entry.node.token) === highlighted.id;
+                    return (
+                      <Fragment key={key}>
+                        {nodeHighlighted ? (
+                          <View style={[SECTION_TRANSITION, SECTION_HIGHLIGHT]}>
+                            {wrapped}
+                          </View>
+                        ) : (
+                          wrapped
+                        )}
+                      </Fragment>
+                    );
                   })}
                 </MenuAnchor>
               );

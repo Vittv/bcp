@@ -20,6 +20,7 @@ import {
   loadHeadingFont,
   loadIlluminatedDropCaps,
   loadInterfaceFont,
+  loadMinheadingFont,
   loadReadingFont,
   loadReducedMotion,
   loadSubheadingFont,
@@ -35,6 +36,7 @@ import {
   persistUiScale,
   STORAGE_KEY_HEADING_FONT,
   STORAGE_KEY_INTERFACE_FONT,
+  STORAGE_KEY_MINHEADING_FONT,
   STORAGE_KEY_READING_FONT,
   STORAGE_KEY_REDUCED_MOTION,
   STORAGE_KEY_SUBHEADING_FONT,
@@ -50,11 +52,13 @@ import type {
 import {
   DEFAULT_HEADING_FONT,
   DEFAULT_INTERFACE_FONT,
+  DEFAULT_MINHEADING_FONT,
   DEFAULT_READING_FONT,
   DEFAULT_SUBHEADING_FONT,
   type FaceDef,
   HEADING_FACES,
   INTERFACE_FACES,
+  MINHEADING_FACES,
   READING_FACES,
   SUBHEADING_FACES,
 } from "../lib/typography/faces";
@@ -109,6 +113,7 @@ type ThemeContextValue = {
   interfaceFont: string;
   headingFont: string;
   subheadingFont: string;
+  minheadingFont: string;
   readingFont: string;
   /** whether decorative initials are used for drop caps */
   illuminatedDropCaps: boolean;
@@ -118,6 +123,7 @@ type ThemeContextValue = {
   interfaceFaces: FaceDef[];
   headingFaces: FaceDef[];
   subheadingFaces: FaceDef[];
+  minheadingFaces: FaceDef[];
   readingFaces: FaceDef[];
   setMode: (mode: ThemeMode) => void;
   setTheme: (theme: ThemeId) => void;
@@ -125,6 +131,7 @@ type ThemeContextValue = {
   setInterfaceFont: (id: string) => void;
   setHeadingFont: (id: string) => void;
   setSubheadingFont: (id: string) => void;
+  setMinheadingFont: (id: string) => void;
   setReadingFont: (id: string) => void;
   setUiScale: (scale: number) => void;
   setIlluminatedDropCaps: (v: boolean) => void;
@@ -133,6 +140,7 @@ type ThemeContextValue = {
   resetInterfaceFont: () => void;
   resetHeadingFont: () => void;
   resetSubheadingFont: () => void;
+  resetMinheadingFont: () => void;
   resetReadingFont: () => void;
 };
 
@@ -144,6 +152,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   fontVars: fontVarsFor(
     DEFAULT_INTERFACE_FONT,
     DEFAULT_HEADING_FONT,
+    DEFAULT_MINHEADING_FONT,
     DEFAULT_SUBHEADING_FONT,
     DEFAULT_READING_FONT,
   ),
@@ -153,12 +162,14 @@ const ThemeContext = createContext<ThemeContextValue>({
   interfaceFont: DEFAULT_INTERFACE_FONT,
   headingFont: DEFAULT_HEADING_FONT,
   subheadingFont: DEFAULT_SUBHEADING_FONT,
+  minheadingFont: DEFAULT_MINHEADING_FONT,
   readingFont: DEFAULT_READING_FONT,
   illuminatedDropCaps: true,
   reducedMotion: false,
   interfaceFaces: INTERFACE_FACES,
   headingFaces: HEADING_FACES,
   subheadingFaces: SUBHEADING_FACES,
+  minheadingFaces: MINHEADING_FACES,
   readingFaces: READING_FACES,
   setMode: () => {},
   setTheme: () => {},
@@ -166,6 +177,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   setInterfaceFont: () => {},
   setHeadingFont: () => {},
   setSubheadingFont: () => {},
+  setMinheadingFont: () => {},
   setReadingFont: () => {},
   setUiScale: () => {},
   setIlluminatedDropCaps: () => {},
@@ -173,6 +185,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   resetInterfaceFont: () => {},
   resetHeadingFont: () => {},
   resetSubheadingFont: () => {},
+  resetMinheadingFont: () => {},
   resetReadingFont: () => {},
 });
 
@@ -186,6 +199,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [headingFont, setHeadingFontState] = useState<string>(loadHeadingFont);
   const [subheadingFont, setSubheadingFontState] =
     useState<string>(loadSubheadingFont);
+  const [minheadingFont, setMinheadingFontState] =
+    useState<string>(loadMinheadingFont);
   const [readingFont, setReadingFontState] = useState<string>(loadReadingFont);
   const [illuminatedDropCaps, setIlluminatedDropCapsState] = useState<boolean>(
     loadIlluminatedDropCaps,
@@ -197,8 +212,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const resolved: ResolvedTheme = mode === "system" ? systemTheme : mode;
   const tokens = themeTokens(theme, resolved);
   const fontVars = useMemo(
-    () => fontVarsFor(interfaceFont, headingFont, subheadingFont, readingFont),
-    [interfaceFont, headingFont, subheadingFont, readingFont],
+    () =>
+      fontVarsFor(
+        interfaceFont,
+        headingFont,
+        subheadingFont,
+        minheadingFont,
+        readingFont,
+      ),
+    [interfaceFont, headingFont, subheadingFont, minheadingFont, readingFont],
   );
 
   useEffect(() => {
@@ -206,8 +228,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [tokens, resolved]);
 
   useEffect(() => {
-    applyFonts(interfaceFont, headingFont, subheadingFont, readingFont);
-  }, [interfaceFont, headingFont, subheadingFont, readingFont]);
+    applyFonts(
+      interfaceFont,
+      headingFont,
+      subheadingFont,
+      minheadingFont,
+      readingFont,
+    );
+  }, [interfaceFont, headingFont, subheadingFont, minheadingFont, readingFont]);
 
   useEffect(() => {
     applyReducedMotion(reducedMotion);
@@ -282,6 +310,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     persistFont(STORAGE_KEY_SUBHEADING_FONT, id);
   }, []);
 
+  const setMinheadingFont = useCallback((id: string) => {
+    setMinheadingFontState(id);
+    persistFont(STORAGE_KEY_MINHEADING_FONT, id);
+  }, []);
+
   const setReadingFont = useCallback((id: string) => {
     setReadingFontState(id);
     persistFont(STORAGE_KEY_READING_FONT, id);
@@ -312,6 +345,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     persistFont(STORAGE_KEY_SUBHEADING_FONT, DEFAULT_SUBHEADING_FONT);
   }, []);
 
+  const resetMinheadingFont = useCallback(() => {
+    setMinheadingFontState(DEFAULT_MINHEADING_FONT);
+    persistFont(STORAGE_KEY_MINHEADING_FONT, DEFAULT_MINHEADING_FONT);
+  }, []);
+
   const resetReadingFont = useCallback(() => {
     setReadingFontState(DEFAULT_READING_FONT);
     persistFont(STORAGE_KEY_READING_FONT, DEFAULT_READING_FONT);
@@ -330,12 +368,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       interfaceFont,
       headingFont,
       subheadingFont,
+      minheadingFont,
       readingFont,
       illuminatedDropCaps,
       reducedMotion,
       interfaceFaces: INTERFACE_FACES,
       headingFaces: HEADING_FACES,
       subheadingFaces: SUBHEADING_FACES,
+      minheadingFaces: MINHEADING_FACES,
       readingFaces: READING_FACES,
       setMode,
       setTheme,
@@ -343,6 +383,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setInterfaceFont,
       setHeadingFont,
       setSubheadingFont,
+      setMinheadingFont,
       setReadingFont,
       setUiScale,
       setIlluminatedDropCaps,
@@ -350,6 +391,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       resetInterfaceFont,
       resetHeadingFont,
       resetSubheadingFont,
+      resetMinheadingFont,
       resetReadingFont,
     }),
     [
@@ -364,6 +406,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       interfaceFont,
       headingFont,
       subheadingFont,
+      minheadingFont,
       readingFont,
       illuminatedDropCaps,
       reducedMotion,
@@ -373,6 +416,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setInterfaceFont,
       setHeadingFont,
       setSubheadingFont,
+      setMinheadingFont,
       setReadingFont,
       setUiScale,
       setIlluminatedDropCaps,
@@ -380,6 +424,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       resetInterfaceFont,
       resetHeadingFont,
       resetSubheadingFont,
+      resetMinheadingFont,
       resetReadingFont,
     ],
   );

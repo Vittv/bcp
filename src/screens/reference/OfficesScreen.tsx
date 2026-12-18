@@ -14,6 +14,7 @@ import {
   LitanyView,
 } from "../../components/office/Bcp1962LitanyView";
 import { Bcp1962OfficeView } from "../../components/office/Bcp1962OfficeView";
+import { OfficeControlsRailProvider } from "../../components/office/OfficeControlHost";
 import { Segmented } from "../../components/office/OfficeControls";
 import {
   OFFICE_EDITION_LABELS,
@@ -46,7 +47,7 @@ import {
 import { composeBcp1979Litany } from "../../lib/content/litany";
 import type { OfficeId } from "../../lib/content/types";
 import { composeOffice } from "../../lib/office";
-import { DEFAULT_PREFS } from "../../lib/office/types";
+import { DEFAULT_PREFS, type OfficeDocument } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import {
   DetailPage,
@@ -71,8 +72,16 @@ export function OfficesScreen({
   fontScale?: number;
 }) {
   const { openOffice, officeRite } = useReference();
+  const { edition } = useEdition();
   // the rail's outline for whichever document the detail body is showing
   const [outline, setOutline] = useState<RailOutlineSource | null>(null);
+  // the text mode lives here because the rail header owns its control on
+  // desktop while the body still composes with it
+  const [fullText, setFullText] = useState(false);
+  // the composed 1979 office, so the rail can open its pickers
+  const [officeDocument, setOfficeDocument] = useState<OfficeDocument | null>(
+    null,
+  );
   // the bar picks the office; the page just renders it full-width.
   // height 100% is what bounds the ScrollView: the shell wrapper above
   // is a plain block, so flex alone leaves it unbounded and unscrollable
@@ -102,9 +111,15 @@ export function OfficesScreen({
   if (isMobile) {
     return (
       <View style={[styles.container, { height: "100%" }]}>
-        <DetailPage compact>
-          <OfficeDetailBody base={current} />
-        </DetailPage>
+        <OfficeControlsRailProvider enabled={false}>
+          <DetailPage compact>
+            <OfficeDetailBody
+              base={current}
+              fullText={fullText}
+              onFullTextChange={setFullText}
+            />
+          </DetailPage>
+        </OfficeControlsRailProvider>
       </View>
     );
   }
@@ -137,11 +152,37 @@ export function OfficesScreen({
                 detailPageScale(fontScale, { preserveMeasure: true }),
               ]}
             >
-              <OfficeDetailBody base={current} onOutline={setOutline} />
+              <OfficeDetailBody
+                base={current}
+                onOutline={setOutline}
+                onDocument={setOfficeDocument}
+                fullText={fullText}
+                onFullTextChange={setFullText}
+                showTextMode={outline === null}
+              />
             </View>
           </div>
           {outline ? (
-            <OfficeRail outline={outline} headerActions={false} />
+            <OfficeRail
+              outline={outline}
+              document={officeDocument ?? undefined}
+              header={
+                edition === "1979" ||
+                current === "morning" ||
+                current === "evening" ? (
+                  <Segmented
+                    stretch
+                    value={fullText ? "full" : "reading"}
+                    options={[
+                      { id: "reading", label: "Reading" },
+                      { id: "full", label: "Full text" },
+                    ]}
+                    accessibilityLabel="Office text mode"
+                    onChange={(id) => setFullText(id === "full")}
+                  />
+                ) : null
+              }
+            />
           ) : null}
         </View>
       </View>
@@ -159,7 +200,11 @@ export function OfficesScreen({
         scrollEventThrottle={16}
       >
         <View style={[styles.detailPage, detailPageScale(fontScale)]}>
-          <OfficeDetailBody base={current} />
+          <OfficeDetailBody
+            base={current}
+            fullText={fullText}
+            onFullTextChange={setFullText}
+          />
         </View>
       </ScrollView>
     </View>
@@ -173,16 +218,25 @@ export { OfficesBar } from "./OfficesScreen.bar";
 const OfficeDetailBody = memo(function OfficeDetailBody({
   base,
   onOutline,
+  onDocument,
+  fullText,
+  onFullTextChange,
+  showTextMode = true,
 }: {
   base: RefOfficeBase;
   // reports the outline of whatever document is on screen, for the rail
   onOutline?: (outline: RailOutlineSource | null) => void;
+  // reports the composed 1979 document, so the rail's pickers can act on it
+  onDocument?: (document: OfficeDocument | null) => void;
+  fullText: boolean;
+  onFullTextChange: (full: boolean) => void;
+  // false when the rail header carries the control instead
+  showTextMode?: boolean;
 }) {
   const { edition } = useEdition();
   const { officeDate, officeRite } = useReference();
   const { showRubrics, showSpeakers, customizationFor, lectionaryForEdition } =
     useOfficeSettings();
-  const [fullText, setFullText] = useState(false);
   // the Litany has its own composer in every edition; compose a safe 1979 id
   // so the office pickers below still get a valid id for other base offices
   // SAFETY: base is narrowed to a non-litany id, so refOfficeId returns a real
@@ -215,6 +269,9 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
     customization,
     lectionaryEdition,
   ]);
+  useEffect(() => {
+    onDocument?.(document);
+  }, [document, onDocument]);
 
   const [bcp1662Doc, setBcp1662Doc] = useState<Bcp1662ComposedOffice | null>(
     null,
@@ -379,7 +436,8 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
 
   // full text mode is available wherever the office prints alternatives
   const textModeControl =
-    edition === "1979" || base === "morning" || base === "evening" ? (
+    showTextMode &&
+    (edition === "1979" || base === "morning" || base === "evening") ? (
       <View
         style={{
           flexDirection: "row",
@@ -394,7 +452,7 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
             { id: "full", label: "Full text" },
           ]}
           accessibilityLabel="Office text mode"
-          onChange={(id) => setFullText(id === "full")}
+          onChange={(id) => onFullTextChange(id === "full")}
         />
       </View>
     ) : null;
@@ -538,14 +596,11 @@ const OfficeDetailBody = memo(function OfficeDetailBody({
         date={document.date}
         title={document.entryTitle}
         editionLabel={OFFICE_EDITION_LABELS["1979"]}
-        titleBelowEdition
-        showLectionaryChip={base === "morning" || base === "evening"}
       />
       <OfficeView
         document={document}
         showRubrics={showRubrics}
         showSpeakers={showSpeakers}
-        fullText={fullText}
       />
     </>
   );

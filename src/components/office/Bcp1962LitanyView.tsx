@@ -7,7 +7,7 @@ import {
   defineThemedStyles,
   useThemedStyles,
 } from "../../lib/theme/themedStyles";
-import { useSectionHeading, useSubheading } from "./contentHeadings";
+import { useMinheading, useSectionHeading } from "./contentHeadings";
 import { DropCapText } from "./DropCapText";
 import { ChoiceMenu, type ControlOption, MenuAnchor } from "./OfficeControls";
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
@@ -46,7 +46,7 @@ export function LitanyView({
 }: LitanyViewProps & { edition?: BcpEdition }) {
   const styles = useThemedStyles(litanyStyles);
   const sectionHeading = useSectionHeading();
-  const subheading = useSubheading();
+  const minheading = useMinheading();
   const [prayerSelection, setPrayerSelection] = useState("none");
   const [endingSelection, setEndingSelection] = useState("collect");
   const [speakerLabelWidths, setSpeakerLabelWidths] = useState<
@@ -233,7 +233,7 @@ export function LitanyView({
             );
           }
           return (
-            <Text key={i} style={subheading}>
+            <Text key={i} style={minheading}>
               {node.text}
             </Text>
           );
@@ -260,7 +260,7 @@ export function LitanyView({
         return (
           <Fragment key={i}>
             {node.choiceGroup === "litany-prayer" ? (
-              <Text style={subheading}>{node.choiceLabel}</Text>
+              <Text style={minheading}>{node.choiceLabel}</Text>
             ) : null}
             {alignSpeakers && colWidth !== undefined ? (
               <View style={styles.speakerRow}>

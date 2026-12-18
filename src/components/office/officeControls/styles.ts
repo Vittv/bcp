@@ -13,10 +13,17 @@ export const officeControlStyles = defineThemedStyles({
     backgroundColor: "var(--surface)",
     flexShrink: 0,
   },
+  segmentedStretch: {
+    flex: 1,
+  },
   segItem: {
     paddingHorizontal: 8,
     paddingVertical: 3,
     ...CONTROL_TRANSITION,
+  },
+  segItemStretch: {
+    flex: 1,
+    alignItems: "center",
   },
   segItemActive: {
     backgroundColor: "var(--control-hover)",

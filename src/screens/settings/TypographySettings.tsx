@@ -32,11 +32,14 @@ type TypographySettingsProps = {
   setHeadingFont: (id: string) => void;
   subheadingFont: string;
   setSubheadingFont: (id: string) => void;
+  minheadingFont: string;
+  setMinheadingFont: (id: string) => void;
   readingFont: string;
   setReadingFont: (id: string) => void;
   interfaceFaces: FaceDef[];
   headingFaces: FaceDef[];
   subheadingFaces: FaceDef[];
+  minheadingFaces: FaceDef[];
   readingFaces: FaceDef[];
   illuminatedDropCaps: boolean;
   setIlluminatedDropCaps: (v: boolean) => void;
@@ -53,11 +56,14 @@ export function TypographySettings({
   setHeadingFont,
   subheadingFont,
   setSubheadingFont,
+  minheadingFont,
+  setMinheadingFont,
   readingFont,
   setReadingFont,
   interfaceFaces,
   headingFaces,
   subheadingFaces,
+  minheadingFaces,
   readingFaces,
   illuminatedDropCaps,
   setIlluminatedDropCaps,
@@ -116,6 +122,15 @@ export function TypographySettings({
             onChange={setSubheadingFont}
             compact
             description="Block and section titles"
+          />
+          <View style={styles.fontGroupDivider} />
+          <FontPicker
+            label="Minheading Font"
+            value={minheadingFont}
+            options={minheadingFaces}
+            onChange={setMinheadingFont}
+            compact
+            description="Canticles, collects, and small titles"
           />
           <View style={styles.fontGroupDivider} />
           <FontPicker

@@ -1,38 +1,23 @@
 /* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
-import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import { getScripturePassagesFromDolRef } from "../../lib/content/bible";
 import { appointmentInCollectTitle } from "../../lib/content/collects";
-import type {
-  OfficeControls,
-  OfficeDocumentNode,
-} from "../../lib/content/officeDocument";
+import type { OfficeDocumentNode } from "../../lib/content/officeDocument";
 import type {
   CanticlePassage,
   KjvPassage,
   OfficeId,
   OfficeSpeaker,
 } from "../../lib/content/types";
-import type {
-  ComposedLesson,
-  ComposedSection,
-  OfficeChoices,
-} from "../../lib/office/types";
+import type { ComposedLesson } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
-import { useSubheading } from "./contentHeadings";
+import { useMinheading } from "./contentHeadings";
 import { DropCapParagraph } from "./DropCapParagraph";
 import { MentionedText } from "./MentionedText";
-import { ChoiceMenu, MenuAnchor } from "./OfficeControls";
-import { useCanticleChoice } from "./OfficeView.controls";
-import {
-  canticleOptions,
-  INVITATORY_LABEL,
-  type ScriptureConfig,
-  SPEAKER_LABEL,
-} from "./OfficeView.shared";
+import { MenuAnchor } from "./OfficeControls";
+import { type ScriptureConfig, SPEAKER_LABEL } from "./OfficeView.shared";
 import { officeViewStyles } from "./OfficeView.styles";
-import { menuControl } from "./officeMenus";
 import { PsalmText } from "./PsalmText";
 import { ScriptureView } from "./ScriptureView";
 import { SectionHeadingRule } from "./SectionHeadingRule";
@@ -43,16 +28,10 @@ type NodeViewProps = {
   showSpeakers: boolean;
   todaySlug?: string;
   officeId: OfficeId;
-  rite: "One" | "Two" | null;
-  choices: OfficeChoices;
-  controls: OfficeControls;
-  fullText: boolean;
   scripture: ScriptureConfig;
-  sectionKey: ComposedSection["key"];
   dropCap?: boolean;
   speakerColWidth?: number;
   continuationSpeaker?: string;
-  sticky?: boolean;
 };
 
 function SpeakerLabel({ speaker }: { speaker: OfficeSpeaker }) {
@@ -108,45 +87,16 @@ export function LessonRow({
   );
 }
 
-export function CanticleView({
-  passage,
-  slot,
-  suggestedNumber,
-  officeId,
-  rite,
-  fullText,
-}: {
-  passage: CanticlePassage | null;
-  slot: 1 | 2;
-  suggestedNumber: number | null;
-  officeId: OfficeId;
-  rite: "One" | "Two" | null;
-  fullText: boolean;
-}) {
+export function CanticleView({ passage }: { passage: CanticlePassage | null }) {
   const styles = useThemedStyles(officeViewStyles);
-  const subheading = useSubheading();
-  const { value, onChange } = useCanticleChoice(officeId, slot);
-  const options = canticleOptions(suggestedNumber, rite);
+  const minheading = useMinheading();
   return (
     <MenuAnchor style={styles.canticleBlock}>
       {passage ? (
         <>
-          {fullText ? (
-            <Text style={[subheading, styles.canticleHeading]}>
-              {`Canticle ${passage.number}. ${passage.title}`}
-            </Text>
-          ) : (
-            <ChoiceMenu
-              variant="inline"
-              value={value}
-              options={options}
-              label={`Canticle for reading ${slot}`}
-              accessibilityLabel={`Canticle after reading ${slot}`}
-              triggerLabel={passage.title}
-              triggerTextStyle={[subheading, styles.canticleHeading]}
-              onChange={onChange}
-            />
-          )}
+          <Text style={[minheading, styles.canticleHeading]}>
+            {`Canticle ${passage.number}. ${passage.title}`}
+          </Text>
           {passage.latin ? (
             <Text style={styles.canticleLatin}>{passage.latin}</Text>
           ) : null}
@@ -183,140 +133,21 @@ export function NodeView({
   showSpeakers,
   todaySlug,
   officeId,
-  rite,
-  choices,
-  controls,
-  fullText,
   scripture,
-  sectionKey,
   dropCap = false,
   speakerColWidth,
   continuationSpeaker,
-  sticky = false,
 }: NodeViewProps) {
   const styles = useThemedStyles(officeViewStyles);
-  const subheading = useSubheading();
-  const { customizationFor, setOfficeChoice } = useOfficeSettings();
-  const customization = customizationFor(officeId);
+  const minheading = useMinheading();
   switch (node.kind) {
-    case "heading": {
-      const invitatoryKey = /^(venite)\b/i.test(node.text)
-        ? "venite"
-        : /^(jubilate)\b/i.test(node.text)
-          ? "jubilate"
-          : /^(pascha nostrum|christ our passover)\b/i.test(node.text)
-            ? "pascha"
-            : /^(o gracious light|phos hilaron)\b/i.test(node.text)
-              ? "phos"
-              : undefined;
-      if (
-        sectionKey === "invitatory" &&
-        invitatoryKey &&
-        !fullText &&
-        (officeId.startsWith("morning") || officeId.startsWith("evening"))
-      ) {
-        const morning = officeId.startsWith("morning");
-        const options: { id: string; label: string; group?: string }[] = [
-          {
-            id: "suggested",
-            label:
-              choices.invitatorySuggested === "pascha"
-                ? INVITATORY_LABEL.pascha
-                : choices.invitatorySuggested === "phos"
-                  ? "O Gracious Light"
-                  : INVITATORY_LABEL[
-                      (choices.invitatorySuggested as
-                        | "venite"
-                        | "jubilate"
-                        | "pascha") ?? "venite"
-                    ],
-            group: "Suggested",
-          },
-          { id: "venite", label: INVITATORY_LABEL.venite, group: "Psalms" },
-          { id: "jubilate", label: INVITATORY_LABEL.jubilate },
-        ];
-        if (morning) {
-          options.push({ id: "pascha", label: INVITATORY_LABEL.pascha });
-        }
-        const stored = customization.invitatory;
-        const value =
-          stored === "venite" || stored === "jubilate" || stored === "pascha"
-            ? stored
-            : "suggested";
-        return (
-          <ChoiceMenu
-            variant="inline"
-            value={value}
-            options={options}
-            label="Invitatory"
-            accessibilityLabel="Invitatory Psalm"
-            triggerLabel={
-              invitatoryKey === "phos"
-                ? "O Gracious Light"
-                : INVITATORY_LABEL[invitatoryKey]
-            }
-            triggerTextStyle={[subheading, styles.canticleHeading]}
-            triggerStyle={{ marginTop: 12 }}
-            onChange={(id) =>
-              setOfficeChoice(officeId, {
-                invitatory:
-                  id === "venite" || id === "jubilate" || id === "pascha"
-                    ? id
-                    : undefined,
-              })
-            }
-          />
-        );
-      }
-      return <Text style={subheading}>{node.text}</Text>;
-    }
-    case "section-heading": {
-      const printed = node.menu ? controls[node.menu] : undefined;
-      const control =
-        printed && node.menu
-          ? menuControl(node.menu, printed, customization, (change) =>
-              setOfficeChoice(officeId, change),
-            )
-          : undefined;
-      return (
-        <SectionHeadingRule
-          text={node.text}
-          sticky={sticky}
-          control={
-            control ? (
-              <ChoiceMenu
-                variant="chip"
-                value={control.value}
-                options={control.options}
-                label={control.label}
-                accessibilityLabel={control.label}
-                onChange={control.onChange}
-              />
-            ) : undefined
-          }
-        />
-      );
-    }
-    case "menu": {
-      const printed = controls[node.menu];
-      if (!printed) return null;
-      const control = menuControl(node.menu, printed, customization, (change) =>
-        setOfficeChoice(officeId, change),
-      );
-      return (
-        <MenuAnchor style={styles.menuControlRow}>
-          <ChoiceMenu
-            fullWidth
-            variant="chip"
-            value={control.value}
-            options={control.options}
-            label={control.label}
-            accessibilityLabel={control.label}
-            onChange={control.onChange}
-          />
-        </MenuAnchor>
-      );
-    }
+    case "heading":
+      return <Text style={minheading}>{node.text}</Text>;
+    case "section-heading":
+      return <SectionHeadingRule text={node.text} />;
+    case "menu":
+      // the rail renders printed menus
+      return null;
     case "rubric":
       if (!showRubrics) return null;
       return (
@@ -465,19 +296,8 @@ export function NodeView({
       );
     case "reading":
       return <LessonRow lesson={node.lesson} scripture={scripture} />;
-    case "canticle": {
-      const slot = node.slot === "first" || node.slot === 1 ? 1 : 2;
-      return (
-        <CanticleView
-          passage={node.passage ?? null}
-          slot={slot}
-          suggestedNumber={choices.canticleSuggested[slot - 1]}
-          officeId={officeId}
-          rite={rite}
-          fullText={fullText}
-        />
-      );
-    }
+    case "canticle":
+      return <CanticleView passage={node.passage ?? null} />;
     case "collect":
       return (
         <View style={styles.collectBlock}>
@@ -504,7 +324,7 @@ export function NodeView({
       return (
         <View style={styles.fixedCollectBlock}>
           {node.title ? (
-            <Text style={subheading}>
+            <Text style={minheading}>
               <MentionedText text={node.title} todaySlug={todaySlug} />
             </Text>
           ) : null}

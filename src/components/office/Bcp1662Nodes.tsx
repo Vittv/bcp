@@ -2,7 +2,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import type { OfficeDocumentNode } from "../../lib/content/officeDocument";
-import { useSubheading } from "./contentHeadings";
+import { useMinheading } from "./contentHeadings";
 import { DropCapInitial } from "./DropCapInitial";
 import { DropCapText } from "./DropCapText";
 import { LessonBlock, PsalmBlock } from "./EditionNodeBlocks";
@@ -11,6 +11,7 @@ import {
   type OpeningSentence,
   SPEAKER_LABEL,
 } from "./EditionOfficeView.helpers";
+import { OfficePicker, useControlsHosted } from "./OfficeControlHost";
 import { ChoiceMenu, type ControlOption } from "./OfficeControls";
 import { SectionHeadingRule } from "./SectionHeadingRule";
 
@@ -40,7 +41,6 @@ export function NodeView({
   showRubrics,
   showSpeakers,
   collect,
-  sticky = false,
   collectOptions,
   collectSelection,
   onCollectChange,
@@ -60,7 +60,6 @@ export function NodeView({
   showRubrics: boolean;
   showSpeakers: boolean;
   collect?: boolean;
-  sticky?: boolean;
   collectOptions: ControlOption[];
   collectSelection: string;
   onCollectChange: (id: string) => void;
@@ -80,7 +79,7 @@ export function NodeView({
   inlineBlock?: boolean;
   canticleStyle?: boolean;
 }) {
-  const subheading = useSubheading();
+  const minheading = useMinheading();
   const dropCapText =
     node.kind === "text" && (node.dropCap || dropCap)
       ? node.text
@@ -93,6 +92,7 @@ export function NodeView({
                 .split(/(?=I believe in the Holy Ghost[;,])/)[0]
                 ?.trim() ?? "")
             : "";
+  const hosted = useControlsHosted();
   const [dropCapSingleLine, setDropCapSingleLine] = useState(
     dropCapText.length > 0 && dropCapText.length < 85,
   );
@@ -101,18 +101,17 @@ export function NodeView({
   }, [dropCapText.length]);
   switch (node.kind) {
     case "heading":
-      return <Text style={subheading}>{node.text}</Text>;
+      return <Text style={minheading}>{node.text}</Text>;
     case "section-heading": {
       const withCollect =
         node.menu === "collect" && collectOptions.length > 1 && !fullText;
       const withMission =
         node.menu === "mission" && !!occasionalControl && !fullText;
       return (
-        <SectionHeadingRule
-          text={node.text}
-          sticky={sticky}
-          control={
-            withCollect ? (
+        <>
+          <SectionHeadingRule text={node.text} />
+          {withCollect ? (
+            <OfficePicker anchor="collect" anchorStyle={styles.controlRow}>
               <ChoiceMenu
                 value={collectSelection}
                 options={collectOptions}
@@ -120,11 +119,13 @@ export function NodeView({
                 accessibilityLabel="Collect"
                 onChange={onCollectChange}
               />
-            ) : withMission ? (
-              occasionalControl
-            ) : undefined
-          }
-        />
+            </OfficePicker>
+          ) : withMission ? (
+            <OfficePicker anchor="mission" anchorStyle={styles.controlRow}>
+              {occasionalControl}
+            </OfficePicker>
+          ) : null}
+        </>
       );
     }
     case "rubric":
@@ -193,7 +194,7 @@ export function NodeView({
         return (
           <View>
             {node.choiceHeading && !fullText ? (
-              <Text style={subheading}>{node.choiceHeading}</Text>
+              <Text style={minheading}>{node.choiceHeading}</Text>
             ) : null}
             <DropCapText text={body} textStyle={textStyle} styles={styles} />
             {citation || node.citation ? (
@@ -229,7 +230,7 @@ export function NodeView({
       return (
         <View>
           {node.choiceHeading && !fullText ? (
-            <Text style={subheading}>{node.choiceHeading}</Text>
+            <Text style={minheading}>{node.choiceHeading}</Text>
           ) : null}
           {showSpeakers && speakerColWidth !== undefined ? (
             <View style={styles.speakerRow}>
@@ -351,7 +352,7 @@ export function NodeView({
       );
       return (
         <View style={styles.occasionalBlock}>
-          <Text style={[subheading, styles.occasionalTitle]}>{node.title}</Text>
+          <Text style={[minheading, styles.occasionalTitle]}>{node.title}</Text>
           {dropCapBody}
         </View>
       );
@@ -486,18 +487,33 @@ export function NodeView({
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}
           {canticlePicker && !fullText ? (
-            <ChoiceMenu
-              variant="inline"
-              value={canticlePicker.value}
-              options={canticlePicker.options}
-              label={canticlePicker.label}
-              accessibilityLabel={canticlePicker.label}
-              triggerLabel={node.title}
-              triggerTextStyle={[subheading, styles.canticleTitle]}
-              onChange={canticlePicker.onChange}
-            />
+            <>
+              <OfficePicker
+                anchor={
+                  node.slot === "first" || node.slot === 1
+                    ? "canticleFirst"
+                    : "canticleSecond"
+                }
+              >
+                <ChoiceMenu
+                  variant="inline"
+                  value={canticlePicker.value}
+                  options={canticlePicker.options}
+                  label={canticlePicker.label}
+                  accessibilityLabel={canticlePicker.label}
+                  triggerLabel={node.title}
+                  triggerTextStyle={[minheading, styles.canticleTitle]}
+                  onChange={canticlePicker.onChange}
+                />
+              </OfficePicker>
+              {hosted ? (
+                <Text style={[minheading, styles.canticleTitle]}>
+                  {node.title}
+                </Text>
+              ) : null}
+            </>
           ) : (
-            <Text style={[subheading, styles.canticleTitle]}>{node.title}</Text>
+            <Text style={[minheading, styles.canticleTitle]}>{node.title}</Text>
           )}
           {lines.map((line, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text

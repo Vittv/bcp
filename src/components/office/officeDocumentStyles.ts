@@ -1,11 +1,15 @@
-import { SERIF_FONT, SERIF_ITALIC_FONT } from "../../lib/fonts";
+import {
+  MINHEADING_FONT,
+  SERIF_FONT,
+  SERIF_ITALIC_FONT,
+} from "../../lib/fonts";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 // the shared reading voice for every office edition. edition views extend this
 // base so a change to the common prose rhythm, spacing, or typography lands in
 // all offices at once.
 export const officeDocumentStyles = defineThemedStyles({
-  section: { marginBottom: 20 },
+  section: { marginBottom: 36 },
   headingRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -69,11 +73,13 @@ export const officeDocumentStyles = defineThemedStyles({
     marginTop: 22,
     paddingLeft: 4,
   },
+  // the psalm citation is a title, not a rubric: it takes the minheading rank
   psalmTitle: {
-    fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 15,
-    lineHeight: 25,
-    color: "var(--text-secondary)",
+    fontFamily: MINHEADING_FONT,
+    fontWeight: "600",
+    fontSize: 20,
+    lineHeight: 27,
+    color: "var(--text)",
     marginBottom: 6,
   },
   lessonBlock: {
