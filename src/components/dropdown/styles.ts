@@ -39,8 +39,6 @@ export const dropdownStyles = defineThemedStyles({
     height: 22,
     paddingHorizontal: 7,
     borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
     maxWidth: "100%",
     ...CONTROL_TRANSITION,

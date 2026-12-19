@@ -7,14 +7,12 @@ import { defineThemedStyles } from "../../lib/theme/themedStyles";
 export const officeBarStyles = defineThemedStyles({
   bar: {
     height: 30,
-    borderBottomWidth: 1,
-    borderBottomColor: "var(--border)",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     // matches the sidebar toolbar and the reference bars
     paddingHorizontal: 6,
-    backgroundColor: "var(--bg)",
+    backgroundColor: "var(--chrome)",
     flexShrink: 0,
     // anchor and lift for the bar's dropdown menus: RNW gives every view
     // z-index 0, so the page would paint over an open menu without it
@@ -26,6 +24,8 @@ export const officeBarStyles = defineThemedStyles({
     alignItems: "center",
     gap: 4,
     flexShrink: 0,
+    // full bar height so the picked tab can reach the bottom edge
+    alignSelf: "stretch",
   },
   togglesRight: {
     flexDirection: "row",
@@ -36,13 +36,67 @@ export const officeBarStyles = defineThemedStyles({
     position: "static",
   },
   tab: {
+    height: 24,
+    justifyContent: "center",
     paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 4,
+    borderRadius: 6,
     ...CONTROL_TRANSITION,
   },
   tabHover: {
     backgroundColor: "var(--control-hover)",
+  },
+  // the picked office is a page-colored tab: inset from the bar's top edge,
+  // joined to the content below, with outward fillets at its bottom corners.
+  // the bottom padding keeps the label on the bar's center line, so it stays
+  // even with the other tabs while the tab's top edge drops
+  tabActive: {
+    height: 25,
+    alignSelf: "flex-end",
+    paddingBottom: 5,
+    backgroundColor: "var(--bg)",
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+    zIndex: 2,
+  },
+  // each fillet is a page-colored square with a chrome square over it whose
+  // bottom corner is rounded, so the tab's fill flows outward into the bar.
+  // the size matches the tabs' 4px gap, so a fillet never paints over a
+  // neighboring chip
+  tabFilletLeft: {
+    position: "absolute",
+    left: -4,
+    bottom: 0,
+    width: 4,
+    height: 4,
+    backgroundColor: "var(--bg)",
+  },
+  tabFilletRight: {
+    position: "absolute",
+    right: -4,
+    bottom: 0,
+    width: 4,
+    height: 4,
+    backgroundColor: "var(--bg)",
+  },
+  tabFilletCutLeft: {
+    position: "absolute",
+    left: -4,
+    bottom: 0,
+    width: 4,
+    height: 4,
+    backgroundColor: "var(--chrome)",
+    borderBottomRightRadius: 4,
+  },
+  tabFilletCutRight: {
+    position: "absolute",
+    right: -4,
+    bottom: 0,
+    width: 4,
+    height: 4,
+    backgroundColor: "var(--chrome)",
+    borderBottomLeftRadius: 4,
   },
   tabText: {
     fontFamily: CHROME_FONT,
@@ -63,8 +117,8 @@ export const officeBarStyles = defineThemedStyles({
     borderRadius: 4,
     ...CONTROL_TRANSITION,
   },
-  // the mode switch (Devotions) reads as a primary control: a bordered
-  // chip in the left group, accent border while active
+  // the mode switch (Devotions) reads as a primary control: a chip in the
+  // left group, accent border while active
   modeToggle: {
     borderWidth: 1,
     borderColor: "var(--border)",

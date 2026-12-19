@@ -68,12 +68,8 @@ export function OfficeHeader({
       accessibilityHint={onLongPress ? "Long press for zen mode" : undefined}
     >
       <Text style={styles.officeName}>{officeName}</Text>
-      {/* one muted line: the date and the church that published the book */}
-      <Text style={styles.metaLabel}>
-        {dayLabel(date)}
-        {" · "}
-        {editionLabel}
-      </Text>
+      <Text style={styles.dateLabel}>{dayLabel(date)}</Text>
+      <Text style={styles.editionLabel}>{editionLabel}</Text>
       {title ? <Text style={styles.subheadingTitle}>{title}</Text> : null}
       {/* the actions live in the TOC; the tail keeps the rule's distance */}
       <View style={styles.headerTail} />
@@ -204,19 +200,24 @@ const officeHeaderStyles = defineThemedStyles({
   officeName: {
     fontFamily: HEADING_FONT,
     fontWeight: "500",
-    fontSize: 38,
-    lineHeight: 46,
+    fontSize: 28,
+    lineHeight: 36,
     color: "var(--text)",
-    letterSpacing: -0.5,
-    textAlign: "center",
+    letterSpacing: -0.3,
   },
-  metaLabel: {
+  dateLabel: {
     fontFamily: CHROME_FONT,
     fontWeight: "500",
-    fontSize: 12,
+    fontSize: 13,
     color: "var(--text-secondary)",
-    textAlign: "center",
-    marginTop: 8,
+    marginTop: 6,
+  },
+  editionLabel: {
+    fontFamily: CHROME_FONT,
+    fontSize: 11,
+    fontWeight: "500",
+    color: "var(--text-secondary)",
+    marginTop: 6,
   },
   editionActions: {
     marginTop: 4,
@@ -298,7 +299,6 @@ const officeHeaderStyles = defineThemedStyles({
     lineHeight: 24,
     fontWeight: "600",
     color: "var(--accent)",
-    textAlign: "center",
     marginTop: 8,
   },
 });

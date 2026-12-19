@@ -52,14 +52,12 @@ function ToolButton({
   label,
   onPress,
   accessibilityLabel,
-  subtle = false,
   footer = false,
   children,
 }: {
   label?: string;
   onPress: () => void;
   accessibilityLabel: string;
-  subtle?: boolean;
   footer?: boolean;
   children: (color: string) => ReactNode;
 }) {
@@ -70,7 +68,6 @@ function ToolButton({
       dataSet={{ bcpBtn: "" }}
       style={({ hovered }) => [
         styles.toolBtn,
-        subtle && styles.toolBtnSubtle,
         label ? styles.toolBtnLabeled : null,
         footer && styles.toolBtnFooter,
         hovered && styles.toolBtnHover,
@@ -216,8 +213,8 @@ export function Sidebar({
           {(color) => <HelpIcon size={14} color={color} />}
         </ToolButton>
       </View>
-      <View style={toc ? styles.split : styles.scroll}>
-        <View style={toc ? styles.splitPane : undefined}>
+      <View style={styles.bodyWrap}>
+        <View style={styles.scroll}>
           <View style={styles.nav}>
             {sections.map(({ id, items }, idx) => (
               <View key={id || "main"} style={styles.section}>
@@ -391,7 +388,6 @@ export function Sidebar({
         </View>
         <View style={styles.toolbarSpacer} />
         <ToolButton
-          subtle
           footer
           onPress={() => openExternal(DISCORD_URL)}
           accessibilityLabel="Join the Discord community"
@@ -399,7 +395,6 @@ export function Sidebar({
           {(color) => <DiscordIcon size={14} color={color} />}
         </ToolButton>
         <ToolButton
-          subtle
           footer
           onPress={() => openExternal(KO_FI_URL)}
           accessibilityLabel="Support BCP on Ko-fi"
@@ -407,7 +402,6 @@ export function Sidebar({
           {(color) => <CoffeeIcon size={14} color={color} />}
         </ToolButton>
         <ToolButton
-          subtle
           footer
           onPress={() => openExternal(REPO_URL)}
           accessibilityLabel="Visit the repository on GitHub"
@@ -415,7 +409,6 @@ export function Sidebar({
           {(color) => <GithubIcon size={14} color={color} />}
         </ToolButton>
         <ToolButton
-          subtle
           footer
           onPress={() => onOpenModal("changelog")}
           accessibilityLabel="Changelog"
@@ -423,7 +416,6 @@ export function Sidebar({
           {(color) => <FileTextIcon size={14} color={color} />}
         </ToolButton>
         <ToolButton
-          subtle
           footer
           onPress={() => onOpenModal("about")}
           accessibilityLabel="About"

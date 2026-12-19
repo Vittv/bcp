@@ -12,14 +12,12 @@ export const sidebarStyles = defineThemedStyles({
     height: "100%",
     display: "flex",
     flexDirection: "column",
-    borderRightWidth: 1,
-    borderRightColor: "var(--border)",
-    backgroundColor: "var(--bg)",
+    backgroundColor: "var(--chrome)",
   },
   toolbar: {
     height: 30,
     borderBottomWidth: 1,
-    borderBottomColor: "var(--border)",
+    borderBottomColor: "var(--border-faint)",
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
@@ -41,14 +39,8 @@ export const sidebarStyles = defineThemedStyles({
     flexWrap: "nowrap",
     gap: 5,
     borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
     ...CONTROL_TRANSITION,
-  },
-  toolBtnSubtle: {
-    borderWidth: 0,
-    backgroundColor: "transparent",
   },
   // labeled pills keep the 24px row height, widening only for the label so
   // icon-only and labeled buttons stay flush with the bar chips
@@ -56,10 +48,12 @@ export const sidebarStyles = defineThemedStyles({
     paddingHorizontal: 8,
   },
   // footer pills sit at 20px so their hover leaves breathing room inside
-  // the 24px footer strip instead of filling it edge to edge
+  // the 24px footer strip instead of filling it edge to edge; they stay
+  // colorless like plain links
   toolBtnFooter: {
     height: 20,
     paddingHorizontal: 6,
+    backgroundColor: "transparent",
   },
   toolBtnHover: {
     backgroundColor: "var(--control-hover)",
@@ -80,19 +74,11 @@ export const sidebarStyles = defineThemedStyles({
     overflowY: "auto",
     overflowX: "hidden",
   },
-  // stacked mode: nav takes 40% and the TOC the remaining 60%
-  split: {
+  // the nav area, with the TOC overlaying it while open
+  bodyWrap: {
     flex: 1,
     minHeight: 0,
-    display: "flex",
-    flexDirection: "column",
-    gap: 6,
-  },
-  splitPane: {
-    flex: 2,
-    minHeight: 0,
-    overflowY: "auto",
-    overflowX: "hidden",
+    position: "relative",
   },
   // closed, the slot shrinks to its header so the chip stays reachable
   tocSlot: {
@@ -100,11 +86,18 @@ export const sidebarStyles = defineThemedStyles({
     display: "flex",
     flexDirection: "column",
     borderTopWidth: 1,
-    borderTopColor: "var(--border)",
+    borderTopColor: "var(--border-faint)",
     overflow: "hidden",
   },
+  // open, it covers the nav instead of splitting the container with it
   tocSlotOpen: {
-    flex: 3,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 10,
+    backgroundColor: "var(--chrome)",
     minHeight: 0,
   },
   nav: {
@@ -153,7 +146,8 @@ export const sidebarStyles = defineThemedStyles({
     opacity: 1,
   },
   navItemHover: {
-    backgroundColor: "var(--control-hover)",
+    // same plate as the toolbar buttons, not the stronger control tint
+    backgroundColor: "var(--surface)",
     // scale, not padding: the row grows over its neighbours without moving them
     ...CONTROL_HOVER,
     borderRadius: 8,
@@ -203,8 +197,8 @@ export const sidebarStyles = defineThemedStyles({
   editionWrap: {
     flexShrink: 0,
     borderTopWidth: 1,
-    borderTopColor: "var(--border)",
-    backgroundColor: "var(--bg)",
+    borderTopColor: "var(--border-faint)",
+    backgroundColor: "var(--chrome)",
     position: "relative",
     zIndex: 2,
   },
@@ -255,7 +249,7 @@ export const sidebarStyles = defineThemedStyles({
     height: 24,
     flexShrink: 0,
     borderTopWidth: 1,
-    borderTopColor: "var(--border)",
+    borderTopColor: "var(--border-faint)",
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 10,

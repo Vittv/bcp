@@ -20,6 +20,9 @@ export type SeasonColor =
 export type ThemeTokens = {
   // surfaces
   bg: string;
+  // the shell's tone, one step off the reading body toward the UI: darker in
+  // light mode, lighter in dark mode, never as far as the chip surface
+  chrome: string;
   bgRaised: string;
   inputBg: string;
   surface: string;

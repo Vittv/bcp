@@ -19,14 +19,14 @@ export const topBarStyles = defineThemedStyles({
   bar: {
     height: 40,
     borderBottomWidth: 1,
-    borderBottomColor: "var(--border)",
+    borderBottomColor: "var(--border-faint)",
     flexDirection: "row",
     alignItems: "center",
     // left-only: the window-control cluster must sit flush against
     // the right edge
     paddingLeft: 12,
     flexShrink: 0,
-    backgroundColor: "var(--bg)",
+    backgroundColor: "var(--chrome)",
     // lift the chrome above the sidebar and drawer; modals sit higher
     // the season text truncates on its own, so the bar needs no overflow clip
     position: "relative",
@@ -144,8 +144,6 @@ export const topBarStyles = defineThemedStyles({
     gap: 6,
     paddingHorizontal: 6,
     borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
     ...CONTROL_TRANSITION,
   },

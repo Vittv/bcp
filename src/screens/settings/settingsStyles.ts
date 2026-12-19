@@ -38,9 +38,7 @@ export const settingsStyles = defineThemedStyles({
     minHeight: 0,
     display: "flex",
     flexDirection: "column",
-    borderRightWidth: 1,
-    borderRightColor: "var(--border)",
-    backgroundColor: "var(--bg)",
+    backgroundColor: "var(--chrome)",
   },
   railHead: {
     flexShrink: 0,
@@ -48,7 +46,7 @@ export const settingsStyles = defineThemedStyles({
     paddingHorizontal: 10,
     justifyContent: "center",
     borderBottomWidth: 1,
-    borderBottomColor: "var(--border)",
+    borderBottomColor: "var(--border-faint)",
   },
   // the mag-glass field uses the global search trigger's surface fill so
   // both search controls read as the same kind of control

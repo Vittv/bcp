@@ -1132,6 +1132,28 @@ export function Shell() {
                                   {content}
                                 </div>
                               </div>
+                              {/* page-colored frame painted over the scroll
+                                  area, so it adds no layout and only softens
+                                  where the text meets the tab */}
+                              {page !== "calendar" ? (
+                                <div
+                                  style={{
+                                    position: "absolute",
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    pointerEvents: "none",
+                                    zIndex: 5,
+                                    borderWidth: 4,
+                                    borderStyle: "solid",
+                                    borderColor: tokens.bg,
+                                    borderRadius: 8,
+                                    // a right band would cover the scrollbar
+                                    borderRightWidth: 0,
+                                  }}
+                                />
+                              ) : null}
                               {railOutline && !zen && isMobile && sheetOpen ? (
                                 <View style={styles.railSheet}>
                                   <View style={styles.railSheetBar}>
@@ -1375,7 +1397,7 @@ const shellStyles = defineThemedStyles({
     maxHeight: "72%",
     zIndex: 30,
     overflow: "hidden",
-    backgroundColor: "var(--bg)",
+    backgroundColor: "var(--chrome)",
     borderBottomWidth: 1,
     borderBottomColor: "var(--border)",
     boxShadow: "var(--panel-shadow)",
@@ -1415,9 +1437,7 @@ const shellStyles = defineThemedStyles({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: "var(--border)",
-    backgroundColor: "var(--bg)",
+    backgroundColor: "var(--chrome)",
   },
   // the visible chip stays 24px; this frame absorbs the strip's padding and the
   // gap after it, so the touch target grows without shifting neighbors or
@@ -1435,10 +1455,8 @@ const shellStyles = defineThemedStyles({
     height: 24,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "var(--surface)",
     borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "var(--border)",
+    backgroundColor: "var(--surface)",
   },
   auxShowBtnHover: {
     backgroundColor: "var(--control-hover)",

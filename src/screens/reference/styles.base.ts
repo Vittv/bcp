@@ -10,14 +10,14 @@ export const baseStyles = defineThemedStyles({
   bar: {
     height: 30,
     borderBottomWidth: 1,
-    borderBottomColor: "var(--border)",
+    borderBottomColor: "var(--border-faint)",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     // same paddingHorizontal as the sidebar toolbar so the leading button
     // and trailing controls sit at the same inset from their edges
     paddingHorizontal: 6,
-    backgroundColor: "var(--bg)",
+    backgroundColor: "var(--chrome)",
     flexShrink: 0,
     // anchor for the bar's popovers (office menu, month grid). the
     // explicit z-index also lifts this whole bar above the content

@@ -58,7 +58,7 @@ export const railStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   rowHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   rowActive: {
     borderLeftColor: "var(--accent)",
@@ -162,6 +162,7 @@ export const railStyles = defineThemedStyles({
     width: 24,
     height: 24,
     borderRadius: 4,
+    borderWidth: 0,
     backgroundColor: "var(--surface)",
     boxShadow: "none",
   },

@@ -3,12 +3,15 @@ import type { ThemeTokens } from "./tokens";
 
 const WinchesterLight: ThemeTokens = {
   bg: "#e0dbd0",
+  // shell tone: between the page and the chip surface, so the UI reads a
+  // shade darker than the reading body
+  chrome: "#d8d2c6",
   bgRaised: "#ece7dd",
   inputBg: "#ece7dd",
-  surface: "#d5cfc4",
+  surface: "#c8c0b2",
   // button plate: resting controls read as touchable without leaning on
   // their borders
-  controlHover: "#d2cbbf",
+  controlHover: "#c1b9aa",
   selectedBg: "#ece7dd",
   // keycap fill: recessed, darker than the surface
   keyBg: "rgba(44, 32, 32, 0.09)",
@@ -53,10 +56,13 @@ const WinchesterLight: ThemeTokens = {
 
 const WinchesterDark: ThemeTokens = {
   bg: "#1b191a",
+  // shell tone: between the page and the chip surface, so the UI reads a
+  // shade lighter than the reading body
+  chrome: "#211f20",
   bgRaised: "#262425",
   inputBg: "#1f1d1f",
-  surface: "#232122",
-  controlHover: "#282628",
+  surface: "#2f2d2e",
+  controlHover: "#363435",
   selectedBg: "#262425",
   keyBg: "rgba(0, 0, 0, 0.32)",
   todayBg: "rgba(200, 95, 139, 0.30)",
@@ -103,10 +109,11 @@ const WinchesterDark: ThemeTokens = {
 // so long reading stays comfortable; the light page keeps a deeper gold accent.
 const CanterburyLight: ThemeTokens = {
   bg: "#e2eaf6",
+  chrome: "#d6e1f1",
   bgRaised: "#eef3fb",
   inputBg: "#eef3fb",
-  surface: "#d5e0f1",
-  controlHover: "#c7d4e8",
+  surface: "#cbd8ed",
+  controlHover: "#b2c3dd",
   selectedBg: "#dfe8f6",
   keyBg: "rgba(26, 46, 86, 0.09)",
   todayBg: "rgba(150, 124, 55, 0.2)",
@@ -147,29 +154,31 @@ const CanterburyLight: ThemeTokens = {
   seasonRing: "rgba(26, 46, 86, 0.35)",
 };
 const CanterburyDark: ThemeTokens = {
-  bg: "#161a39",
-  bgRaised: "#232948",
-  inputBg: "#1d233f",
-  surface: "#242b48",
-  controlHover: "#303855",
-  selectedBg: "#2c3451",
+  bg: "#181b2f",
+
+  chrome: "#1d2034",
+  bgRaised: "#262a3e",
+  inputBg: "#202436",
+  surface: "#282d3f",
+  controlHover: "#34394c",
+  selectedBg: "#2f3447",
   keyBg: "rgba(0, 0, 0, 0.32)",
   todayBg: "rgba(212, 179, 86, 0.2)",
 
-  border: "#3b4767",
-  borderContent: "#7280a0",
+  border: "#3f475c",
+  borderContent: "#778095",
   borderFaint: "rgba(255, 255, 255, 0.07)",
 
-  text: "#e6e9f7",
-  textSecondary: "#a3adbf",
-  onAccent: "#15182e",
+  text: "#e7e9f2",
+  textSecondary: "#a6adb8",
+  onAccent: "#171927",
 
   accent: "#d4b356",
 
-  hintBg: "#161a39",
+  hintBg: "#181b2f",
   hintText: "#d4b356",
 
-  scrollbar: "#5b6680",
+  scrollbar: "#5f6677",
 
   scrim: "rgba(0, 0, 0, 0.6)",
   shadowColor: "#000000",
@@ -196,10 +205,11 @@ const CanterburyDark: ThemeTokens = {
 // on either page.
 const OxfordLight: ThemeTokens = {
   bg: "#e7eaef",
+  chrome: "#dde1e8",
   bgRaised: "#f1f3f7",
   inputBg: "#f1f3f7",
-  surface: "#dde1e8",
-  controlHover: "#d4d9e1",
+  surface: "#d3d8e1",
+  controlHover: "#c1c8d3",
   selectedBg: "#e3e7ee",
   keyBg: "rgba(30, 41, 59, 0.09)",
   todayBg: "rgba(47, 95, 208, 0.16)",
@@ -243,10 +253,11 @@ const OxfordLight: ThemeTokens = {
 
 const OxfordDark: ThemeTokens = {
   bg: "#12161c",
+  chrome: "#141920",
   bgRaised: "#1b212b",
   inputBg: "#161b22",
-  surface: "#1a2029",
-  controlHover: "#232b36",
+  surface: "#212730",
+  controlHover: "#2b333f",
   selectedBg: "#1b212b",
   keyBg: "rgba(0, 0, 0, 0.32)",
   todayBg: "rgba(110, 168, 254, 0.30)",
@@ -294,10 +305,11 @@ const OxfordDark: ThemeTokens = {
 // same muted hues on a cool off-white page.
 const VagueLight: ThemeTokens = {
   bg: "#e5e5e7",
+  chrome: "#dcdce1",
   bgRaised: "#eeeeef",
   inputBg: "#eeeeef",
-  surface: "#e2e2e5",
-  controlHover: "#d9d9dd",
+  surface: "#d3d3db",
+  controlHover: "#9b9baa",
   selectedBg: "#e7e7ea",
   keyBg: "rgba(20, 20, 21, 0.08)",
   todayBg: "rgba(79, 99, 196, 0.14)",
@@ -340,10 +352,11 @@ const VagueLight: ThemeTokens = {
 
 const VagueDark: ThemeTokens = {
   bg: "#171719",
+  chrome: "#19191e",
   bgRaised: "#1c1c24",
   inputBg: "#1c1c24",
-  surface: "#1f1f28",
-  controlHover: "#282833",
+  surface: "#272731",
+  controlHover: "#31313e",
   selectedBg: "#1c1c24",
   keyBg: "rgba(0, 0, 0, 0.32)",
   todayBg: "rgba(126, 152, 232, 0.30)",
@@ -388,10 +401,11 @@ const VagueDark: ThemeTokens = {
 // cool-neutral family.
 const SalisburyLight: ThemeTokens = {
   bg: "#eceae4",
+  chrome: "#e3e1d9",
   bgRaised: "#f4f3ee",
   inputBg: "#f4f3ee",
-  surface: "#e0ddd4",
-  controlHover: "#d7d4ca",
+  surface: "#dbd8cd",
+  controlHover: "#cecbbf",
   selectedBg: "#e7e4dc",
   keyBg: "rgba(38, 40, 43, 0.09)",
   todayBg: "rgba(74, 107, 138, 0.16)",
@@ -434,10 +448,11 @@ const SalisburyLight: ThemeTokens = {
 
 const SalisburyDark: ThemeTokens = {
   bg: "#181b1e",
+  chrome: "#1b1e22",
   bgRaised: "#21252a",
   inputBg: "#1d2125",
-  surface: "#22262b",
-  controlHover: "#2a2f35",
+  surface: "#272b30",
+  controlHover: "#2f343a",
   selectedBg: "#21252a",
   keyBg: "rgba(0, 0, 0, 0.32)",
   todayBg: "rgba(127, 163, 196, 0.30)",
@@ -482,10 +497,11 @@ const SalisburyDark: ThemeTokens = {
 // named for the northern province's seat.
 const YorkLight: ThemeTokens = {
   bg: "#efe6d5",
+  chrome: "#e8ddc8",
   bgRaised: "#f7f0e2",
   inputBg: "#f7f0e2",
-  surface: "#e4d8c2",
-  controlHover: "#dbcdb3",
+  surface: "#e0d3bc",
+  controlHover: "#d4c5a8",
   selectedBg: "#ece2d0",
   keyBg: "rgba(51, 41, 28, 0.09)",
   todayBg: "rgba(47, 74, 143, 0.16)",
@@ -528,10 +544,11 @@ const YorkLight: ThemeTokens = {
 
 const YorkDark: ThemeTokens = {
   bg: "#1c1913",
+  chrome: "#1f1c15",
   bgRaised: "#262219",
   inputBg: "#221e16",
-  surface: "#272219",
-  controlHover: "#322b1f",
+  surface: "#2e2920",
+  controlHover: "#3a3326",
   selectedBg: "#262219",
   keyBg: "rgba(0, 0, 0, 0.32)",
   todayBg: "rgba(111, 143, 216, 0.30)",
@@ -577,10 +594,11 @@ const YorkDark: ThemeTokens = {
 // the pale weathered stone; the accent is the stone's own deep iron-red.
 const ChesterLight: ThemeTokens = {
   bg: "#e9ded4",
+  chrome: "#e2d5c9",
   bgRaised: "#f4ece3",
   inputBg: "#f4ece3",
-  surface: "#ddcfc2",
-  controlHover: "#d3c4b5",
+  surface: "#daccbe",
+  controlHover: "#cebeae",
   selectedBg: "#e4d8cc",
   keyBg: "rgba(58, 36, 26, 0.09)",
   todayBg: "rgba(162, 71, 42, 0.16)",
@@ -624,10 +642,11 @@ const ChesterLight: ThemeTokens = {
 
 const ChesterDark: ThemeTokens = {
   bg: "#1b1817",
+  chrome: "#1e1b1a",
   bgRaised: "#262322",
   inputBg: "#201d1c",
-  surface: "#262322",
-  controlHover: "#302d2b",
+  surface: "#2c2928",
+  controlHover: "#363331",
   selectedBg: "#262322",
   keyBg: "rgba(0, 0, 0, 0.32)",
   todayBg: "rgba(198, 156, 136, 0.26)",
@@ -676,10 +695,11 @@ const ChesterDark: ThemeTokens = {
 // luminous family built around a sea-teal accent.
 const LindisfarneLight: ThemeTokens = {
   bg: "#e6ecec",
+  chrome: "#d9e4e4",
   bgRaised: "#f1f5f5",
   inputBg: "#f1f5f5",
-  surface: "#d8e3e3",
-  controlHover: "#cddbdb",
+  surface: "#ccdcdc",
+  controlHover: "#b8cdcd",
   selectedBg: "#dfe8e8",
   keyBg: "rgba(34, 49, 58, 0.09)",
   todayBg: "rgba(31, 122, 140, 0.16)",
@@ -722,10 +742,11 @@ const LindisfarneLight: ThemeTokens = {
 
 const LindisfarneDark: ThemeTokens = {
   bg: "#0f1719",
+  chrome: "#111b1d",
   bgRaised: "#172426",
   inputBg: "#142022",
-  surface: "#172426",
-  controlHover: "#1f3033",
+  surface: "#1d2a2c",
+  controlHover: "#253639",
   selectedBg: "#172426",
   keyBg: "rgba(0, 0, 0, 0.32)",
   todayBg: "rgba(86, 198, 208, 0.30)",
@@ -770,10 +791,11 @@ const LindisfarneDark: ThemeTokens = {
 // amethyst. a purple-leaning family that sits easily with Advent and Lent.
 const DurhamLight: ThemeTokens = {
   bg: "#e4e1e6",
+  chrome: "#dbd8df",
   bgRaised: "#f0eef3",
   inputBg: "#f0eef3",
-  surface: "#d7d3db",
-  controlHover: "#ccc7d2",
+  surface: "#d3cfd8",
+  controlHover: "#c5bfcc",
   selectedBg: "#ded9e4",
   keyBg: "rgba(42, 36, 48, 0.09)",
   todayBg: "rgba(107, 63, 160, 0.16)",
@@ -816,10 +838,11 @@ const DurhamLight: ThemeTokens = {
 
 const DurhamDark: ThemeTokens = {
   bg: "#17141c",
+  chrome: "#1a1620",
   bgRaised: "#201b28",
   inputBg: "#1c1823",
-  surface: "#201b28",
-  controlHover: "#292232",
+  surface: "#2a2433",
+  controlHover: "#362d40",
   selectedBg: "#201b28",
   keyBg: "rgba(0, 0, 0, 0.32)",
   todayBg: "rgba(169, 139, 216, 0.30)",
@@ -864,10 +887,11 @@ const DurhamDark: ThemeTokens = {
 // built around a sea-green accent.
 const IonaLight: ThemeTokens = {
   bg: "#e9ece6",
+  chrome: "#dfe3d9",
   bgRaised: "#f3f5f0",
   inputBg: "#f3f5f0",
-  surface: "#dbe0d4",
-  controlHover: "#d0d7c7",
+  surface: "#d5dbcc",
+  controlHover: "#c5ceba",
   selectedBg: "#e2e6dc",
   keyBg: "rgba(38, 48, 42, 0.09)",
   todayBg: "rgba(63, 125, 106, 0.16)",
@@ -910,10 +934,11 @@ const IonaLight: ThemeTokens = {
 
 const IonaDark: ThemeTokens = {
   bg: "#121815",
+  chrome: "#151b18",
   bgRaised: "#1b2320",
   inputBg: "#171f1c",
-  surface: "#1b2320",
-  controlHover: "#232d29",
+  surface: "#212926",
+  controlHover: "#293430",
   selectedBg: "#1b2320",
   keyBg: "rgba(0, 0, 0, 0.32)",
   todayBg: "rgba(111, 191, 159, 0.30)",
@@ -958,10 +983,11 @@ const IonaDark: ThemeTokens = {
 // rose window. the American Episcopal flagship.
 const WashingtonLight: ThemeTokens = {
   bg: "#e8e8ea",
+  chrome: "#dfdfe2",
   bgRaised: "#f3f3f5",
   inputBg: "#f3f3f5",
-  surface: "#dbdbdf",
-  controlHover: "#d0d0d5",
+  surface: "#d6d6da",
+  controlHover: "#c6c6cc",
   selectedBg: "#e1e1e5",
   keyBg: "rgba(35, 38, 43, 0.09)",
   todayBg: "rgba(143, 45, 60, 0.16)",
@@ -1004,10 +1030,11 @@ const WashingtonLight: ThemeTokens = {
 
 const WashingtonDark: ThemeTokens = {
   bg: "#141517",
+  chrome: "#17181b",
   bgRaised: "#1e2023",
   inputBg: "#1a1c1f",
-  surface: "#1e2023",
-  controlHover: "#262a2e",
+  surface: "#25272a",
+  controlHover: "#2e3236",
   selectedBg: "#1e2023",
   keyBg: "rgba(0, 0, 0, 0.32)",
   todayBg: "rgba(215, 107, 120, 0.30)",
@@ -1052,10 +1079,11 @@ const WashingtonDark: ThemeTokens = {
 const StPaulsLight: ThemeTokens = {
   ...WinchesterLight,
   bg: "#e9e6dc",
+  chrome: "#e0ddd1",
   bgRaised: "#f2f0e8",
   inputBg: "#f2f0e8",
-  surface: "#dbd7ca",
-  controlHover: "#d0ccbe",
+  surface: "#d8d4c6",
+  controlHover: "#cbc7b8",
   selectedBg: "#e4e0d3",
   keyBg: "rgba(56, 52, 38, 0.09)",
   todayBg: "rgba(168, 118, 23, 0.16)",
@@ -1076,10 +1104,11 @@ const StPaulsLight: ThemeTokens = {
 const StPaulsDark: ThemeTokens = {
   ...WinchesterDark,
   bg: "#1b1a16",
+  chrome: "#1e1d18",
   bgRaised: "#25241e",
   inputBg: "#1f1e19",
-  surface: "#24231d",
-  controlHover: "#2c2a23",
+  surface: "#2b2a24",
+  controlHover: "#34322b",
   selectedBg: "#25241e",
   todayBg: "rgba(196, 184, 120, 0.24)",
   border: "#35332b",
@@ -1101,10 +1130,11 @@ const StPaulsDark: ThemeTokens = {
 const StPatricksLight: ThemeTokens = {
   ...WinchesterLight,
   bg: "#e1e8df",
+  chrome: "#d6e0d3",
   bgRaised: "#edf1e9",
   inputBg: "#edf1e9",
-  surface: "#d2ddcf",
-  controlHover: "#c5d1c1",
+  surface: "#cbd8c7",
+  controlHover: "#b7c6b2",
   selectedBg: "#dbe4d7",
   keyBg: "rgba(40, 58, 38, 0.09)",
   todayBg: "rgba(154, 138, 79, 0.14)",
@@ -1125,10 +1155,11 @@ const StPatricksLight: ThemeTokens = {
 const StPatricksDark: ThemeTokens = {
   ...WinchesterDark,
   bg: "#121a15",
+  chrome: "#151d18",
   bgRaised: "#1a241d",
   inputBg: "#161f19",
-  surface: "#1b251e",
-  controlHover: "#243027",
+  surface: "#212b24",
+  controlHover: "#2a362d",
   selectedBg: "#1a241d",
   todayBg: "rgba(200, 187, 133, 0.24)",
   border: "#29362c",

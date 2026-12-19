@@ -10,9 +10,10 @@ describe("tokenVars", () => {
   it("kebab-cases every scalar token into its css custom property", () => {
     const vars = tokenVars(THEMES.winchester.light);
     expect(vars["--bg"]).toBe("#e0dbd0");
+    expect(vars["--chrome"]).toBe("#d8d2c6");
     expect(vars["--bg-raised"]).toBe("#ece7dd");
     expect(vars["--input-bg"]).toBe("#ece7dd");
-    expect(vars["--control-hover"]).toBe("#d2cbbf");
+    expect(vars["--control-hover"]).toBe("#c1b9aa");
     expect(vars["--selected-bg"]).toBe("#ece7dd");
     expect(vars["--key-bg"]).toBe("rgba(44, 32, 32, 0.09)");
     expect(vars["--today-bg"]).toBe("rgba(122, 48, 64, 0.16)");

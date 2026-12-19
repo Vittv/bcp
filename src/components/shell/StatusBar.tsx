@@ -153,13 +153,11 @@ const statusBarStyles = defineThemedStyles({
   bar: {
     height: 24,
     overflow: "hidden",
-    borderTopWidth: 1,
-    borderTopColor: "var(--border)",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 12,
-    backgroundColor: "var(--bg)",
+    backgroundColor: "var(--chrome)",
     flexShrink: 0,
   },
   left: {
