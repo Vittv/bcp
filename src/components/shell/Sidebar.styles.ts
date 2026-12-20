@@ -29,6 +29,7 @@ export const sidebarStyles = defineThemedStyles({
   toolbarSpacer: {
     flex: 1,
   },
+  // bare glyphs: the sidebar is chrome, so only the hover paints
   toolBtn: {
     position: "relative",
     minWidth: 24,
@@ -39,13 +40,7 @@ export const sidebarStyles = defineThemedStyles({
     flexWrap: "nowrap",
     gap: 5,
     borderRadius: 4,
-    backgroundColor: "var(--surface)",
     ...CONTROL_TRANSITION,
-  },
-  // labeled pills keep the 24px row height, widening only for the label so
-  // icon-only and labeled buttons stay flush with the bar chips
-  toolBtnLabeled: {
-    paddingHorizontal: 8,
   },
   // footer pills sit at 20px so their hover leaves breathing room inside
   // the 24px footer strip instead of filling it edge to edge; they stay
@@ -53,22 +48,13 @@ export const sidebarStyles = defineThemedStyles({
   toolBtnFooter: {
     height: 20,
     paddingHorizontal: 6,
-    backgroundColor: "transparent",
   },
   toolBtnHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--surface)",
     // small chips tint alone; scaling every icon reads bouncy
     zIndex: 1,
   },
-  toolBtnText: {
-    fontFamily: CHROME_FONT,
-    fontSize: 11,
-    fontWeight: "500",
-    color: "var(--text-secondary)",
-  },
-  toolBtnTextHover: {
-    color: "var(--text)",
-  },
+
   scroll: {
     flex: 1,
     overflowY: "auto",
@@ -80,7 +66,7 @@ export const sidebarStyles = defineThemedStyles({
     minHeight: 0,
     position: "relative",
   },
-  // closed, the slot shrinks to its header so the chip stays reachable
+  // closed, the slot shrinks to its chip row so the toggle stays reachable
   tocSlot: {
     flexShrink: 0,
     display: "flex",
@@ -89,16 +75,13 @@ export const sidebarStyles = defineThemedStyles({
     borderTopColor: "var(--border-faint)",
     overflow: "hidden",
   },
-  // open, it covers the nav instead of splitting the container with it
+  // open, it replaces the nav instead of splitting the container with it
   tocSlotOpen: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 10,
-    backgroundColor: "var(--chrome)",
+    flex: 1,
+    display: "flex",
+    flexDirection: "column",
     minHeight: 0,
+    overflow: "hidden",
   },
   nav: {
     paddingVertical: 4,

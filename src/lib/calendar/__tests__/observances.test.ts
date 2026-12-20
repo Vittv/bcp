@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { dayInfo, seasonLabel } from "../observances";
+import { dayInfo, observancesByPriority, seasonLabel } from "../observances";
 import type { CalendarDate } from "../types";
 
 const d = (year: number, month: number, day: number): CalendarDate => ({
@@ -115,6 +115,30 @@ describe("dayInfo: fixed feasts and saints", () => {
   test("a named sunday is not duplicated", () => {
     const info = dayInfo(d(2025, 4, 20));
     expect(info.observances.filter((o) => o.rank === "sunday")).toHaveLength(0);
+  });
+});
+
+describe("observancesByPriority", () => {
+  test("reads the proper before a lesser feast", () => {
+    const ranks = observancesByPriority(
+      dayInfo(d(2026, 12, 20)).observances,
+    ).map((o) => o.rank);
+    expect(ranks).toEqual(["sunday", "lesser"]);
+  });
+
+  test("a holy day outranks the sunday name", () => {
+    const ranks = observancesByPriority(
+      dayInfo(d(2026, 11, 1)).observances,
+    ).map((o) => o.rank);
+    expect(ranks[0]).toBe("holy-day");
+    expect(ranks.at(-1)).toBe("sunday");
+  });
+
+  test("leaves the source list untouched", () => {
+    const info = dayInfo(d(2026, 12, 20));
+    const before = info.observances.map((o) => o.name);
+    observancesByPriority(info.observances);
+    expect(info.observances.map((o) => o.name)).toEqual(before);
   });
 });
 

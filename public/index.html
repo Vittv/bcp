@@ -7,10 +7,13 @@
     <title>%WEB_TITLE%</title>
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
-      /* These styles make the body full-height */
+      /* These styles make the body full-height. the margin reset matters:
+         the default 8px body margin pushes a 100%-tall app past the viewport
+         and the status bar gets clipped at the bottom */
       html,
       body {
         height: 100%;
+        margin: 0;
       }
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {

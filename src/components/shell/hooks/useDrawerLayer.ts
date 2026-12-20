@@ -13,9 +13,8 @@ import { useDrawerSwipe } from "../useDrawerSwipe";
 export function useDrawerLayer(args: {
   isMobile: boolean;
   modal: ModalType | null;
-  viewportWidth: number;
 }) {
-  const { isMobile, modal, viewportWidth } = args;
+  const { isMobile, modal } = args;
 
   // Persistent sidebar visibility on desktop, deliberately toggled by the
   // user. The mobile drawer is a separate, transient state (mobileOpen) so a
@@ -80,14 +79,6 @@ export function useDrawerLayer(args: {
     setDraggingDrawer(true);
   }, []);
 
-  // labeled toolbar pills only where the pane has room: the desktop column
-  // clamps to 200-340px, so at 25% width labels fit from ~1088px up; the
-  // mobile drawer is full-width and native always labels
-  const toolbarLabels =
-    Platform.OS !== "web" ||
-    isMobile ||
-    Math.min(340, Math.max(200, viewportWidth * 0.25)) >= 272;
-
   const openSidebar = useCallback(() => {
     if (isMobile) setMobileOpen(true);
     else setDesktopVisible(true);
@@ -137,7 +128,6 @@ export function useDrawerLayer(args: {
     draggingDrawer,
     drawerRef,
     sidebarVisible,
-    toolbarLabels,
     openSidebar,
     hideSidebar,
     handleDrawerProgress,

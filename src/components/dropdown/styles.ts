@@ -44,6 +44,9 @@ export const dropdownStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   triggerFull: { width: "100%" },
+  // a bare trigger keeps its box but shows only on hover
+  triggerPlain: { backgroundColor: "transparent" },
+  triggerPlainHover: { backgroundColor: "var(--surface)" },
   triggerHover: {
     backgroundColor: "var(--control-hover)",
   },
@@ -147,8 +150,10 @@ export const dropdownStyles = defineThemedStyles({
   itemHover: {
     backgroundColor: "var(--chrome)",
   },
+  // the menu floats on the page, so the picked row stays at the chrome step
+  // and the accent text carries the selection
   itemActive: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   itemText: {
     fontFamily: CHROME_FONT,

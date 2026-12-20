@@ -185,8 +185,12 @@ export function applyTokens(tokens: ThemeTokens, resolved: ResolvedTheme) {
       animation: bcp-size-bump 160ms ease-out;
     }
     /* tooltips wait before showing so passing hovers don't flash them, then
-       fade in; hiding is immediate on mouse-out */
+       fade in; hiding is immediate on mouse-out. width: max-content keeps a
+       tooltip as wide as its text even when its trigger is a tiny button
+       (absolute shrink-to-fit would otherwise cap it at the button's width) */
     [data-bcp-tooltip] {
+      width: max-content;
+      max-width: min(360px, 80vw);
       opacity: 0;
       transition: opacity 120ms ease-out;
       transition-delay: 0ms;

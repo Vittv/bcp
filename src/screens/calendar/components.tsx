@@ -8,11 +8,13 @@ import {
   type DayInfo,
   type DayObservance,
   dayInfo,
+  type ObservanceRank,
+  observancesByPriority,
   seasonLabel,
 } from "../../lib/calendar/observances";
 import type { CalendarDate } from "../../lib/calendar/types";
-import { CHROME_FONT } from "../../lib/fonts";
-import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { SUBHEADING_FONT } from "../../lib/fonts";
+import { useThemedStyles, useThemeVar } from "../../lib/theme/themedStyles";
 import { formatDate, noSelect } from "./helpers";
 import { calendarStyles } from "./styles";
 
@@ -27,9 +29,18 @@ export function SelectedDayStrip({
 }) {
   const { edition } = useEdition();
   const styles = useThemedStyles(calendarStyles);
+  const v = useThemeVar();
   const colorMap = useSeasonColorMap();
   const info = dayInfo(date, edition);
   const seasonColor = colorMap[colorFor(date)];
+  // the same ink as the calendar grid: proper in the accent, a holy day in
+  // its gold, a lesser feast dimmed
+  const rankColor = (rank: ObservanceRank): string =>
+    rank === "holy-day"
+      ? colorMap.gold
+      : rank === "lesser"
+        ? v("var(--text-secondary)")
+        : v("var(--accent)");
   return (
     <View style={[styles.strip, noSelect]}>
       <Pressable
@@ -51,7 +62,12 @@ export function SelectedDayStrip({
               ? "Season ends. "
               : ""}
           {info.observances.length > 0
-            ? info.observances.map((o) => o.name).join(" · ")
+            ? observancesByPriority(info.observances).map((o, i) => (
+                <Text key={o.name} style={{ color: rankColor(o.rank) }}>
+                  {i > 0 ? " · " : ""}
+                  {o.name}
+                </Text>
+              ))
             : "No proper day."}
         </Text>
       </Pressable>
@@ -80,7 +96,7 @@ export function DayModal({
       onClose={onClose}
       width={400}
       titleStyle={{
-        fontFamily: CHROME_FONT,
+        fontFamily: SUBHEADING_FONT,
         fontWeight: "600",
         fontSize: 20,
         letterSpacing: 0.2,

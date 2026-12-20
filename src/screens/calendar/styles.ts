@@ -1,4 +1,4 @@
-import { CHROME_FONT } from "../../lib/fonts";
+import { CHROME_FONT, SUBHEADING_FONT } from "../../lib/fonts";
 import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
@@ -208,28 +208,30 @@ export const calendarStyles = defineThemedStyles({
     gap: 2,
   },
   stripBtnHover: {},
+  // the day's titles read in the office masthead's serif registers, caps
+  // included, so the calendar speaks the same voice as the office
   stripDate: {
-    fontFamily: CHROME_FONT,
-    fontSize: 13,
-    fontWeight: "700",
+    fontFamily: SUBHEADING_FONT,
+    fontSize: 14,
+    fontWeight: "600",
     color: "var(--text)",
   },
   stripSeason: {
-    fontFamily: CHROME_FONT,
+    fontFamily: SUBHEADING_FONT,
     fontSize: 11,
     fontWeight: "600",
     textTransform: "uppercase",
     letterSpacing: 0.8,
   },
   stripBody: {
-    fontFamily: CHROME_FONT,
+    fontFamily: SUBHEADING_FONT,
     fontSize: 12,
     lineHeight: 17,
     color: "var(--text-secondary)",
   },
   modalSeason: {
-    fontFamily: CHROME_FONT,
-    fontSize: 11,
+    fontFamily: SUBHEADING_FONT,
+    fontSize: 12,
     fontWeight: "600",
     textTransform: "uppercase",
     letterSpacing: 0.8,

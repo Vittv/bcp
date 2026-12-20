@@ -11,6 +11,7 @@ import {
   groupOfficeEntries,
   lastHeaderKeyOf,
 } from "../../lib/office/officeSections";
+import { scrollOfficeToTop } from "../../lib/office/scroll";
 import type { LessonSlot } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { NodeView } from "./Bcp1962Nodes";
@@ -677,7 +678,10 @@ export function Bcp1962OfficeView({
             label="Reset this office"
             tooltip="Resets all pickers to default"
             accessibilityLabel="Reset this office"
-            onPress={resetOffice}
+            onPress={() => {
+              resetOffice();
+              scrollOfficeToTop();
+            }}
           />
         </View>
       </OfficePicker>

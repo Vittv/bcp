@@ -135,29 +135,14 @@ export const topBarStyles = defineThemedStyles({
   pressed: {
     backgroundColor: "var(--selected-bg)",
   },
-  // the global-search trigger matches the edition chip's height so search
-  // reads as a peer of the year chip in the chrome
-  searchTrigger: {
-    flexDirection: "row",
+  // search is a bare glyph in the chrome, like the theme and size controls
+  searchBtn: {
+    width: 28,
+    height: 28,
     alignItems: "center",
-    height: 22,
-    gap: 6,
-    paddingHorizontal: 6,
+    justifyContent: "center",
     borderRadius: 4,
-    backgroundColor: "var(--surface)",
     ...CONTROL_TRANSITION,
-  },
-  searchTriggerHover: {
-    backgroundColor: "var(--control-hover)",
-  },
-  searchTriggerPressed: {
-    backgroundColor: "var(--selected-bg)",
-  },
-  searchText: {
-    fontFamily: CHROME_FONT,
-    fontWeight: "500",
-    fontSize: 13,
-    color: "var(--text-secondary)",
   },
   themeBtn: {
     width: 28,

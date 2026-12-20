@@ -49,13 +49,11 @@ const EDITION_OPTIONS: readonly { id: BcpEdition; label: string }[] = [
 ];
 
 function ToolButton({
-  label,
   onPress,
   accessibilityLabel,
   footer = false,
   children,
 }: {
-  label?: string;
   onPress: () => void;
   accessibilityLabel: string;
   footer?: boolean;
@@ -68,7 +66,6 @@ function ToolButton({
       dataSet={{ bcpBtn: "" }}
       style={({ hovered }) => [
         styles.toolBtn,
-        label ? styles.toolBtnLabeled : null,
         footer && styles.toolBtnFooter,
         hovered && styles.toolBtnHover,
       ]}
@@ -79,17 +76,7 @@ function ToolButton({
       {({ hovered }) => (
         <>
           {children(hovered ? v("var(--text)") : v("var(--text-secondary)"))}
-          {footer && !label ? (
-            <Tooltip label={accessibilityLabel} visible={hovered} />
-          ) : null}
-          {label ? (
-            <Text
-              style={[styles.toolBtnText, hovered && styles.toolBtnTextHover]}
-              numberOfLines={1}
-            >
-              {label}
-            </Text>
-          ) : null}
+          <Tooltip label={accessibilityLabel} visible={hovered} />
         </>
       )}
     </Pressable>
@@ -107,9 +94,6 @@ type SidebarProps = {
   // true while a drawer drag tracks the finger; a drag released over a row
   // is a gesture, not a tap, so it must not navigate on release
   dragging?: boolean;
-  // true when the toolbar has room for icon+label pills (the desktop pane
-  // above ~272px); narrow panes and native keep icon-only squares
-  showLabels?: boolean;
   // optional TOC/rail rendered under the nav when sidebar and TOC share
   // one left container on tight screens; open gives it the larger share
   toc?: ReactNode;
@@ -123,7 +107,6 @@ export function Sidebar({
   onOpenModal,
   detail,
   dragging,
-  showLabels = true,
   toc,
   tocOpen = false,
 }: SidebarProps) {
@@ -191,7 +174,6 @@ export function Sidebar({
         <View style={styles.toolbarSpacer} />
         {!IS_TAURI && !IS_STANDALONE ? (
           <ToolButton
-            label={showLabels ? "Install" : undefined}
             onPress={() => onOpenModal("install")}
             accessibilityLabel="Install"
           >
@@ -199,14 +181,12 @@ export function Sidebar({
           </ToolButton>
         ) : null}
         <ToolButton
-          label={showLabels ? "Settings" : undefined}
           onPress={() => onOpenModal("settings")}
           accessibilityLabel="Settings"
         >
           {(color) => <SettingsIcon size={14} color={color} />}
         </ToolButton>
         <ToolButton
-          label={showLabels ? "Help" : undefined}
           onPress={() => onOpenModal("help")}
           accessibilityLabel="Help and shortcuts"
         >
@@ -214,77 +194,82 @@ export function Sidebar({
         </ToolButton>
       </View>
       <View style={styles.bodyWrap}>
-        <View style={styles.scroll}>
-          <View style={styles.nav}>
-            {sections.map(({ id, items }, idx) => (
-              <View key={id || "main"} style={styles.section}>
-                {id && idx > 0 ? <View style={styles.sectionDivider} /> : null}
-                {items.map((item) => {
-                  const isActive = active === item.id;
-                  const itemDetail = detail?.[item.id];
-                  return (
-                    <Pressable
-                      key={item.id}
-                      dataSet={{ bcpNav: "" }}
-                      accessibilityRole="link"
-                      onPress={() => {
-                        if (dragging) return;
-                        onSelect(item.id);
-                      }}
-                      style={({ hovered, pressed }) => [
-                        styles.navItem,
-                        hovered && styles.navItemHover,
-                        pressed && styles.navItemPressed,
-                      ]}
-                    >
-                      <View style={styles.navLabel}>
-                        <View
-                          // SAFETY: the icon wrapper carries `color` (so the svg
-                          // strokes inherit it via currentColor), which RN's
-                          // ViewStyle type rejects; it is a plain ViewStyle at
-                          // runtime, same as the settings rail's icon column.
-                          style={
-                            [
-                              styles.navIcon,
-                              isActive && styles.navIconActive,
-                            ] as StyleProp<ViewStyle>
-                          }
-                        >
-                          {item.icon}
-                        </View>
-                        <Text
-                          style={[
-                            styles.navText,
-                            isActive && styles.navTextActive,
+        {toc && tocOpen ? (
+          // the TOC takes the body over: one list at a time, never both
+          <View style={styles.tocSlotOpen}>{toc}</View>
+        ) : (
+          <>
+            <View style={styles.scroll}>
+              <View style={styles.nav}>
+                {sections.map(({ id, items }, idx) => (
+                  <View key={id || "main"} style={styles.section}>
+                    {id && idx > 0 ? (
+                      <View style={styles.sectionDivider} />
+                    ) : null}
+                    {items.map((item) => {
+                      const isActive = active === item.id;
+                      const itemDetail = detail?.[item.id];
+                      return (
+                        <Pressable
+                          key={item.id}
+                          dataSet={{ bcpNav: "" }}
+                          accessibilityRole="link"
+                          onPress={() => {
+                            if (dragging) return;
+                            onSelect(item.id);
+                          }}
+                          style={({ hovered, pressed }) => [
+                            styles.navItem,
+                            hovered && styles.navItemHover,
+                            pressed && styles.navItemPressed,
                           ]}
-                          numberOfLines={1}
                         >
-                          {item.label}
-                        </Text>
-                      </View>
-                      {itemDetail ? (
-                        <Text
-                          style={[
-                            styles.navDetail,
-                            itemDetail.isToday && styles.navDetailToday,
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {itemDetail.text}
-                        </Text>
-                      ) : null}
-                    </Pressable>
-                  );
-                })}
+                          <View style={styles.navLabel}>
+                            <View
+                              // SAFETY: the icon wrapper carries `color` (so the svg
+                              // strokes inherit it via currentColor), which RN's
+                              // ViewStyle type rejects; it is a plain ViewStyle at
+                              // runtime, same as the settings rail's icon column.
+                              style={
+                                [
+                                  styles.navIcon,
+                                  isActive && styles.navIconActive,
+                                ] as StyleProp<ViewStyle>
+                              }
+                            >
+                              {item.icon}
+                            </View>
+                            <Text
+                              style={[
+                                styles.navText,
+                                isActive && styles.navTextActive,
+                              ]}
+                              numberOfLines={1}
+                            >
+                              {item.label}
+                            </Text>
+                          </View>
+                          {itemDetail ? (
+                            <Text
+                              style={[
+                                styles.navDetail,
+                                itemDetail.isToday && styles.navDetailToday,
+                              ]}
+                              numberOfLines={1}
+                            >
+                              {itemDetail.text}
+                            </Text>
+                          ) : null}
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
-        </View>
-        {toc ? (
-          <View style={[styles.tocSlot, tocOpen && styles.tocSlotOpen]}>
-            {toc}
-          </View>
-        ) : null}
+            </View>
+            {toc ? <View style={styles.tocSlot}>{toc}</View> : null}
+          </>
+        )}
       </View>
       <View style={styles.editionWrap}>
         {editionOpen ? (

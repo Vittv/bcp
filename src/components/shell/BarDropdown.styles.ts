@@ -70,7 +70,7 @@ export const barDropdownStyles = defineThemedStyles({
     backgroundColor: "var(--chrome)",
   },
   itemSelected: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   itemText: {
     fontFamily: CHROME_FONT,

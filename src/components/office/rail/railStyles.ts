@@ -25,6 +25,11 @@ export const railStyles = defineThemedStyles({
     paddingHorizontal: 12,
     paddingBottom: 12,
   },
+  // the scroller's seat, so the outline fills whatever the bar leaves
+  scrollWrap: {
+    flex: 1,
+    minHeight: 0,
+  },
   scroll: {
     flex: 1,
     overflowY: "auto",
@@ -34,17 +39,6 @@ export const railStyles = defineThemedStyles({
   // a caller-owned row above the outline
   railHeader: {
     paddingBottom: 8,
-  },
-  railActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 8,
-    paddingBottom: 8,
-    marginBottom: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: "var(--border-faint)",
-    maxWidth: "100%",
   },
   // the guide line lives on the wrapper so it runs unbroken through an
   // expanded picker, and the active segment colors the same line
@@ -61,7 +55,7 @@ export const railStyles = defineThemedStyles({
     paddingVertical: 5,
     paddingRight: 6,
     // a breath between the guide line and the rounded hover fill
-    marginLeft: 4,
+    marginLeft: 2,
     borderRadius: 6,
     ...CONTROL_TRANSITION,
   },
@@ -76,31 +70,21 @@ export const railStyles = defineThemedStyles({
   rowActive: {
     borderLeftColor: "var(--accent)",
   },
-  // the diamond that closes the accent line at its bottom end
-  terminal: {
-    position: "absolute",
-    left: -5,
-    bottom: -4,
-    width: 8,
-    height: 8,
-    borderRadius: 1,
-    backgroundColor: "var(--accent)",
-    transform: [{ rotate: "45deg" }],
-    pointerEvents: "none",
-  },
   // a plain rule between the office's movements, with the guide continuing
   // through it
   divider: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 7,
-    paddingLeft: 8,
+    paddingVertical: 5,
+    paddingLeft: 6,
     borderLeftWidth: 2,
     borderLeftColor: "var(--border-faint)",
   },
+  // a short tick off the guide, not a rule across the column
   dividerRule: {
-    flex: 1,
+    width: 48,
     height: 1,
+    marginLeft: 8,
     backgroundColor: "var(--border-faint)",
   },
   rowText: {
@@ -110,23 +94,31 @@ export const railStyles = defineThemedStyles({
     flexShrink: 1,
     minWidth: 0,
   },
+  // sub-entries keep the same size and step back by weight instead
+  rowTextSub: {
+    fontWeight: "400",
+    opacity: 0.85,
+  },
+  // a quiet dot leads the rows that have configuration under them
+  mark: {
+    width: 3,
+    height: 3,
+    borderRadius: 1.5,
+    marginRight: 5,
+    backgroundColor: "var(--border-content)",
+  },
+  // the star says a stored choice has left the printed default
+  modified: {
+    fontFamily: CHROME_FONT,
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: "700",
+    marginLeft: 3,
+    color: "var(--accent)",
+  },
   rowTextActive: {
     color: "var(--accent)",
     fontWeight: "600",
-  },
-  twisty: {
-    width: 10,
-    marginRight: 4,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  // the mark for a row with nothing to open: a quiet diamond, not a chevron
-  neutralMark: {
-    width: 5,
-    height: 5,
-    borderWidth: 1,
-    borderColor: "var(--text-secondary)",
-    transform: [{ rotate: "45deg" }],
   },
   // the options panel slides open to its measured height
   panel: {
@@ -142,10 +134,14 @@ export const railStyles = defineThemedStyles({
     paddingRight: 8,
     paddingBottom: 8,
   },
-  // the office reset rides at the end of the outline
+  // the office reset rides at the end of the outline, hugging its own label
+  // instead of stretching across the rail. 10px lines its edge up with the
+  // outline labels, without inheriting the guide line
   railReset: {
     paddingTop: 10,
     paddingBottom: 6,
+    paddingLeft: 10,
+    alignItems: "flex-start",
   },
   // titles a picker that would otherwise be anonymous in a stacked panel
   controlCaption: {
@@ -181,5 +177,12 @@ export const railStyles = defineThemedStyles({
   },
   chipBtnHover: {
     backgroundColor: "var(--control-hover)",
+  },
+  // in a shared bar the icon carries itself; hover is the only plate
+  chipBtnBare: {
+    backgroundColor: "transparent",
+  },
+  chipBtnBareHover: {
+    backgroundColor: "var(--surface)",
   },
 });

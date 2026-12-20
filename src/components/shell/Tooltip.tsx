@@ -74,9 +74,7 @@ export function Tooltip({
         fixedStyle,
       ]}
     >
-      <Text style={styles.label} numberOfLines={1}>
-        {label}
-      </Text>
+      <Text style={styles.label}>{label}</Text>
       {keybind ? <Text style={styles.keycap}>{keybind}</Text> : null}
     </View>
   );
@@ -132,10 +130,14 @@ const tooltipStyles = defineThemedStyles({
     marginLeft: 0,
     marginTop: 0,
   },
+  // a long label wraps into a taller tooltip instead of ellipsizing
   label: {
     fontFamily: CHROME_FONT,
     fontSize: 11,
+    lineHeight: 15,
     color: "var(--text)",
+    flexShrink: 1,
+    maxWidth: 240,
   },
   // the same soft key-cap as the sidebar's shortcuts
   keycap: {

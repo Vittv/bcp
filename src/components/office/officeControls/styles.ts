@@ -47,8 +47,6 @@ export const officeControlStyles = defineThemedStyles({
     height: 22,
     paddingHorizontal: 7,
     borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "var(--border)",
     backgroundColor: "var(--surface)",
     ...CONTROL_TRANSITION,
   },

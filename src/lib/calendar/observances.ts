@@ -37,6 +37,25 @@ export interface DayInfo {
   observances: DayObservance[];
 }
 
+// how the strip reads a day: its own proper first (a principal or holy day
+// before the baseline Sunday name), then lesser commemorations. equal ranks
+// keep the calendar's own order.
+const RANK_PRIORITY: Record<ObservanceRank, number> = {
+  principal: 0,
+  "holy-day": 1,
+  sunday: 2,
+  lesser: 3,
+};
+
+/** The day's observances in display priority, without mutating the list. */
+export function observancesByPriority(
+  observances: readonly DayObservance[],
+): DayObservance[] {
+  return [...observances].sort(
+    (a, b) => RANK_PRIORITY[a.rank] - RANK_PRIORITY[b.rank],
+  );
+}
+
 const SEASON_LABELS: Record<CalendarTradition, Record<Season, string>> = {
   tec: {
     advent: "Advent",

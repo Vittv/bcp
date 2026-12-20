@@ -1,6 +1,11 @@
 import { useRef } from "react";
 import { Pressable, Text, type View } from "react-native";
 
+import {
+  chipFill,
+  chipHover,
+  useSurfaceTone,
+} from "../../../lib/theme/surfaceTone";
 import { useThemedStyles } from "../../../lib/theme/themedStyles";
 import { Tooltip } from "../../shell/Tooltip";
 import { officeControlStyles } from "./styles";
@@ -19,10 +24,17 @@ export function ControlChip({
 }) {
   const styles = useThemedStyles(officeControlStyles);
   const ref = useRef<View>(null);
+  const tone = useSurfaceTone();
+  const fill = chipFill(tone);
+  const hover = chipHover(tone);
   return (
     <Pressable
       ref={ref}
-      style={({ hovered }) => [styles.trigger, hovered && styles.triggerHover]}
+      style={({ hovered }) => [
+        styles.trigger,
+        fill ? { backgroundColor: fill } : null,
+        hovered && (hover ? { backgroundColor: hover } : styles.triggerHover),
+      ]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}

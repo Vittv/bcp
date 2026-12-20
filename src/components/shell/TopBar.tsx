@@ -13,12 +13,12 @@ import {
   MIN_FONT_PX,
   stepFontSize,
 } from "../../lib/typography/sizes";
-import { useShowHotkeyCap, useViewport } from "../../lib/viewport";
+import { useViewport } from "../../lib/viewport";
 import {
   decorationFor,
   type ResolvedWindowControlStyle,
 } from "../../lib/windowDecorations";
-import { HOTKEY_MOD, KeyCap } from "../../screens/reference/shared";
+import { HOTKEY_MOD } from "../../screens/reference/shared";
 import { Dropdown, DropdownItem } from "../dropdown";
 import { useSaintPopover } from "../office/SaintPopover";
 import { MagnifierIcon, MoonIcon, SunIcon, SystemIcon } from "./Icon";
@@ -73,8 +73,6 @@ export function TopBar({
   // desktop collapses like a phone: cap, then countdown. the size readout
   // stays put: it is the only feedback for what A−/A+ just did.
   const { compact } = useViewport();
-  const showHotkeyCap = useShowHotkeyCap();
-  const showSearchLabel = !compact;
   // a scaled-up mobile bar has no room for the season name; the edition chip
   // then sits directly beside the cross icon
   const showSeasonLabel = !isMobile || uiScale <= 1;
@@ -174,6 +172,7 @@ export function TopBar({
             accessibilityLabel="Prayer book edition"
             width={58}
             centered
+            plain
             triggerTextStyle={styles.editionYear}
             chevronSlotStyle={longEditionLabel && styles.editionChevronSlotLong}
             // inline so the sheet stays solid whatever the class engine does
@@ -200,19 +199,28 @@ export function TopBar({
         <Pressable
           dataSet={{ bcpBtn: "" }}
           style={({ hovered, pressed }) => [
-            styles.searchTrigger,
-            hovered && !pressed && styles.searchTriggerHover,
-            pressed && styles.searchTriggerPressed,
+            styles.searchBtn,
+            hovered && !pressed && styles.hover,
+            pressed && styles.pressed,
           ]}
           onPress={() => palette.open("search")}
           accessibilityRole="button"
           accessibilityLabel="Search the whole prayer book"
         >
-          <MagnifierIcon size={13} color={v("var(--text-secondary)")} />
-          {showSearchLabel ? (
-            <Text style={styles.searchText}>Search</Text>
-          ) : null}
-          {showHotkeyCap ? <KeyCap label={`${HOTKEY_MOD} K`} /> : null}
+          {({ hovered, pressed }) => (
+            <>
+              <MagnifierIcon
+                size={15}
+                color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+              />
+              <Tooltip
+                label="Search"
+                keybind={`${HOTKEY_MOD} K`}
+                placement="below"
+                visible={hovered && !pressed}
+              />
+            </>
+          )}
         </Pressable>
 
         <View style={styles.fontControl}>

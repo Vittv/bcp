@@ -4,6 +4,7 @@ import type {
   EditionOfficeDocument,
   EditionOfficeSection,
 } from "../../lib/content/officeDocument";
+import { scrollOfficeToTop } from "../../lib/office/scroll";
 import { OFFICE_RESET_TOKEN, OfficePicker } from "./OfficeControlHost";
 import { ControlChip } from "./OfficeControls";
 import { OfficeSectionList } from "./OfficeSectionList";
@@ -35,15 +36,21 @@ export function EditionOfficeView<T extends EditionOfficeSection>({
       {adapter.header}
       <OfficeSectionList sections={doc.sections} {...adapter.list} />
       {adapter.reset ? (
-        <OfficePicker anchor={OFFICE_RESET_TOKEN}>
-          <View style={adapter.resetRowStyle}>
-            <ControlChip
-              label="Reset this office"
-              tooltip="Resets all pickers to default"
-              accessibilityLabel="Reset this office"
-              onPress={adapter.reset}
-            />
-          </View>
+        // the anchor style wraps the prose control only: hosted, the bare chip
+        // is free to sit in a rail footer or a bar
+        <OfficePicker
+          anchor={OFFICE_RESET_TOKEN}
+          anchorStyle={adapter.resetRowStyle}
+        >
+          <ControlChip
+            label="Reset this office"
+            tooltip="Resets all pickers to default"
+            accessibilityLabel="Reset this office"
+            onPress={() => {
+              adapter.reset?.();
+              scrollOfficeToTop();
+            }}
+          />
         </OfficePicker>
       ) : null}
     </View>

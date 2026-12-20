@@ -2,12 +2,13 @@ import * as Print from "expo-print";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BackHandler, Platform, Pressable, View } from "react-native";
 import { OfficeControlHostProvider } from "../../components/office/OfficeControlHost";
-import { OfficeHeaderActions } from "../../components/office/OfficeHeader";
+import { OfficePrintButton } from "../../components/office/OfficeHeader";
 import { OfficeSectionHighlightProvider } from "../../components/office/OfficeSectionHighlight";
 import {
   OfficeRail,
   RAIL_COLUMN,
 } from "../../components/office/rail/OfficeRail";
+import { OfficeTocBar } from "../../components/office/rail/OfficeTocBar";
 import {
   readRailOpen,
   writeRailOpen,
@@ -78,6 +79,7 @@ import { registerOpenPrintView } from "../../lib/modalBridge";
 import { composeOffice } from "../../lib/office";
 import { dailyOfficeId } from "../../lib/office/daily";
 import { DEFAULT_PREFS } from "../../lib/office/types";
+import { SurfaceToneProvider } from "../../lib/theme/surfaceTone";
 import {
   defineThemedStyles,
   useThemedStyles,
@@ -360,14 +362,12 @@ export function Shell() {
     draggingDrawer,
     drawerRef,
     sidebarVisible,
-    toolbarLabels,
     openSidebar,
     hideSidebar,
     swipeHandlers,
   } = useDrawerLayer({
     isMobile,
     modal,
-    viewportWidth,
   });
 
   const toggleSidebar = useCallback(() => {
@@ -789,8 +789,13 @@ export function Shell() {
     bcp1662ieTodayDoc,
     bcp1962TodayDoc,
   ]);
+  // devotions (family prayers in 1962) have no office outline to track
   const railEnabled =
-    IS_WEB && page === "today" && showSections && railOutline !== null;
+    IS_WEB &&
+    page === "today" &&
+    !devotions &&
+    showSections &&
+    railOutline !== null;
   // the drawer cannot outlive the outline it shows
   useEffect(() => {
     if (!railEnabled) setTocOpen(false);
@@ -956,7 +961,6 @@ export function Shell() {
                                 onOpenModal={handleOpenModal}
                                 detail={sidebarDetail}
                                 dragging={draggingDrawer}
-                                showLabels={toolbarLabels}
                               />
                               <Pressable
                                 style={styles.edgeCloseHit}
@@ -997,37 +1001,34 @@ export function Shell() {
                                 onOpenModal={handleOpenModal}
                                 detail={sidebarDetail}
                                 dragging={draggingDrawer}
-                                showLabels={toolbarLabels}
                                 toc={
-                                  railStacked && railOutline && !zen ? (
+                                  railEnabled && railStacked && !zen ? (
                                     <>
-                                      <View style={styles.tocActions}>
-                                        <TocChip
+                                      <View
+                                        style={[
+                                          styles.tocActions,
+                                          railShown && styles.tocActionsOpen,
+                                        ]}
+                                      >
+                                        <OfficeTocBar
                                           open={railShown}
                                           onToggle={toggleRail}
-                                          compact
-                                        />
-                                        <OfficeHeaderActions
-                                          showLectionaryChip
-                                          compact
                                         />
                                       </View>
                                       {railShown ? (
-                                        <>
-                                          <View style={styles.tocBody}>
-                                            <OfficeRail
-                                              outline={railOutline}
-                                              document={
-                                                edition === "1979"
-                                                  ? document
-                                                  : undefined
-                                              }
-                                              fullWidth
-                                              onChrome
-                                              headerActions={false}
-                                            />
-                                          </View>
-                                        </>
+                                        <View style={styles.tocBody}>
+                                          <OfficeRail
+                                            outline={railOutline}
+                                            document={
+                                              edition === "1979"
+                                                ? document
+                                                : undefined
+                                            }
+                                            fullWidth
+                                            onChrome
+                                            showReset={false}
+                                          />
+                                        </View>
                                       ) : null}
                                     </>
                                   ) : undefined
@@ -1080,10 +1081,12 @@ export function Shell() {
                                       : "center",
                                 }}
                               >
-                                {railEnabled &&
-                                !zen &&
+                                {!zen &&
                                 !railStacked &&
-                                !(isMobile && tocOpen) ? (
+                                !(isMobile && tocOpen) &&
+                                (!railEnabled || !railShown) &&
+                                (railEnabled ||
+                                  (page === "today" && devotions)) ? (
                                   <div
                                     style={{
                                       position: "sticky",
@@ -1100,6 +1103,7 @@ export function Shell() {
                                         width: 26,
                                         display: "flex",
                                         flexDirection: "column",
+                                        alignItems: "center",
                                         gap: 6,
                                         // hugs the reading column's right edge,
                                         // clamped so it never leaves the scroll area
@@ -1107,10 +1111,17 @@ export function Shell() {
                                           "min(calc(50% + min(23rem, 50%) + 8px), calc(100% - 34px))",
                                       }}
                                     >
-                                      <TocChip
-                                        open={railShown}
-                                        onToggle={toggleRail}
-                                      />
+                                      <SurfaceToneProvider tone="page">
+                                        {/* devotions have no outline, but
+                                            printing them stays available */}
+                                        {railEnabled ? (
+                                          <TocChip
+                                            open={railShown}
+                                            onToggle={toggleRail}
+                                          />
+                                        ) : null}
+                                        <OfficePrintButton />
+                                      </SurfaceToneProvider>
                                     </div>
                                   </div>
                                 ) : null}
@@ -1150,7 +1161,7 @@ export function Shell() {
                                   {content}
                                 </div>
                               </div>
-                              {railOutline && !zen && !railNarrow ? (
+                              {railEnabled && !zen && !railNarrow ? (
                                 <div
                                   data-bcp-rail
                                   style={{
@@ -1179,6 +1190,14 @@ export function Shell() {
                                     outline={railOutline}
                                     document={
                                       edition === "1979" ? document : undefined
+                                    }
+                                    showReset={false}
+                                    header={
+                                      <OfficeTocBar
+                                        layout="rail"
+                                        open={railOpen}
+                                        onToggle={toggleRail}
+                                      />
                                     }
                                   />
                                 </div>
@@ -1213,14 +1232,9 @@ export function Shell() {
                                     }}
                                   >
                                     <View style={styles.tocDrawerBar}>
-                                      <TocChip
+                                      <OfficeTocBar
                                         open={tocOpen}
                                         onToggle={() => setTocOpen(false)}
-                                        compact
-                                      />
-                                      <OfficeHeaderActions
-                                        showLectionaryChip
-                                        compact
                                       />
                                     </View>
                                     <View style={styles.tocDrawerBody}>
@@ -1234,7 +1248,7 @@ export function Shell() {
                                         fullWidth
                                         drawer
                                         onChrome
-                                        headerActions={false}
+                                        showReset={false}
                                       />
                                     </View>
                                   </div>
@@ -1370,7 +1384,6 @@ export function Shell() {
                           onOpenModal={handleOpenModal}
                           detail={sidebarDetail}
                           dragging={draggingDrawer}
-                          showLabels={toolbarLabels}
                         />
                       </View>
                     )}
@@ -1447,8 +1460,8 @@ const shellStyles = defineThemedStyles({
     transitionTimingFunction: "cubic-bezier(0.32, 0.72, 0, 1)",
     willChange: "transform",
   },
-  // the drawer's own toolbar, matching the sidebar's; the toggle and the
-  // office actions share it so the way out never scrolls away
+  // the drawer's own header toolbar, matching the sidebar's; the toggle, the
+  // print and the reset share it so the way out never scrolls away
   tocDrawerBar: {
     height: 30,
     flexShrink: 0,
@@ -1464,8 +1477,7 @@ const shellStyles = defineThemedStyles({
     flex: 1,
     minHeight: 0,
   },
-  // the stacked TOC's one control row: lectionary left, actions and the
-  // toggle right
+  // the stacked TOC's control row, pinned above the outline
   tocActions: {
     flexDirection: "row",
     alignItems: "center",
@@ -1474,6 +1486,12 @@ const shellStyles = defineThemedStyles({
     paddingRight: 12,
     paddingTop: 6,
     paddingBottom: 6,
+  },
+  // open, the row needs its own rule against the outline; collapsed, the
+  // book picker below already draws the one border
+  tocActionsOpen: {
+    borderBottomWidth: 1,
+    borderBottomColor: "var(--border-faint)",
   },
   tocBody: {
     flex: 1,

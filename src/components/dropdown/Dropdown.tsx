@@ -21,6 +21,11 @@ import {
 
 const IS_WEB = Platform.OS === "web";
 
+import {
+  chipFill,
+  chipHover,
+  useSurfaceTone,
+} from "../../lib/theme/surfaceTone";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { registerEsc } from "../shell/AppModal";
 import { Chevron } from "../shell/Chevron";
@@ -45,6 +50,7 @@ export function Dropdown({
   accent = false,
   centered = false,
   variant = "chip",
+  plain = false,
   triggerStyle,
   triggerTextStyle,
   chevronSlotStyle,
@@ -60,6 +66,8 @@ export function Dropdown({
   centered?: boolean;
   /** "inline" renders the label as plain text with a trailing chevron, no chip chrome. */
   variant?: "chip" | "inline";
+  /** keep the chip's layout but paint no resting fill; hover still tints. */
+  plain?: boolean;
   triggerStyle?: StyleProp<ViewStyle>;
   triggerTextStyle?: StyleProp<TextStyle>;
   chevronSlotStyle?: StyleProp<ViewStyle>;
@@ -68,6 +76,9 @@ export function Dropdown({
   menuStyle?: StyleProp<ViewStyle>;
 }) {
   const styles = useThemedStyles(dropdownStyles);
+  const tone = useSurfaceTone();
+  const fill = chipFill(tone);
+  const hover = chipHover(tone);
   const notifyParent = useContext(MenuAnchorContext);
   const rootRef = useRef<View>(null);
   const menuRef = useRef<View>(null);
@@ -159,15 +170,21 @@ export function Dropdown({
           dataSet={{ dropdownVariant: variant }}
           style={({ hovered }) => [
             variant === "inline" ? styles.triggerInline : styles.trigger,
+            variant !== "inline" && plain && styles.triggerPlain,
             variant !== "inline" && width === "full" && styles.triggerFull,
             centered &&
               (variant === "inline"
                 ? styles.triggerInlineCentered
                 : styles.triggerCentered),
+            variant !== "inline" && fill ? { backgroundColor: fill } : null,
             hovered &&
               (variant === "inline"
                 ? styles.triggerInlineHover
-                : styles.triggerHover),
+                : plain
+                  ? styles.triggerPlainHover
+                  : hover
+                    ? { backgroundColor: hover }
+                    : styles.triggerHover),
             triggerStyle,
           ]}
           onPress={() => setOpen((v) => !v)}
