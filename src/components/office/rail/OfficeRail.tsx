@@ -413,7 +413,11 @@ export function OfficeRail({
               const hostedNodes = hostedByToken.get(entry.token) ?? [];
               const controls = hostedNodes.length > 0 ? [] : entry.controls;
               const expandable = controls.length > 0 || hostedNodes.length > 0;
-              const modified = rowModified(entry.controls, customization);
+              const modified = rowModified(
+                entry.controls,
+                customization,
+                document?.choices,
+              );
               return (
                 <Fragment key={entry.id}>
                   {startsGroup ? <RailDivider /> : null}
