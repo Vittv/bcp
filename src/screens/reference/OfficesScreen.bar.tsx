@@ -110,7 +110,7 @@ export function OfficesBar({
   const controls = (
     <View style={[styles.barRight, compact && styles.barRightCompact]}>
       <Pressable
-        style={({ hovered }) => [styles.stepBtn, hovered && styles.rowHover]}
+        style={({ hovered }) => [styles.stepBtn, hovered && styles.barHover]}
         onPress={() => step(-1)}
         accessibilityLabel="Previous day"
         accessibilityRole="button"
@@ -133,7 +133,7 @@ export function OfficesBar({
         <Chevron direction={pickerOpen ? "up" : "down"} size={5} />
       </Pressable>
       <Pressable
-        style={({ hovered }) => [styles.stepBtn, hovered && styles.rowHover]}
+        style={({ hovered }) => [styles.stepBtn, hovered && styles.barHover]}
         onPress={() => step(1)}
         accessibilityLabel="Next day"
         accessibilityRole="button"
@@ -145,7 +145,7 @@ export function OfficesBar({
           style={({ hovered }) => [
             styles.todayBtn,
             compact && styles.todayBtnCompact,
-            hovered && styles.rowHover,
+            hovered && styles.barHover,
           ]}
           onPress={() => setOfficeDate(today())}
           accessibilityLabel="Jump to today"

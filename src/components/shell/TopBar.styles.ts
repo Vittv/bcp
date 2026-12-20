@@ -85,7 +85,7 @@ export const topBarStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   countdownHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--surface)",
   },
   // the bullet separating the season title from the countdown/saint-day
   // label; a fixed, always-spaced item that is never part of the label's
@@ -130,7 +130,7 @@ export const topBarStyles = defineThemedStyles({
     opacity: 0.4,
   },
   hover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--surface)",
   },
   pressed: {
     backgroundColor: "var(--selected-bg)",

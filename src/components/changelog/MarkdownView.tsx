@@ -212,7 +212,7 @@ const markdownStyles = defineThemedStyles({
     marginHorizontal: -4,
   },
   footerLinkHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   footerLinkText: {
     fontFamily: CHROME_FONT,

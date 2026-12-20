@@ -39,7 +39,7 @@ export const calendarStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   arrowBtnHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   todayBtn: {
     position: "absolute",
@@ -52,7 +52,7 @@ export const calendarStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   todayBtnHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   todayText: {
     fontFamily: CHROME_FONT,
@@ -136,7 +136,7 @@ export const calendarStyles = defineThemedStyles({
     backgroundColor: "var(--selected-bg)",
   },
   cellHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
     transform: [{ scale: 1.025 }],
     boxShadow: "0 3px 10px var(--shadow-soft)",
     zIndex: 2,
@@ -255,7 +255,7 @@ export const calendarStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   modalRowHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   modalRowClickable: {
     borderWidth: 1,

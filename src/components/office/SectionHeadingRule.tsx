@@ -1,9 +1,11 @@
+import { useEffect, useRef } from "react";
 import { Text, View } from "react-native";
 import { SUBHEADING_FONT } from "../../lib/fonts";
 import {
   defineThemedStyles,
   useThemedStyles,
 } from "../../lib/theme/themedStyles";
+import { useHeadingTrail } from "./OfficeStickyLabel";
 
 const styles = defineThemedStyles({
   wrap: {
@@ -30,13 +32,26 @@ const styles = defineThemedStyles({
 
 /**
  * One section rule: a left-aligned subheading in text color over a dimmed
- * accent hairline. The rail owns every picker, so the rule carries no control
- * and no sticky behavior.
+ * accent hairline. The rail owns every picker, so the rule carries no control;
+ * its wrapper feeds the sticky label that trails the reader.
  */
 export function SectionHeadingRule({ text }: { text: string }) {
   const s = useThemedStyles(styles);
+  const register = useHeadingTrail();
+  const wrapRef = useRef<View>(null);
+  // the sticky label echoes this heading once it scrolls under the bar
+  useEffect(() => {
+    if (!register) return;
+    const el: unknown = wrapRef.current;
+    return register(
+      text,
+      typeof HTMLElement !== "undefined" && el instanceof HTMLElement
+        ? el
+        : null,
+    );
+  }, [register, text]);
   return (
-    <View style={s.wrap}>
+    <View ref={wrapRef} style={s.wrap}>
       <Text style={s.rule}>{text}</Text>
       <View style={s.border} />
     </View>

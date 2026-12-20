@@ -473,7 +473,7 @@ const pickerStyles = defineThemedStyles({
     borderRadius: 4,
   },
   rowHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   rowSelected: {
     backgroundColor: "var(--selected-bg)",

@@ -69,7 +69,7 @@ export function PrintView({
             borderRadius: 6,
             borderWidth: 1,
             borderColor: tokens.border,
-            backgroundColor: hovered ? tokens.controlHover : "transparent",
+            backgroundColor: hovered ? tokens.chrome : "transparent",
             flexDirection: "row",
             alignItems: "center",
             gap: 8,
@@ -120,7 +120,7 @@ export function PrintView({
               borderColor: tokens.border,
               backgroundColor:
                 hovered && printFontPx > MIN_FONT_PX
-                  ? tokens.controlHover
+                  ? tokens.chrome
                   : "transparent",
               opacity: printFontPx <= MIN_FONT_PX ? 0.45 : 1,
             })}
@@ -148,7 +148,7 @@ export function PrintView({
               borderColor: tokens.border,
               backgroundColor:
                 hovered && printFontPx < MAX_FONT_PX
-                  ? tokens.controlHover
+                  ? tokens.chrome
                   : "transparent",
               opacity: printFontPx >= MAX_FONT_PX ? 0.45 : 1,
             })}
@@ -175,7 +175,7 @@ export function PrintView({
               borderRadius: 6,
               borderWidth: 1,
               borderColor: tokens.border,
-              backgroundColor: hovered ? tokens.controlHover : "transparent",
+              backgroundColor: hovered ? tokens.chrome : "transparent",
             })}
           >
             <Text

@@ -107,7 +107,7 @@ export function LesserFeastsBar({ leading }: { leading?: ReactNode }) {
           <Pressable
             style={({ hovered }) => [
               styles.todayBtn,
-              hovered && styles.rowHover,
+              hovered && styles.barHover,
             ]}
             onPress={() => setOpenLesserFeast(todayFeast.slug)}
             accessibilityRole="button"

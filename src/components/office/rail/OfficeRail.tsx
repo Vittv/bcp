@@ -119,6 +119,7 @@ function RailRow({
   expanded,
   expandable,
   control,
+  onChrome,
   onPress,
   onRef,
   onReveal,
@@ -130,6 +131,7 @@ function RailRow({
   expanded: boolean;
   expandable: boolean;
   control: ReactNode;
+  onChrome: boolean;
   onPress: () => void;
   onRef: (el: View | null) => void;
   onReveal: (id: string) => void;
@@ -164,7 +166,7 @@ function RailRow({
         style={({ hovered }) => [
           styles.row,
           { paddingLeft: 8 + entry.depth * 12 },
-          hovered && styles.rowHover,
+          hovered && (onChrome ? styles.rowHoverOnChrome : styles.rowHover),
         ]}
       >
         <View style={styles.twisty}>
@@ -218,6 +220,8 @@ export function OfficeRail({
   outline,
   document,
   fullWidth = false,
+  drawer = false,
+  onChrome = false,
   headerActions = true,
   header,
 }: {
@@ -226,6 +230,10 @@ export function OfficeRail({
   document?: OfficeDocument;
   // mobile's settings bar has no rail column to share
   fullWidth?: boolean;
+  // the phone drawer: tighter gutters than the stacked sheet
+  drawer?: boolean;
+  // the rail rides on chrome (sidebar slot, phone drawer) instead of the page
+  onChrome?: boolean;
   // the Offices page keeps its own masthead actions
   headerActions?: boolean;
   // a page control the caller owns (the Offices page's text mode)
@@ -373,7 +381,11 @@ export function OfficeRail({
     <View
       role="navigation"
       accessibilityLabel="Office sections"
-      style={[styles.rail, fullWidth && styles.railFull]}
+      style={[
+        styles.rail,
+        fullWidth && styles.railFull,
+        drawer && styles.railDrawer,
+      ]}
     >
       {header ? <View style={styles.railHeader}>{header}</View> : null}
       {/* the masthead's controls live here on desktop, above the outline */}
@@ -399,6 +411,7 @@ export function OfficeRail({
               <RailRow
                 entry={entry}
                 active={entry.id === activeId}
+                onChrome={onChrome}
                 expanded={pickerOpen}
                 expandable={expandable}
                 control={

@@ -83,7 +83,7 @@ export const BibleChapterBody = memo(function BibleChapterBody() {
           <Pressable
             style={({ hovered }) => [
               styles.bibleNavBtn,
-              hovered && styles.rowHover,
+              hovered && styles.bibleNavBtnHover,
             ]}
             onPress={handlePrev}
             accessibilityLabel={
@@ -103,7 +103,7 @@ export const BibleChapterBody = memo(function BibleChapterBody() {
             style={({ hovered }) => [
               styles.bibleNavBtn,
               styles.bibleNavBtnRight,
-              hovered && styles.rowHover,
+              hovered && styles.bibleNavBtnHover,
             ]}
             onPress={handleNext}
             accessibilityLabel={

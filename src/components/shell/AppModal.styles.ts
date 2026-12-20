@@ -63,7 +63,7 @@ export const appModalStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   closeBtnHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   body: {
     flexShrink: 1,

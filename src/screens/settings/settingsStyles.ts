@@ -122,7 +122,7 @@ export const settingsStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   railRowHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--surface)",
   },
   railIcon: {
     width: 18,
@@ -199,7 +199,7 @@ export const settingsStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   backButtonHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   backText: {
     fontFamily: CHROME_FONT,
@@ -235,7 +235,7 @@ export const settingsStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   mobileRowHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   mobileRowLabel: {
     flex: 1,
@@ -284,7 +284,7 @@ export const settingsStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   paneCloseBtnHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   paneTitle: {
     fontFamily: HEADING_FONT,
@@ -448,7 +448,7 @@ export const settingsStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   resetHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   resetText: {
     fontFamily: CHROME_FONT,

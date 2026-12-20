@@ -68,7 +68,8 @@ export function DropdownItem({
       style={({ hovered }) => [
         styles.item,
         centered && styles.itemCentered,
-        (hovered || selected) && styles.itemActive,
+        hovered && styles.itemHover,
+        selected && styles.itemActive,
       ]}
       onPress={() => {
         onPress();

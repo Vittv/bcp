@@ -109,7 +109,7 @@ const changelogStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   toggleHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   checkbox: {
     width: 14,
@@ -150,7 +150,7 @@ const changelogStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   doneBtnHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   doneText: {
     fontFamily: CHROME_FONT,

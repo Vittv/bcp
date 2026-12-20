@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
 } from "react";
@@ -223,7 +224,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     [interfaceFont, headingFont, subheadingFont, minheadingFont, readingFont],
   );
 
-  useEffect(() => {
+  // layout effect so the palette, and the transition suppression of a swap,
+  // lands before the browser paints the new colors
+  useLayoutEffect(() => {
     applyTokens(tokens, resolved);
   }, [tokens, resolved]);
 

@@ -13,6 +13,7 @@ import {
 import { officeTokenId } from "../../lib/office/tokens";
 import { MenuAnchor } from "./OfficeControls";
 import { useOfficeSectionHighlight } from "./OfficeSectionHighlight";
+import { OfficeStickyLabel } from "./OfficeStickyLabel";
 import { speakerColumnsForEntries } from "./officeSpeakerColumns";
 
 // the section tint the rail points at: a slow fade so the eye can follow it
@@ -21,11 +22,12 @@ const SECTION_TRANSITION: ViewStyle = {
   transitionDuration: "180ms",
   transitionTimingFunction: "ease-out",
 };
-// the halo pushes the tint past the text on every side without moving layout
+// the halo pushes the tint past the text on every side without moving layout.
+// the page is the brightest surface, so its hover stays at the chrome step
 const SECTION_HIGHLIGHT: ViewStyle = {
-  backgroundColor: "var(--control-hover)",
+  backgroundColor: "var(--chrome)",
   borderRadius: 6,
-  boxShadow: "0 0 0 8px var(--control-hover)",
+  boxShadow: "0 0 0 8px var(--chrome)",
 };
 
 export type OfficeNodeFlags = {
@@ -104,7 +106,7 @@ export function OfficeSectionList<T extends EditionOfficeSection>({
 }) {
   const { highlighted } = useOfficeSectionHighlight();
   return (
-    <>
+    <OfficeStickyLabel>
       {sections.map((section) => {
         const entries = visibleNodes(section);
         if (skipEmptySections && entries.length === 0) return null;
@@ -228,6 +230,6 @@ export function OfficeSectionList<T extends EditionOfficeSection>({
           </MenuAnchor>
         );
       })}
-    </>
+    </OfficeStickyLabel>
   );
 }

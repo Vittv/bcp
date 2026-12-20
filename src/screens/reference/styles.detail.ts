@@ -168,7 +168,7 @@ export const detailStyles = defineThemedStyles({
     paddingHorizontal: 5,
   },
   dateBtnHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--surface)",
   },
   dateText: {
     fontFamily: CHROME_FONT,

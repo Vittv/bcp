@@ -20,6 +20,11 @@ export const railStyles = defineThemedStyles({
     width: "100%",
     paddingHorizontal: 16,
   },
+  // the phone drawer trades the sheet's wide gutters for tighter ones
+  railDrawer: {
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+  },
   scroll: {
     flex: 1,
     overflowY: "auto",
@@ -55,10 +60,18 @@ export const railStyles = defineThemedStyles({
     alignItems: "center",
     paddingVertical: 5,
     paddingRight: 6,
+    // a breath between the guide line and the rounded hover fill
+    marginLeft: 4,
+    borderRadius: 6,
     ...CONTROL_TRANSITION,
   },
+  // the desktop rail rides on the page, so hover is the chrome step
   rowHover: {
     backgroundColor: "var(--chrome)",
+  },
+  // the sidebar slot and phone drawer ride on chrome itself
+  rowHoverOnChrome: {
+    backgroundColor: "var(--surface)",
   },
   rowActive: {
     borderLeftColor: "var(--accent)",

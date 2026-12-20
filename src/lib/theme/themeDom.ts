@@ -22,6 +22,33 @@ import {
 import type { ResolvedTheme, ThemeTokens } from "./tokens";
 import { tokenVars } from "./tokens";
 
+// the palette last painted on the root, so a swap can be told from the first
+// paint: changing tokens while transitions are live would fade every color at
+// once, and a theme change should land instantly
+let paintedPalette: string | null = null;
+let pendingSuppressions = 0;
+
+function paletteKey(tokens: ThemeTokens, resolved: ResolvedTheme) {
+  const vars = Object.entries(tokenVars(tokens))
+    .map(([name, value]) => `${name}:${value}`)
+    .join(";");
+  return `${resolved};${vars}`;
+}
+
+// hold transitions off until the new palette has painted, so the swap is
+// instant; hover and animation transitions resume right after
+function suppressTransitions() {
+  const root = document.documentElement;
+  root.dataset.themeSwap = "true";
+  pendingSuppressions += 1;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      pendingSuppressions -= 1;
+      if (pendingSuppressions === 0) delete root.dataset.themeSwap;
+    });
+  });
+}
+
 // paint the current theme into the document. every token becomes a css
 // custom property on the root (--bg, --text-secondary, ...), so component
 // styles that write var(--token) and the chrome-only rules below all resolve
@@ -29,6 +56,11 @@ import { tokenVars } from "./tokens";
 // of truth for a theme.
 export function applyTokens(tokens: ThemeTokens, resolved: ResolvedTheme) {
   if (Platform.OS !== "web" || typeof document === "undefined") return;
+  const palette = paletteKey(tokens, resolved);
+  if (paintedPalette !== null && paintedPalette !== palette) {
+    suppressTransitions();
+  }
+  paintedPalette = palette;
   const r = document.documentElement.style;
   for (const [name, value] of Object.entries(tokenVars(tokens))) {
     r.setProperty(name, value);
@@ -57,6 +89,13 @@ export function applyTokens(tokens: ThemeTokens, resolved: ResolvedTheme) {
   // the chrome rules read --vars off the root rather than interpolating a
   // color, so the injected stylesheet and the theme can never drift
   el.textContent = `
+    /* a palette swap lands instantly: transitions stay for hover and
+       animations, never for a wholesale theme change */
+    html[data-theme-swap] *,
+    html[data-theme-swap] *::before,
+    html[data-theme-swap] *::after {
+      transition: none !important;
+    }
     * { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
     /* webkitgtk smooths subpixel fonts poorly; force grayscale antialiasing */
     html, body {
@@ -154,7 +193,7 @@ export function applyTokens(tokens: ThemeTokens, resolved: ResolvedTheme) {
     }
     [data-bcp-tooltip][data-visible="true"] {
       opacity: 1;
-      transition-delay: 200ms;
+      transition-delay: 500ms;
     }
     /* the desktop sidebar keeps its width and slides out by exactly its own
        clamped width, so the reading column expands without reflowing the nav */

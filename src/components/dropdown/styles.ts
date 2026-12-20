@@ -143,6 +143,10 @@ export const dropdownStyles = defineThemedStyles({
     borderRadius: 4,
     ...CONTROL_TRANSITION,
   },
+  // the menu sits on the page: hover is the chrome step
+  itemHover: {
+    backgroundColor: "var(--chrome)",
+  },
   itemActive: {
     backgroundColor: "var(--control-hover)",
   },

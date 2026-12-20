@@ -74,7 +74,7 @@ export function BarDropdown<T extends string>({
           barStyles.toggle,
           !plain && barStyles.modeToggle,
           styles.trigger,
-          hovered && barStyles.tabHover,
+          hovered && (plain ? barStyles.tabHover : barStyles.chipHover),
         ]}
         onPress={() => setOpen((v) => !v)}
         accessibilityRole="button"
@@ -144,7 +144,8 @@ export function BarDropdown<T extends string>({
                   key={o.id}
                   style={({ hovered }) => [
                     styles.item,
-                    (hovered || selected) && barStyles.tabHover,
+                    hovered && styles.itemHover,
+                    selected && styles.itemSelected,
                   ]}
                   onPress={() => pick(o.id)}
                   accessibilityRole="button"
@@ -203,7 +204,7 @@ export function BarMenu({
           barStyles.toggle,
           barStyles.modeToggle,
           styles.trigger,
-          hovered && barStyles.tabHover,
+          hovered && barStyles.chipHover,
         ]}
         onPress={() => setOpen((value) => !value)}
         accessibilityRole="button"
@@ -255,7 +256,7 @@ export function BarMenuItem({
   const barStyles = useThemedStyles(officeBarStyles);
   return (
     <Pressable
-      style={({ hovered }) => [styles.menuRow, hovered && barStyles.tabHover]}
+      style={({ hovered }) => [styles.menuRow, hovered && styles.itemHover]}
       onPress={onPress}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected }}

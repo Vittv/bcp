@@ -64,6 +64,14 @@ export const barDropdownStyles = defineThemedStyles({
     paddingHorizontal: 8,
     borderRadius: 4,
   },
+  // the menu sits on the page: hover is the chrome step, selection stays
+  // stronger than hover
+  itemHover: {
+    backgroundColor: "var(--chrome)",
+  },
+  itemSelected: {
+    backgroundColor: "var(--control-hover)",
+  },
   itemText: {
     fontFamily: CHROME_FONT,
     fontSize: 12,

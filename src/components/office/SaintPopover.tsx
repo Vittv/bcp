@@ -120,7 +120,7 @@ const saintPopoverStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   saintsBtnHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   saintsBtnText: {
     fontFamily: CHROME_FONT,

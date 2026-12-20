@@ -184,7 +184,7 @@ export function OfficeTabs({
               styles.toggle,
               styles.modeToggle,
               compact && styles.itemCompact,
-              hovered && styles.tabHover,
+              hovered && styles.chipHover,
               devotions && styles.modeToggleOn,
             ]}
             onPress={onToggleDevotions}
@@ -219,17 +219,8 @@ export function OfficeTabs({
                   styles.tab,
                   compact && styles.itemCompact,
                   hovered && styles.tabHover,
-                  isActive && styles.tabActive,
                 ]}
               >
-                {isActive ? (
-                  <>
-                    <View style={styles.tabFilletLeft} />
-                    <View style={styles.tabFilletRight} />
-                    <View style={styles.tabFilletCutLeft} />
-                    <View style={styles.tabFilletCutRight} />
-                  </>
-                ) : null}
                 <Text
                   style={[styles.tabText, isActive && styles.tabTextActive]}
                 >

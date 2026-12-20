@@ -24,8 +24,6 @@ export const officeBarStyles = defineThemedStyles({
     alignItems: "center",
     gap: 4,
     flexShrink: 0,
-    // full bar height so the picked tab can reach the bottom edge
-    alignSelf: "stretch",
   },
   togglesRight: {
     flexDirection: "row",
@@ -36,67 +34,18 @@ export const officeBarStyles = defineThemedStyles({
     position: "static",
   },
   tab: {
-    height: 24,
-    justifyContent: "center",
     paddingHorizontal: 10,
-    borderRadius: 6,
+    paddingVertical: 4,
+    borderRadius: 4,
     ...CONTROL_TRANSITION,
   },
+  // a bare chip on the bar's chrome: one step up is the chip surface
   tabHover: {
+    backgroundColor: "var(--surface)",
+  },
+  // a chip already filled with the surface steps to the stronger control tone
+  chipHover: {
     backgroundColor: "var(--control-hover)",
-  },
-  // the picked office is a page-colored tab: inset from the bar's top edge,
-  // joined to the content below, with outward fillets at its bottom corners.
-  // the bottom padding keeps the label on the bar's center line, so it stays
-  // even with the other tabs while the tab's top edge drops
-  tabActive: {
-    height: 25,
-    alignSelf: "flex-end",
-    paddingBottom: 5,
-    backgroundColor: "var(--bg)",
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
-    zIndex: 2,
-  },
-  // each fillet is a page-colored square with a chrome square over it whose
-  // bottom corner is rounded, so the tab's fill flows outward into the bar.
-  // the size matches the tabs' 4px gap, so a fillet never paints over a
-  // neighboring chip
-  tabFilletLeft: {
-    position: "absolute",
-    left: -4,
-    bottom: 0,
-    width: 4,
-    height: 4,
-    backgroundColor: "var(--bg)",
-  },
-  tabFilletRight: {
-    position: "absolute",
-    right: -4,
-    bottom: 0,
-    width: 4,
-    height: 4,
-    backgroundColor: "var(--bg)",
-  },
-  tabFilletCutLeft: {
-    position: "absolute",
-    left: -4,
-    bottom: 0,
-    width: 4,
-    height: 4,
-    backgroundColor: "var(--chrome)",
-    borderBottomRightRadius: 4,
-  },
-  tabFilletCutRight: {
-    position: "absolute",
-    right: -4,
-    bottom: 0,
-    width: 4,
-    height: 4,
-    backgroundColor: "var(--chrome)",
-    borderBottomLeftRadius: 4,
   },
   tabText: {
     fontFamily: CHROME_FONT,

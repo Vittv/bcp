@@ -29,7 +29,7 @@ export function LectionaryBar({
         <Pressable
           style={({ hovered }) => [
             styles.dayBtn,
-            hovered && barStyles.rowHover,
+            hovered && barStyles.barHover,
           ]}
           onPress={onToday}
           disabled={isToday}

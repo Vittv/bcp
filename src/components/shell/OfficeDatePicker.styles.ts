@@ -17,7 +17,7 @@ export const officeDatePickerStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   hover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--surface)",
   },
   backdrop: {
     position: "absolute",

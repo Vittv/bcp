@@ -36,6 +36,8 @@ export const overlayStyles = defineThemedStyles({
   },
   offTabActive: {
     ...officeBarStyles.tabHover,
+    // the picked office stays stronger than a hover
+    backgroundColor: "var(--control-hover)",
   },
   offTabText: {
     ...officeBarStyles.tabText,
@@ -96,7 +98,7 @@ export const overlayStyles = defineThemedStyles({
     paddingHorizontal: 5,
   },
   officeBtnHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--surface)",
   },
   officeBtnText: {
     fontFamily: CHROME_FONT,

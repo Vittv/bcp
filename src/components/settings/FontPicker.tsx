@@ -310,7 +310,7 @@ const fontPickerStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   triggerHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   triggerOpen: {
     borderColor: "var(--accent)",
@@ -453,7 +453,7 @@ const fontPickerStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   searchClearHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   list: {
     maxHeight: 300,
@@ -470,7 +470,7 @@ const fontPickerStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   rowHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   // the chosen face keeps a fill of its own, so hover and selection differ
   rowSelected: {

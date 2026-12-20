@@ -99,7 +99,7 @@ const tooltipStyles = defineThemedStyles({
     borderRadius: 4,
     borderWidth: 1,
     borderColor: "var(--border)",
-    backgroundColor: "var(--surface)",
+    backgroundColor: "var(--bg)",
     pointerEvents: "none",
   },
   // the four placements used when there is no anchored box to measure

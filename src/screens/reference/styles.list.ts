@@ -25,7 +25,7 @@ export const listStyles = defineThemedStyles({
     color: "var(--accent)",
   },
   rowHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome)",
   },
   // picked rows turn every text node accent red instead of painting a
   // background fill; hover paints the rowHover fill on top of that state.

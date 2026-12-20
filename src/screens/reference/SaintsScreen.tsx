@@ -91,7 +91,7 @@ export function SaintsBar({ leading }: { leading?: ReactNode }) {
   const toggles = (
     <View style={styles.saintToggles}>
       <Pressable
-        style={({ hovered }) => [barStyles.toggle, hovered && styles.rowHover]}
+        style={({ hovered }) => [barStyles.toggle, hovered && styles.barHover]}
         onPress={() => setSaintBio(!saintBio)}
         accessibilityRole="button"
         accessibilityState={{ selected: saintBio }}
@@ -102,7 +102,7 @@ export function SaintsBar({ leading }: { leading?: ReactNode }) {
         </Text>
       </Pressable>
       <Pressable
-        style={({ hovered }) => [barStyles.toggle, hovered && styles.rowHover]}
+        style={({ hovered }) => [barStyles.toggle, hovered && styles.barHover]}
         onPress={() => setSaintLiturgy(!saintLiturgy)}
         accessibilityRole="button"
         accessibilityState={{ selected: saintLiturgy }}

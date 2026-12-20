@@ -14,6 +14,7 @@ import {
 } from "../../components/office/rail/railStorage";
 import { TocChip } from "../../components/office/rail/TocChip";
 import { SaintPopoverProvider } from "../../components/office/SaintPopover";
+import { registerEsc } from "../../components/shell/AppModal";
 import { PullChevron } from "../../components/shell/Chevron";
 import { type HintHandle, HintLayer } from "../../components/shell/HintLayer";
 import { SidebarIcon } from "../../components/shell/Icon";
@@ -500,9 +501,16 @@ export function Shell() {
   // tight non-phone screens stack sidebar and TOC in one left container
   const railStacked = railNarrow && !isMobile;
   const [railOpen, setRailOpen] = useState(() => readRailOpen() ?? !isMobile);
-  // phones get a sheet instead of the column; the sheet is a transient
-  // overlay, so it starts closed and is never persisted
-  const [sheetOpen, setSheetOpen] = useState(false);
+  // phones get a full-screen drawer instead of the column; the drawer is a
+  // transient overlay, so it starts closed and is never persisted
+  const [tocOpen, setTocOpen] = useState(false);
+  // the two mobile overlays never stack: opening one closes the other
+  useEffect(() => {
+    if (tocOpen) setMobileOpen(false);
+  }, [tocOpen, setMobileOpen]);
+  useEffect(() => {
+    if (mobileOpen) setTocOpen(false);
+  }, [mobileOpen]);
   const setRail = (open: boolean) => {
     setRailOpen(open);
     writeRailOpen(open);
@@ -510,13 +518,13 @@ export function Shell() {
   // on tight screens the TOC lives inside the sidebar container, so it only
   // shows when that container is visible
   const railShown = isMobile
-    ? sheetOpen
+    ? tocOpen
     : railStacked
       ? railOpen && sidebarVisible
       : railOpen;
   const toggleRail = () => {
     if (isMobile) {
-      setSheetOpen((open) => !open);
+      setTocOpen((open) => !open);
       return;
     }
     if (railStacked) {
@@ -531,6 +539,11 @@ export function Shell() {
     }
     setRail(!railOpen);
   };
+  // Escape closes the mobile TOC drawer through the shell's layered chain
+  useEffect(() => {
+    if (!isMobile || !tocOpen) return;
+    return registerEsc(() => setTocOpen(false));
+  }, [isMobile, tocOpen]);
   // zen hides every piece of chrome; the keyboard still drives the app
   const [zen, setZen] = useState(false);
   const toggleZen = () => setZen((on) => !on);
@@ -778,6 +791,10 @@ export function Shell() {
   ]);
   const railEnabled =
     IS_WEB && page === "today" && showSections && railOutline !== null;
+  // the drawer cannot outlive the outline it shows
+  useEffect(() => {
+    if (!railEnabled) setTocOpen(false);
+  }, [railEnabled]);
 
   const content = renderContent({
     page,
@@ -1006,6 +1023,7 @@ export function Shell() {
                                                   : undefined
                                               }
                                               fullWidth
+                                              onChrome
                                               headerActions={false}
                                             />
                                           </View>
@@ -1065,7 +1083,7 @@ export function Shell() {
                                 {railEnabled &&
                                 !zen &&
                                 !railStacked &&
-                                !(isMobile && sheetOpen) ? (
+                                !(isMobile && tocOpen) ? (
                                   <div
                                     style={{
                                       position: "sticky",
@@ -1132,45 +1150,6 @@ export function Shell() {
                                   {content}
                                 </div>
                               </div>
-                              {/* page-colored frame painted over the scroll
-                                  area, so it adds no layout and only softens
-                                  where the text meets the tab */}
-                              {page !== "calendar" ? (
-                                <div
-                                  style={{
-                                    position: "absolute",
-                                    top: 0,
-                                    left: 0,
-                                    right: 0,
-                                    bottom: 0,
-                                    pointerEvents: "none",
-                                    zIndex: 5,
-                                    borderWidth: 4,
-                                    borderStyle: "solid",
-                                    borderColor: tokens.bg,
-                                    borderRadius: 8,
-                                    // a right band would cover the scrollbar
-                                    borderRightWidth: 0,
-                                  }}
-                                />
-                              ) : null}
-                              {railOutline && !zen && isMobile && sheetOpen ? (
-                                <View style={styles.railSheet}>
-                                  <View style={styles.railSheetBar}>
-                                    <TocChip
-                                      open
-                                      onToggle={() => setSheetOpen(false)}
-                                    />
-                                  </View>
-                                  <OfficeRail
-                                    outline={railOutline}
-                                    document={
-                                      edition === "1979" ? document : undefined
-                                    }
-                                    fullWidth
-                                  />
-                                </View>
-                              ) : null}
                               {railOutline && !zen && !railNarrow ? (
                                 <div
                                   data-bcp-rail
@@ -1203,6 +1182,63 @@ export function Shell() {
                                     }
                                   />
                                 </div>
+                              ) : null}
+                              {railEnabled &&
+                              railOutline &&
+                              !zen &&
+                              isMobile ? (
+                                <>
+                                  {tocOpen ? (
+                                    <Pressable
+                                      style={styles.backdrop}
+                                      onPress={() => setTocOpen(false)}
+                                      accessibilityLabel="Close office sections"
+                                      accessibilityRole="button"
+                                    />
+                                  ) : null}
+                                  <div
+                                    data-bcp-toc-drawer
+                                    style={{
+                                      ...styles.tocDrawer,
+                                      transform: tocOpen
+                                        ? "translate3d(0, 0, 0)"
+                                        : "translate3d(100%, 0, 0)",
+                                      visibility: tocOpen
+                                        ? "visible"
+                                        : "hidden",
+                                      transitionDelay: tocOpen
+                                        ? "0s, 0s"
+                                        : "0s, 300ms",
+                                      pointerEvents: tocOpen ? "auto" : "none",
+                                    }}
+                                  >
+                                    <View style={styles.tocDrawerBar}>
+                                      <TocChip
+                                        open={tocOpen}
+                                        onToggle={() => setTocOpen(false)}
+                                        compact
+                                      />
+                                      <OfficeHeaderActions
+                                        showLectionaryChip
+                                        compact
+                                      />
+                                    </View>
+                                    <View style={styles.tocDrawerBody}>
+                                      <OfficeRail
+                                        outline={railOutline}
+                                        document={
+                                          edition === "1979"
+                                            ? document
+                                            : undefined
+                                        }
+                                        fullWidth
+                                        drawer
+                                        onChrome
+                                        headerActions={false}
+                                      />
+                                    </View>
+                                  </div>
+                                </>
                               ) : null}
                             </div>
 
@@ -1257,7 +1293,7 @@ export function Shell() {
                               />
                             )}
                           </div>
-                          {!zen && isMobile && !mobileOpen ? (
+                          {!zen && isMobile && !mobileOpen && !tocOpen ? (
                             <Pressable
                               style={styles.edgePullHit}
                               onPress={openSidebar}
@@ -1387,33 +1423,46 @@ const shellStyles = defineThemedStyles({
   mainCol: {
     flex: 1,
   },
-  // narrow screens get a full-width settings sheet, not a column
-  railSheet: {
+  // the TOC on phones: a drawer from the right, opposite the navigation
+  // drawer and riding the same slide language. it stays inside the reading
+  // band, so the office bar and the status bar keep their place, and leaves
+  // a scrim strip to tap. visibility trails the slide so a closed drawer
+  // leaves the focus order with it
+  tocDrawer: {
     position: "absolute",
-    left: 0,
     right: 0,
     top: 0,
-    bottom: "auto",
-    maxHeight: "72%",
+    bottom: 0,
+    width: "88%",
+    maxWidth: 360,
     zIndex: 30,
-    overflow: "hidden",
+    display: "flex",
+    flexDirection: "column",
     backgroundColor: "var(--chrome)",
-    borderBottomWidth: 1,
-    borderBottomColor: "var(--border)",
+    borderLeftWidth: 1,
+    borderLeftColor: "var(--border-faint)",
     boxShadow: "var(--panel-shadow)",
-    // slides down from under the office bar
-    animationKeyframes: {
-      "0%": { opacity: 0, transform: [{ translateY: -8 }] },
-      "100%": { opacity: 1, transform: [{ translateY: 0 }] },
-    },
-    animationDuration: "140ms",
-    animationTimingFunction: "ease-out",
+    transitionProperty: "transform, visibility",
+    transitionDuration: "300ms, 0s",
+    transitionTimingFunction: "cubic-bezier(0.32, 0.72, 0, 1)",
+    willChange: "transform",
   },
-  railSheetBar: {
+  // the drawer's own toolbar, matching the sidebar's; the toggle and the
+  // office actions share it so the way out never scrolls away
+  tocDrawerBar: {
+    height: 30,
+    flexShrink: 0,
     flexDirection: "row",
-    justifyContent: "flex-end",
-    paddingHorizontal: 16,
-    paddingTop: 8,
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: "var(--border-faint)",
+  },
+  // the outline is the drawer's only scroller
+  tocDrawerBody: {
+    flex: 1,
+    minHeight: 0,
   },
   // the stacked TOC's one control row: lectionary left, actions and the
   // toggle right

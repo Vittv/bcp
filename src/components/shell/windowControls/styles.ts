@@ -15,7 +15,7 @@ export const windowControlStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   flatHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--surface)",
   },
   flatCloseHover: {
     backgroundColor: "#c42b1c",
@@ -36,7 +36,7 @@ export const windowControlStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   roundHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--surface)",
   },
   roundCloseHover: {
     backgroundColor: "#c01c28",
