@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { Platform, Text, View } from "react-native";
+import { useTheme } from "../../context/ThemeContext";
 import { CHROME_FONT } from "../../lib/fonts";
 import {
   type HeadingPosition,
@@ -43,6 +44,10 @@ export function useHeadingTrail(): RegisterHeading | null {
  */
 export function OfficeStickyLabel({ children }: { children: ReactNode }) {
   const styles = useThemedStyles(stickyLabelStyles);
+  // the reading column is zoomed by the font scale, so a seal measured in
+  // root pixels has to divide that zoom back out
+  const { fontScale } = useTheme();
+  const seal = 8 / fontScale;
   const [label, setLabel] = useState<string | null>(null);
   // what the chip is showing, which trails `label` while the old text slides
   // out: the next chip only enters once the previous one is gone
@@ -139,11 +144,14 @@ export function OfficeStickyLabel({ children }: { children: ReactNode }) {
   return (
     <HeadingTrailContext.Provider value={register}>
       {IS_WEB ? (
-        <View ref={seatRef} style={styles.seat} aria-hidden>
+        <View ref={seatRef} style={[styles.seat, { top: -seal }]} aria-hidden>
           <View
             ref={chipRef}
             style={[
               styles.label,
+              // the seat tucks under the bar; the extra top padding keeps the
+              // text and the chip's lower edge exactly where they were
+              { paddingTop: 3 + seal },
               (shown === null || exiting) && styles.labelHidden,
             ]}
             dataSet={{ printHide: "1" }}
@@ -161,8 +169,9 @@ export function OfficeStickyLabel({ children }: { children: ReactNode }) {
 
 const stickyLabelStyles = defineThemedStyles({
   // zero-height sticky seat: the label floats over the page without taking
-  // any layout space or moving what it echoes. it rides the very top of the
-  // scrollport, so the pill touches the office bar
+  // any layout space or moving what it echoes. it rides the top of the
+  // scrollport and tucks a few root pixels under the office bar, so rounding
+  // at any zoom cannot open a gap; the label's padding puts the text back
   seat: {
     position: "sticky",
     top: 0,
