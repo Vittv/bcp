@@ -1119,8 +1119,9 @@ export function Shell() {
                                             open={railShown}
                                             onToggle={toggleRail}
                                           />
-                                        ) : null}
-                                        <OfficePrintButton />
+                                        ) : (
+                                          <OfficePrintButton />
+                                        )}
                                       </SurfaceToneProvider>
                                     </div>
                                   </div>
@@ -1523,7 +1524,6 @@ const shellStyles = defineThemedStyles({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 4,
-    backgroundColor: "var(--surface)",
   },
   auxShowBtnHover: {
     backgroundColor: "var(--control-hover)",

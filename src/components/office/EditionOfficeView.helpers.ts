@@ -48,7 +48,6 @@ export type EditionMenus = Partial<Record<OfficeMenuKey, EditionMenu>>;
 // the style keys the shared node renderer reads. every key is optional so one
 // edition's sheet can supply its own subset, and the union names each key once.
 export type EditionNodeTextStyleKey =
-  | "accent"
   | "canticleTitle"
   | "citation"
   | "collectText"

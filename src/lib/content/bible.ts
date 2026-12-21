@@ -55,6 +55,34 @@ export function getScriptureBookMeta(
   return getBookMeta(ALL_SCRIPTURE_BOOKS, abbrevOrName);
 }
 
+// longest alias first, so "1 Pet" wins over a bare "1"
+const BOOK_ALIASES = (() => {
+  const byAlias = new Map<string, string>();
+  for (const book of ALL_SCRIPTURE_BOOKS) {
+    for (const name of [book.abbrev, book.book, ...book.dolRefNames]) {
+      byAlias.set(name.toLowerCase(), book.book);
+    }
+  }
+  return [...byAlias].sort(([a], [b]) => b.length - a.length);
+})();
+
+/**
+ * expand the leading book name of a scripture reference to its full name:
+ * "Isa 42:1-12" becomes "Isaiah 42:1-12". unknown refs come back unchanged.
+ */
+export function fullBookRef(ref: string): string {
+  const trimmed = ref.trimStart();
+  const lower = trimmed.toLowerCase();
+  for (const [alias, book] of BOOK_ALIASES) {
+    if (!lower.startsWith(alias)) continue;
+    const rest = trimmed.slice(alias.length);
+    // the alias has to end where the book name ends, not inside a longer word
+    if (rest !== "" && !/^[\s:.,;]/.test(rest)) continue;
+    return `${book}${rest}`;
+  }
+  return ref;
+}
+
 export function getScriptureBooksByTestament(
   testament: "OT" | "NT",
 ): ScriptureBookMeta[] {

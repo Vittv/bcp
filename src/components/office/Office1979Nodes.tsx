@@ -1,7 +1,10 @@
 /* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
-import { getScripturePassagesFromDolRef } from "../../lib/content/bible";
+import {
+  fullBookRef,
+  getScripturePassagesFromDolRef,
+} from "../../lib/content/bible";
 import { appointmentInCollectTitle } from "../../lib/content/collects";
 import type { OfficeDocumentNode } from "../../lib/content/officeDocument";
 import type {
@@ -66,8 +69,7 @@ export function LessonRow({
   return (
     <View style={styles.lessonRow}>
       <Text style={styles.lessonRef}>
-        <Text style={styles.lessonLabel}>{lesson.label}: </Text>
-        {lesson.ref}
+        {fullBookRef(lesson.ref)}
         {lesson.optional ? "  (optional)" : ""}
       </Text>
       {passages.map((p) => {
@@ -77,6 +79,7 @@ export function LessonRow({
           <ScriptureView
             key={`${p.book}-${p.chapter}-${first ?? "x"}-${last ?? "x"}`}
             passage={p}
+            showReference={false}
           />
         );
       })}
@@ -95,7 +98,7 @@ export function CanticleView({ passage }: { passage: CanticlePassage | null }) {
       {passage ? (
         <>
           <Text style={[minheading, styles.canticleHeading]}>
-            {`Canticle ${passage.number}. ${passage.title}`}
+            {passage.title}
           </Text>
           {passage.latin ? (
             <Text style={styles.canticleLatin}>{passage.latin}</Text>

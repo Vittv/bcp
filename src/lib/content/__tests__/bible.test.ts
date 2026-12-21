@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
   ALL_SCRIPTURE_BOOKS,
   dcBooks,
+  fullBookRef,
   getScriptureBookMeta,
   getScriptureBooksByTestament,
   getScripturePassagesFromDolRef,
@@ -32,6 +33,18 @@ describe("combined scripture canon", () => {
     expect(getScriptureBookMeta("Gen")?.book).toBe("Genesis");
     expect(getScriptureBookMeta("Sirach")?.abbrev).toBe("Sir");
     expect(getScriptureBookMeta("Wisdom")).toBeDefined();
+  });
+});
+
+describe("fullBookRef", () => {
+  it("expands the leading book name and keeps the rest", () => {
+    expect(fullBookRef("Isa 42:1-12")).toBe("Isaiah 42:1-12");
+    expect(fullBookRef("1 Pet 3:1-10")).toBe("1 Peter 3:1-10");
+    expect(fullBookRef("Jeremiah 14:9,22")).toBe("Jeremiah 14:9,22");
+  });
+
+  it("leaves an unknown reference unchanged", () => {
+    expect(fullBookRef("Nope 1:1")).toBe("Nope 1:1");
   });
 });
 

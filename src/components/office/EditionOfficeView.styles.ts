@@ -25,32 +25,20 @@ export const bcp1662Styles = defineThemedStyles({
   speakerTextCol: officeViewStyles.speakerTextCol,
   speakerTextColText: officeViewStyles.speakerTextColText,
   headingText: { ...officeDocumentStyles.headingText, flexShrink: 1 },
-  // 1662 keeps tighter lesson and canticle openings than the 1979 block rhythm
   lessonBlock: {
     ...officeDocumentStyles.lessonBlock,
-    marginTop: 16,
     paddingLeft: 0,
   },
-  lessonRef: {
-    ...officeDocumentStyles.lessonRef,
-    marginTop: 4,
-    marginBottom: 4,
-  },
+  lessonRef: officeDocumentStyles.lessonRef,
   psalmBlock: {
     ...officeDocumentStyles.psalmBlock,
-    marginTop: 10,
-    marginBottom: 12,
     paddingLeft: 0,
   },
   canticleBlock: {
     ...officeDocumentStyles.canticleBlock,
-    marginTop: 4,
     paddingLeft: 0,
   },
-  canticleTitle: {
-    ...officeDocumentStyles.canticleTitle,
-    marginTop: 4,
-  },
+  canticleTitle: officeDocumentStyles.canticleTitle,
   // printed citations are dimmed, like 1979 inline citations
   citation: officeDocumentStyles.rubricInline,
   psalmSource: {

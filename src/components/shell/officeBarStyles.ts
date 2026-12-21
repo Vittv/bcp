@@ -72,7 +72,6 @@ export const officeBarStyles = defineThemedStyles({
     borderWidth: 1,
     borderColor: "var(--border)",
     borderRadius: 4,
-    backgroundColor: "var(--surface)",
   },
   modeToggleOn: {
     borderColor: "var(--accent)",

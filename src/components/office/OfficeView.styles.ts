@@ -155,12 +155,13 @@ export const officeViewStyles = defineThemedStyles({
   speakerTextColText: {
     marginTop: 0,
   },
+  lessonBlock: {
+    paddingLeft: 4,
+  },
   lessonRow: {
-    marginTop: 8,
+    ...officeDocumentStyles.lessonBlock,
   },
-  lessonLabel: {
-    color: "var(--accent)",
-  },
+  lessonRef: officeDocumentStyles.lessonRef,
   lessonMissing: {
     fontFamily: SERIF_ITALIC_FONT,
     fontSize: 15,

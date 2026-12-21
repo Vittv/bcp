@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import { fullBookRef } from "../../lib/content/bible";
 import type { OfficeDocumentNode } from "../../lib/content/officeDocument";
 import type { EditionNodeStyles } from "./EditionOfficeView.helpers";
 import { PsalmText } from "./PsalmText";
@@ -15,16 +16,12 @@ export function LessonBlock({
 }: {
   node: LessonNode;
   showError: boolean;
-  styles: Pick<
-    EditionNodeStyles,
-    "accent" | "lessonBlock" | "lessonRef" | "rubric"
-  >;
+  styles: Pick<EditionNodeStyles, "lessonBlock" | "lessonRef" | "rubric">;
 }) {
   return (
     <View style={styles.lessonBlock}>
       <Text style={styles.lessonRef}>
-        <Text style={styles.accent}>{node.label}: </Text>
-        {node.ref ?? node.normalized ?? "Lesson"}
+        {fullBookRef(node.normalized ?? node.ref ?? "Lesson")}
       </Text>
       {node.error && showError ? (
         <Text style={styles.rubric}>{node.error}</Text>
@@ -36,6 +33,7 @@ export function LessonBlock({
           <ScriptureView
             key={`${p.book}-${p.chapter}-${first ?? "x"}-${last ?? "x"}`}
             passage={p}
+            showReference={false}
           />
         );
       })}

@@ -49,7 +49,9 @@ export function PsalmText({
 }
 
 const psalmStyles = defineThemedStyles({
-  block: {},
+  block: {
+    marginTop: 2,
+  },
   verse: {
     fontFamily: SERIF_FONT,
     fontSize: 18,

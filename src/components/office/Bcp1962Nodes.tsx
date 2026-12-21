@@ -191,7 +191,7 @@ export function NodeView({
       );
     case "canticle":
       return (
-        <View style={[styles.lessonBlock, { marginTop: 8 }]}>
+        <View style={styles.canticleBlock}>
           {node.rubric && showRubrics ? (
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}

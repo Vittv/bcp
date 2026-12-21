@@ -5,6 +5,20 @@ import {
 } from "../../lib/fonts";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
+// one vertical step between the office's appointed blocks, so a lesson and a
+// canticle sit the same distance apart in every edition and both directions
+const BLOCK_GAP = 26;
+
+// an appointed citation (psalm or lesson) reads as a minheading: a title for
+// the passage that follows, not a rubric or a control
+const citationTitle = {
+  fontFamily: MINHEADING_FONT,
+  fontWeight: "600",
+  fontSize: 20,
+  lineHeight: 27,
+  color: "var(--text)",
+} as const;
+
 // the shared reading voice for every office edition. edition views extend this
 // base so a change to the common prose rhythm, spacing, or typography lands in
 // all offices at once.
@@ -61,7 +75,6 @@ export const officeDocumentStyles = defineThemedStyles({
     lineHeight: 30,
     color: "var(--accent)",
   },
-  accent: { color: "var(--accent)" },
   halfVerse: {
     paddingLeft: 20,
   },
@@ -70,31 +83,28 @@ export const officeDocumentStyles = defineThemedStyles({
     marginBottom: 8,
   },
   psalmBlock: {
-    marginTop: 22,
+    marginTop: BLOCK_GAP,
     paddingLeft: 4,
   },
-  // the psalm citation is a title, not a rubric: it takes the minheading rank
+  // the psalm citation is a title, not a rubric: it takes the minheading rank.
+  // the psalm block supplies the 2px lead, so the title hugs its text like a
+  // canticle title hugs its Latin name
   psalmTitle: {
-    fontFamily: MINHEADING_FONT,
-    fontWeight: "600",
-    fontSize: 20,
-    lineHeight: 27,
-    color: "var(--text)",
-    marginBottom: 6,
+    ...citationTitle,
   },
   lessonBlock: {
-    marginBottom: 12,
+    marginTop: BLOCK_GAP,
     paddingLeft: 4,
   },
+  // the lesson citation matches the psalm title: the position ("First
+  // Lesson", "Gospel") stays in the TOC and rubrics, not over the text. the
+  // scripture block supplies the 2px lead, so the title hugs its text like a
+  // canticle title hugs its Latin name
   lessonRef: {
-    fontFamily: SERIF_ITALIC_FONT,
-    fontSize: 15,
-    lineHeight: 25,
-    color: "var(--text-secondary)",
+    ...citationTitle,
   },
   canticleBlock: {
-    marginTop: 26,
-    marginBottom: 12,
+    marginTop: BLOCK_GAP,
     paddingLeft: 4,
   },
   canticleTitle: {

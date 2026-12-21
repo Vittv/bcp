@@ -27,16 +27,9 @@ export const bcp1962Styles = defineThemedStyles({
   },
   psalmBlock: {
     ...officeDocumentStyles.psalmBlock,
-    marginTop: 10,
+    paddingLeft: 0,
   },
-  lessonRef: {
-    ...officeDocumentStyles.lessonRef,
-    marginBottom: 4,
-  },
-  canticleTitle: {
-    ...officeDocumentStyles.canticleTitle,
-    marginBottom: 6,
-  },
+  canticleTitle: officeDocumentStyles.canticleTitle,
   verse: {
     fontFamily: SERIF_ITALIC_FONT,
     fontSize: 18,

@@ -32,12 +32,15 @@ export function ScriptureView({
   passage,
   size = "reading",
   blockStyle,
+  showReference = true,
 }: {
   passage: KjvPassage;
   size?: ScriptureSize;
   blockStyle?: import("react-native").StyleProp<
     import("react-native").ViewStyle
   >;
+  // the lesson title already names the passage, so it can drop the echo
+  showReference?: boolean;
 }) {
   const styles = useThemedStyles(scriptureStyles);
   const first = passage.verses[0];
@@ -51,7 +54,7 @@ export function ScriptureView({
 
   return (
     <View style={[styles.block, blockStyle]}>
-      <Text style={styles.reference}>{reference}</Text>
+      {showReference ? <Text style={styles.reference}>{reference}</Text> : null}
       {passage.verses.map((v) => {
         const chapter = v.chapter ?? passage.chapter;
         const showBreak = chapter !== runningChapter;
