@@ -123,9 +123,11 @@ const tooltipStyles = defineThemedStyles({
     marginRight: 6,
     transform: [{ translateY: "-50%" }],
   },
-  // portaled to body: the measured style carries the real offsets
+  // portaled to body: the measured style carries the real offsets, and the
+  // index clears every in-app layer (top bar 60, overlays, the hint layer)
   fixed: {
     position: "fixed",
+    zIndex: 10000,
     bottom: "auto",
     marginLeft: 0,
     marginTop: 0,

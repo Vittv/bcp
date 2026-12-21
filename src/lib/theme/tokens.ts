@@ -26,6 +26,13 @@ export type ThemeTokens = {
   bgRaised: string;
   inputBg: string;
   surface: string;
+  // a lighter chip surface for controls seated on the page or a raised card,
+  // normalized so every palette gets the same visible step off the page
+  // instead of inheriting its own bg-to-surface span
+  surfaceSoft: string;
+  // the hover plate for a control with no resting fill on chrome: light keeps
+  // the chip surface, dark lands on the same step instead of doubling it
+  chromeHover: string;
   controlHover: string;
   selectedBg: string;
   keyBg: string;

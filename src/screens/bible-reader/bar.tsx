@@ -52,6 +52,7 @@ export function BibleBar({ leading }: { leading?: ReactNode }) {
             onChange={switchCorpus}
             mono
             accent
+            plain
             align="start"
             accessibilityLabel="Apocrypha corpus"
           />
@@ -62,6 +63,7 @@ export function BibleBar({ leading }: { leading?: ReactNode }) {
             onChange={setTranslation}
             mono
             accent
+            plain
             align="start"
             accessibilityLabel="Bible translation"
           />

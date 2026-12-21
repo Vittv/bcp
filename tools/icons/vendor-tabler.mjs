@@ -27,6 +27,8 @@ const NAMES = [
   "Help",
   "InfoCircle",
   "LayoutSidebar",
+  "LayoutSidebarRightCollapse",
+  "LayoutSidebarRightExpand",
   "List",
   "Moon",
   "Music",

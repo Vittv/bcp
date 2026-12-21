@@ -31,11 +31,12 @@ export function OfficeTocBar({
     <Fragment key={id}>{node}</Fragment>
   ));
   if (layout === "rail") {
-    // the rail already declares its own tone (page or chrome)
+    // the desktop rail's header keeps bare glyphs (hover only) so the
+    // outline stays the loudest thing in the column
     return (
       <View style={styles.bar}>
-        <TocChip open={open} onToggle={onToggle} compact />
-        <OfficePrintButton />
+        <TocChip open={open} onToggle={onToggle} compact bare />
+        <OfficePrintButton bare />
         {resetNodes}
       </View>
     );

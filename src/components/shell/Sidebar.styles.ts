@@ -4,7 +4,13 @@ import {
   CONTROL_PRESS,
   CONTROL_TRANSITION,
 } from "../../lib/theme/motion";
+import { bareHoverFill, controlHoverFill } from "../../lib/theme/surfaceTone";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
+
+// sidebar controls sit on chrome
+const CHROME_HOVER = controlHoverFill("chrome");
+// bare controls rest on nothing, so their hover is the first step up
+const CHROME_STEP = bareHoverFill("chrome");
 
 export const sidebarStyles = defineThemedStyles({
   sidebar: {
@@ -50,7 +56,7 @@ export const sidebarStyles = defineThemedStyles({
     paddingHorizontal: 6,
   },
   toolBtnHover: {
-    backgroundColor: "var(--surface)",
+    backgroundColor: CHROME_STEP,
     // small chips tint alone; scaling every icon reads bouncy
     zIndex: 1,
   },
@@ -129,8 +135,8 @@ export const sidebarStyles = defineThemedStyles({
     opacity: 1,
   },
   navItemHover: {
-    // same plate as the toolbar buttons, not the stronger control tint
-    backgroundColor: "var(--surface)",
+    // same hover step as the toolbar buttons on the chrome rail
+    backgroundColor: CHROME_STEP,
     // scale, not padding: the row grows over its neighbours without moving them
     ...CONTROL_HOVER,
     borderRadius: 8,
@@ -195,7 +201,7 @@ export const sidebarStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   editionItemActive: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: CHROME_HOVER,
   },
   editionItemText: {
     fontFamily: CHROME_FONT,

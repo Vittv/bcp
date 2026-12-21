@@ -421,7 +421,7 @@ const pickerStyles = defineThemedStyles({
     borderRadius: 6,
     borderWidth: 1,
     borderColor: "var(--border)",
-    backgroundColor: "var(--surface)",
+    backgroundColor: "var(--surface-soft)",
     minWidth: 160,
     maxWidth: 240,
     justifyContent: "flex-end",

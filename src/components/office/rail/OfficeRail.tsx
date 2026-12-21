@@ -178,6 +178,7 @@ function RailRow({
           style={[
             styles.rowText,
             entry.depth > 0 && styles.rowTextSub,
+            entry.depth > 0 && onChrome && styles.rowTextSubOnChrome,
             active && styles.rowTextActive,
           ]}
         >
@@ -190,7 +191,14 @@ function RailRow({
           style={[styles.panelInner, { paddingLeft: 18 + entry.depth * 12 }]}
           onLayout={(event) => setPanelHeight(event.nativeEvent.layout.height)}
         >
-          {open ? control : null}
+          {open ? (
+            // the pickers read as controls, not page text: their tone
+            // follows the seat, soft on the reading page and the full chip
+            // surface when the rail rides the sidebar's chrome
+            <SurfaceToneProvider tone={onChrome ? "chrome" : "soft"}>
+              {control}
+            </SurfaceToneProvider>
+          ) : null}
         </View>
       </View>
     </View>

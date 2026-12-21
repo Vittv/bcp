@@ -1,6 +1,16 @@
 import { CHROME_FONT } from "../../../lib/fonts";
 import { CONTROL_TRANSITION } from "../../../lib/theme/motion";
+import {
+  bareHoverFill,
+  controlFill,
+  controlHoverFill,
+} from "../../../lib/theme/surfaceTone";
 import { defineThemedStyles } from "../../../lib/theme/themedStyles";
+
+const PAGE_HOVER = controlFill("page");
+const CHROME_HOVER = controlHoverFill("chrome");
+const CHROME_REST = controlFill("chrome");
+const CHROME_STEP = bareHoverFill("chrome");
 
 // the TOC toggle's square size, shared with its placement math
 const TOC_CHIP_SIZE = 26;
@@ -61,11 +71,12 @@ export const railStyles = defineThemedStyles({
   },
   // the desktop rail rides on the page, so hover is the chrome step
   rowHover: {
-    backgroundColor: "var(--chrome)",
+    backgroundColor: PAGE_HOVER,
   },
-  // the sidebar slot and phone drawer ride on chrome itself
+  // the sidebar slot and phone drawer ride on chrome itself; a row rests on
+  // nothing, so its hover is the first step up
   rowHoverOnChrome: {
-    backgroundColor: "var(--surface)",
+    backgroundColor: CHROME_STEP,
   },
   rowActive: {
     borderLeftColor: "var(--accent)",
@@ -98,6 +109,11 @@ export const railStyles = defineThemedStyles({
   rowTextSub: {
     fontWeight: "400",
     opacity: 0.85,
+  },
+  // on chrome the secondary ink is already quiet, so the extra dimming
+  // would push the sub-entries below the sidebar rows beside them
+  rowTextSubOnChrome: {
+    opacity: 1,
   },
   // a quiet dot leads the rows that have configuration under them
   mark: {
@@ -172,17 +188,17 @@ export const railStyles = defineThemedStyles({
     height: 24,
     borderRadius: 4,
     borderWidth: 0,
-    backgroundColor: "var(--surface)",
+    backgroundColor: CHROME_REST,
     boxShadow: "none",
   },
   chipBtnHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: CHROME_HOVER,
   },
   // in a shared bar the icon carries itself; hover is the only plate
   chipBtnBare: {
     backgroundColor: "transparent",
   },
   chipBtnBareHover: {
-    backgroundColor: "var(--surface)",
+    backgroundColor: CHROME_STEP,
   },
 });

@@ -1,6 +1,11 @@
 import { CHROME_FONT } from "../../lib/fonts";
 import { CONTROL_TRANSITION } from "../../lib/theme/motion";
+import { bareHoverFill, controlHoverFill } from "../../lib/theme/surfaceTone";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
+
+const CHROME_HOVER = controlHoverFill("chrome");
+// bare tabs rest on nothing, so their hover is the first step up
+const CHROME_STEP = bareHoverFill("chrome");
 
 // the 30px office bar's shared chrome, kept as a themed definition; every
 // consumer resolves it with useThemedStyles so it paints on web and native
@@ -39,13 +44,13 @@ export const officeBarStyles = defineThemedStyles({
     borderRadius: 4,
     ...CONTROL_TRANSITION,
   },
-  // a bare chip on the bar's chrome: one step up is the chip surface
+  // a bare chip on the bar's chrome lifts one step
   tabHover: {
-    backgroundColor: "var(--surface)",
+    backgroundColor: CHROME_STEP,
   },
-  // a chip already filled with the surface steps to the stronger control tone
+  // a filled chip on chrome hovers one step above its resting fill
   chipHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: CHROME_HOVER,
   },
   tabText: {
     fontFamily: CHROME_FONT,

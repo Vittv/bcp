@@ -48,8 +48,8 @@ export const settingsStyles = defineThemedStyles({
     borderBottomWidth: 1,
     borderBottomColor: "var(--border-faint)",
   },
-  // the mag-glass field uses the global search trigger's surface fill so
-  // both search controls read as the same kind of control
+  // the field sits on chrome: one full step off it, borderless, so it reads
+  // as a field without the edge that made it heavy
   searchField: {
     flexDirection: "row",
     alignItems: "center",
@@ -57,9 +57,7 @@ export const settingsStyles = defineThemedStyles({
     height: 30,
     paddingHorizontal: 12,
     borderRadius: 6,
-    borderWidth: 1,
-    borderColor: "var(--border)",
-    backgroundColor: "var(--surface)",
+    backgroundColor: "var(--chrome-hover)",
   },
   // nudge the glass left without moving the input, which already lines up
   // with the settings rows below
@@ -122,7 +120,8 @@ export const settingsStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   railRowHover: {
-    backgroundColor: "var(--surface)",
+    // same plate as the sidebar's nav rows, which also hover on chrome
+    backgroundColor: "var(--chrome-hover)",
   },
   railIcon: {
     width: 18,
@@ -477,7 +476,7 @@ export const settingsStyles = defineThemedStyles({
     borderRadius: 4,
     borderWidth: 1,
     borderColor: "var(--border)",
-    backgroundColor: "var(--surface)",
+    backgroundColor: "var(--surface-soft)",
     overflow: "hidden",
     ...CONTROL_TRANSITION,
   },
@@ -609,7 +608,7 @@ export const settingsStyles = defineThemedStyles({
     justifyContent: "space-between",
     paddingHorizontal: 10,
     paddingVertical: 7,
-    backgroundColor: "var(--surface)",
+    backgroundColor: "var(--surface-soft)",
     borderBottomWidth: 1,
     borderBottomColor: "var(--border)",
     ...CONTROL_TRANSITION,

@@ -13,6 +13,8 @@ describe("tokenVars", () => {
     expect(vars["--chrome"]).toBe("#d8d2c6");
     expect(vars["--bg-raised"]).toBe("#ece7dd");
     expect(vars["--input-bg"]).toBe("#ece7dd");
+    expect(vars["--surface-soft"]).toBe("#d3cdc0");
+    expect(vars["--chrome-hover"]).toBe("#c8c0b2");
     expect(vars["--control-hover"]).toBe("#c1b9aa");
     expect(vars["--selected-bg"]).toBe("#ece7dd");
     expect(vars["--key-bg"]).toBe("rgba(44, 32, 32, 0.09)");

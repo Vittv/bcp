@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Path, Svg } from "react-native-svg";
 import type { BcpEdition } from "../../context/EditionContext";
@@ -9,8 +10,11 @@ import { requestOpenPrintView } from "../../lib/modalBridge";
 import { dayLabel } from "../../lib/office";
 import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import {
+  bareHoverFill,
   chipFill,
   chipHover,
+  controlFill,
+  controlHoverFill,
   useSurfaceTone,
 } from "../../lib/theme/surfaceTone";
 import {
@@ -20,6 +24,7 @@ import {
 } from "../../lib/theme/themedStyles";
 import { PrinterIcon } from "../shell/Icon";
 import { useSeasonColorMap } from "../shell/SeasonDot";
+import { Tooltip } from "../shell/Tooltip";
 import {
   VICTORIAN_CORNER,
   VICTORIAN_CORNER_SIZE,
@@ -129,19 +134,25 @@ export function OfficeHeader({
  */
 export function OfficePrintButton({ bare = false }: { bare?: boolean }) {
   const styles = useThemedStyles(officeHeaderStyles);
+  const ref = useRef<View>(null);
   const v = useThemeVar();
   const tone = useSurfaceTone();
   const fill = chipFill(tone);
   const hover = chipHover(tone);
+  // a bare glyph has no resting plate, so hover lifts one tone from the base
+  const bareHover = bareHoverFill(tone);
   return (
     <Pressable
+      ref={ref}
       style={({ hovered, pressed }) => [
         styles.printBtn,
         bare && styles.printBtnBare,
         !bare && fill ? { backgroundColor: fill } : null,
         hovered &&
           (bare
-            ? styles.printBtnBareHover
+            ? bareHover
+              ? { backgroundColor: bareHover }
+              : styles.printBtnBareHover
             : hover
               ? { backgroundColor: hover }
               : styles.printBtnHover),
@@ -152,14 +163,25 @@ export function OfficePrintButton({ bare = false }: { bare?: boolean }) {
       accessibilityLabel="Print office"
     >
       {({ hovered }) => (
-        <PrinterIcon
-          size={14}
-          color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
-        />
+        <>
+          <PrinterIcon
+            size={14}
+            color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+          />
+          <Tooltip
+            label="Print office"
+            placement="above"
+            visible={hovered}
+            anchorRef={ref}
+          />
+        </>
       )}
     </Pressable>
   );
 }
+
+const PAGE_REST = controlFill("page");
+const PAGE_HOVER = controlHoverFill("page");
 
 const officeHeaderStyles = defineThemedStyles({
   // the masthead as a quiet title page: centered type inside a dim hairline
@@ -257,26 +279,26 @@ const officeHeaderStyles = defineThemedStyles({
     opacity: 0.85,
     marginTop: 12,
   },
-  // matches the TOC toggle: a 24px surface chip, no border
+  // matches the TOC toggle: a 24px chip, no border
   printBtn: {
     width: 24,
     height: 24,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 4,
-    backgroundColor: "var(--surface)",
+    backgroundColor: PAGE_REST,
     flexShrink: 0,
     ...CONTROL_TRANSITION,
   },
   printBtnHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: PAGE_HOVER,
   },
   // in a shared bar the glyph carries itself; hover is the only plate
   printBtnBare: {
     backgroundColor: "transparent",
   },
   printBtnBareHover: {
-    backgroundColor: "var(--surface)",
+    backgroundColor: PAGE_REST,
   },
   printBtnPressed: {
     opacity: 0.7,

@@ -1526,7 +1526,7 @@ const shellStyles = defineThemedStyles({
     borderRadius: 4,
   },
   auxShowBtnHover: {
-    backgroundColor: "var(--control-hover)",
+    backgroundColor: "var(--chrome-hover)",
   },
   // a small thumb in the left margin keeps the closed drawer reachable by tap
   // or edge swipe; it stays 14px wide to clear the text gutter, while the

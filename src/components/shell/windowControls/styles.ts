@@ -1,5 +1,9 @@
 import { CONTROL_TRANSITION } from "../../../lib/theme/motion";
+import { bareHoverFill } from "../../../lib/theme/surfaceTone";
 import { defineThemedStyles } from "../../../lib/theme/themedStyles";
+
+// bare controls rest on nothing, so their hover is the first step up
+const CHROME_STEP = bareHoverFill("chrome");
 
 export const windowControlStyles = defineThemedStyles({
   flatRow: {
@@ -15,7 +19,7 @@ export const windowControlStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   flatHover: {
-    backgroundColor: "var(--surface)",
+    backgroundColor: CHROME_STEP,
   },
   flatCloseHover: {
     backgroundColor: "#c42b1c",
@@ -36,7 +40,7 @@ export const windowControlStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   roundHover: {
-    backgroundColor: "var(--surface)",
+    backgroundColor: CHROME_STEP,
   },
   roundCloseHover: {
     backgroundColor: "#c01c28",

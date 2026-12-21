@@ -39,15 +39,17 @@ export const officeControlStyles = defineThemedStyles({
     color: "var(--accent)",
     fontWeight: "700",
   },
-  // the bare chip used by ControlChip (Reset and similar one-shot actions)
+  // the outlined chip used by ControlChip (Reset and similar one-shot
+  // actions): no resting fill, just a hairline border
   trigger: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    height: 22,
-    paddingHorizontal: 7,
+    height: 24,
+    paddingHorizontal: 10,
     borderRadius: 4,
-    backgroundColor: "var(--surface)",
+    borderWidth: 1,
+    borderColor: "var(--border)",
     ...CONTROL_TRANSITION,
   },
   triggerHover: {

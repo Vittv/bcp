@@ -307,10 +307,11 @@ const fontPickerStyles = defineThemedStyles({
     borderRadius: 6,
     borderWidth: 1,
     borderColor: "var(--border)",
+    backgroundColor: "var(--surface-soft)",
     ...CONTROL_TRANSITION,
   },
   triggerHover: {
-    backgroundColor: "var(--chrome)",
+    backgroundColor: "var(--control-hover)",
   },
   triggerOpen: {
     borderColor: "var(--accent)",
@@ -376,7 +377,7 @@ const fontPickerStyles = defineThemedStyles({
     borderRadius: 6,
     borderWidth: 1,
     borderColor: "var(--border)",
-    backgroundColor: "var(--surface)",
+    backgroundColor: "var(--surface-soft)",
     minWidth: 160,
     maxWidth: 240,
     justifyContent: "flex-end",

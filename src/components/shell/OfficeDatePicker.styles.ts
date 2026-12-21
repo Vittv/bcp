@@ -1,5 +1,9 @@
 import { CONTROL_TRANSITION } from "../../lib/theme/motion";
+import { bareHoverFill } from "../../lib/theme/surfaceTone";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
+
+// bare controls rest on nothing, so their hover is the first step up
+const CHROME_STEP = bareHoverFill("chrome");
 
 export const officeDatePickerStyles = defineThemedStyles({
   wrap: {
@@ -17,7 +21,7 @@ export const officeDatePickerStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   hover: {
-    backgroundColor: "var(--surface)",
+    backgroundColor: CHROME_STEP,
   },
   backdrop: {
     position: "absolute",

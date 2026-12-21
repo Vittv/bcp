@@ -1,11 +1,13 @@
-import { Pressable } from "react-native";
+import { useRef } from "react";
+import { Pressable, type View } from "react-native";
 import {
+  bareHoverFill,
   chipFill,
   chipHover,
   useSurfaceTone,
 } from "../../../lib/theme/surfaceTone";
 import { useThemedStyles, useThemeVar } from "../../../lib/theme/themedStyles";
-import { ListIcon } from "../../shell/Icon";
+import { TocCloseIcon, TocOpenIcon } from "../../shell/Icon";
 import { Tooltip } from "../../shell/Tooltip";
 import { railStyles } from "./railStyles";
 
@@ -27,12 +29,16 @@ export function TocChip({
   bare?: boolean;
 }) {
   const styles = useThemedStyles(railStyles);
+  const ref = useRef<View>(null);
   const v = useThemeVar();
   const tone = useSurfaceTone();
   const fill = chipFill(tone);
   const hover = chipHover(tone);
+  // a bare glyph has no resting plate, so hover lifts one tone from the base
+  const bareHover = bareHoverFill(tone);
   return (
     <Pressable
+      ref={ref}
       onPress={onToggle}
       accessibilityRole="button"
       accessibilityLabel="Toggle TOC"
@@ -45,7 +51,9 @@ export function TocChip({
         compact && !bare && fill ? { backgroundColor: fill } : null,
         hovered &&
           (bare
-            ? styles.chipBtnBareHover
+            ? bareHover
+              ? { backgroundColor: bareHover }
+              : styles.chipBtnBareHover
             : hover
               ? { backgroundColor: hover }
               : styles.chipBtnHover),
@@ -53,15 +61,23 @@ export function TocChip({
     >
       {({ hovered }) => (
         <>
-          <ListIcon
-            size={14}
-            color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
-          />
+          {open ? (
+            <TocCloseIcon
+              size={14}
+              color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+            />
+          ) : (
+            <TocOpenIcon
+              size={14}
+              color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+            />
+          )}
           <Tooltip
             label="Toggle TOC"
             keybind="T"
-            placement="left"
+            placement="above"
             visible={hovered}
+            anchorRef={ref}
           />
         </>
       )}

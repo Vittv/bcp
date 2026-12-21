@@ -123,6 +123,7 @@ export function ProverbsBar({ leading }: { leading?: ReactNode }) {
           onChange={setTranslation}
           mono
           accent
+          plain
           align="start"
           accessibilityLabel="Bible translation"
         />

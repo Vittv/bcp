@@ -1,6 +1,11 @@
 import { CHROME_FONT } from "../../lib/fonts";
 import { CONTROL_TRANSITION } from "../../lib/theme/motion";
+import { bareHoverFill } from "../../lib/theme/surfaceTone";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
+
+// top bar controls sit on chrome
+// bare controls rest on nothing, so their hover is the first step up
+const CHROME_STEP = bareHoverFill("chrome");
 
 // transparent-background cross glyph, rendered as an alpha mask and tinted
 // with the active theme's secondary text token so the in-app mark follows the
@@ -85,7 +90,7 @@ export const topBarStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   countdownHover: {
-    backgroundColor: "var(--surface)",
+    backgroundColor: CHROME_STEP,
   },
   // the bullet separating the season title from the countdown/saint-day
   // label; a fixed, always-spaced item that is never part of the label's
@@ -130,7 +135,7 @@ export const topBarStyles = defineThemedStyles({
     opacity: 0.4,
   },
   hover: {
-    backgroundColor: "var(--surface)",
+    backgroundColor: CHROME_STEP,
   },
   pressed: {
     backgroundColor: "var(--selected-bg)",
