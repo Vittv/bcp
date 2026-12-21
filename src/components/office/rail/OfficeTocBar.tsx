@@ -19,10 +19,13 @@ export function OfficeTocBar({
   open,
   onToggle,
   layout = "shared",
+  hideToggle = false,
 }: {
   open: boolean;
   onToggle: () => void;
   layout?: "shared" | "rail";
+  // the phone drawer, where the office bar already carries the TOC switch
+  hideToggle?: boolean;
 }) {
   const styles = useThemedStyles(tocBarStyles);
   const hosted = useHostedControls();
@@ -36,7 +39,7 @@ export function OfficeTocBar({
     return (
       <View style={styles.bar}>
         <TocChip open={open} onToggle={onToggle} compact bare />
-        <OfficePrintButton bare />
+        <OfficePrintButton />
         {resetNodes}
       </View>
     );
@@ -47,8 +50,10 @@ export function OfficeTocBar({
       <View style={styles.bar}>
         {resetNodes}
         <View style={styles.spacer} />
-        <OfficePrintButton bare />
-        <TocChip open={open} onToggle={onToggle} compact bare />
+        <OfficePrintButton />
+        {hideToggle ? null : (
+          <TocChip open={open} onToggle={onToggle} compact bare />
+        )}
       </View>
     </SurfaceToneProvider>
   );

@@ -6,6 +6,7 @@ import type { OfficeId } from "../../lib/content/types";
 import type { OfficeRite } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { useViewport, WIDTH_COMPACT } from "../../lib/viewport";
+import { TocChip } from "../office/rail/TocChip";
 import { BarDropdown, type DropdownOption } from "./BarDropdown";
 import {
   is1662ieOfficeTab,
@@ -84,6 +85,9 @@ type OfficeTabsProps = {
   onToggleDevotions: () => void;
   rite: OfficeRite;
   onRiteChange: (r: OfficeRite) => void;
+  isMobile?: boolean;
+  tocOpen?: boolean;
+  onToggleToc?: () => void;
 };
 
 export function OfficeTabs({
@@ -100,6 +104,9 @@ export function OfficeTabs({
   onToggleDevotions,
   rite,
   onRiteChange,
+  isMobile = false,
+  tocOpen = false,
+  onToggleToc,
 }: OfficeTabsProps) {
   const { edition } = useEdition();
   const styles = useThemedStyles(officeBarStyles);
@@ -184,7 +191,7 @@ export function OfficeTabs({
               styles.toggle,
               styles.modeToggle,
               compact && styles.itemCompact,
-              hovered && styles.chipHover,
+              hovered && styles.tabHover,
               devotions && styles.modeToggleOn,
             ]}
             onPress={onToggleDevotions}
@@ -274,6 +281,9 @@ export function OfficeTabs({
             steadyWidth
             accessibilityLabel="Office rite"
           />
+        ) : null}
+        {isMobile && onToggleToc ? (
+          <TocChip open={tocOpen} onToggle={onToggleToc} compact bare />
         ) : null}
       </View>
     </View>

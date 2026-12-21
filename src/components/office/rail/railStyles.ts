@@ -197,6 +197,8 @@ export const railStyles = defineThemedStyles({
   // in a shared bar the icon carries itself; hover is the only plate
   chipBtnBare: {
     backgroundColor: "transparent",
+    borderWidth: 0,
+    boxShadow: "none",
   },
   chipBtnBareHover: {
     backgroundColor: CHROME_STEP,

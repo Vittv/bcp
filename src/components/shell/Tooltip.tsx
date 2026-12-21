@@ -34,7 +34,9 @@ export function Tooltip({
   label: string;
   /** shown as a key-cap after the label */
   keybind?: string;
-  placement?: "above" | "below" | "left" | "right";
+  // hover-only chrome, so a touch screen never shows one; above and below
+  // are the only seats the app uses
+  placement?: "above" | "below";
   visible?: boolean;
   anchorRef?: RefObject<ViewType | null>;
 }) {
@@ -44,25 +46,19 @@ export function Tooltip({
     IS_WEB && el instanceof HTMLElement ? el.getBoundingClientRect() : null;
   const fixedStyle: StyleProp<ViewStyle> = !r
     ? null
-    : placement === "right"
+    : placement === "below"
       ? {
-          left: r.right + 6,
-          top: r.top + 2,
-          transform: [{ translateY: "-100%" }],
+          // centered on the anchor's bottom edge
+          left: r.left + r.width / 2,
+          top: r.bottom + 4,
+          transform: [{ translateX: "-50%" }],
         }
-      : placement === "left"
-        ? {
-            right: window.innerWidth - r.left + 6,
-            top: r.top + r.height / 2,
-            transform: [{ translateY: "-50%" }],
-          }
-        : placement === "below"
-          ? { left: r.left, top: r.bottom + 4 }
-          : {
-              left: r.left,
-              top: r.top - 4,
-              transform: [{ translateY: "-100%" }],
-            };
+      : {
+          // centered on the anchor's top edge
+          left: r.left + r.width / 2,
+          top: r.top - 4,
+          transform: [{ translateX: "-50%" }, { translateY: "-100%" }],
+        };
 
   const node = (
     <View
@@ -100,7 +96,7 @@ const tooltipStyles = defineThemedStyles({
     backgroundColor: "var(--bg)",
     pointerEvents: "none",
   },
-  // the four placements used when there is no anchored box to measure
+  // the placements used when there is no anchored box to measure
   above: {
     bottom: "100%",
     left: "50%",
@@ -108,20 +104,9 @@ const tooltipStyles = defineThemedStyles({
   },
   below: {
     top: "100%",
-    left: 0,
+    left: "50%",
     marginTop: 4,
-  },
-  right: {
-    top: "50%",
-    left: "100%",
-    marginLeft: 6,
-    transform: [{ translateY: "-50%" }],
-  },
-  left: {
-    top: "50%",
-    right: "100%",
-    marginRight: 6,
-    transform: [{ translateY: "-50%" }],
+    transform: [{ translateX: "-50%" }],
   },
   // portaled to body: the measured style carries the real offsets, and the
   // index clears every in-app layer (top bar 60, overlays, the hint layer)

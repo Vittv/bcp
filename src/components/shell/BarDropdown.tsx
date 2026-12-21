@@ -19,7 +19,7 @@ export function BarDropdown<T extends string>({
   onChange,
   accessibilityLabel,
   mono = false,
-  menuWidth = 128,
+  menuWidth,
   align = "end",
   accent = false,
   steadyWidth = false,
@@ -74,7 +74,8 @@ export function BarDropdown<T extends string>({
           barStyles.toggle,
           !plain && barStyles.modeToggle,
           styles.trigger,
-          hovered && (plain ? barStyles.tabHover : barStyles.chipHover),
+          // the trigger never rests on a fill, so hover is the one-step plate
+          hovered && barStyles.tabHover,
         ]}
         onPress={() => setOpen((v) => !v)}
         accessibilityRole="button"
@@ -130,9 +131,12 @@ export function BarDropdown<T extends string>({
             accessibilityRole="button"
           />
           <View
+            dataSet={{ bcpMenu: "" }}
             style={[
               styles.menu,
-              { width: menuWidth },
+              // no fixed width: the menu hugs its longest row unless a caller
+              // asks for one
+              menuWidth ? { width: menuWidth } : null,
               align === "start" ? { left: 0 } : { right: 0 },
               placement === "up" ? { top: undefined, bottom: 30 } : null,
             ]}
@@ -204,7 +208,7 @@ export function BarMenu({
           barStyles.toggle,
           barStyles.modeToggle,
           styles.trigger,
-          hovered && barStyles.chipHover,
+          hovered && barStyles.tabHover,
         ]}
         onPress={() => setOpen((value) => !value)}
         accessibilityRole="button"

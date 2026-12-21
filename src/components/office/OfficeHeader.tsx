@@ -10,14 +10,7 @@ import { HEADING_FONT, SUBHEADING_FONT } from "../../lib/fonts";
 import { requestOpenPrintView } from "../../lib/modalBridge";
 import { dayLabel } from "../../lib/office";
 import { CONTROL_TRANSITION } from "../../lib/theme/motion";
-import {
-  bareHoverFill,
-  chipFill,
-  chipHover,
-  controlFill,
-  controlHoverFill,
-  useSurfaceTone,
-} from "../../lib/theme/surfaceTone";
+import { bareHoverFill, useSurfaceTone } from "../../lib/theme/surfaceTone";
 import {
   defineThemedStyles,
   useThemedStyles,
@@ -141,30 +134,19 @@ export function OfficeHeader({
  * the cog in the sidebar, so the bar keeps only the toggle, print and the
  * office reset.
  */
-export function OfficePrintButton({ bare = false }: { bare?: boolean }) {
+export function OfficePrintButton() {
   const styles = useThemedStyles(officeHeaderStyles);
   const ref = useRef<View>(null);
   const v = useThemeVar();
   const tone = useSurfaceTone();
-  const fill = chipFill(tone);
-  const hover = chipHover(tone);
-  // a bare glyph has no resting plate, so hover lifts one tone from the base
-  const bareHover = bareHoverFill(tone);
+  // a bare glyph everywhere: no plate of its own, hover paints one step
+  const hover = bareHoverFill(tone);
   return (
     <Pressable
       ref={ref}
       style={({ hovered, pressed }) => [
         styles.printBtn,
-        bare && styles.printBtnBare,
-        !bare && fill ? { backgroundColor: fill } : null,
-        hovered &&
-          (bare
-            ? bareHover
-              ? { backgroundColor: bareHover }
-              : styles.printBtnBareHover
-            : hover
-              ? { backgroundColor: hover }
-              : styles.printBtnHover),
+        hovered && (hover ? { backgroundColor: hover } : styles.printBtnHover),
         pressed && styles.printBtnPressed,
       ]}
       onPress={requestOpenPrintView}
@@ -188,9 +170,6 @@ export function OfficePrintButton({ bare = false }: { bare?: boolean }) {
     </Pressable>
   );
 }
-
-const PAGE_REST = controlFill("page");
-const PAGE_HOVER = controlHoverFill("page");
 
 const officeHeaderStyles = defineThemedStyles({
   // the masthead as a quiet title page: centered type inside a dim hairline
@@ -288,26 +267,18 @@ const officeHeaderStyles = defineThemedStyles({
     opacity: 0.85,
     marginTop: 12,
   },
-  // matches the TOC toggle: a 24px chip, no border
+  // a plain 26px glyph: no fill, border or shadow at rest
   printBtn: {
-    width: 24,
-    height: 24,
+    width: 26,
+    height: 26,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 4,
-    backgroundColor: PAGE_REST,
+    borderRadius: 6,
     flexShrink: 0,
     ...CONTROL_TRANSITION,
   },
   printBtnHover: {
-    backgroundColor: PAGE_HOVER,
-  },
-  // in a shared bar the glyph carries itself; hover is the only plate
-  printBtnBare: {
-    backgroundColor: "transparent",
-  },
-  printBtnBareHover: {
-    backgroundColor: PAGE_REST,
+    backgroundColor: "var(--chrome)",
   },
   printBtnPressed: {
     opacity: 0.7,

@@ -75,6 +75,8 @@ export type AuxRowContext = {
   lectionaryDate: CalendarDate;
   stepLectionary: (delta: number) => void;
   resetLectionaryDate: () => void;
+  tocOpen: boolean;
+  onToggleToc: () => void;
 };
 
 export function renderAuxRow(ctx: AuxRowContext): ReactNode {
@@ -97,6 +99,8 @@ export function renderAuxRow(ctx: AuxRowContext): ReactNode {
     lectionaryDate,
     stepLectionary,
     resetLectionaryDate,
+    tocOpen,
+    onToggleToc,
   } = ctx;
 
   switch (page) {
@@ -136,6 +140,9 @@ export function renderAuxRow(ctx: AuxRowContext): ReactNode {
           onToggleDevotions={() => setDevotions(!devotions)}
           rite={rite}
           onRiteChange={setRite}
+          isMobile={isMobile}
+          tocOpen={tocOpen}
+          onToggleToc={onToggleToc}
         />
       );
     case "lectionary":

@@ -7,7 +7,7 @@ import {
   useSurfaceTone,
 } from "../../../lib/theme/surfaceTone";
 import { useThemedStyles, useThemeVar } from "../../../lib/theme/themedStyles";
-import { TocCloseIcon, TocOpenIcon } from "../../shell/Icon";
+import { TocIcon } from "../../shell/Icon";
 import { Tooltip } from "../../shell/Tooltip";
 import { railStyles } from "./railStyles";
 
@@ -61,17 +61,10 @@ export function TocChip({
     >
       {({ hovered }) => (
         <>
-          {open ? (
-            <TocCloseIcon
-              size={14}
-              color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
-            />
-          ) : (
-            <TocOpenIcon
-              size={14}
-              color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
-            />
-          )}
+          <TocIcon
+            size={14}
+            color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+          />
           <Tooltip
             label="Toggle TOC"
             keybind="T"

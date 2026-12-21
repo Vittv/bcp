@@ -544,6 +544,16 @@ export function Shell() {
     if (!isMobile || !tocOpen) return;
     return registerEsc(() => setTocOpen(false));
   }, [isMobile, tocOpen]);
+  // android's back button closes an open drawer before it leaves the app
+  useEffect(() => {
+    if (!isMobile || (!tocOpen && !mobileOpen)) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (tocOpen) setTocOpen(false);
+      else setMobileOpen(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [isMobile, tocOpen, mobileOpen, setMobileOpen]);
   // zen hides every piece of chrome; the keyboard still drives the app
   const [zen, setZen] = useState(false);
   const toggleZen = () => setZen((on) => !on);
@@ -765,6 +775,8 @@ export function Shell() {
     lectionaryDate,
     stepLectionary,
     resetLectionaryDate,
+    tocOpen,
+    onToggleToc: () => setTocOpen((v) => !v),
   });
   // the reading rail: a column in the reading band beside the page, so it can
   // open and close without cutting the office bar or the status bar. It
@@ -1115,10 +1127,13 @@ export function Shell() {
                                         {/* devotions have no outline, but
                                             printing them stays available */}
                                         {railEnabled ? (
-                                          <TocChip
-                                            open={railShown}
-                                            onToggle={toggleRail}
-                                          />
+                                          isMobile ? null : (
+                                            <TocChip
+                                              open={railShown}
+                                              onToggle={toggleRail}
+                                              bare
+                                            />
+                                          )
                                         ) : (
                                           <OfficePrintButton />
                                         )}
@@ -1236,6 +1251,7 @@ export function Shell() {
                                       <OfficeTocBar
                                         open={tocOpen}
                                         onToggle={() => setTocOpen(false)}
+                                        hideToggle
                                       />
                                     </View>
                                     <View style={styles.tocDrawerBody}>
@@ -1611,6 +1627,8 @@ const shellStyles = defineThemedStyles({
     bottom: 0,
     zIndex: 20,
     cursor: "pointer",
+    // dim the page behind a mobile drawer, the same scrim for both sides
+    backgroundColor: "var(--scrim)",
   },
   content: {
     flex: 1,

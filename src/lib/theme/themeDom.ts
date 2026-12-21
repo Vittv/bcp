@@ -188,6 +188,12 @@ export function applyTokens(tokens: ThemeTokens, resolved: ResolvedTheme) {
        fade in; hiding is immediate on mouse-out. width: max-content keeps a
        tooltip as wide as its text even when its trigger is a tiny button
        (absolute shrink-to-fit would otherwise cap it at the button's width) */
+    /* a bar dropdown menu sizes to its longest row, not to the chip it hangs
+       from: absolute shrink-to-fit would otherwise cap it at the chip width */
+    [data-bcp-menu] {
+      width: max-content;
+      max-width: min(320px, 90vw);
+    }
     [data-bcp-tooltip] {
       width: max-content;
       max-width: min(360px, 80vw);
