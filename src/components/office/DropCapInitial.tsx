@@ -19,8 +19,9 @@ const DROP_CAP_HEIGHT_PLAIN = 60;
 // the plain capital is an outline with its ink box trimmed, so it needs no
 // reserved width; this is only the fallback for a letter without an asset
 const DROP_CAP_WIDTH_PLAIN = DROP_CAP_INITIAL_WIDTH;
-// the outline's cap height is 1000 units; 45px keeps it inside two lines
-const PLAIN_CAP_SCALE = 0.045;
+// the outline's cap height is 1000 units; ~53px lets the letter fill the
+// two-line float and meet the third row, the way a printed initial does
+const PLAIN_CAP_SCALE = 0.053;
 
 export function DropCapInitial({
   letter,
@@ -42,7 +43,13 @@ export function DropCapInitial({
   const plainWidth = glyph
     ? Math.round(glyph.width * PLAIN_CAP_SCALE) + 2
     : DROP_CAP_WIDTH_PLAIN;
-  const boxWidth = isPlain ? plainWidth : width;
+  // the illuminated glyph also trims to its ink box: the 1000-unit canvas
+  // keeps only the letter's own width, so a narrow I hugs the text
+  const illuminatedScale = width / 1000;
+  const illuminatedWidth = initial
+    ? Math.round(initial.width * illuminatedScale)
+    : width;
+  const boxWidth = isPlain ? plainWidth : illuminatedWidth;
   const boxHeight = isPlain
     ? DROP_CAP_HEIGHT_PLAIN
     : DROP_CAP_HEIGHT_ILLUMINATED;
@@ -116,7 +123,7 @@ export function DropCapInitial({
     <Svg
       width={boxWidth}
       height={boxHeight}
-      viewBox="0 0 1000 1000"
+      viewBox={`${initial.left} 0 ${initial.width} 1000`}
       preserveAspectRatio="xMidYMin meet"
       accessibilityLabel={letter}
     >
