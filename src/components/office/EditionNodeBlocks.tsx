@@ -13,14 +13,19 @@ type PsalmNode = Extract<OfficeDocumentNode, { kind: "psalm" }>;
 export function LessonBlock({
   node,
   showError,
+  flushTop = false,
   styles,
 }: {
   node: LessonNode;
   showError: boolean;
-  styles: Pick<EditionNodeStyles, "lessonBlock" | "lessonRef" | "rubric">;
+  flushTop?: boolean;
+  styles: Pick<
+    EditionNodeStyles,
+    "lessonBlock" | "lessonBlockFirst" | "lessonRef" | "rubric"
+  >;
 }) {
   return (
-    <View style={styles.lessonBlock}>
+    <View style={[styles.lessonBlock, flushTop && styles.lessonBlockFirst]}>
       <LessonCitation
         style={styles.lessonRef}
         label={node.label}
@@ -50,15 +55,18 @@ export function LessonBlock({
 /** one appointed psalm set: citations, resolved passages, optional doxology. */
 export function PsalmBlock({
   node,
+  flushTop = false,
   styles,
 }: {
   node: PsalmNode;
+  flushTop?: boolean;
   styles: Pick<
     EditionNodeStyles,
     | "block"
     | "label"
     | "muted"
     | "psalmBlock"
+    | "psalmBlockFirst"
     | "psalmSource"
     | "psalmTitle"
     | "text"
@@ -68,10 +76,13 @@ export function PsalmBlock({
   return (
     <View style={styles.block}>
       {passages.length > 0 ? (
-        passages.map(({ ref, passage }) => (
+        passages.map(({ ref, passage }, index) => (
           <View
             key={`${ref}-${passage.verses[0]?.number ?? 0}`}
-            style={styles.psalmBlock}
+            style={[
+              styles.psalmBlock,
+              flushTop && index === 0 && styles.psalmBlockFirst,
+            ]}
           >
             <Text style={styles.psalmTitle}>
               {ref.startsWith("Psalm") ? ref : `Psalm ${ref}`}

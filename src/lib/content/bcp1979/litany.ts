@@ -17,6 +17,8 @@ export type LitanyNode =
   | {
       kind: "heading";
       text: string;
+      /** a title inside a section, not a section of its own */
+      subheading?: boolean;
       choiceGroup?: string;
       choiceId?: string;
       choiceLabel?: string;
@@ -75,6 +77,19 @@ export function composeBcp1979Litany(date: CalendarDate): Bcp1979LitanyDoc {
   const nodes: LitanyNode[] = [];
   const graceTail: LitanyNode[] = [];
   LITANY.lines.forEach((line, i) => {
+    if (i === 99) {
+      // the ending is one choice under the Conclusion, not two sections
+      nodes.push({ kind: "heading", text: "Conclusion" });
+      nodes.push({ kind: "rubric", text: line.text });
+      nodes.push({
+        kind: "rubric",
+        text: "",
+        choiceAnchorFor: "litany-ending",
+      });
+      return;
+    }
+    // the Grace is a prayer, not a heading
+    if (i === 103) return;
     let mapped: LitanyNode[];
     if (
       line.kind === "text" &&
@@ -97,7 +112,7 @@ export function composeBcp1979Litany(date: CalendarDate): Bcp1979LitanyDoc {
     }
 
     const choice =
-      i >= 97 && i <= 101
+      i >= 100 && i <= 101
         ? {
             choiceGroup: "litany-ending",
             choiceId: "collect",
@@ -111,17 +126,16 @@ export function composeBcp1979Litany(date: CalendarDate): Bcp1979LitanyDoc {
             }
           : undefined;
 
+    // the ending titles read under the Conclusion, not as sections
+    if (i === 100 || i === 105) {
+      mapped = mapped.map((node) =>
+        node.kind === "heading" ? { ...node, subheading: true } : node,
+      );
+    }
+
     const target = i >= 102 && i <= 104 ? graceTail : nodes;
     for (const node of mapped) {
       target.push(choice ? { ...node, ...choice } : node);
-    }
-
-    if (i === 99) {
-      nodes.push({
-        kind: "rubric",
-        text: "",
-        choiceAnchorFor: "litany-ending",
-      });
     }
   });
   nodes.push(...graceTail);

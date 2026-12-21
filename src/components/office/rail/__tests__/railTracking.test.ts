@@ -18,6 +18,16 @@ describe("pickActiveEntry", () => {
     expect(pickActiveEntry(positions, "opening")).toBe("opening");
   });
 
+  it("marks the last entry at the bottom of the page", () => {
+    const positions = [
+      { id: "opening", top: -300 },
+      { id: "conclusion", top: 500 },
+    ];
+    expect(pickActiveEntry(positions, "opening", READING_LINE, true)).toBe(
+      "conclusion",
+    );
+  });
+
   it("picks the last entry above the reading line", () => {
     const positions = [
       { id: "opening", top: -200 },

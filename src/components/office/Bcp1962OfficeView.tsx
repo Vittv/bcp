@@ -8,6 +8,7 @@ import type {
   OfficeDocumentNode,
 } from "../../lib/content/officeDocument";
 import {
+  flushableBlockIndex,
   groupOfficeEntries,
   lastHeaderKeyOf,
 } from "../../lib/office/officeSections";
@@ -424,8 +425,21 @@ export function Bcp1962OfficeView({
             }
           }
           const flags = new Map<number, OfficeNodeFlags>();
+          const firstBlock = flushableBlockIndex(
+            section.key,
+            entries,
+            isRule,
+            (node) =>
+              node.kind === "heading" ||
+              node.kind === "psalm" ||
+              node.kind === "lesson" ||
+              node.kind === "canticle",
+          );
           for (const { index } of entries) {
-            flags.set(index, { dropCap: dropCapKeys.has(index) });
+            flags.set(index, {
+              dropCap: dropCapKeys.has(index),
+              flushTop: index === firstBlock,
+            });
           }
           return flags;
         }}
@@ -592,6 +606,7 @@ export function Bcp1962OfficeView({
                   menus={menus}
                   fullText={fullText}
                   dropCap={flags.dropCap}
+                  flushTop={flags.flushTop}
                   speakerColWidth={speakerColWidth}
                   continuationSpeaker={continuationSpeaker}
                   inlineBlock={

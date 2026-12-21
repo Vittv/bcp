@@ -38,6 +38,8 @@ export type RailOutlineSection = {
   heading?: string | null;
   token?: string;
   menu?: string;
+  /** pickers the section owns, for outlines that are not OfficeDocuments */
+  controls?: RailControl[];
   nodes: RailOutlineNode[];
 };
 
@@ -298,6 +300,7 @@ export function railEntries(document: RailOutlineSource): OfficeRailEntry[] {
       // SAFETY: a split section's menu is one of the shared printed menus
       sectionControls.push({ kind: "menu", menu: section.menu as MenuKey });
     }
+    if (section.controls) sectionControls.push(...section.controls);
     let lastToken: string | undefined;
     if (section.token) {
       add(

@@ -13,9 +13,15 @@ const DEVOTION_IDS = [
 
 describe("daily devotions", () => {
   test("all four devotions resolve through the office registry", () => {
+    const sections: Record<(typeof DEVOTION_IDS)[number], number> = {
+      "devotions-morning": 2,
+      "devotions-noon": 2,
+      "devotions-evening": 2,
+      "devotions-close": 2,
+    };
     for (const id of DEVOTION_IDS) {
       expect(officeExists(id), id).toBe(true);
-      expect(office(id)?.sections.length, id).toBe(1);
+      expect(office(id)?.sections.length, id).toBe(sections[id]);
     }
   });
 
@@ -37,12 +43,27 @@ describe("daily devotions", () => {
     expect(officeList()).toHaveLength(7);
   });
 
+  test("every devotion splits into its opening and the prayers", () => {
+    const opening: Record<(typeof DEVOTION_IDS)[number], string> = {
+      "devotions-morning": "The Psalms and Readings",
+      "devotions-noon": "The Psalms and Readings",
+      "devotions-evening": "The Light and Reading",
+      "devotions-close": "The Psalms and Readings",
+    };
+    for (const id of DEVOTION_IDS) {
+      expect(
+        officeSections(id).map((s) => s.heading),
+        id,
+      ).toEqual([opening[id], "The Prayers"]);
+    }
+  });
+
   test("per-devotion item counts are stable", () => {
     const counts: Record<(typeof DEVOTION_IDS)[number], number> = {
       "devotions-morning": 17,
       "devotions-noon": 16,
-      "devotions-evening": 14,
-      "devotions-close": 17,
+      "devotions-evening": 15,
+      "devotions-close": 18,
     };
     for (const id of DEVOTION_IDS) {
       const total = officeSections(id).reduce((n, s) => n + s.items.length, 0);
@@ -52,7 +73,9 @@ describe("daily devotions", () => {
 
   test("each devotion carries its appointed psalm and reading", () => {
     const headings = (id: (typeof DEVOTION_IDS)[number]) =>
-      officeSections(id)[0]?.items.filter((i) => i.kind === "heading") ?? [];
+      officeSections(id).flatMap((s) =>
+        s.items.filter((i) => i.kind === "heading"),
+      );
     expect(headings("devotions-morning").map((h) => h.text)).toEqual([
       "From Psalm 51",
       "A Reading",
@@ -68,6 +91,13 @@ describe("daily devotions", () => {
     expect(headings("devotions-close").map((h) => h.text)).toEqual([
       "Psalm 134",
       "A Reading",
+      "Nunc Dimittis",
+      "The Lord's Prayer",
+      "The Collect",
+    ]);
+    expect(headings("devotions-evening").map((h) => h.text)).toEqual([
+      "O Gracious Light (Phos Hilaron)",
+      "A Reading",
       "The Lord's Prayer",
       "The Collect",
     ]);
@@ -80,7 +110,7 @@ describe("daily devotions", () => {
   });
 
   test("Noon keeps the 'or this' alternate collect in the data", () => {
-    const items = officeSections("devotions-noon")[0]?.items ?? [];
+    const items = officeSections("devotions-noon").flatMap((s) => s.items);
     const collectAt = items.findIndex(
       (i) => i.kind === "text" && i.text.startsWith("Blessed Savior"),
     );
@@ -98,7 +128,7 @@ describe("daily devotions", () => {
 
   test("versicles and the Lord's Prayer are said by all; readings are unattributed", () => {
     for (const id of DEVOTION_IDS) {
-      const items = officeSections(id)[0]?.items ?? [];
+      const items = officeSections(id).flatMap((s) => s.items);
       const ourFather = items.find(
         (i): i is TextItem =>
           i.kind === "text" && i.text.startsWith("Our Father"),

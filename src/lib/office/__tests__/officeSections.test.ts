@@ -4,11 +4,14 @@ import type {
   OfficeDocumentNode,
 } from "../../content/officeDocument";
 import {
+  flushableBlockIndex,
   groupOfficeEntries,
   lastHeaderKeyOf,
   nodeIsSticky,
+  officeHighlightRange,
   sectionIsSticky,
 } from "../officeSections";
+import { officeTokenId } from "../tokens";
 
 const text = (value: string): OfficeDocumentNode => ({
   kind: "text",
@@ -46,5 +49,102 @@ describe("office section keys", () => {
       "node:opening:1",
     ]);
     expect(groups.map((group) => group.entries.length)).toEqual([1, 2]);
+  });
+});
+
+describe("flushable block", () => {
+  const isBlock = (node: OfficeDocumentNode) =>
+    node.kind === "heading" || node.kind === "psalm" || node.kind === "lesson";
+  const entriesOf = (nodes: OfficeDocumentNode[]) =>
+    nodes.map((node, index) => ({ node, index }));
+
+  it("flushes the first block after a rule", () => {
+    const entries = entriesOf([
+      rule("The Psalms"),
+      { kind: "rubric", text: "rubric" },
+      { kind: "psalm" },
+    ]);
+    expect(flushableBlockIndex("psalms", entries, isRule, isBlock)).toBe(2);
+  });
+
+  it("keeps the gap when text comes before the block", () => {
+    const entries = entriesOf([
+      text("Alleluia"),
+      { kind: "heading", text: "Venite" },
+    ]);
+    expect(
+      flushableBlockIndex("invitatory", entries, isRule, isBlock),
+    ).toBeUndefined();
+  });
+
+  it("flushes the first block after a nested rule", () => {
+    const entries = entriesOf([
+      rule("The Collect"),
+      { kind: "rubric", text: "rubric" },
+      { kind: "heading", text: "The Collect of the Day" },
+    ]);
+    expect(flushableBlockIndex("suffrages-b", entries, isRule, isBlock)).toBe(
+      2,
+    );
+  });
+});
+
+describe("office highlight range", () => {
+  const titled = (value: string, token: string): OfficeDocumentNode => ({
+    ...rule(value),
+    token,
+  });
+  const section: EditionOfficeSection = {
+    key: "suffrages-b",
+    token: "prayers.suffrages",
+    nodes: [
+      text("versicles"),
+      titled("The Collect", "prayers.collect"),
+      text("rubric"),
+      { kind: "heading", text: "The Collect of the Day" },
+      text("the collect"),
+      titled("Prayers for Mission", "prayers.mission"),
+      text("rubric"),
+      text("the mission prayer"),
+      { kind: "heading", text: "The General Thanksgiving" },
+      text("the thanksgiving"),
+    ],
+  };
+  const sections = [section];
+  const entries = [section.nodes.map((node, index) => ({ node, index }))];
+  const range = (token: string) =>
+    officeHighlightRange(sections, entries, officeTokenId(token));
+
+  it("ends a section row at the next titled movement", () => {
+    expect(range("prayers.suffrages")).toEqual({
+      startSection: 0,
+      startIndex: -1,
+      endSection: 0,
+      endIndex: 1,
+    });
+  });
+
+  it("keeps the collect's own title inside its range", () => {
+    // "The Collect of the Day" resolves to the same token, so it cannot end
+    // the block it opens
+    expect(range("prayers.collect")).toEqual({
+      startSection: 0,
+      startIndex: 1,
+      endSection: 0,
+      endIndex: 5,
+    });
+  });
+
+  it("ends the mission row at the next prayer title", () => {
+    expect(range("prayers.mission")).toEqual({
+      startSection: 0,
+      startIndex: 5,
+      endSection: 0,
+      endIndex: 8,
+    });
+  });
+
+  it("returns null for a row with no anchor", () => {
+    expect(range("prayers.thanksgiving")).toBeNull();
   });
 });

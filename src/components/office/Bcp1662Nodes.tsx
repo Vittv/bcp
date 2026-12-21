@@ -52,6 +52,7 @@ export function NodeView({
   speakerColWidth,
   continuationSpeaker,
   dropCap = false,
+  flushTop = false,
   inlineBlock = false,
   canticleStyle = false,
 }: {
@@ -76,6 +77,7 @@ export function NodeView({
   speakerColWidth?: number;
   continuationSpeaker?: string;
   dropCap?: boolean;
+  flushTop?: boolean;
   inlineBlock?: boolean;
   canticleStyle?: boolean;
 }) {
@@ -101,7 +103,11 @@ export function NodeView({
   }, [dropCapText.length]);
   switch (node.kind) {
     case "heading":
-      return <Text style={minheading}>{node.text}</Text>;
+      return (
+        <Text style={[minheading, flushTop && styles.headingFirst]}>
+          {node.text}
+        </Text>
+      );
     case "section-heading": {
       const withCollect =
         node.menu === "collect" && collectOptions.length > 1 && !fullText;
@@ -252,9 +258,16 @@ export function NodeView({
       );
     }
     case "psalm":
-      return <PsalmBlock node={node} styles={styles} />;
+      return <PsalmBlock node={node} flushTop={flushTop} styles={styles} />;
     case "lesson":
-      return <LessonBlock node={node} showError styles={styles} />;
+      return (
+        <LessonBlock
+          node={node}
+          showError
+          flushTop={flushTop}
+          styles={styles}
+        />
+      );
     case "occasional": {
       const body = node.text.replace(/\s*\n\s*/g, " ").trim();
       const canDropCap = body.length >= 2;
@@ -482,7 +495,9 @@ export function NodeView({
     case "canticle": {
       const lines = (node.text ?? "").split("\n");
       return (
-        <View style={styles.canticleBlock}>
+        <View
+          style={[styles.canticleBlock, flushTop && styles.canticleBlockFirst]}
+        >
           {node.rubric ? (
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}

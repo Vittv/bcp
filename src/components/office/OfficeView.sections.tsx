@@ -1,5 +1,6 @@
 import type { OfficeDocumentNode } from "../../lib/content/officeDocument";
 import {
+  flushableBlockIndex,
   type OfficeSectionEntry,
   officeNodeKey,
 } from "../../lib/office/officeSections";
@@ -71,7 +72,7 @@ export function sectionEntries(
 }
 
 /**
- * the 1979 drop caps: the first confessional paragraph, the Lord's Prayer, the
+ * the 1979 drop caps: every prayer of the confession, the Lord's Prayer, the
  * mission prayer, an added prayer, the creed, and the two named thanksgivings.
  */
 export function dropCapFlags(
@@ -79,6 +80,7 @@ export function dropCapFlags(
   entries: OfficeSectionEntry[],
 ): Map<number, OfficeNodeFlags> {
   const dropCapKeys = new Set<string>();
+  const flushTopKeys = new Set<string>();
   const keys = entries.map(
     (entry) => entry.key ?? officeNodeKey(section.key, entry.index),
   );
@@ -88,22 +90,26 @@ export function dropCapFlags(
     !node.text.includes(" * ") &&
     node.text.length >= 60;
   if (section.key === "confession") {
-    let firstTextSeen = false;
+    // every prayer in the confession prints a large initial, the confession
+    // and absolution included, and neither carries a speaker label
     for (let i = 0; i < entries.length; i++) {
       const node = entries[i].node;
-      if (isDropCapText(node) && node.kind === "text") {
-        if (!firstTextSeen || node.text.startsWith("Almighty God")) {
-          dropCapKeys.add(keys[i]);
-        }
-        firstTextSeen = true;
+      if (
+        node.kind === "text" &&
+        !node.text.includes(" * ") &&
+        node.text.length >= 60
+      ) {
+        dropCapKeys.add(keys[i]);
       }
     }
   }
   for (let i = 0; i < entries.length; i++) {
     const node = entries[i].node;
+    // the Lord's Prayer prints a large initial even when the book marks it
+    // "All": the drop cap replaces the speaker label
     if (
-      isDropCapText(node) &&
       node.kind === "text" &&
+      !node.text.includes(" * ") &&
       node.text.startsWith("Our Father")
     ) {
       dropCapKeys.add(keys[i]);
@@ -183,10 +189,32 @@ export function dropCapFlags(
       }
     }
   }
+  // the section rule already opens the first block; it takes the ordinary
+  // text lead instead of the between-blocks gap
+  const flushIndex = flushableBlockIndex(
+    section.key,
+    entries,
+    (node) => node.kind === "section-heading",
+    (node) =>
+      node.kind === "heading" ||
+      node.kind === "psalm" ||
+      node.kind === "lessons" ||
+      node.kind === "reading" ||
+      node.kind === "canticle",
+  );
+  if (flushIndex !== undefined) {
+    const flush = entries.find((entry) => entry.index === flushIndex);
+    if (flush) {
+      flushTopKeys.add(flush.key ?? officeNodeKey(section.key, flush.index));
+    }
+  }
   return new Map(
     entries.map((_, index) => [
       index,
-      { dropCap: dropCapKeys.has(keys[index]) },
+      {
+        dropCap: dropCapKeys.has(keys[index]),
+        flushTop: flushTopKeys.has(keys[index]),
+      },
     ]),
   );
 }

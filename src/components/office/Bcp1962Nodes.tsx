@@ -20,6 +20,7 @@ export function NodeView({
   canticlePicker,
   inlineBlock = false,
   dropCap = false,
+  flushTop = false,
   speakerColWidth,
   continuationSpeaker,
 }: {
@@ -36,6 +37,7 @@ export function NodeView({
   } | null;
   inlineBlock?: boolean;
   dropCap?: boolean;
+  flushTop?: boolean;
   speakerColWidth?: number;
   continuationSpeaker?: string;
 }) {
@@ -57,7 +59,11 @@ export function NodeView({
           </Text>
         );
       }
-      return <Text style={minheading}>{node.text}</Text>;
+      return (
+        <Text style={[minheading, flushTop && styles.headingFirst]}>
+          {node.text}
+        </Text>
+      );
     case "section-heading": {
       const menuKey = node.menu;
       const menu = menuKey ? menus[menuKey] : undefined;
@@ -184,14 +190,21 @@ export function NodeView({
       );
     }
     case "psalm":
-      return <PsalmBlock node={node} styles={styles} />;
+      return <PsalmBlock node={node} flushTop={flushTop} styles={styles} />;
     case "lesson":
       return (
-        <LessonBlock node={node} showError={showRubrics} styles={styles} />
+        <LessonBlock
+          node={node}
+          showError={showRubrics}
+          flushTop={flushTop}
+          styles={styles}
+        />
       );
     case "canticle":
       return (
-        <View style={styles.canticleBlock}>
+        <View
+          style={[styles.canticleBlock, flushTop && styles.canticleBlockFirst]}
+        >
           {node.rubric && showRubrics ? (
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}

@@ -22,7 +22,11 @@ export function pickActiveEntry(
   positions: readonly { id: string; top: number }[],
   current: string | null,
   line = READING_LINE,
+  atEnd = false,
 ): string | null {
+  // the last row can be shorter than the viewport and never cross the line;
+  // at the bottom of the page it is what the reader is looking at
+  if (atEnd && positions.length > 0) return positions[positions.length - 1].id;
   let candidate = positions[0]?.id ?? null;
   let candidateTop = Number.POSITIVE_INFINITY;
   for (const position of positions) {

@@ -108,6 +108,7 @@ export function OfficeView({
           officeId={document.office}
           scripture={scripture}
           dropCap={flags.dropCap}
+          flushTop={flags.flushTop}
           speakerColWidth={speakerColWidth}
           continuationSpeaker={continuationSpeaker}
         />

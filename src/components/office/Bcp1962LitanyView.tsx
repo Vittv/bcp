@@ -3,16 +3,22 @@ import { Fragment, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import type { BcpEdition } from "../../context/EditionContext";
 import type { LitanyDoc, LitanyNode } from "../../lib/content/litany";
+import { officeTokenId } from "../../lib/office/tokens";
 import {
   defineThemedStyles,
   useThemedStyles,
 } from "../../lib/theme/themedStyles";
-import { useMinheading, useSectionHeading } from "./contentHeadings";
+import { useMinheading } from "./contentHeadings";
 import { DropCapText } from "./DropCapText";
+import { litanySections } from "./litanyOutline";
+import { OfficePicker } from "./OfficeControlHost";
 import { ChoiceMenu, type ControlOption, MenuAnchor } from "./OfficeControls";
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
+import { useOfficeSectionHighlight } from "./OfficeSectionHighlight";
+import { OfficeStickyLabel } from "./OfficeStickyLabel";
 import { officeViewStyles } from "./OfficeView.styles";
 import { isSelectedChoice } from "./officeChoice";
+import { SectionHeadingRule } from "./SectionHeadingRule";
 import { computeSpeakerColWidths, SpeakerMeasure } from "./SpeakerLayout";
 
 const SPEAKERS: Record<string, string> = {
@@ -45,8 +51,11 @@ export function LitanyView({
   showSpeakers = true,
 }: LitanyViewProps & { edition?: BcpEdition }) {
   const styles = useThemedStyles(litanyStyles);
-  const sectionHeading = useSectionHeading();
   const minheading = useMinheading();
+  const headingTokens = useMemo(
+    () => new Map(litanySections(doc).map((s) => [s.index, s.token])),
+    [doc],
+  );
   const [prayerSelection, setPrayerSelection] = useState("none");
   const [endingSelection, setEndingSelection] = useState("collect");
   const [speakerLabelWidths, setSpeakerLabelWidths] = useState<
@@ -128,6 +137,38 @@ export function LitanyView({
     return out;
   }, [doc.nodes, showRubrics, prayerSelection, endingSelection]);
 
+  const { highlighted } = useOfficeSectionHighlight();
+  // the rendered lines split into the same sections the TOC rows name, so a
+  // hovered row tints its whole block
+  const renderedSections = useMemo(() => {
+    const out: {
+      token?: string;
+      entries: { node: LitanyNode; index: number }[];
+    }[] = [];
+    let current: {
+      token?: string;
+      entries: { node: LitanyNode; index: number }[];
+    } = { entries: [] };
+    out.push(current);
+    for (const entry of rendered) {
+      const token =
+        entry.node.kind === "heading"
+          ? headingTokens.get(entry.index)
+          : undefined;
+      if (token) {
+        current = { token, entries: [] };
+        out.push(current);
+      }
+      current.entries.push(entry);
+    }
+    return out.filter((section) => section.entries.length > 0);
+  }, [rendered, headingTokens]);
+  const isHighlighted = (token: string | undefined) =>
+    !!token &&
+    highlighted !== null &&
+    (highlighted.sectionKey === token ||
+      highlighted.id === officeTokenId(token));
+
   const { speakerColWidths, continuationSpeakers } = useMemo(() => {
     const widths = new Map<number, number>();
     const continuations = new Map<number, string>();
@@ -190,120 +231,152 @@ export function LitanyView({
         date={doc.date}
         editionLabel={OFFICE_EDITION_LABELS[edition]}
       />
-      {rendered.map(({ node, index: i }) => {
-        if (node.kind === "rubric") {
-          return (
-            <Fragment key={i}>
-              {node.text ? (
-                <Text style={styles.rubric}>{node.text}</Text>
-              ) : null}
-              {node.choiceAnchorFor === "litany-prayer" ? (
-                <MenuAnchor style={styles.controlRow}>
-                  <ChoiceMenu
-                    value={prayerSelection}
-                    options={prayerOptions}
-                    label="Prayers and Thanksgivings"
-                    accessibilityLabel="Prayers and Thanksgivings"
-                    fullWidth
-                    onChange={setPrayerSelection}
-                  />
-                </MenuAnchor>
-              ) : null}
-              {node.choiceAnchorFor === "litany-ending" ? (
-                <MenuAnchor style={styles.controlRow}>
-                  <ChoiceMenu
-                    value={endingSelection}
-                    options={endingOptions}
-                    label="Conclusion"
-                    accessibilityLabel="Litany conclusion"
-                    fullWidth
-                    onChange={setEndingSelection}
-                  />
-                </MenuAnchor>
-              ) : null}
-            </Fragment>
-          );
-        }
-        if (node.kind === "heading") {
-          if (node.text === "Suffrages" || node.text === "Confession of Sin") {
-            return (
-              <Text key={i} style={sectionHeading}>
-                {node.text}
-              </Text>
-            );
-          }
-          return (
-            <Text key={i} style={minheading}>
-              {node.text}
-            </Text>
-          );
-        }
-        const label = showSpeakers
-          ? (SPEAKERS[node.speaker ?? ""] ?? null)
-          : null;
-        const sp =
-          node.speaker && SPEAKERS[node.speaker] ? node.speaker : undefined;
-        const colWidth = speakerColWidths.get(i);
-        const continuation = continuationSpeakers.get(i);
-        const isPeople =
-          node.speaker === "people" ||
-          node.speaker === "all" ||
-          continuation === "people" ||
-          continuation === "all";
-        const textStyle = [
-          styles.text,
-          node.lordsPrayerFirst && styles.lordsPrayerStart,
-          node.lordsPrayerLast && styles.lordsPrayerEnd,
-          showSpeakers && isPeople && styles.textPeople,
-        ];
-        const dropCap = !!node.dropCap && !sp && !continuation && !label;
-        return (
-          <Fragment key={i}>
-            {node.choiceGroup === "litany-prayer" ? (
-              <Text style={minheading}>{node.choiceLabel}</Text>
-            ) : null}
-            {alignSpeakers && colWidth !== undefined ? (
-              <View style={styles.speakerRow}>
-                <View style={[styles.speakerLabelCol, { width: colWidth }]}>
-                  {sp ? (
-                    <Text style={[styles.speaker, styles.speakerLabelLeft]}>
-                      {SPEAKERS[sp]}
+      <OfficeStickyLabel>
+        {renderedSections.map((section, sectionIndex) => (
+          <View
+            key={section.token ?? `opening-${sectionIndex}`}
+            style={[
+              sectionIndex > 0 && styles.sectionSpacing,
+              styles.highlightTransition,
+              isHighlighted(section.token) && styles.sectionHighlight,
+            ]}
+          >
+            {section.entries.map(({ node, index: i }) => {
+              if (node.kind === "rubric") {
+                return (
+                  <Fragment key={i}>
+                    {node.text ? (
+                      <Text style={styles.rubric}>{node.text}</Text>
+                    ) : null}
+                    {node.choiceAnchorFor === "litany-prayer" ? (
+                      <MenuAnchor style={styles.controlRow}>
+                        <ChoiceMenu
+                          value={prayerSelection}
+                          options={prayerOptions}
+                          label="Prayers and Thanksgivings"
+                          accessibilityLabel="Prayers and Thanksgivings"
+                          fullWidth
+                          onChange={setPrayerSelection}
+                        />
+                      </MenuAnchor>
+                    ) : null}
+                    {node.choiceAnchorFor === "litany-ending" ? (
+                      <OfficePicker
+                        anchor="litany-ending"
+                        anchorStyle={styles.controlRow}
+                      >
+                        <ChoiceMenu
+                          value={endingSelection}
+                          options={endingOptions}
+                          label="Conclusion"
+                          accessibilityLabel="Litany conclusion"
+                          fullWidth
+                          onChange={setEndingSelection}
+                        />
+                      </OfficePicker>
+                    ) : null}
+                  </Fragment>
+                );
+              }
+              if (node.kind === "heading") {
+                if (node.subheading) {
+                  return (
+                    <Text key={i} style={minheading}>
+                      {node.text}
                     </Text>
+                  );
+                }
+                const token = headingTokens.get(i);
+                return (
+                  <View
+                    key={i}
+                    nativeID={token ? officeTokenId(token) : undefined}
+                  >
+                    <SectionHeadingRule text={node.text} />
+                  </View>
+                );
+              }
+              const label = showSpeakers
+                ? (SPEAKERS[node.speaker ?? ""] ?? null)
+                : null;
+              const sp =
+                node.speaker && SPEAKERS[node.speaker]
+                  ? node.speaker
+                  : undefined;
+              const colWidth = speakerColWidths.get(i);
+              const continuation = continuationSpeakers.get(i);
+              const isPeople =
+                node.speaker === "people" ||
+                node.speaker === "all" ||
+                continuation === "people" ||
+                continuation === "all";
+              const textStyle = [
+                styles.text,
+                node.lordsPrayerLast && styles.lordsPrayerEnd,
+                showSpeakers && isPeople && styles.textPeople,
+              ];
+              const dropCap = !!node.dropCap && !sp && !continuation && !label;
+              return (
+                <Fragment key={i}>
+                  {node.choiceGroup === "litany-prayer" ? (
+                    <Text style={minheading}>{node.choiceLabel}</Text>
                   ) : null}
-                </View>
-                <View style={styles.speakerTextCol}>
-                  {dropCap ? (
+                  {alignSpeakers && colWidth !== undefined ? (
+                    <View style={styles.speakerRow}>
+                      <View
+                        style={[styles.speakerLabelCol, { width: colWidth }]}
+                      >
+                        {sp ? (
+                          <Text
+                            style={[styles.speaker, styles.speakerLabelLeft]}
+                          >
+                            {SPEAKERS[sp]}
+                          </Text>
+                        ) : null}
+                      </View>
+                      <View style={styles.speakerTextCol}>
+                        {dropCap ? (
+                          <DropCapText
+                            text={node.text}
+                            styles={styles}
+                            textStyle={[
+                              ...textStyle,
+                              styles.speakerTextColText,
+                            ]}
+                          />
+                        ) : (
+                          <Text
+                            style={[...textStyle, styles.speakerTextColText]}
+                          >
+                            {/^our father\b/i.test(node.text.trimStart())
+                              ? node.text.replace(/\s*\n\s*/g, " ").trim()
+                              : node.text}
+                          </Text>
+                        )}
+                      </View>
+                    </View>
+                  ) : dropCap ? (
                     <DropCapText
                       text={node.text}
                       styles={styles}
-                      textStyle={[...textStyle, styles.speakerTextColText]}
+                      textStyle={textStyle}
                     />
                   ) : (
-                    <Text style={[...textStyle, styles.speakerTextColText]}>
+                    <Text style={textStyle}>
+                      {label ? (
+                        <Text style={styles.speaker}>{label} </Text>
+                      ) : null}
                       {/^our father\b/i.test(node.text.trimStart())
                         ? node.text.replace(/\s*\n\s*/g, " ").trim()
                         : node.text}
                     </Text>
                   )}
-                </View>
-              </View>
-            ) : dropCap ? (
-              <DropCapText
-                text={node.text}
-                styles={styles}
-                textStyle={textStyle}
-              />
-            ) : (
-              <Text style={textStyle}>
-                {label ? <Text style={styles.speaker}>{label} </Text> : null}
-                {/^our father\b/i.test(node.text.trimStart())
-                  ? node.text.replace(/\s*\n\s*/g, " ").trim()
-                  : node.text}
-              </Text>
-            )}
-          </Fragment>
-        );
-      })}
+                </Fragment>
+              );
+            })}
+          </View>
+        ))}
+      </OfficeStickyLabel>
     </View>
   );
 }
@@ -315,13 +388,21 @@ export function Bcp1962LitanyView(props: LitanyViewProps) {
 
 const litanyStyles = defineThemedStyles({
   ...officeViewStyles,
-  text: { ...officeViewStyles.text, marginTop: 4 },
-  lordsPrayerStart: { marginTop: 4 },
-  lordsPrayerEnd: { marginBottom: 8 },
-  speakerRow: {
-    ...officeViewStyles.speakerRow,
-    marginTop: 4,
+  // each title opens a movement; the extra lead keeps sections apart like
+  // the office's own sections
+  sectionSpacing: { marginTop: 16 },
+  highlightTransition: {
+    transitionProperty: "background-color, border-radius, box-shadow",
+    transitionDuration: "180ms",
+    transitionTimingFunction: "ease-out",
   },
+  // the rail's hover tint, matching the office section list
+  sectionHighlight: {
+    backgroundColor: "var(--chrome)",
+    borderRadius: 6,
+    boxShadow: "0 0 0 8px var(--chrome)",
+  },
+  lordsPrayerEnd: { marginBottom: 8 },
   speakerLabelCol: {
     ...officeViewStyles.speakerLabelCol,
     paddingRight: 6,

@@ -1,7 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { pickActiveEntry } from "./railTracking";
+import { pickActiveEntry, READING_LINE } from "./railTracking";
 
 const IS_WEB = typeof document !== "undefined";
+
+// whether the scroller holding an entry sits at its end. the last TOC row can
+// be too short to ever cross the reading line, so the bottom of the page is
+// what marks it active.
+function atScrollEnd(id: string | undefined): boolean {
+  if (!IS_WEB || !id) return false;
+  const el = document.getElementById(id);
+  let node = el?.parentElement ?? null;
+  while (node) {
+    const overflow = window.getComputedStyle(node).overflowY;
+    if (
+      (overflow === "auto" || overflow === "scroll") &&
+      node.scrollHeight > node.clientHeight
+    ) {
+      return node.scrollTop + node.clientHeight >= node.scrollHeight - 2;
+    }
+    node = node.parentElement;
+  }
+  const root = document.documentElement;
+  return (
+    root.scrollHeight > root.clientHeight &&
+    root.scrollTop + root.clientHeight >= root.scrollHeight - 2
+  );
+}
 
 /**
  * Tracks the entry being read: the last entry whose top crossed the reading
@@ -38,7 +62,12 @@ export function useActiveOfficeEntry(ids: readonly string[]) {
       const el = document.getElementById(id);
       if (el) positions.push({ id, top: el.getBoundingClientRect().top });
     }
-    const next = pickActiveEntry(positions, activeRef.current);
+    const next = pickActiveEntry(
+      positions,
+      activeRef.current,
+      READING_LINE,
+      atScrollEnd(ids[ids.length - 1]),
+    );
     if (next === activeRef.current) return;
     activeRef.current = next;
     setActiveId(next);

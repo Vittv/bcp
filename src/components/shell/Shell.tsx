@@ -1,6 +1,7 @@
 import * as Print from "expo-print";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BackHandler, Platform, Pressable, View } from "react-native";
+import { litanyOutline } from "../../components/office/litanyOutline";
 import { OfficeControlHostProvider } from "../../components/office/OfficeControlHost";
 import { OfficePrintButton } from "../../components/office/OfficeHeader";
 import { OfficeSectionHighlightProvider } from "../../components/office/OfficeSectionHighlight";
@@ -66,7 +67,12 @@ import {
 import { traditionForEdition } from "../../lib/calendar/tradition";
 import type { CalendarDate } from "../../lib/calendar/types";
 import { officeDocument as officeDocument1662 } from "../../lib/content/bcp1662";
-import { officeDocument as officeDocument1962 } from "../../lib/content/bcp1962";
+import { composeBcp1662ieLitany } from "../../lib/content/bcp1662ie";
+import {
+  composeBcp1962Litany,
+  officeDocument as officeDocument1962,
+} from "../../lib/content/bcp1962";
+import { composeBcp1979Litany } from "../../lib/content/litany";
 import { prefetchAllScripture } from "../../lib/content/prefetchScripture";
 import { psalterDayForDate } from "../../lib/content/psalterDays";
 import {
@@ -785,7 +791,15 @@ export function Shell() {
   const railOutline = useMemo(() => {
     // the rail belongs to the Daily Office and Offices pages only
     if (page !== "today") return null;
-    if (tab === "litany") return null;
+    if (tab === "litany") {
+      // 1962's devotions mode prints family prayers in the litany tab
+      if (edition === "1979") return litanyOutline(composeBcp1979Litany(date));
+      if (edition === "1962")
+        return devotions ? null : litanyOutline(composeBcp1962Litany(date));
+      if (edition === "1662ie")
+        return litanyOutline(composeBcp1662ieLitany(date));
+      // 1662 composes the Litany as a regular office document below
+    }
     if (edition === "1979") return document;
     if (edition === "1662")
       return bcp1662TodayDoc ? officeDocument1662(bcp1662TodayDoc) : null;
@@ -796,16 +810,23 @@ export function Shell() {
     page,
     tab,
     edition,
+    devotions,
+    date,
     document,
     bcp1662TodayDoc,
     bcp1662ieTodayDoc,
     bcp1962TodayDoc,
   ]);
-  // devotions (family prayers in 1962) have no office outline to track
+  // only the 1979 office has live pickers the rail can open; the Litany
+  // outlines are read-only
+  const railDocument =
+    edition === "1979" && tab !== "litany" ? document : undefined;
+  // daily devotions have an outline of their own in 1979; the older
+  // editions' devotions (family prayers) do not
   const railEnabled =
     IS_WEB &&
     page === "today" &&
-    !devotions &&
+    (!devotions || edition === "1979") &&
     showSections &&
     railOutline !== null;
   // the drawer cannot outlive the outline it shows
@@ -1031,11 +1052,7 @@ export function Shell() {
                                         <View style={styles.tocBody}>
                                           <OfficeRail
                                             outline={railOutline}
-                                            document={
-                                              edition === "1979"
-                                                ? document
-                                                : undefined
-                                            }
+                                            document={railDocument}
                                             fullWidth
                                             onChrome
                                             showReset={false}
@@ -1204,9 +1221,7 @@ export function Shell() {
                                 >
                                   <OfficeRail
                                     outline={railOutline}
-                                    document={
-                                      edition === "1979" ? document : undefined
-                                    }
+                                    document={railDocument}
                                     showReset={false}
                                     header={
                                       <OfficeTocBar
@@ -1257,11 +1272,7 @@ export function Shell() {
                                     <View style={styles.tocDrawerBody}>
                                       <OfficeRail
                                         outline={railOutline}
-                                        document={
-                                          edition === "1979"
-                                            ? document
-                                            : undefined
-                                        }
+                                        document={railDocument}
                                         fullWidth
                                         drawer
                                         onChrome

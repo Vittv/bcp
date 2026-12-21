@@ -34,6 +34,7 @@ type NodeViewProps = {
   officeId: OfficeId;
   scripture: ScriptureConfig;
   dropCap?: boolean;
+  flushTop?: boolean;
   speakerColWidth?: number;
   continuationSpeaker?: string;
 };
@@ -50,9 +51,11 @@ function SpeakerLabel({ speaker }: { speaker: OfficeSpeaker }) {
 export function LessonRow({
   lesson,
   scripture,
+  flushTop = false,
 }: {
   lesson: ComposedLesson;
   scripture: ScriptureConfig;
+  flushTop?: boolean;
 }) {
   const styles = useThemedStyles(officeViewStyles);
   const [passages, setPassages] = useState<KjvPassage[]>([]);
@@ -68,7 +71,7 @@ export function LessonRow({
   }, [lesson.ref, scripture]);
 
   return (
-    <View style={styles.lessonRow}>
+    <View style={[styles.lessonRow, flushTop && styles.lessonRowFirst]}>
       <LessonCitation
         style={styles.lessonRef}
         label={lesson.label}
@@ -92,11 +95,19 @@ export function LessonRow({
   );
 }
 
-export function CanticleView({ passage }: { passage: CanticlePassage | null }) {
+export function CanticleView({
+  passage,
+  flushTop = false,
+}: {
+  passage: CanticlePassage | null;
+  flushTop?: boolean;
+}) {
   const styles = useThemedStyles(officeViewStyles);
   const minheading = useMinheading();
   return (
-    <MenuAnchor style={styles.canticleBlock}>
+    <MenuAnchor
+      style={[styles.canticleBlock, flushTop && styles.canticleBlockFirst]}
+    >
       {passage ? (
         <>
           <Text style={[minheading, styles.canticleHeading]}>
@@ -140,6 +151,7 @@ export function NodeView({
   officeId,
   scripture,
   dropCap = false,
+  flushTop = false,
   speakerColWidth,
   continuationSpeaker,
 }: NodeViewProps) {
@@ -147,7 +159,16 @@ export function NodeView({
   const minheading = useMinheading();
   switch (node.kind) {
     case "heading":
-      return <Text style={[minheading, styles.blockHeading]}>{node.text}</Text>;
+      return (
+        <Text
+          style={[
+            minheading,
+            flushTop ? styles.blockHeadingFirst : styles.blockHeading,
+          ]}
+        >
+          {node.text}
+        </Text>
+      );
     case "section-heading":
       return <SectionHeadingRule text={node.text} />;
     case "menu":
@@ -169,16 +190,9 @@ export function NodeView({
     case "text": {
       const asterisk = node.text.indexOf(" * ");
       const hasHalfVerse = asterisk !== -1;
-      const isConfessionDropCap =
-        node.speaker === "all" &&
-        node.text.startsWith("Most merciful God, we confess");
       const inlineCitation =
         (officeId === "noonday" || officeId === "compline") && !!node.citation;
-      const canDropCap =
-        (dropCap || isConfessionDropCap) &&
-        !hasHalfVerse &&
-        (!node.speaker || !showSpeakers || isConfessionDropCap) &&
-        node.text.length > 0;
+      const canDropCap = dropCap && !hasHalfVerse && node.text.length > 0;
       if (canDropCap) {
         return (
           <DropCapParagraph
@@ -190,8 +204,7 @@ export function NodeView({
           />
         );
       }
-      const hasSpeaker =
-        !!(node.speaker && showSpeakers) && !isConfessionDropCap;
+      const hasSpeaker = !!(node.speaker && showSpeakers);
       const isLordsPrayer = /^our father\b/i.test(node.text.trimStart());
       const body = hasHalfVerse ? (
         <>
@@ -286,7 +299,7 @@ export function NodeView({
           ? `Psalm ${parts[0]}:${parts[1]}`
           : `Psalm ${citation}`;
       return (
-        <View style={styles.psalmBlock}>
+        <View style={[styles.psalmBlock, flushTop && styles.psalmBlockFirst]}>
           <Text style={styles.psalmTitle}>
             {title}
             {node.optional ? "  (optional)" : ""}
@@ -298,15 +311,28 @@ export function NodeView({
     case "lessons":
       return (
         <View style={styles.lessonBlock}>
-          {node.lessons.map((l) => (
-            <LessonRow key={l.ref} lesson={l} scripture={scripture} />
+          {node.lessons.map((l, index) => (
+            <LessonRow
+              key={l.ref}
+              lesson={l}
+              scripture={scripture}
+              flushTop={flushTop && index === 0}
+            />
           ))}
         </View>
       );
     case "reading":
-      return <LessonRow lesson={node.lesson} scripture={scripture} />;
+      return (
+        <LessonRow
+          lesson={node.lesson}
+          scripture={scripture}
+          flushTop={flushTop}
+        />
+      );
     case "canticle":
-      return <CanticleView passage={node.passage ?? null} />;
+      return (
+        <CanticleView passage={node.passage ?? null} flushTop={flushTop} />
+      );
     case "collect":
       return (
         <View style={styles.collectBlock}>

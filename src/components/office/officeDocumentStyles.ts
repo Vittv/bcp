@@ -82,9 +82,17 @@ export const officeDocumentStyles = defineThemedStyles({
     marginTop: 8,
     marginBottom: 8,
   },
+  // the first heading after a rule keeps only the text lead
+  headingFirst: {
+    marginTop: 8,
+  },
   psalmBlock: {
     marginTop: BLOCK_GAP,
     paddingLeft: 4,
+  },
+  // the first psalm after a rule sits under it, not a block gap
+  psalmBlockFirst: {
+    marginTop: 0,
   },
   // the psalm citation is a title, not a rubric: it takes the minheading rank.
   // the psalm block supplies the title-to-text lead, so spacing stays on the
@@ -96,6 +104,10 @@ export const officeDocumentStyles = defineThemedStyles({
     marginTop: BLOCK_GAP,
     paddingLeft: 4,
   },
+  // the first lesson after a rule keeps only the text lead
+  lessonBlockFirst: {
+    marginTop: 8,
+  },
   // the lesson citation matches the psalm title, with the position ("First
   // Lesson", "Gospel") leading the reference. the scripture block supplies the
   // title-to-text lead, so spacing stays on the block instead of the title
@@ -105,6 +117,10 @@ export const officeDocumentStyles = defineThemedStyles({
   canticleBlock: {
     marginTop: BLOCK_GAP,
     paddingLeft: 4,
+  },
+  // the first canticle after a rule sits under it, not a block gap
+  canticleBlockFirst: {
+    marginTop: 8,
   },
   canticleTitle: {
     marginTop: 0,

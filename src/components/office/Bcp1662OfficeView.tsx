@@ -6,7 +6,10 @@ import type {
   EditionOfficeSection,
   OfficeDocumentNode,
 } from "../../lib/content/officeDocument";
-import { lastHeaderKeyOf } from "../../lib/office/officeSections";
+import {
+  flushableBlockIndex,
+  lastHeaderKeyOf,
+} from "../../lib/office/officeSections";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { NodeView } from "./Bcp1662Nodes";
 import { EditionOfficeHeader } from "./EditionOfficeHeader";
@@ -413,11 +416,22 @@ export function Bcp1662OfficeView({
           }
         }
         const flags = new Map<number, OfficeNodeFlags>();
+        const firstBlock = flushableBlockIndex(
+          section.key,
+          entries,
+          isRule,
+          (node) =>
+            node.kind === "heading" ||
+            node.kind === "psalm" ||
+            node.kind === "lesson" ||
+            node.kind === "canticle",
+        );
         for (const { node, index } of entries) {
           const key = `${section.key}-${node.kind}-${index}`;
           const prev = section.nodes[index - 1];
           flags.set(index, {
             dropCap: dropCapKeys.has(key),
+            flushTop: index === firstBlock,
             canticleStyle: canticleTextKeys.has(key),
             wrapperStyle:
               node.kind === "text" &&
@@ -595,6 +609,7 @@ export function Bcp1662OfficeView({
               speakerColWidth={speakerColWidth}
               continuationSpeaker={continuationSpeaker}
               dropCap={flags.dropCap}
+              flushTop={flags.flushTop}
               canticleStyle={flags.canticleStyle}
             />
           </>

@@ -43,6 +43,10 @@ export const officeViewStyles = defineThemedStyles({
     marginTop: 8,
     marginBottom: 4,
   },
+  // the section rule above the first psalm already spaces it
+  psalmBlockFirst: {
+    marginTop: 8,
+  },
   controlOnlyRow: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -161,9 +165,15 @@ export const officeViewStyles = defineThemedStyles({
   lessonRow: {
     ...officeDocumentStyles.lessonBlock,
   },
+  lessonRowFirst: {
+    marginTop: 8,
+  },
   lessonRef: officeDocumentStyles.lessonRef,
   blockHeading: {
     marginTop: 28,
+  },
+  blockHeadingFirst: {
+    marginTop: 8,
   },
   lessonMissing: {
     fontFamily: SERIF_ITALIC_FONT,
@@ -173,6 +183,9 @@ export const officeViewStyles = defineThemedStyles({
     marginTop: 4,
   },
   canticleBlock: officeDocumentStyles.canticleBlock,
+  canticleBlockFirst: {
+    marginTop: 8,
+  },
   // the title takes the shared subheading voice (the same one Venite and
   // Jubilate use); the block's own top margin opens it, so the subheading's
   // default leading space is dropped

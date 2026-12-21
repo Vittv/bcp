@@ -89,7 +89,11 @@ export function composeOpening(
           while (idx < items.length && items[idx].kind === "text") idx++;
         }
         if (buf.length > 0)
-          nodes.push({ kind: "fixed-collect", text: buf.join("\n") });
+          nodes.push({
+            kind: "fixed-collect",
+            text: buf.join("\n"),
+            title: "The Collect",
+          });
         continue;
       }
 

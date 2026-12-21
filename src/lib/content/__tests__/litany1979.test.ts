@@ -46,12 +46,14 @@ describe("1979 Great Litany", () => {
     expect(heading("The Deprecation")).toBeLessThan(
       heading("The Supplication"),
     );
-    expect(heading("The Supplication")).toBeLessThan(
+    expect(heading("The Supplication")).toBeLessThan(heading("Conclusion"));
+    expect(heading("Conclusion")).toBeLessThan(
       heading("A Supplication for Times of Trouble"),
     );
-    expect(heading("A Supplication for Times of Trouble")).toBeLessThan(
-      heading("The Grace"),
-    );
+    // the ending titles read under the Conclusion; the Grace is a prayer, not
+    // a heading
+    expect(heading("The Collect")).toBeGreaterThan(heading("Conclusion"));
+    expect(heading("The Grace")).toBe(-1);
     expect(
       doc.nodes.some(
         (n) =>

@@ -20,6 +20,10 @@ export const dropdownStyles = defineThemedStyles({
     maxWidth: "100%",
     minWidth: 0,
   },
+  // a full-width picker claims the panel even under a flex-start parent
+  anchorFull: {
+    alignSelf: "stretch",
+  },
   wrap: {
     position: "relative",
     flexShrink: 0,
@@ -30,7 +34,13 @@ export const dropdownStyles = defineThemedStyles({
   wrapCompact: { width: 210 },
   wrapNarrow: { width: 150 },
   wrapNarrowCompact: { width: 130 },
-  wrapFull: { width: "100%", maxWidth: "100%", flexShrink: 1 },
+  wrapFull: {
+    width: "100%",
+    maxWidth: "100%",
+    flexShrink: 1,
+    // stretch past a flex-start panel: only full-width pickers do
+    alignSelf: "stretch",
+  },
   alignEnd: { alignSelf: "flex-end" },
   trigger: {
     flexDirection: "row",

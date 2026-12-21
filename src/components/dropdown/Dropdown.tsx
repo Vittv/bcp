@@ -161,7 +161,10 @@ export function Dropdown({
               : styles.wrapWide;
 
   return (
-    <MenuAnchor raised={open} style={styles.anchor}>
+    <MenuAnchor
+      raised={open}
+      style={[styles.anchor, width === "full" && styles.anchorFull]}
+    >
       <View
         ref={rootRef}
         style={[styles.wrap, wrapWidth, align === "end" && styles.alignEnd]}

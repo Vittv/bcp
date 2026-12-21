@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ReactNode, useMemo } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import type {
   EditionOfficeSection,
@@ -8,6 +8,7 @@ import {
   groupOfficeEntries,
   nodeIsSticky,
   type OfficeSectionEntry,
+  officeHighlightRange,
   officeNodeKey,
 } from "../../lib/office/officeSections";
 import { officeTokenId } from "../../lib/office/tokens";
@@ -32,6 +33,7 @@ const SECTION_HIGHLIGHT: ViewStyle = {
 
 export type OfficeNodeFlags = {
   dropCap?: boolean;
+  flushTop?: boolean;
   canticleStyle?: boolean;
   wrapperStyle?: StyleProp<ViewStyle>;
 };
@@ -105,25 +107,58 @@ export function OfficeSectionList<T extends EditionOfficeSection>({
   }) => ReactNode;
 }) {
   const { highlighted } = useOfficeSectionHighlight();
+  // the entries the views actually print, computed once so the highlight
+  // range and the section map agree on every index
+  const entriesBySection = useMemo(
+    () => sections.map((section) => visibleNodes(section)),
+    [sections, visibleNodes],
+  );
+  // the span a TOC row owns: its anchor to the next titled movement
+  const highlightRange = useMemo(
+    () =>
+      highlighted
+        ? officeHighlightRange(sections, entriesBySection, highlighted.id)
+        : null,
+    [sections, entriesBySection, highlighted],
+  );
+  // a row with no anchor of its own falls back to tinting its whole section
+  const entryInRange = (sectionIndex: number, index: number): boolean => {
+    if (!highlightRange) return false;
+    const afterStart =
+      sectionIndex > highlightRange.startSection ||
+      (sectionIndex === highlightRange.startSection &&
+        (highlightRange.startIndex === -1 ||
+          index >= highlightRange.startIndex));
+    const beforeEnd =
+      sectionIndex < highlightRange.endSection ||
+      (sectionIndex === highlightRange.endSection &&
+        highlightRange.endIndex !== -1 &&
+        index < highlightRange.endIndex);
+    return afterStart && beforeEnd;
+  };
+  // whole groups tint as one block; a group the range only partly covers
+  // tints its own entries so the next block stays untouched
+  const groupRange = (
+    sectionIndex: number,
+    entries: OfficeSectionEntry[],
+  ): "full" | "partial" | "none" => {
+    const inside = entries.filter((entry) =>
+      entryInRange(sectionIndex, entry.index),
+    );
+    if (inside.length === 0) return "none";
+    return inside.length === entries.length ? "full" : "partial";
+  };
   return (
     <OfficeStickyLabel>
-      {sections.map((section) => {
-        const entries = visibleNodes(section);
+      {sections.map((section, sectionIndex) => {
+        const entries = entriesBySection[sectionIndex] ?? [];
         if (skipEmptySections && entries.length === 0) return null;
         const groups = groupOfficeEntries(section.key, entries, isRule);
-        // the row's own token wins; the whole section tints only when the
-        // row has no node to point at
-        const nodeMatched =
+        // a row with no anchor of its own tints its whole section
+        const sectionFallback =
+          !highlightRange &&
           highlighted !== null &&
-          entries.some(
-            (entry) =>
-              entry.node.token !== undefined &&
-              officeTokenId(entry.node.token) === highlighted.id,
-          );
-        const sectionMatched =
-          highlighted !== null &&
-          (sectionId?.(section) === highlighted.id ||
-            (!nodeMatched && highlighted.sectionKey === section.key));
+          highlighted.sectionKey === section.key;
         const sectionFlags =
           sectionFlagsFor?.(section, entries) ??
           new Map<number, OfficeNodeFlags>();
@@ -134,7 +169,7 @@ export function OfficeSectionList<T extends EditionOfficeSection>({
             style={[
               styles.section,
               SECTION_TRANSITION,
-              sectionMatched && SECTION_HIGHLIGHT,
+              sectionFallback && SECTION_HIGHLIGHT,
             ]}
           >
             {groups.map((group, gi) => {
@@ -162,15 +197,20 @@ export function OfficeSectionList<T extends EditionOfficeSection>({
                     speakerColWidths: new Map<string, number>(),
                     continuationSpeakers: new Map<string, string>(),
                   };
+              const tint = sectionFallback
+                ? "none"
+                : groupRange(sectionIndex, group.entries);
               return (
                 <MenuAnchor
                   key={group.key}
-                  style={
+                  style={[
                     groups[gi + 1]?.entries[0]?.node &&
                     isRule(groups[gi + 1].entries[0].node)
                       ? styles.beforeSectionHeading
-                      : undefined
-                  }
+                      : undefined,
+                    tint === "full" && SECTION_TRANSITION,
+                    tint === "full" && SECTION_HIGHLIGHT,
+                  ]}
                 >
                   {gi === 0
                     ? renderSectionHeading?.(section, {
@@ -208,13 +248,12 @@ export function OfficeSectionList<T extends EditionOfficeSection>({
                         {content}
                       </MenuAnchor>
                     );
-                    const nodeHighlighted =
-                      highlighted !== null &&
-                      entry.node.token !== undefined &&
-                      officeTokenId(entry.node.token) === highlighted.id;
+                    const entryTint =
+                      tint === "partial" &&
+                      entryInRange(sectionIndex, entry.index);
                     return (
                       <Fragment key={key}>
-                        {nodeHighlighted ? (
+                        {entryTint ? (
                           <View style={[SECTION_TRANSITION, SECTION_HIGHLIGHT]}>
                             {wrapped}
                           </View>

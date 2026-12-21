@@ -69,7 +69,7 @@ const minheadingStyles = defineThemedStyles({
     lineHeight: 27,
     color: "var(--text)",
     marginTop: 14,
-    marginBottom: 4,
+    marginBottom: 0,
   },
 });
 
