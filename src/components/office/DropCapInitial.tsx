@@ -128,7 +128,14 @@ export function DropCapInitial({
       accessibilityLabel={letter}
     >
       <G fill={tokens.text}>
-        <Path d={initial.d} transform={initial.transform} />
+        <Path
+          d={initial.d}
+          transform={
+            initial.stretchY
+              ? `translate(0 500) scale(1 ${initial.stretchY}) translate(0 -500) ${initial.transform}`
+              : initial.transform
+          }
+        />
       </G>
     </Svg>
   );
