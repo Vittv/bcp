@@ -96,10 +96,9 @@ export const officeDocumentStyles = defineThemedStyles({
     marginTop: BLOCK_GAP,
     paddingLeft: 4,
   },
-  // the lesson citation matches the psalm title: the position ("First
-  // Lesson", "Gospel") stays in the TOC and rubrics, not over the text. the
-  // scripture block supplies the title-to-text lead, so spacing stays on the
-  // block instead of the title
+  // the lesson citation matches the psalm title, with the position ("First
+  // Lesson", "Gospel") leading the reference. the scripture block supplies the
+  // title-to-text lead, so spacing stays on the block instead of the title
   lessonRef: {
     ...citationTitle,
   },

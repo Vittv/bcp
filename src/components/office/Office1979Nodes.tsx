@@ -17,6 +17,7 @@ import type { ComposedLesson } from "../../lib/office/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { useMinheading } from "./contentHeadings";
 import { DropCapParagraph } from "./DropCapParagraph";
+import { LessonCitation } from "./LessonCitation";
 import { MentionedText } from "./MentionedText";
 import { MenuAnchor } from "./OfficeControls";
 import { type ScriptureConfig, SPEAKER_LABEL } from "./OfficeView.shared";
@@ -68,10 +69,11 @@ export function LessonRow({
 
   return (
     <View style={styles.lessonRow}>
-      <Text style={styles.lessonRef}>
-        {fullBookRef(lesson.ref)}
-        {lesson.optional ? "  (optional)" : ""}
-      </Text>
+      <LessonCitation
+        style={styles.lessonRef}
+        label={lesson.label}
+        citation={`${fullBookRef(lesson.ref)}${lesson.optional ? "  (optional)" : ""}`}
+      />
       {passages.map((p) => {
         const first = p.verses[0]?.number;
         const last = p.verses[p.verses.length - 1]?.number;

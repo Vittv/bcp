@@ -2,6 +2,7 @@ import { Text, View } from "react-native";
 import { fullBookRef } from "../../lib/content/bible";
 import type { OfficeDocumentNode } from "../../lib/content/officeDocument";
 import type { EditionNodeStyles } from "./EditionOfficeView.helpers";
+import { LessonCitation } from "./LessonCitation";
 import { PsalmText } from "./PsalmText";
 import { ScriptureView } from "./ScriptureView";
 
@@ -20,9 +21,11 @@ export function LessonBlock({
 }) {
   return (
     <View style={styles.lessonBlock}>
-      <Text style={styles.lessonRef}>
-        {fullBookRef(node.normalized ?? node.ref ?? "Lesson")}
-      </Text>
+      <LessonCitation
+        style={styles.lessonRef}
+        label={node.label}
+        citation={fullBookRef(node.normalized ?? node.ref ?? "Lesson")}
+      />
       {node.error && showError ? (
         <Text style={styles.rubric}>{node.error}</Text>
       ) : null}
