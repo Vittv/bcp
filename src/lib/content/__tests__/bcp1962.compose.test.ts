@@ -7,6 +7,7 @@ import {
   composeBcp1962Noonday,
   composeBcp1962OfficeForDate,
   DEFAULT_BCP1962_SCRIPTURE_SETTINGS,
+  officeDocument,
   parseBcp1962LessonRef,
   resolveBcp1962LessonPassages,
   resolveBcp1962OfficeForDate,
@@ -29,14 +30,18 @@ describe("bcp1962 litany", () => {
     expect(heading("A Supplication")).toBeLessThan(
       heading("A Prayer of Saint Chrysostom"),
     );
-    expect(heading("The Grace")).toBeGreaterThan(
-      heading("A Prayer of Saint Chrysostom"),
+    expect(heading("The Grace")).toBe(-1);
+    const grace = doc.nodes.find(
+      (n) => n.kind === "text" && n.text.startsWith("The grace of our Lord"),
+    );
+    expect(grace?.kind === "text" ? grace.citation : undefined).toBe(
+      "2 Corinthians 13. 14.",
     );
     expect(
       doc.nodes.some(
         (n) => n.kind === "rubric" && /^2 Corinthians \d/.test(n.text),
       ),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       doc.nodes.some(
         (n) => n.kind === "rubric" && n.choiceAnchorFor === "litany-prayer",
@@ -77,6 +82,10 @@ describe("bcp1962 short offices", () => {
       text.some((t) => t.includes("Blessed Saviour, who at this hour")),
     ).toBe(true);
     expect(doc.title).toBe("For Missions");
+    expect(doc.sections[0]).toMatchObject({
+      key: "prayers",
+      heading: "The Prayers",
+    });
     const nodes = doc.sections[0].nodes;
     expect(nodes[0]).toMatchObject({
       kind: "heading",
@@ -104,6 +113,7 @@ describe("bcp1962 short offices", () => {
     const doc = composeBcp1962Compline(at("2026-11-18"));
     expect(doc.office).toBe("compline");
     expect(doc.officeName).toBe("The Order for Compline");
+    expect(doc.sections[0]?.key).toBe("opening");
     const text = doc.sections.flatMap((s) =>
       s.nodes.map((n) => (n.kind === "text" ? n.text : "")),
     );
@@ -124,6 +134,14 @@ describe("bcp1962 short offices", () => {
         )
         .map((n) => ("choiceId" in n ? n.choiceId : undefined)),
     ).toEqual(["jeremiah", "matthew", "hebrews"]);
+    const jeremiah = nodes.find(
+      (n) => n.kind === "text" && n.choiceId === "jeremiah",
+    );
+    expect(
+      jeremiah?.kind === "text"
+        ? jeremiah.text.includes("Jeremiah 14. 9")
+        : true,
+    ).toBe(false);
     expect(
       nodes
         .filter((n) => n.kind === "text" && n.choiceGroup === "collect")
@@ -140,6 +158,10 @@ describe("bcp1962 short offices", () => {
       ),
     ).toBe(true);
     expect(nodes.find((n) => n.kind === "psalm")?.kind).toBe("psalm");
+    const psalm = nodes.find((n) => n.kind === "psalm");
+    expect(
+      psalm?.kind === "psalm" ? psalm.gloriaPatri : undefined,
+    ).toBeDefined();
     expect(
       nodes.filter((n) => n.kind === "text" && n.seasonLabel === "Anthem."),
     ).toHaveLength(2);
@@ -147,9 +169,8 @@ describe("bcp1962 short offices", () => {
       false,
     );
     expect(nodes).toContainEqual({
-      kind: "heading",
+      kind: "section-heading",
       text: "The Apostles' Creed",
-      rule: true,
     });
     expect(
       nodes.some((n) => n.kind === "heading" && n.text === "The Lord's Prayer"),
@@ -180,6 +201,7 @@ describe("bcp1962 short offices", () => {
     expect(rules.map((n) => ({ text: n.text, menu: n.menu }))).toEqual([
       { text: "The Psalms", menu: "psalm" },
       { text: "The Reading", menu: "reading" },
+      { text: "The Apostles' Creed", menu: undefined },
       { text: "The Prayers", menu: undefined },
       { text: "The Confession", menu: undefined },
       { text: "The Collect", menu: "collect" },
@@ -196,11 +218,33 @@ describe("bcp1962 family prayer", () => {
         s.nodes.map((n) => (n.kind === "text" ? n.text : "")),
       );
       expect(text.some((t) => t.includes("early will I seek thee"))).toBe(true);
-      const nodes = doc.sections[0].nodes;
+      expect(doc.sections.map((s) => s.heading)).toEqual([
+        undefined,
+        "The Prayers",
+      ]);
+      const opening = doc.sections[0]?.nodes.find((n) => n.kind === "text");
+      expect(opening?.kind === "text" ? opening.dropCap : undefined).toBe(
+        false,
+      );
+      // the fixed opening sentence offers no picker
+      expect(officeDocument(doc).controls?.opening).toBeUndefined();
+      const nodes = doc.sections.flatMap((s) => s.nodes);
       expect(nodes.some((n) => n.kind === "rubric")).toBe(true);
       expect(nodes.some((n) => n.kind === "text" && n.speaker === "all")).toBe(
         true,
       );
+      const grace = nodes.find(
+        (n) => n.kind === "text" && n.text.startsWith("The grace"),
+      );
+      expect(grace?.kind === "text" ? grace.citation : undefined).toBe(
+        "2 Corinthians 13. 14",
+      );
+      const collectLabels = nodes.flatMap((n) =>
+        n.kind === "text" && n.choiceLabel ? [n.choiceLabel] : [],
+      );
+      expect(
+        collectLabels.every((label) => label !== label.toUpperCase()),
+      ).toBe(true);
     }
   });
 
@@ -212,6 +256,19 @@ describe("bcp1962 family prayer", () => {
         s.nodes.map((n) => (n.kind === "text" ? n.text : "")),
       );
       expect(text.some((t) => t.includes("evening sacrifice"))).toBe(true);
+      const nodes = doc.sections.flatMap((s) => s.nodes);
+      expect(
+        nodes.some((n) => n.kind === "heading" && n.text === "Commendation"),
+      ).toBe(false);
+      const commendation = nodes.find(
+        (n) => n.kind === "text" && n.text.startsWith("WE will lay us down"),
+      );
+      expect(
+        commendation?.kind === "text" ? commendation.dropCap : undefined,
+      ).toBe(true);
+      expect(
+        commendation?.kind === "text" ? commendation.speaker : undefined,
+      ).toBeUndefined();
     }
   });
 });
@@ -292,6 +349,16 @@ describe("bcp1962 scripture resolution", () => {
     expect(office.lessons.length).toBe(2);
   });
 
+  it("prints the Gloria after each psalm in the psalms section", async () => {
+    const doc = await composeBcp1962OfficeForDate(at("2026-11-29"), "morning");
+    const psalm = doc.sections
+      .find((s) => s.key === "psalms")
+      ?.nodes.find((n) => n.kind === "psalm");
+    expect(
+      psalm?.kind === "psalm" ? psalm.gloriaPatri : undefined,
+    ).toBeDefined();
+  });
+
   it("structurally resolves parenthetical alternatives", async () => {
     const passages = await resolveBcp1962LessonPassages(
       "John. 4. 1–26 (27–42)",
@@ -352,7 +419,8 @@ describe("bcp1962 office composition", () => {
     ).toBe(true);
     expect(opening).toContainEqual({
       kind: "heading",
-      text: "Venite, exultemus Domino",
+      text: "Venite, exultemus Domino (Psalm 95)",
+      spaced: true,
     });
     expect(
       opening.some((n) => n.kind === "rubric" && n.text === "Psalm 95"),
@@ -374,6 +442,7 @@ describe("bcp1962 office composition", () => {
       passages: [
         { ref: "95", passage: expect.objectContaining({ psalm: 95 }) },
       ],
+      song: true,
     });
     expect(
       opening.some(
@@ -429,11 +498,28 @@ describe("bcp1962 office composition", () => {
       ),
     ).toBe(true);
     const creed = sections.get("creed")?.nodes ?? [];
+    expect(sections.get("creed")?.heading).toBe("The Creed");
     expect(creed.filter((n) => n.kind === "creed")).toHaveLength(2);
     expect(creed).toMatchObject([
       { kind: "creed", id: "apostles", suggested: true },
       { kind: "creed", id: "athanasian", suggested: false },
     ]);
+  });
+
+  it("keeps the proper title on weekdays", async () => {
+    const doc = await composeBcp1962OfficeForDate(at("2026-12-21"), "morning");
+    // Monday in Advent 4 gives way to the fixed holy day
+    expect(officeDocument(doc).title).toBe("St Thomas the Apostle");
+  });
+
+  it("names a fixed holy day across the fixed offices", () => {
+    const date = at("2026-12-21");
+    expect(composeBcp1962Noonday(date).title).toBe("St Thomas the Apostle");
+    expect(composeBcp1962Compline(date).title).toBe("St Thomas the Apostle");
+    expect(composeBcp1962FamilyPrayer("morning", date).title).toBe(
+      "St Thomas the Apostle",
+    );
+    expect(composeBcp1962Litany(date).title).toBe("St Thomas the Apostle");
   });
 
   it("includes the Collect of the Day for a numbered Sunday", async () => {
@@ -478,6 +564,9 @@ describe("bcp1962 office composition", () => {
       "Prayers for Mission",
     ]);
     expect(rules.find((n) => n.text === "The Collect")?.menu).toBe("collect");
+    expect(rules.find((n) => n.text === "Prayers for Mission")?.menu).toBe(
+      "mission",
+    );
     const collects =
       doc.sections.find((s) => s.key === "collects")?.nodes ?? [];
     expect(

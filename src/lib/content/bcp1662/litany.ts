@@ -56,12 +56,14 @@ export function composeBcp1662Litany(
       nodes.push({ kind: "text", text: line.text });
     }
   }
+  const observance = resolveBcp1662Observance(date);
   return {
     edition: "1662",
     office: "morning",
     officeName: "The Litany",
     date,
-    observance: resolveBcp1662Observance(date),
+    title: observance.holyDay ?? observance.properSundayName,
+    observance,
     sections: [{ key: "litany", nodes }],
     notes: [],
   };

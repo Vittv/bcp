@@ -56,4 +56,21 @@ describe("litany outline", () => {
       { kind: "choice", anchor: "litany-ending", caption: "Ending" },
     ]);
   });
+
+  it("puts the prayer picker on the section that anchors it", () => {
+    const outline = litanyOutline({
+      ...doc(["The Supplication"]),
+      nodes: [
+        { kind: "heading", text: "The Supplication" },
+        {
+          kind: "rubric",
+          text: "Let us pray.",
+          choiceAnchorFor: "litany-prayer",
+        },
+      ],
+    });
+    expect(outline.sections[0]?.controls).toEqual([
+      { kind: "choice", anchor: "litany-prayer", caption: "Prayer" },
+    ]);
+  });
 });

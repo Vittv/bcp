@@ -32,18 +32,38 @@ export function litanySections(doc: LitanyDoc): LitanySection[] {
 // next title, so the TOC tracks and jumps by title
 export function litanyOutline(doc: LitanyDoc): RailOutlineSource {
   const starts = litanySections(doc);
-  const sections: RailOutlineSection[] = starts.map((start, i) => ({
-    key: start.token,
-    heading: start.title,
-    token: start.token,
-    controls:
-      start.token === "litany.conclusion"
-        ? [{ kind: "choice", anchor: "litany-ending", caption: "Ending" }]
-        : undefined,
-    nodes: doc.nodes.slice(
+  const sections: RailOutlineSection[] = starts.map((start, i) => {
+    const nodes = doc.nodes.slice(
       start.index,
       starts[i + 1]?.index ?? doc.nodes.length,
-    ),
-  }));
+    );
+    const controls: NonNullable<RailOutlineSection["controls"]> = [];
+    if (start.token === "litany.conclusion") {
+      controls.push({
+        kind: "choice",
+        anchor: "litany-ending",
+        caption: "Ending",
+      });
+    }
+    if (
+      nodes.some(
+        (node) =>
+          node.kind === "rubric" && node.choiceAnchorFor === "litany-prayer",
+      )
+    ) {
+      controls.push({
+        kind: "choice",
+        anchor: "litany-prayer",
+        caption: "Prayer",
+      });
+    }
+    return {
+      key: start.token,
+      heading: start.title,
+      token: start.token,
+      controls: controls.length > 0 ? controls : undefined,
+      nodes,
+    };
+  });
   return { sections };
 }

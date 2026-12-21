@@ -89,6 +89,20 @@ describe("bcp1662 composition", () => {
     expect(office.psalms).toBeUndefined();
   });
 
+  it("prints the Gloria after each psalm in the psalms section", async () => {
+    const { composeBcp1662OfficeForDate } = await import("../bcp1662");
+    const doc = await composeBcp1662OfficeForDate(
+      { year: 2026, month: 1, day: 2 },
+      "morning",
+    );
+    const psalm = doc.sections
+      .find((s) => s.key === "psalms")
+      ?.nodes.find((n) => n.kind === "psalm");
+    expect(
+      psalm?.kind === "psalm" ? psalm.gloriaPatri : undefined,
+    ).toBeDefined();
+  });
+
   it("places the occasional prayers before the two final prayers", async () => {
     const { composeBcp1662OfficeForDate } = await import("../bcp1662");
     const doc = await composeBcp1662OfficeForDate(
@@ -236,6 +250,9 @@ describe("bcp1662 composition", () => {
   it("composes the Litany as a standalone office with speakers", () => {
     const doc = composeBcp1662Litany({ year: 2026, month: 11, day: 18 });
     expect(doc.officeName).toBe("The Litany");
+    expect(composeBcp1662Litany({ year: 2026, month: 12, day: 21 }).title).toBe(
+      "St. Thomas the Apostle",
+    );
     expect(doc.sections.map((s) => s.key)).toEqual(["litany"]);
     const nodes = doc.sections[0].nodes;
     expect(nodes[0]).toMatchObject({ kind: "rubric" });

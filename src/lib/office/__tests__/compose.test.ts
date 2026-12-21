@@ -152,6 +152,7 @@ describe("composeOffice: Advent 1 2026", () => {
     // SAFETY: nodesOf filters by kind.
     const first = psalms?.nodes[0] as Extract<ComposedNode, { kind: "psalm" }>;
     expect(first.passage.verses[0].text).toContain("Hallelujah");
+    expect(first.gloriaPatri).toBeDefined();
   });
 
   test("lessons render as labeled references", () => {

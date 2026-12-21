@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useViewport } from "../../../lib/viewport";
 import {
   Dropdown,
@@ -29,7 +30,7 @@ export function ChoiceMenu({
   label: string;
   accessibilityLabel: string;
   /** Overrides the visible trigger text; defaults to the current option label. */
-  triggerLabel?: string;
+  triggerLabel?: ReactNode;
   fullWidth?: boolean;
   narrow?: boolean;
   variant?: "chip" | "inline";

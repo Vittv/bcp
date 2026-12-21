@@ -305,6 +305,9 @@ export function NodeView({
             {node.optional ? "  (optional)" : ""}
           </Text>
           {node.passage ? <PsalmText passage={node.passage} /> : null}
+          {node.gloriaPatri ? (
+            <Text style={styles.text}>{node.gloriaPatri}</Text>
+          ) : null}
         </View>
       );
     }

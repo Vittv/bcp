@@ -6,6 +6,7 @@ import { bcp1962Styles } from "./Bcp1962OfficeView.styles";
 import { useMinheading } from "./contentHeadings";
 import { DropCapText } from "./DropCapText";
 import { LessonBlock, PsalmBlock } from "./EditionNodeBlocks";
+import { isScriptureCitation } from "./EditionOfficeView.helpers";
 import { OfficePicker, useControlsHosted } from "./OfficeControlHost";
 import type { ControlOption } from "./OfficeControls";
 import { ChoiceMenu, Segmented } from "./OfficeControls";
@@ -60,7 +61,13 @@ export function NodeView({
         );
       }
       return (
-        <Text style={[minheading, flushTop && styles.headingFirst]}>
+        <Text
+          style={[
+            minheading,
+            node.spaced && styles.headingSpaced,
+            flushTop && styles.headingFirst,
+          ]}
+        >
           {node.text}
         </Text>
       );
@@ -74,7 +81,7 @@ export function NodeView({
           <SectionHeadingRule text={node.text} />
           {withPicker && menu && menuKey ? (
             // SAFETY: a rule's menu key is one of the shared printed menus
-            <OfficePicker anchor={menuKey}>
+            <OfficePicker anchor={menuKey} modified={menu.modified}>
               {menu.segmented ? (
                 <Segmented
                   value={menu.value}
@@ -200,12 +207,29 @@ export function NodeView({
           styles={styles}
         />
       );
-    case "canticle":
+    case "canticle": {
+      // a printed reference reads beside the title, dimmed like a citation;
+      // an instruction stays on its own rubric line
+      const citation =
+        node.rubric && showRubrics && isScriptureCitation(node.rubric)
+          ? node.rubric
+          : undefined;
+      const title = (
+        <>
+          {node.title}
+          {citation ? (
+            <Text style={[styles.rubricInline, { fontWeight: "400" }]}>
+              {" "}
+              {citation}
+            </Text>
+          ) : null}
+        </>
+      );
       return (
         <View
           style={[styles.canticleBlock, flushTop && styles.canticleBlockFirst]}
         >
-          {node.rubric && showRubrics ? (
+          {node.rubric && showRubrics && !citation ? (
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}
           {canticlePicker && !fullText ? (
@@ -216,6 +240,7 @@ export function NodeView({
                     ? "canticleFirst"
                     : "canticleSecond"
                 }
+                modified={canticlePicker.value !== "suggested"}
               >
                 <ChoiceMenu
                   variant={hosted ? "chip" : "inline"}
@@ -223,7 +248,7 @@ export function NodeView({
                   options={canticlePicker.options}
                   label={canticlePicker.label}
                   accessibilityLabel={canticlePicker.label}
-                  triggerLabel={node.title}
+                  triggerLabel={hosted ? node.title : title}
                   triggerTextStyle={
                     hosted ? undefined : [minheading, styles.canticleTitle]
                   }
@@ -231,13 +256,11 @@ export function NodeView({
                 />
               </OfficePicker>
               {hosted ? (
-                <Text style={[minheading, styles.canticleTitle]}>
-                  {node.title}
-                </Text>
+                <Text style={[minheading, styles.canticleTitle]}>{title}</Text>
               ) : null}
             </>
           ) : (
-            <Text style={[minheading, styles.canticleTitle]}>{node.title}</Text>
+            <Text style={[minheading, styles.canticleTitle]}>{title}</Text>
           )}
           {(node.text ?? "")
             .split(/\n|(?<=[;.:])\s+(?=[A-Z])/)
@@ -252,10 +275,12 @@ export function NodeView({
             ))}
         </View>
       );
+    }
     case "creed": {
       const text = node.text.replace(/\s*\n\s*/g, " ").trim();
       return (
         <View style={[styles.lessonBlock, flushTop && styles.lessonBlockFirst]}>
+          <Text style={[minheading, { marginTop: 0 }]}>{node.title}</Text>
           {node.rubric && showRubrics ? (
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}
@@ -265,8 +290,10 @@ export function NodeView({
     }
     case "occasional":
       return (
-        <View style={styles.lessonBlock}>
-          <Text style={minheading}>{node.title}</Text>
+        <View style={[styles.lessonBlock, flushTop && styles.lessonBlockFirst]}>
+          <Text style={[minheading, flushTop && { marginTop: 0 }]}>
+            {node.title}
+          </Text>
           <DropCapText
             text={node.text}
             styles={styles}

@@ -244,7 +244,7 @@ export const openingSection: OfficeSectionBuilder = ({
   if (BCP1662_OFFICE_TEXT.common.psalms_gloria_rubric) {
     openingNodes.push({
       kind: "rubric",
-      text: `${BCP1662_OFFICE_TEXT.common.psalms_gloria_rubric}\n${BCP1662_OFFICE_TEXT.common.gloria_patri ?? "Glory be to the Father, and to the Son : and to the Holy Ghost;\nAs it was in the beginning, is now, and ever shall be : world without end. Amen."}`,
+      text: BCP1662_OFFICE_TEXT.common.psalms_gloria_rubric,
     });
   }
   return { key: "opening", nodes: openingNodes };
@@ -269,6 +269,7 @@ export const psalmsSection: OfficeSectionBuilder = ({ resolved }) => {
             refs: psalmRefs,
             passages: psalmPassages,
             source: resolved.psalmsSource,
+            gloriaPatri: BCP1662_OFFICE_TEXT.common.gloria_patri,
           },
           ...(psalmPassages.length === 0
             ? [

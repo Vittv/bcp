@@ -184,13 +184,19 @@ export const openingSection: OfficeSectionBuilder = ({
       openingNodes.push({ kind: "rubric", text: officeDef.invitatory.rubric });
     }
     if (common.venite) {
-      openingNodes.push({ kind: "heading", text: common.venite.title });
+      openingNodes.push({
+        kind: "heading",
+        text: `${common.venite.title} (Psalm 95)`,
+        spaced: true,
+      });
       const passage = getBcp1962PsalmPassage("95");
       if (passage) {
         openingNodes.push({
           kind: "psalm",
           refs: ["95"],
           passages: [{ ref: "95", passage }],
+          // the invitatory is sung as a song, not cited as a psalm
+          song: true,
         });
         const lines = common.venite.text.split("\n");
         const doxology = lines[lines.length - 1];
@@ -208,13 +214,10 @@ export const openingSection: OfficeSectionBuilder = ({
   if (common.psalms_gloria_rubric) {
     openingNodes.push({ kind: "rubric", text: common.psalms_gloria_rubric });
   }
-  if (common.gloria_patri) {
-    openingNodes.push({ kind: "text", text: common.gloria_patri });
-  }
   return { key: "opening", nodes: openingNodes };
 };
 
-export const psalmsSection: OfficeSectionBuilder = ({ resolved }) => {
+export const psalmsSection: OfficeSectionBuilder = ({ resolved, common }) => {
   const psalmRefs = resolved.psalms ?? [];
   const passages = psalmRefs.flatMap((ref) => {
     const passage = getBcp1962PsalmPassages([ref])?.[0];
@@ -222,7 +225,14 @@ export const psalmsSection: OfficeSectionBuilder = ({ resolved }) => {
   });
   const psalmNodes: Bcp1962OfficeNode[] =
     psalmRefs.length > 0
-      ? [{ kind: "psalm", refs: psalmRefs, passages }]
+      ? [
+          {
+            kind: "psalm",
+            refs: psalmRefs,
+            passages,
+            gloriaPatri: common.gloria_patri,
+          },
+        ]
       : [{ kind: "rubric", text: "No psalms appointed for this date." }];
   return { key: "psalms", heading: "The Psalms", nodes: psalmNodes };
 };
@@ -307,7 +317,7 @@ export const creedSection: OfficeSectionBuilder = ({ officeDef, common }) => {
       suggested: false,
     });
   }
-  return { key: "creed", heading: "The Apostles' Creed", nodes: creedNodes };
+  return { key: "creed", heading: "The Creed", nodes: creedNodes };
 };
 
 export const prayersSection: OfficeSectionBuilder = ({ officeDef, common }) => {
@@ -318,7 +328,11 @@ export const prayersSection: OfficeSectionBuilder = ({ officeDef, common }) => {
   for (const v of officeDef?.preces ?? []) {
     prayersNodes.push({ kind: "text", text: v.text, speaker: v.speaker });
   }
-  prayersNodes.push({ kind: "heading", text: "The Lord's Prayer" });
+  prayersNodes.push({
+    kind: "heading",
+    text: "The Lord's Prayer",
+    spaced: true,
+  });
   prayersNodes.push(...officeLordPrayerNodes(common.lords_prayer));
   if (officeDef?.suffragesRubric) {
     prayersNodes.push({ kind: "rubric", text: officeDef.suffragesRubric });
@@ -422,8 +436,8 @@ export const closingSection: OfficeSectionBuilder = ({
   if (common.anthem_rubric) {
     closingNodes.push({ kind: "rubric", text: common.anthem_rubric });
   }
-  // the rubric offers one of the sovereign's prayers, then the prayer for the
-  // clergy and people; the rule's picker prints only the chosen one
+  // the royal prayers and the thanksgivings share one closing movement; the
+  // rules' pickers print only what the reader chose
   const missionPrayerIds = new Set([
     "queen",
     "queen-commonwealth",
@@ -453,7 +467,6 @@ export const closingSection: OfficeSectionBuilder = ({
     }
     closingNodes.push(node);
   }
-  closingNodes.push({ kind: "heading", text: "The Grace" });
   closingNodes.push({ kind: "text", text: common.grace });
   if (officeDef?.endRubric) {
     closingNodes.push({ kind: "rubric", text: officeDef.endRubric });

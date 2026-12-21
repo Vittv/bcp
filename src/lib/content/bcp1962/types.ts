@@ -17,6 +17,8 @@ export type Bcp1962ComposedDate = {
   lessons?: Bcp1962LessonSet;
   source: Bcp1962LessonSource;
   name?: string;
+  /** a fixed holy day that names an ordinary weekday */
+  holyDay?: string;
   psalms?: { mattins?: string; evensong?: string };
   weekdayPsalms?: { mattins: string; evensong: string };
   psalmsSource: "proper" | "weekday" | "none";
@@ -61,6 +63,7 @@ export type Bcp1962LitanyNode =
       kind: "text";
       text: string;
       speaker?: "minister" | "people" | "all";
+      citation?: string;
       dropCap?: boolean;
       lordsPrayer?: boolean;
       lordsPrayerFirst?: boolean;
@@ -75,6 +78,7 @@ export type Bcp1962LitanyDoc = {
   edition: "1962";
   officeName: "The Litany";
   date: CalendarDate;
+  title?: string;
   nodes: Bcp1962LitanyNode[];
 };
 
@@ -94,6 +98,7 @@ export type Bcp1962OfficeNode =
       text: string;
       rule?: boolean;
       scripture?: boolean;
+      spaced?: boolean;
       citation?: string;
     }
   // a block title promoted to the section rule; a collect rule carries the
@@ -132,6 +137,8 @@ export type Bcp1962OfficeNode =
       kind: "psalm";
       refs: string[];
       passages: Array<{ ref: string; passage: PsalmPassage }>;
+      song?: boolean;
+      gloriaPatri?: string;
     }
   | {
       kind: "lesson";

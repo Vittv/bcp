@@ -94,6 +94,10 @@ export const officeDocumentStyles = defineThemedStyles({
   psalmBlockFirst: {
     marginTop: 0,
   },
+  // a song follows its title directly
+  psalmSong: {
+    marginTop: 0,
+  },
   // the psalm citation is a title, not a rubric: it takes the minheading rank.
   // the psalm block supplies the title-to-text lead, so spacing stays on the
   // block instead of the title

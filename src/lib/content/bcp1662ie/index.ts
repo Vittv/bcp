@@ -524,7 +524,14 @@ export function composeBcp1662ieLitany(date: CalendarDate): Bcp1662ieLitanyDoc {
       });
     }
   }
-  return { edition: "1662ie", officeName: "The Litany", date, nodes };
+  const composed = composeBcp1662ForDate(date);
+  return {
+    edition: "1662ie",
+    officeName: "The Litany",
+    date,
+    title: composed.observance.holyDay ?? composed.observance.properSundayName,
+    nodes,
+  };
 }
 
 /** Resolve and compose a sectioned IE office for a date. */

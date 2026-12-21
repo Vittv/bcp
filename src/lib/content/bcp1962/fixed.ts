@@ -12,9 +12,10 @@ import {
   composeBcp1962ForDate,
   findBcp1962Collect,
 } from "./date";
-import { officeLordPrayerNodes } from "./helpers";
+import { officeLordPrayerNodes, titleCaseCollectName } from "./helpers";
 import type {
   Bcp1962ComposedOffice,
+  Bcp1962ComposedSection,
   Bcp1962OfficeId,
   Bcp1962OfficeNode,
 } from "./types";
@@ -60,15 +61,11 @@ export function composeBcp1962FixedOffice(
     office === "noonday" ? getBcp1962MidDayOffice() : getBcp1962Compline();
   const officeName =
     office === "noonday" ? "Prayers at Mid-day" : "The Order for Compline";
-  const daySource =
-    office === "compline" ? composeBcp1962ForDate(date) : undefined;
-  const dayCollect =
-    daySource === undefined
-      ? undefined
-      : findBcp1962Collect([
-          daySource.name,
-          bcp1962SundayCollectName(daySource.observance),
-        ]);
+  const daySource = composeBcp1962ForDate(date);
+  const dayCollect = findBcp1962Collect([
+    daySource.name,
+    bcp1962SundayCollectName(daySource.observance),
+  ]);
   const nodes: Bcp1962OfficeNode[] = source.lines.flatMap(
     (entry, i): Bcp1962OfficeNode[] => {
       if (office === "compline") {
@@ -97,7 +94,7 @@ export function composeBcp1962FixedOffice(
         }
         if (i === 36 && entry.kind === "rubric") {
           return [
-            { kind: "heading", text: "The Apostles' Creed", rule: true },
+            { kind: "section-heading", text: "The Apostles' Creed" },
             { kind: "rubric", text: entry.text },
           ];
         }
@@ -113,7 +110,12 @@ export function composeBcp1962FixedOffice(
               menu: "psalm",
             },
             { kind: "rubric", text: entry.text },
-            { kind: "psalm", refs: psalms.map((p) => p.ref), passages: psalms },
+            {
+              kind: "psalm",
+              refs: psalms.map((p) => p.ref),
+              passages: psalms,
+              gloriaPatri: BCP1962_OFFICE_TEXT.common.gloria_patri,
+            },
           ];
         }
         if (i === 9 && entry.kind === "rubric") {
@@ -173,13 +175,20 @@ export function composeBcp1962FixedOffice(
           ];
         }
         if (entry.kind === "text" && COMPLINE_READINGS[i]) {
+          const { id, label } = COMPLINE_READINGS[i];
+          // the reading text already ends with its citation; the view prints
+          // the label dimmed beside it, so keep only one
+          const suffix = entry.text.endsWith(`${label}.`) ? `${label}.` : label;
+          const text = entry.text.endsWith(suffix)
+            ? entry.text.slice(0, -suffix.length).trimEnd()
+            : entry.text;
           return [
             {
               kind: "text",
-              text: entry.text,
+              text,
               choiceGroup: "compline-reading",
-              choiceId: COMPLINE_READINGS[i].id,
-              choiceLabel: COMPLINE_READINGS[i].label,
+              choiceId: id,
+              choiceLabel: label,
             },
           ];
         }
@@ -308,8 +317,12 @@ export function composeBcp1962FixedOffice(
     office,
     officeName,
     date,
-    title: office === "noonday" ? "For Missions" : undefined,
-    sections: [{ key: "closing", nodes }],
+    title:
+      daySource.holyDay ?? (office === "noonday" ? "For Missions" : undefined),
+    sections:
+      office === "noonday"
+        ? [{ key: "prayers", heading: "The Prayers", nodes }]
+        : [{ key: "opening", nodes }],
     notes: [],
   };
 }
@@ -344,14 +357,21 @@ export function composeBcp1962FamilyPrayer(
   ]);
   const collectOptions = [
     ...(properCollect
-      ? [{ id: "proper", label: properCollect.name, text: properCollect.text }]
+      ? [
+          {
+            id: "proper",
+            label: titleCaseCollectName(properCollect.name),
+            text: properCollect.text,
+          },
+        ]
       : []),
     ...getBcp1962FixedCollects(form).map((c, i) => ({
       id: `fixed-${i}`,
-      label: c.title,
+      label: titleCaseCollectName(c.title),
       text: c.text,
     })),
   ];
+  let graceCitation: string | undefined;
   const nodes: Bcp1962OfficeNode[] = lines.flatMap(
     (entry, i): Bcp1962OfficeNode[] => {
       const allResponse =
@@ -360,7 +380,9 @@ export function composeBcp1962FamilyPrayer(
         /said by all/i.test(lines[i - 1].text);
       if (
         entry.kind === "heading" &&
-        (entry.text === "Morning" || entry.text === "Evening")
+        (entry.text === "Morning" ||
+          entry.text === "Evening" ||
+          entry.text === "Commendation")
       ) {
         return [];
       }
@@ -385,16 +407,29 @@ export function composeBcp1962FamilyPrayer(
             })),
           ];
         }
-        return [{ kind: entry.kind, text: entry.text }];
+        return [
+          entry.kind === "heading"
+            ? { kind: "heading", text: entry.text, spaced: true }
+            : { kind: "rubric", text: entry.text },
+        ];
       }
       if (entry.kind === "text" && /^2 Corinthians \d/.test(entry.text)) {
-        return [{ kind: "rubric", text: entry.text }];
+        graceCitation = entry.text;
+        return [];
+      }
+      if (entry.text.startsWith("The grace of our Lord")) {
+        return [{ kind: "text", text: entry.text, citation: graceCitation }];
       }
       if (entry.text.startsWith("Our Father who art in heaven")) {
         return [
           { kind: "heading", text: "The Lord's Prayer" },
           ...officeLordPrayerNodes(entry.text),
         ];
+      }
+      if (entry.text.startsWith("WE will lay us down")) {
+        // the commendation prints as a prayer with a large initial, not an
+        // "All" response
+        return [{ kind: "text", text: entry.text, dropCap: true }];
       }
       return [
         {
@@ -414,7 +449,23 @@ export function composeBcp1962FamilyPrayer(
     office: tab,
     officeName: `Family Prayers, ${form === "morning" ? "Morning" : "Evening"}`,
     date,
-    sections: [{ key: "closing", nodes }],
+    title: source.holyDay,
+    // the opening sentence is a scripture sentence, not a prayer, so it gets
+    // no drop cap and stays in its own lead block; the rest is The Prayers
+    sections: familySections(nodes),
     notes: [],
   };
+}
+
+function familySections(nodes: Bcp1962OfficeNode[]): Bcp1962ComposedSection[] {
+  const firstText = nodes.findIndex((node) => node.kind === "text");
+  if (firstText !== -1) {
+    const node = nodes[firstText];
+    if (node.kind === "text") nodes[firstText] = { ...node, dropCap: false };
+  }
+  const openingEnd = firstText === -1 ? nodes.length : firstText + 1;
+  return [
+    { key: "opening", nodes: nodes.slice(0, openingEnd) },
+    { key: "prayers", heading: "The Prayers", nodes: nodes.slice(openingEnd) },
+  ];
 }

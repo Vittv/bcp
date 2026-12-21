@@ -30,6 +30,8 @@ export type MenuSet = {
   value: string;
   onChange: (id: string) => void;
   label: string;
+  /** the picker holds a value other than the printed default */
+  modified?: boolean;
   /** compline's two collects are a printed either/or, shown as chips */
   segmented?: boolean;
 };

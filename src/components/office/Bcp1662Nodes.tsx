@@ -8,6 +8,7 @@ import { DropCapText } from "./DropCapText";
 import { LessonBlock, PsalmBlock } from "./EditionNodeBlocks";
 import {
   type EditionNodeStyles,
+  isScriptureCitation,
   type OpeningSentence,
   SPEAKER_LABEL,
 } from "./EditionOfficeView.helpers";
@@ -48,6 +49,7 @@ export function NodeView({
   openingSentences,
   inlineAsterisks,
   occasionalControl,
+  occasionalModified = false,
   canticlePicker,
   speakerColWidth,
   continuationSpeaker,
@@ -68,6 +70,7 @@ export function NodeView({
   openingSentences: OpeningSentence[];
   inlineAsterisks: boolean;
   occasionalControl?: ReactNode;
+  occasionalModified?: boolean;
   canticlePicker?: {
     value: string;
     options: ControlOption[];
@@ -123,7 +126,11 @@ export function NodeView({
         <>
           <SectionHeadingRule text={node.text} />
           {withCollect ? (
-            <OfficePicker anchor="collect" anchorStyle={styles.controlRow}>
+            <OfficePicker
+              anchor="collect"
+              anchorStyle={styles.controlRow}
+              modified={collectSelection !== "suggested"}
+            >
               <ChoiceMenu
                 value={collectSelection}
                 options={collectOptions}
@@ -133,7 +140,11 @@ export function NodeView({
               />
             </OfficePicker>
           ) : withMission ? (
-            <OfficePicker anchor="mission" anchorStyle={styles.controlRow}>
+            <OfficePicker
+              anchor="mission"
+              anchorStyle={styles.controlRow}
+              modified={occasionalModified}
+            >
               {occasionalControl}
             </OfficePicker>
           ) : null}
@@ -501,11 +512,28 @@ export function NodeView({
     }
     case "canticle": {
       const lines = (node.text ?? "").split("\n");
+      // a printed reference reads beside the title, dimmed like a citation;
+      // an instruction stays on its own rubric line
+      const citation =
+        node.rubric && isScriptureCitation(node.rubric)
+          ? node.rubric
+          : undefined;
+      const title = (
+        <>
+          {node.title}
+          {citation ? (
+            <Text style={[styles.rubricInline, { fontWeight: "400" }]}>
+              {" "}
+              {citation}
+            </Text>
+          ) : null}
+        </>
+      );
       return (
         <View
           style={[styles.canticleBlock, flushTop && styles.canticleBlockFirst]}
         >
-          {node.rubric ? (
+          {node.rubric && !citation ? (
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}
           {canticlePicker && !fullText ? (
@@ -516,6 +544,7 @@ export function NodeView({
                     ? "canticleFirst"
                     : "canticleSecond"
                 }
+                modified={canticlePicker.value !== "suggested"}
               >
                 <ChoiceMenu
                   variant={hosted ? "chip" : "inline"}
@@ -523,7 +552,7 @@ export function NodeView({
                   options={canticlePicker.options}
                   label={canticlePicker.label}
                   accessibilityLabel={canticlePicker.label}
-                  triggerLabel={node.title}
+                  triggerLabel={hosted ? node.title : title}
                   triggerTextStyle={
                     hosted ? undefined : [minheading, styles.canticleTitle]
                   }
@@ -531,13 +560,11 @@ export function NodeView({
                 />
               </OfficePicker>
               {hosted ? (
-                <Text style={[minheading, styles.canticleTitle]}>
-                  {node.title}
-                </Text>
+                <Text style={[minheading, styles.canticleTitle]}>{title}</Text>
               ) : null}
             </>
           ) : (
-            <Text style={[minheading, styles.canticleTitle]}>{node.title}</Text>
+            <Text style={[minheading, styles.canticleTitle]}>{title}</Text>
           )}
           {lines.map((line, i) => (
             <Text

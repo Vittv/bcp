@@ -41,6 +41,10 @@ export const bcp1962Styles = defineThemedStyles({
     marginTop: 12,
     marginBottom: 4,
   },
+  // the family prayers read as one block each, so their titles take more air
+  headingSpaced: {
+    marginTop: 20,
+  },
   label: {
     fontFamily: SERIF_FONT,
     fontSize: 18,

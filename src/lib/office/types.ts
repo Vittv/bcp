@@ -104,6 +104,8 @@ type ComposedNodeBody =
       citation: string;
       optional?: boolean;
       incipit?: string;
+      /** the doxology printed after the psalm */
+      gloriaPatri?: string;
     }
   | { kind: "lessons"; lessons: ComposedLesson[] }
   | { kind: "reading"; lesson: ComposedLesson }

@@ -104,6 +104,10 @@ export function Bcp1662OfficeView({
     occasionalNodes.some((n) => n.id === occasionalSelection)
       ? occasionalSelection
       : (defaultOccasionalValues[0] ?? "none");
+  const occasionalModified = resolvedOccasionalMulti
+    ? activeOccasionalValues.length !== defaultOccasionalValues.length ||
+      activeOccasionalValues.some((id) => !defaultOccasionalValues.includes(id))
+    : activeOccasionalSelection !== (defaultOccasionalValues[0] ?? "none");
   const [collectSelection, setCollectSelection] = useState("suggested");
   const [absolutionSelection, setAbsolutionSelection] = useState("no-priest");
   const [speakerLabelWidths, setSpeakerLabelWidths] = useState<
@@ -451,7 +455,10 @@ export function Bcp1662OfficeView({
             <>
               <SectionHeadingRule text={section.heading} />
               {section.key === "psalms" && psalmRefs.length > 0 ? (
-                <OfficePicker anchor="psalm">
+                <OfficePicker
+                  anchor="psalm"
+                  modified={psalmSelection !== "suggested"}
+                >
                   <ChoiceMenu
                     value={psalmSelection}
                     options={[
@@ -472,7 +479,10 @@ export function Bcp1662OfficeView({
                   />
                 </OfficePicker>
               ) : section.key === "lessons" ? (
-                <OfficePicker anchor="reading">
+                <OfficePicker
+                  anchor="reading"
+                  modified={lessonSelection !== "suggested"}
+                >
                   <ChoiceMenu
                     value={lessonSelection}
                     options={[
@@ -498,7 +508,7 @@ export function Bcp1662OfficeView({
                   />
                 </OfficePicker>
               ) : section.key === "creed" && creedNodes.length > 1 ? (
-                <OfficePicker anchor="creed">
+                <OfficePicker anchor="creed" modified={creedOverride !== null}>
                   <Segmented
                     value={creedId}
                     options={[
@@ -517,7 +527,11 @@ export function Bcp1662OfficeView({
             </>
           ) : null}
           {section.key === "opening" && sentences.length > 0 ? (
-            <OfficePicker anchor="opening" anchorStyle={styles.controlRow}>
+            <OfficePicker
+              anchor="opening"
+              anchorStyle={styles.controlRow}
+              modified={openingSelection !== "suggested"}
+            >
               <ChoiceMenu
                 value={openingSelection}
                 options={options}
@@ -557,7 +571,11 @@ export function Bcp1662OfficeView({
             {node.kind === "text" &&
             node.choiceGroup === "absolution" &&
             !fullText ? (
-              <OfficePicker anchor="absolution" anchorStyle={styles.controlRow}>
+              <OfficePicker
+                anchor="absolution"
+                anchorStyle={styles.controlRow}
+                modified={activeAbsolution !== "no-priest"}
+              >
                 <ChoiceMenu
                   value={activeAbsolution}
                   options={absolutionOptions}
@@ -587,6 +605,7 @@ export function Bcp1662OfficeView({
                 section.key === "opening"
               }
               occasionalControl={occasionalMenu()}
+              occasionalModified={occasionalModified}
               canticlePicker={
                 node.kind === "canticle" && !fullText
                   ? (() => {

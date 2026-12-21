@@ -69,7 +69,10 @@ import type { CalendarDate } from "../../lib/calendar/types";
 import { officeDocument as officeDocument1662 } from "../../lib/content/bcp1662";
 import { composeBcp1662ieLitany } from "../../lib/content/bcp1662ie";
 import {
+  composeBcp1962Compline,
+  composeBcp1962FamilyPrayer,
   composeBcp1962Litany,
+  composeBcp1962Noonday,
   officeDocument as officeDocument1962,
 } from "../../lib/content/bcp1962";
 import { composeBcp1979Litany } from "../../lib/content/litany";
@@ -801,11 +804,34 @@ export function Shell() {
       // 1662 composes the Litany as a regular office document below
     }
     if (edition === "1979") return document;
+    // 1962 devotions print Family Prayers, not the daily office
+    if (edition === "1962" && devotions) {
+      return officeDocument1962(
+        composeBcp1962FamilyPrayer(tab === "litany" ? "morning" : tab, date),
+      );
+    }
+    // the short offices are composed directly, not by the tradition hook
+    if (edition === "1962" && (tab === "noonday" || tab === "compline")) {
+      return officeDocument1962(
+        tab === "noonday"
+          ? composeBcp1962Noonday(date)
+          : composeBcp1962Compline(date),
+      );
+    }
     if (edition === "1662")
       return bcp1662TodayDoc ? officeDocument1662(bcp1662TodayDoc) : null;
     if (edition === "1662ie")
       return bcp1662ieTodayDoc ? officeDocument1662(bcp1662ieTodayDoc) : null;
-    return bcp1962TodayDoc ? officeDocument1962(bcp1962TodayDoc) : null;
+    if (!bcp1962TodayDoc) return null;
+    const outline = officeDocument1962(bcp1962TodayDoc);
+    // the closing movement is a rubric tail; its inner rows carry the
+    // pickers, so it gets no TOC row of its own
+    return {
+      ...outline,
+      sections: outline.sections.map((section) =>
+        section.key === "closing" ? { ...section, token: undefined } : section,
+      ),
+    };
   }, [
     page,
     tab,
@@ -821,12 +847,12 @@ export function Shell() {
   // outlines are read-only
   const railDocument =
     edition === "1979" && tab !== "litany" ? document : undefined;
-  // daily devotions have an outline of their own in 1979; the older
-  // editions' devotions (family prayers) do not
+  // daily devotions have an outline of their own in 1979 and 1962; the
+  // older editions' devotions (family prayers) do not
   const railEnabled =
     IS_WEB &&
     page === "today" &&
-    (!devotions || edition === "1979") &&
+    (!devotions || edition === "1979" || edition === "1962") &&
     showSections &&
     railOutline !== null;
   // the drawer cannot outlive the outline it shows

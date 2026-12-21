@@ -13,18 +13,25 @@ export type PsalmSize = "reading" | "body";
 function Verse({
   verse,
   size,
+  numbered,
 }: {
   verse: PsalmPassage["verses"][number];
   size: PsalmSize;
+  numbered: boolean;
 }) {
   const styles = useThemedStyles(psalmStyles);
   return (
     <Text style={[styles.verse, size === "body" && styles.verseBody]}>
-      <Text
-        style={[styles.verseNumber, size === "body" && styles.verseNumberBody]}
-      >
-        {verse.number}
-      </Text>
+      {numbered ? (
+        <Text
+          style={[
+            styles.verseNumber,
+            size === "body" && styles.verseNumberBody,
+          ]}
+        >
+          {verse.number}
+        </Text>
+      ) : null}
       {verse.text.replaceAll("*", MEDIANT)}
       {verse.stanza ? <Text style={styles.stanza}> {verse.stanza}</Text> : null}
     </Text>
@@ -34,15 +41,18 @@ function Verse({
 export function PsalmText({
   passage,
   size = "reading",
+  numbered = true,
 }: {
   passage: PsalmPassage;
   size?: PsalmSize;
+  /** a song prints its lines without verse numbers */
+  numbered?: boolean;
 }) {
   const styles = useThemedStyles(psalmStyles);
   return (
-    <View style={styles.block}>
+    <View style={[styles.block, !numbered && styles.songBlock]}>
       {passage.verses.map((v) => (
-        <Verse key={v.number} verse={v} size={size} />
+        <Verse key={v.number} verse={v} size={size} numbered={numbered} />
       ))}
     </View>
   );
@@ -51,6 +61,10 @@ export function PsalmText({
 const psalmStyles = defineThemedStyles({
   block: {
     marginTop: 4,
+  },
+  // a song's lines follow its title directly
+  songBlock: {
+    marginTop: 0,
   },
   verse: {
     fontFamily: SERIF_FONT,

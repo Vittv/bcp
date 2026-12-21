@@ -138,10 +138,6 @@ export function Bcp1962OfficeView({
       ?.nodes.filter((n): n is CreedNode => n.kind === "creed") ?? [];
   const creedSuggested = creedNodes.find((n) => n.suggested)?.id ?? "apostles";
   const creedId = creedOverride ?? creedSuggested;
-  const creedTitle =
-    creedNodes.find((n) => n.id === creedId)?.title ??
-    doc.sections.find((s) => s.key === "creed")?.heading ??
-    "The Apostles' Creed";
 
   const lessonNodes =
     doc.sections
@@ -220,6 +216,7 @@ export function Bcp1962OfficeView({
       value: collectSelection,
       onChange: setCollectSelection,
       label: "Collect",
+      modified: choiceSelections.collect !== undefined,
       segmented: doc.office === "compline",
     },
     mission: {
@@ -227,18 +224,21 @@ export function Bcp1962OfficeView({
       value: missionSelection,
       onChange: setMissionSelection,
       label: "Prayers for Mission",
+      modified: storedMission !== undefined,
     },
     psalm: {
       options: psalmOptions,
       value: psalmSelection,
       onChange: setPsalmSelection,
       label: "Psalms",
+      modified: psalmSelection !== "suggested",
     },
     reading: {
       options: readingOptions,
       value: readingSelection,
       onChange: setReadingSelection,
       label: "The Reading",
+      modified: choiceSelections["compline-reading"] !== undefined,
     },
   };
 
@@ -380,6 +380,7 @@ export function Bcp1962OfficeView({
         canContinue={(node, entry, sectionFlags) =>
           !node.dropCap &&
           !sectionFlags.get(entry.index)?.dropCap &&
+          node.seasonLabel !== "Anthem." &&
           !/^the almighty and (most )?merciful lord\b/i.test(
             node.text.trim(),
           ) &&
@@ -390,6 +391,7 @@ export function Bcp1962OfficeView({
           const dropCapKeys = new Set<number>();
           const isDropCapText = (node: OfficeDocumentNode) =>
             node.kind === "text" &&
+            node.dropCap !== false &&
             !node.speaker &&
             !node.lordsPrayer &&
             !/^amen\.?$/i.test(node.text.trim()) &&
@@ -405,6 +407,10 @@ export function Bcp1962OfficeView({
             let armed = true;
             for (const e of group.entries) {
               const node = e.node;
+              if (node.kind === "text" && node.dropCap) {
+                dropCapKeys.add(e.index);
+                continue;
+              }
               if (
                 node.kind === "section-heading" ||
                 node.kind === "heading" ||
@@ -434,7 +440,8 @@ export function Bcp1962OfficeView({
               node.kind === "psalm" ||
               node.kind === "lesson" ||
               node.kind === "canticle" ||
-              node.kind === "creed",
+              node.kind === "creed" ||
+              node.kind === "occasional",
           );
           for (const { index } of entries) {
             flags.set(index, {
@@ -448,11 +455,12 @@ export function Bcp1962OfficeView({
           <>
             {section.heading ? (
               <>
-                <SectionHeadingRule
-                  text={section.key === "creed" ? creedTitle : section.heading}
-                />
+                <SectionHeadingRule text={section.heading} />
                 {section.key === "psalms" && psalmRefs.length > 0 ? (
-                  <OfficePicker anchor="psalm">
+                  <OfficePicker
+                    anchor="psalm"
+                    modified={psalmSelection !== "suggested"}
+                  >
                     <ChoiceMenu
                       value={psalmSelection}
                       options={psalmOptions}
@@ -462,7 +470,10 @@ export function Bcp1962OfficeView({
                     />
                   </OfficePicker>
                 ) : section.key === "lessons" ? (
-                  <OfficePicker anchor="reading">
+                  <OfficePicker
+                    anchor="reading"
+                    modified={lessonSelection !== "suggested"}
+                  >
                     <ReadingsControl
                       choices={{ lessonSlots: readingSlots }}
                       value={lessonSelection}
@@ -470,7 +481,10 @@ export function Bcp1962OfficeView({
                     />
                   </OfficePicker>
                 ) : section.key === "creed" && creedNodes.length > 1 ? (
-                  <OfficePicker anchor="creed">
+                  <OfficePicker
+                    anchor="creed"
+                    modified={creedOverride !== null}
+                  >
                     <Segmented
                       value={creedId}
                       options={[
@@ -489,7 +503,11 @@ export function Bcp1962OfficeView({
               </>
             ) : null}
             {section.key === "opening" && openingOptions.length > 1 ? (
-              <OfficePicker anchor="opening" anchorStyle={styles.controlRow}>
+              <OfficePicker
+                anchor="opening"
+                anchorStyle={styles.controlRow}
+                modified={openingSelection !== "suggested"}
+              >
                 <ChoiceMenu
                   value={openingSelection}
                   options={openingOptions}
@@ -535,6 +553,7 @@ export function Bcp1962OfficeView({
                   <OfficePicker
                     anchor={node.choiceGroup}
                     anchorStyle={styles.controlRow}
+                    modified={choiceSelections[node.choiceGroup] !== undefined}
                   >
                     <ChoiceMenu
                       value={choiceValue(node.choiceGroup)}
@@ -566,7 +585,11 @@ export function Bcp1962OfficeView({
               {section.key === "closing" &&
               node.kind === "occasional" &&
               node.id === prayerControlId ? (
-                <OfficePicker anchor="prayer" anchorStyle={styles.controlRow}>
+                <OfficePicker
+                  anchor="prayer"
+                  anchorStyle={styles.controlRow}
+                  modified={prayerSelection !== "general-thanksgiving"}
+                >
                   <ChoiceMenu
                     value={prayerSelection}
                     options={prayerOptions}
@@ -644,6 +667,7 @@ export function Bcp1962OfficeView({
                 <OfficePicker
                   anchor={node.choiceAnchorFor}
                   anchorStyle={styles.controlRow}
+                  modified={familyCollect !== familyCollectDefault}
                 >
                   <ChoiceMenu
                     value={familyCollect}
@@ -660,6 +684,7 @@ export function Bcp1962OfficeView({
                 <OfficePicker
                   anchor={node.choiceAnchorFor}
                   anchorStyle={styles.controlRow}
+                  modified={middayPrayer !== "none"}
                 >
                   <ChoiceMenu
                     value={middayPrayer}
@@ -673,7 +698,11 @@ export function Bcp1962OfficeView({
               ) : null}
               {node.kind === "rubric" &&
               node.choiceAnchorFor === "additional-prayer" ? (
-                <OfficePicker anchor="prayer" anchorStyle={styles.controlRow}>
+                <OfficePicker
+                  anchor="prayer"
+                  anchorStyle={styles.controlRow}
+                  modified={choiceSelections.prayer !== undefined}
+                >
                   <ChoiceMenu
                     value={addedPrayerSelection}
                     options={addedPrayerOptions}
@@ -688,18 +717,16 @@ export function Bcp1962OfficeView({
           );
         }}
       />
-      <OfficePicker anchor={OFFICE_RESET_TOKEN}>
-        <View style={styles.resetRow}>
-          <ControlChip
-            label="Reset this office"
-            tooltip="Resets all pickers to default"
-            accessibilityLabel="Reset this office"
-            onPress={() => {
-              resetOffice();
-              scrollOfficeToTop();
-            }}
-          />
-        </View>
+      <OfficePicker anchor={OFFICE_RESET_TOKEN} anchorStyle={styles.resetRow}>
+        <ControlChip
+          label="Reset this office"
+          tooltip="Resets all pickers to default"
+          accessibilityLabel="Reset this office"
+          onPress={() => {
+            resetOffice();
+            scrollOfficeToTop();
+          }}
+        />
       </OfficePicker>
     </View>
   );

@@ -336,6 +336,9 @@ describe("bcp1662ie composition", () => {
     expect(doc.edition).toBe("1662ie");
     expect(doc.officeName).toBe("The Litany");
     expect(doc.nodes.length).toBeGreaterThan(50);
+    expect(
+      composeBcp1662ieLitany({ year: 2026, month: 12, day: 21 }).title,
+    ).toBe("St. Thomas the Apostle");
     const speakers = new Set(
       doc.nodes.flatMap((n) =>
         n.kind === "text" && n.speaker ? [n.speaker] : [],

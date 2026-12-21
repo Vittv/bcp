@@ -114,6 +114,8 @@ type OfficeDocumentNodeBody =
       citation?: string;
       optional?: boolean;
       incipit?: string;
+      /** prints as a song: no citation title and no verse numbers */
+      song?: boolean;
       /** 1662 distinguishes proper from monthly course psalms. */
       source?: "proper" | "monthly";
       gloriaPatri?: string;

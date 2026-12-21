@@ -16,10 +16,15 @@ import { MenuAnchor } from "../dropdown";
 
 type Listener = () => void;
 
-type Slot = Map<string, ReactNode>;
+type Slot = Map<string, HostedControlNode>;
 
 // one hosted picker, keyed by the instance that registered it
-export type HostedControlNode = { id: string; node: ReactNode };
+export type HostedControlNode = {
+  id: string;
+  node: ReactNode;
+  /** the picker holds a value other than the printed default */
+  modified?: boolean;
+};
 
 class OfficeControlStore {
   private slots = new Map<string, Slot>();
@@ -35,14 +40,17 @@ class OfficeControlStore {
 
   getVersion = () => this.version;
 
-  set(anchor: string, instance: string, node: ReactNode) {
+  set(anchor: string, instance: string, node: ReactNode, modified = false) {
     let slot = this.slots.get(anchor);
     if (!slot) {
       slot = new Map();
       this.slots.set(anchor, slot);
     }
-    if (slot.get(instance) === node) return;
-    slot.set(instance, node);
+    const current = slot.get(instance);
+    if (current && current.node === node && current.modified === modified) {
+      return;
+    }
+    slot.set(instance, { id: instance, node, modified });
     this.emit();
   }
 
@@ -57,7 +65,7 @@ class OfficeControlStore {
     return new Map(
       [...this.slots.entries()].map(([anchor, slot]) => [
         anchor,
-        [...slot.entries()].map(([id, node]) => ({ id, node })),
+        [...slot.values()],
       ]),
     );
   }
@@ -131,11 +139,14 @@ export function useHostedControls(): Map<string, HostedControlNode[]> {
 export function OfficePicker({
   anchor,
   anchorStyle,
+  modified = false,
   children,
 }: {
   anchor: string;
   // prose wrapper the picker sat in; the rail needs no anchor
   anchorStyle?: StyleProp<ViewStyle>;
+  // whether the picker holds a non-default value, for the rail's row mark
+  modified?: boolean;
   children: ReactNode;
 }) {
   const store = useContext(OfficeControlHostContext);
@@ -143,7 +154,7 @@ export function OfficePicker({
   const instance = useId();
   useEffect(() => {
     if (!store || !rail) return;
-    store.set(anchor, instance, children);
+    store.set(anchor, instance, children, modified);
   });
   useEffect(() => {
     if (!store || !rail) return;

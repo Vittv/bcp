@@ -12,7 +12,7 @@ import { useMinheading } from "./contentHeadings";
 import { DropCapText } from "./DropCapText";
 import { litanySections } from "./litanyOutline";
 import { OfficePicker } from "./OfficeControlHost";
-import { ChoiceMenu, type ControlOption, MenuAnchor } from "./OfficeControls";
+import { ChoiceMenu, type ControlOption } from "./OfficeControls";
 import { OFFICE_EDITION_LABELS, OfficeHeader } from "./OfficeHeader";
 import { useOfficeSectionHighlight } from "./OfficeSectionHighlight";
 import { OfficeStickyLabel } from "./OfficeStickyLabel";
@@ -51,6 +51,7 @@ export function LitanyView({
   showSpeakers = true,
 }: LitanyViewProps & { edition?: BcpEdition }) {
   const styles = useThemedStyles(litanyStyles);
+  const citationStyle = [styles.rubricInline, { fontWeight: "400" as const }];
   const minheading = useMinheading();
   const headingTokens = useMemo(
     () => new Map(litanySections(doc).map((s) => [s.index, s.token])),
@@ -229,6 +230,7 @@ export function LitanyView({
       <OfficeHeader
         officeName={doc.officeName}
         date={doc.date}
+        title={doc.title}
         editionLabel={OFFICE_EDITION_LABELS[edition]}
       />
       <OfficeStickyLabel>
@@ -249,7 +251,10 @@ export function LitanyView({
                       <Text style={styles.rubric}>{node.text}</Text>
                     ) : null}
                     {node.choiceAnchorFor === "litany-prayer" ? (
-                      <MenuAnchor style={styles.controlRow}>
+                      <OfficePicker
+                        anchor="litany-prayer"
+                        anchorStyle={styles.controlRow}
+                      >
                         <ChoiceMenu
                           value={prayerSelection}
                           options={prayerOptions}
@@ -258,12 +263,13 @@ export function LitanyView({
                           fullWidth
                           onChange={setPrayerSelection}
                         />
-                      </MenuAnchor>
+                      </OfficePicker>
                     ) : null}
                     {node.choiceAnchorFor === "litany-ending" ? (
                       <OfficePicker
                         anchor="litany-ending"
                         anchorStyle={styles.controlRow}
+                        modified={endingSelection !== "collect"}
                       >
                         <ChoiceMenu
                           value={endingSelection}
@@ -336,14 +342,22 @@ export function LitanyView({
                       </View>
                       <View style={styles.speakerTextCol}>
                         {dropCap ? (
-                          <DropCapText
-                            text={node.text}
-                            styles={styles}
-                            textStyle={[
-                              ...textStyle,
-                              styles.speakerTextColText,
-                            ]}
-                          />
+                          <>
+                            <DropCapText
+                              text={node.text}
+                              styles={styles}
+                              textStyle={[
+                                ...textStyle,
+                                styles.speakerTextColText,
+                              ]}
+                            />
+                            {node.citation ? (
+                              <Text style={citationStyle}>
+                                {" "}
+                                {node.citation}
+                              </Text>
+                            ) : null}
+                          </>
                         ) : (
                           <Text
                             style={[...textStyle, styles.speakerTextColText]}
@@ -351,16 +365,27 @@ export function LitanyView({
                             {/^our father\b/i.test(node.text.trimStart())
                               ? node.text.replace(/\s*\n\s*/g, " ").trim()
                               : node.text}
+                            {node.citation ? (
+                              <Text style={citationStyle}>
+                                {" "}
+                                {node.citation}
+                              </Text>
+                            ) : null}
                           </Text>
                         )}
                       </View>
                     </View>
                   ) : dropCap ? (
-                    <DropCapText
-                      text={node.text}
-                      styles={styles}
-                      textStyle={textStyle}
-                    />
+                    <>
+                      <DropCapText
+                        text={node.text}
+                        styles={styles}
+                        textStyle={textStyle}
+                      />
+                      {node.citation ? (
+                        <Text style={citationStyle}> {node.citation}</Text>
+                      ) : null}
+                    </>
                   ) : (
                     <Text style={textStyle}>
                       {label ? (
@@ -369,6 +394,9 @@ export function LitanyView({
                       {/^our father\b/i.test(node.text.trimStart())
                         ? node.text.replace(/\s*\n\s*/g, " ").trim()
                         : node.text}
+                      {node.citation ? (
+                        <Text style={citationStyle}> {node.citation}</Text>
+                      ) : null}
                     </Text>
                   )}
                 </Fragment>

@@ -67,13 +67,31 @@ export function composeBcp1962Litany(date: CalendarDate): Bcp1962LitanyDoc {
           ...lines.slice(chrysostomStart, supplicationStart),
         ]
       : lines;
+  let graceCitation: string | undefined;
   return {
     edition: "1962",
     officeName: "The Litany",
     date,
+    title: source.holyDay,
     nodes: ordered.flatMap((line): Bcp1962LitanyNode[] => {
+      // the Grace is a prayer, not a title
+      if (line.kind === "heading" && line.text === "The Grace") return [];
       if (line.kind === "text" && /^2 Corinthians \d/.test(line.text)) {
-        return [{ kind: "rubric", text: line.text }];
+        graceCitation = line.text;
+        return [];
+      }
+      if (
+        line.kind === "text" &&
+        line.text.startsWith("The grace of our Lord Jesus Christ")
+      ) {
+        return [
+          {
+            kind: "text",
+            text: line.text,
+            speaker: line.speaker,
+            citation: graceCitation,
+          },
+        ];
       }
       if (
         line.kind === "rubric" &&

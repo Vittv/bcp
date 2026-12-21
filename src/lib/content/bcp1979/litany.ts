@@ -1,7 +1,9 @@
+import { resolve } from "../../calendar";
 import type { CalendarDate } from "../../calendar/types";
 import { litanySchema } from "../schemas";
 import type { LitanyLine } from "../types";
 import litanyData from "../vendor/bcp1979/litany.min.json";
+import { entryForDay } from "./lectionary";
 
 // every edition's Litany maps its vendored lines onto this shape, so the
 // shared renderer stays edition-agnostic
@@ -27,6 +29,7 @@ export type LitanyNode =
       kind: "text";
       text: string;
       speaker?: "minister" | "officiant" | "people" | "all";
+      citation?: string;
       dropCap?: boolean;
       lordsPrayer?: boolean;
       lordsPrayerFirst?: boolean;
@@ -39,6 +42,8 @@ export type LitanyNode =
 export type LitanyDoc = {
   officeName: string;
   date: CalendarDate;
+  /** the day's proper, when the edition names one */
+  title?: string;
   nodes: LitanyNode[];
 };
 
@@ -144,6 +149,7 @@ export function composeBcp1979Litany(date: CalendarDate): Bcp1979LitanyDoc {
     edition: "1979",
     officeName: "The Litany",
     date,
+    title: entryForDay(resolve(date))?.title,
     nodes,
   };
 }

@@ -67,6 +67,7 @@ export function PsalmBlock({
     | "muted"
     | "psalmBlock"
     | "psalmBlockFirst"
+    | "psalmSong"
     | "psalmSource"
     | "psalmTitle"
     | "text"
@@ -82,12 +83,15 @@ export function PsalmBlock({
             style={[
               styles.psalmBlock,
               flushTop && index === 0 && styles.psalmBlockFirst,
+              node.song && styles.psalmSong,
             ]}
           >
-            <Text style={styles.psalmTitle}>
-              {ref.startsWith("Psalm") ? ref : `Psalm ${ref}`}
-            </Text>
-            <PsalmText passage={passage} />
+            {node.song ? null : (
+              <Text style={styles.psalmTitle}>
+                {ref.startsWith("Psalm") ? ref : `Psalm ${ref}`}
+              </Text>
+            )}
+            <PsalmText passage={passage} numbered={!node.song} />
             {node.gloriaPatri ? (
               <Text style={styles.text}>{node.gloriaPatri}</Text>
             ) : null}

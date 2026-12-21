@@ -63,6 +63,12 @@ describe("1979 Great Litany", () => {
     ).toBe(true);
   });
 
+  it("names the day in its title", () => {
+    expect(composeBcp1979Litany({ year: 2026, month: 12, day: 21 }).title).toBe(
+      "Saint Thomas the Apostle",
+    );
+  });
+
   it("splits the Lord's Prayer into petitions for the shared renderer", () => {
     const doc = composeBcp1979Litany(at);
     const petitions = doc.nodes.filter(

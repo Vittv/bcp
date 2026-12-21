@@ -89,6 +89,7 @@ export type EditionNodeViewStyleKey =
   | "occasionalBlock"
   | "psalmBlock"
   | "psalmBlockFirst"
+  | "psalmSong"
   | "speakerLabelCol"
   | "speakerRow"
   | "speakerTextCol";
@@ -111,6 +112,14 @@ export type EditionNodeStyles = Partial<
   Required<
     Pick<Record<EditionNodeViewStyleKey, ViewStyle>, RequiredDropCapViewKey>
   >;
+
+// a canticle rubric can be a bare scripture citation ("St Luke 1. 68") or a
+// real instruction; only the former reads beside the title
+export function isScriptureCitation(text: string): boolean {
+  return /^(?:[1-3]\s*)?(?:St\.?\s+|Saint\s+)?[A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+)?\s+\d+(?::\d+|[.:]\s*\d+)?(?:\s*[-–]\s*\d+)?\.?$/.test(
+    text.trim(),
+  );
+}
 
 export const SPEAKER_LABEL: Record<string, string> = {
   minister: "Minister",

@@ -1,4 +1,3 @@
-import { resolveBcp1962Observance } from "../../calendar/bcp1962";
 import type { CalendarEdition } from "../../calendar/types";
 import { assignEditionTokens } from "../../office/editionTokens";
 import type {
@@ -57,27 +56,31 @@ function controlsFor(doc: ComposedLike): OfficeControls {
     (node): node is TextNode =>
       node.kind === "text" && node.group !== undefined,
   );
-  const suggestedSentence = sentenceNodes.find((node) => node.suggested);
-  const sentenceLabel = (node: TextNode) =>
-    [node.seasonLabel, node.text, node.citation].filter(Boolean).join(" ");
-  controls.opening = {
-    anchor: "opening",
-    options: [
-      {
-        id: "suggested",
-        label: suggestedSentence
-          ? sentenceLabel(suggestedSentence)
-          : "Suggested",
-        group: "Suggested",
-      },
-      ...sentenceNodes.map((node) => ({
-        id: node.text,
-        label: sentenceLabel(node),
-        group: node.group,
-      })),
-      { id: "all", label: "All sentences", group: "Other" },
-    ],
-  };
+  // no printed sentences means no picker; the family prayers print one fixed
+  // sentence and must not offer an empty menu
+  if (sentenceNodes.length > 0) {
+    const suggestedSentence = sentenceNodes.find((node) => node.suggested);
+    const sentenceLabel = (node: TextNode) =>
+      [node.seasonLabel, node.text, node.citation].filter(Boolean).join(" ");
+    controls.opening = {
+      anchor: "opening",
+      options: [
+        {
+          id: "suggested",
+          label: suggestedSentence
+            ? sentenceLabel(suggestedSentence)
+            : "Suggested",
+          group: "Suggested",
+        },
+        ...sentenceNodes.map((node) => ({
+          id: node.text,
+          label: sentenceLabel(node),
+          group: node.group,
+        })),
+        { id: "all", label: "All sentences", group: "Other" },
+      ],
+    };
+  }
 
   const reading = textNodesWithGroup(doc, "compline-reading");
   if (reading.length > 0) {
@@ -230,23 +233,6 @@ function controlsFor(doc: ComposedLike): OfficeControls {
   return controls;
 }
 
-const WEEKDAY_KEYS = new Set([
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-]);
-
-// ordinary weekdays carry the week's Sunday name; the header prints a title
-// only for the day's own proper (Sunday or named feast)
-function properTitle(doc: ComposedLike): string | undefined {
-  if (!doc.title) return undefined;
-  const { dayKey } = resolveBcp1962Observance(doc.date);
-  return WEEKDAY_KEYS.has(dayKey) ? undefined : doc.title;
-}
-
 /** the composed 1962 office as a shared edition document. */
 export function officeDocument(doc: ComposedLike): EditionOfficeDocument {
   return assignEditionTokens({
@@ -254,7 +240,7 @@ export function officeDocument(doc: ComposedLike): EditionOfficeDocument {
     office: doc.office,
     officeName: doc.officeName,
     date: doc.date,
-    title: properTitle(doc),
+    title: doc.title,
     sections: doc.sections,
     controls: controlsFor(doc),
     notes: doc.notes,

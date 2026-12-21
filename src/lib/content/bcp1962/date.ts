@@ -157,6 +157,14 @@ export function composeBcp1962ForDate(date: CalendarDate): Bcp1962ComposedDate {
   } else if (!ordinaryKeys.has(observance.dayKey)) {
     source = "holy-day-proper";
   }
+  // a fixed holy day names an ordinary weekday; Sundays and named feasts
+  // keep their own title
+  const holyDay = ordinaryKeys.has(observance.dayKey)
+    ? BCP1962_FIXED_CALENDAR.find(
+        (c) =>
+          c.month === date.month && c.day === date.day && c.bracketed !== true,
+      )?.name
+    : undefined;
 
   const alternative = trinityAlternativeSections.has(observance.sectionId)
     ? getBcp1962AlternativeFirstLesson(
@@ -204,6 +212,7 @@ export function composeBcp1962ForDate(date: CalendarDate): Bcp1962ComposedDate {
     lessons,
     source,
     name: proper?.name,
+    holyDay,
     psalms,
     weekdayPsalms: weekday,
     psalmsSource: proper ? "proper" : weekday ? "weekday" : "none",

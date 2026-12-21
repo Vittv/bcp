@@ -75,7 +75,7 @@ export function composeBcp1962Office(
   const officeDef = getBcp1962OfficeText(office);
   const common = BCP1962_OFFICE_TEXT.common;
   const officeName = officeDef?.name ?? page.name;
-  const title = resolved.name ?? source.name;
+  const title = source.holyDay ?? resolved.name ?? source.name;
   return {
     edition: "1962",
     office,
