@@ -10,6 +10,7 @@ export const FACE_ASSETS: Record<string, number> = {
   "Playfair Display": require("../../../assets/fonts/playfair-display-latin-var.woff2"),
   Newsreader: require("../../../assets/fonts/newsreader-latin-var.woff2"),
   "Grenze Gotisch": require("../../../assets/fonts/grenze-gotisch-latin-var.woff2"),
+  "Manufacturing Consent": require("../../../assets/fonts/manufacturing-consent-latin-400-normal.woff2"),
   "JetBrains Mono": require("../../../assets/fonts/jetbrains-mono-500.woff2"),
   Libron: require("../../../assets/fonts/libron-400-normal.woff2"),
   "Libron Italic": require("../../../assets/fonts/libron-400-italic.woff2"),

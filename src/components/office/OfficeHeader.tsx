@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { Path, Svg } from "react-native-svg";
 import type { BcpEdition } from "../../context/EditionContext";
 import { useEdition } from "../../context/EditionContext";
+import { useTheme } from "../../context/ThemeContext";
 import { colorFor, seasonFor } from "../../lib/calendar";
 import { seasonLabel } from "../../lib/calendar/observances";
 import { HEADING_FONT, SUBHEADING_FONT } from "../../lib/fonts";
@@ -87,6 +88,7 @@ export function OfficeHeader({
   onLongPress?: () => void;
 }) {
   const styles = useThemedStyles(officeHeaderStyles);
+  const { allCaps } = useTheme();
   const { edition } = useEdition();
   const seasonColor = useSeasonColorMap()[colorFor(date)];
   return (
@@ -98,7 +100,14 @@ export function OfficeHeader({
       accessibilityHint={onLongPress ? "Long press for zen mode" : undefined}
     >
       <View style={styles.frame} pointerEvents="none" />
-      <Text style={styles.officeName}>{officeName}</Text>
+      <Text
+        style={[
+          styles.officeName,
+          allCaps && { textTransform: "uppercase" as const },
+        ]}
+      >
+        {officeName}
+      </Text>
       {/* the day's proper title belongs to the name, not to the metadata row */}
       {title ? <Text style={styles.subheadingTitle}>{title}</Text> : null}
       <View style={styles.rule} />
@@ -223,7 +232,7 @@ const officeHeaderStyles = defineThemedStyles({
   cornerBottomLeft: { bottom: 4, left: 4 },
   officeName: {
     fontFamily: HEADING_FONT,
-    fontWeight: "500",
+    fontWeight: "600",
     fontSize: 34,
     lineHeight: 42,
     color: "var(--text)",

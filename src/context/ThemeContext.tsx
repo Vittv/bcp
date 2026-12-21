@@ -17,6 +17,7 @@ import {
 } from "../lib/theme/themeDom";
 import {
   getSystemTheme,
+  loadAllCaps,
   loadFontScale,
   loadHeadingFont,
   loadIlluminatedDropCaps,
@@ -28,6 +29,7 @@ import {
   loadThemeFamily,
   loadThemeMode,
   loadUiScale,
+  persistAllCaps,
   persistFont,
   persistFontScale,
   persistIlluminatedDropCaps,
@@ -118,6 +120,8 @@ type ThemeContextValue = {
   readingFont: string;
   /** whether decorative initials are used for drop caps */
   illuminatedDropCaps: boolean;
+  /** whether office titles render in capital letters */
+  allCaps: boolean;
   /** whether animations and transitions are suppressed */
   reducedMotion: boolean;
   /** the faces each role picker offers. */
@@ -136,6 +140,7 @@ type ThemeContextValue = {
   setReadingFont: (id: string) => void;
   setUiScale: (scale: number) => void;
   setIlluminatedDropCaps: (v: boolean) => void;
+  setAllCaps: (v: boolean) => void;
   setReducedMotion: (v: boolean) => void;
   /** return one role to its default face. */
   resetInterfaceFont: () => void;
@@ -166,6 +171,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   minheadingFont: DEFAULT_MINHEADING_FONT,
   readingFont: DEFAULT_READING_FONT,
   illuminatedDropCaps: true,
+  allCaps: true,
   reducedMotion: false,
   interfaceFaces: INTERFACE_FACES,
   headingFaces: HEADING_FACES,
@@ -182,6 +188,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   setReadingFont: () => {},
   setUiScale: () => {},
   setIlluminatedDropCaps: () => {},
+  setAllCaps: () => {},
   setReducedMotion: () => {},
   resetInterfaceFont: () => {},
   resetHeadingFont: () => {},
@@ -206,6 +213,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [illuminatedDropCaps, setIlluminatedDropCapsState] = useState<boolean>(
     loadIlluminatedDropCaps,
   );
+  const [allCaps, setAllCapsState] = useState<boolean>(loadAllCaps);
   const [reducedMotion, setReducedMotionState] =
     useState<boolean>(loadReducedMotion);
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
@@ -328,6 +336,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     persistIlluminatedDropCaps(v);
   }, []);
 
+  const setAllCaps = useCallback((v: boolean) => {
+    setAllCapsState(v);
+    persistAllCaps(v);
+  }, []);
+
   const setReducedMotion = useCallback((v: boolean) => {
     setReducedMotionState(v);
     persistReducedMotion(v);
@@ -374,6 +387,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       minheadingFont,
       readingFont,
       illuminatedDropCaps,
+      allCaps,
       reducedMotion,
       interfaceFaces: INTERFACE_FACES,
       headingFaces: HEADING_FACES,
@@ -390,6 +404,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setReadingFont,
       setUiScale,
       setIlluminatedDropCaps,
+      setAllCaps,
       setReducedMotion,
       resetInterfaceFont,
       resetHeadingFont,
@@ -412,6 +427,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       minheadingFont,
       readingFont,
       illuminatedDropCaps,
+      allCaps,
       reducedMotion,
       setMode,
       setTheme,
@@ -423,6 +439,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setReadingFont,
       setUiScale,
       setIlluminatedDropCaps,
+      setAllCaps,
       setReducedMotion,
       resetInterfaceFont,
       resetHeadingFont,

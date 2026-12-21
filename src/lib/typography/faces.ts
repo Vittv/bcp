@@ -130,6 +130,17 @@ export const FACES = {
       },
     ],
   },
+  "manufacturing-consent": {
+    id: "manufacturing-consent",
+    label: "Manufacturing Consent",
+    role: "heading",
+    generic: HEADING_GENERIC,
+    // the fraktur runs small at a shared px, so the heading role bumps it
+    headingScale: 1.08,
+    variants: [
+      { family: "Manufacturing Consent", weight: 400, style: "normal" },
+    ],
+  },
   libron: {
     id: "libron",
     label: "Libron",
@@ -211,7 +222,7 @@ export const MINHEADING_FACES = facesByRole("minheading");
 export const READING_FACES = facesByRole("reading");
 
 export const DEFAULT_INTERFACE_FONT: FaceId = "inter";
-export const DEFAULT_HEADING_FONT: FaceId = "grenze-gotisch";
+export const DEFAULT_HEADING_FONT: FaceId = "eb-garamond";
 export const DEFAULT_SUBHEADING_FONT: FaceId = "eb-garamond";
 export const DEFAULT_MINHEADING_FONT: FaceId = "eb-garamond";
 export const DEFAULT_READING_FONT: FaceId = "libron";

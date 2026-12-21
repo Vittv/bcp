@@ -29,6 +29,7 @@ export const STORAGE_KEY_SUBHEADING_FONT = "bcp-font-subheading";
 export const STORAGE_KEY_MINHEADING_FONT = "bcp-font-minheading";
 export const STORAGE_KEY_READING_FONT = "bcp-font-reading";
 export const STORAGE_KEY_ILLUMINATED_DROPCAPS = "bcp-illuminated-dropcaps";
+export const STORAGE_KEY_ALL_CAPS = "bcp-all-caps";
 // the retired single font-mode key, read once so an existing chrome-face
 // choice carries over to the interface-font key
 export const LEGACY_STORAGE_KEY_FONT_MODE = "bcp-font-mode";
@@ -169,6 +170,18 @@ export function loadIlluminatedDropCaps(): boolean {
   if (stored === "0" || stored === "false") return false;
   if (stored === "1" || stored === "true") return true;
   return true;
+}
+
+export function loadAllCaps(): boolean {
+  const stored = webStorage()?.getItem(STORAGE_KEY_ALL_CAPS);
+  if (stored === "0" || stored === "false") return false;
+  return true;
+}
+
+export function persistAllCaps(enabled: boolean) {
+  try {
+    webStorage()?.setItem(STORAGE_KEY_ALL_CAPS, enabled ? "1" : "0");
+  } catch {}
 }
 
 export function persistIlluminatedDropCaps(enabled: boolean) {

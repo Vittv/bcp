@@ -44,6 +44,7 @@ export default function App() {
     "EB Garamond": require("./assets/fonts/eb-garamond-latin-400-normal.woff2"),
     "EB Garamond SemiBold": require("./assets/fonts/eb-garamond-latin-600-normal.woff2"),
     "EB Garamond Italic": require("./assets/fonts/eb-garamond-latin-400-italic.woff2"),
+    "Manufacturing Consent": require("./assets/fonts/manufacturing-consent-latin-400-normal.woff2"),
   });
 
   // web paints on system fallbacks; native waits for expo-font registration

@@ -43,6 +43,8 @@ type TypographySettingsProps = {
   readingFaces: FaceDef[];
   illuminatedDropCaps: boolean;
   setIlluminatedDropCaps: (v: boolean) => void;
+  allCaps: boolean;
+  setAllCaps: (v: boolean) => void;
   // return every role to its default face
   onResetFonts: () => void;
 };
@@ -67,6 +69,8 @@ export function TypographySettings({
   readingFaces,
   illuminatedDropCaps,
   setIlluminatedDropCaps,
+  allCaps,
+  setAllCaps,
   onResetFonts,
 }: TypographySettingsProps) {
   const styles = useThemedStyles(settingsStyles);
@@ -145,6 +149,13 @@ export function TypographySettings({
       </View>
 
       <ToggleRow
+        label="All Caps Heading"
+        value={allCaps}
+        onChange={setAllCaps}
+        description="Set office titles in capital letters."
+      />
+
+      <ToggleRow
         label="Illuminated Drop Caps"
         value={illuminatedDropCaps}
         onChange={setIlluminatedDropCaps}
@@ -181,7 +192,13 @@ export function TypographySettings({
             chrome, heading, prayer and rubric all at the chosen scale */}
         <View style={styles.preview}>
           <Text style={[styles.mockChrome, scaled(12, 18)]}>{MOCK_CHROME}</Text>
-          <Text style={[styles.mockHeading, scaled(18, 24)]}>
+          <Text
+            style={[
+              styles.mockHeading,
+              scaled(18, 24),
+              allCaps && { textTransform: "uppercase" },
+            ]}
+          >
             {MOCK_HEADING}
           </Text>
           <Text style={[styles.mockSubheading, scaled(16, 22)]}>

@@ -69,6 +69,8 @@ export function SettingsSectionContent({
           readingFaces={theme.readingFaces}
           illuminatedDropCaps={theme.illuminatedDropCaps}
           setIlluminatedDropCaps={theme.setIlluminatedDropCaps}
+          allCaps={theme.allCaps}
+          setAllCaps={theme.setAllCaps}
           onResetFonts={() => {
             theme.resetInterfaceFont();
             theme.resetHeadingFont();
