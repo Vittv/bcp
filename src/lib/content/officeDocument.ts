@@ -64,6 +64,8 @@ type OfficeDocumentNodeBody =
       rule?: boolean;
       /** 1962 marks a heading that introduces scripture. */
       scripture?: boolean;
+      /** an edition prints extra air above this heading */
+      spaced?: boolean;
       citation?: string;
     }
   | {

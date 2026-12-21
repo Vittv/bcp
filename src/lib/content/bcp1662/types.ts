@@ -73,7 +73,7 @@ export type Bcp1662OfficeSectionKey =
   | "litany";
 
 export type Bcp1662OfficeNode =
-  | { kind: "heading"; text: string }
+  | { kind: "heading"; text: string; spaced?: boolean }
   // a block title promoted to the section rule; a collect rule carries the
   // picker that selects which printed collect is shown
   | { kind: "section-heading"; text: string; menu?: "collect" | "mission" }

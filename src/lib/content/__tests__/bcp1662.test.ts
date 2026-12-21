@@ -127,7 +127,7 @@ describe("bcp1662 composition", () => {
     const date = { year: 2026, month: 5, day: 31 };
     const morning = await composeBcp1662OfficeForDate(date, "morning");
     const section = morning.sections.find((s) => s.key === "creed");
-    expect(section?.heading).toBe("The Creed of Saint Athanasius");
+    expect(section?.heading).toBe("The Creed");
     const creeds = section?.nodes.flatMap((n) =>
       n.kind === "creed" ? [{ id: n.id, suggested: n.suggested }] : [],
     );
@@ -137,7 +137,7 @@ describe("bcp1662 composition", () => {
     ]);
     const evening = await composeBcp1662OfficeForDate(date, "evening");
     expect(evening.sections.find((s) => s.key === "creed")?.heading).toBe(
-      "The Apostles' Creed",
+      "The Creed",
     );
   });
 
@@ -162,10 +162,10 @@ describe("bcp1662 composition", () => {
       undefined,
       "Psalms",
       "The Lessons",
-      "The Apostles' Creed",
+      "The Creed",
       "The Prayers",
       undefined,
-      undefined,
+      "The Royal Prayers",
     ]);
     const evening = await composeBcp1662OfficeForDate(date, "evening");
     const eveningIds = evening.sections
@@ -241,6 +241,26 @@ describe("bcp1662 composition", () => {
     expect(nodes[0]).toMatchObject({ kind: "rubric" });
     const last = nodes[nodes.length - 1];
     expect(last.kind === "rubric" && last.text).toBe("Here endeth the Litany.");
+    const headings = nodes.flatMap((n) =>
+      n.kind === "section-heading" ? [n.text] : [],
+    );
+    expect(headings).toContain("The Invocations");
+    expect(headings).not.toContain("The Grace");
+    const grace = nodes.find(
+      (n) => n.kind === "text" && n.text.startsWith("The grace of our Lord"),
+    );
+    expect(grace?.kind === "text" ? grace.citation : undefined).toBe(
+      "2 Corinthians 13. 14.",
+    );
+    const drops = nodes.flatMap((n) =>
+      n.kind === "text" && n.dropCap ? [n.text] : [],
+    );
+    expect(drops.some((t) => t.startsWith("O God, merciful Father"))).toBe(
+      true,
+    );
+    expect(drops.some((t) => t.startsWith("We humbly beseech thee"))).toBe(
+      true,
+    );
     const speakers = new Set(
       nodes.flatMap((n) => (n.kind === "text" && n.speaker ? [n.speaker] : [])),
     );

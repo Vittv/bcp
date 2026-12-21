@@ -413,9 +413,7 @@ export const creedSection: OfficeSectionBuilder = ({
   }
   return {
     key: "creed",
-    heading: useAthanasian
-      ? "The Creed of Saint Athanasius"
-      : "The Apostles' Creed",
+    heading: "The Creed",
     nodes: creedNodes,
   };
 };
@@ -592,7 +590,14 @@ export const closingSection: OfficeSectionBuilder = ({ page, officeDef }) => {
           });
         }
       }
-      closingNodes.push({ kind: "heading", text: p.title });
+      closingNodes.push({
+        kind: "heading",
+        text: p.title,
+        spaced:
+          p.id === "king" ||
+          p.id === "royal-family" ||
+          p.id === "clergy-people",
+      });
       closingNodes.push({ kind: "text", text: p.text });
     }
   } else {
@@ -602,12 +607,11 @@ export const closingSection: OfficeSectionBuilder = ({ page, officeDef }) => {
       text: "Additional prayers/anthem as appointed (to be vendored).",
     });
   }
-  closingNodes.push({ kind: "heading", text: "The Grace" });
   closingNodes.push({ kind: "text", text: BCP1662_OFFICE_TEXT.common.grace });
   if (officeDef?.endRubric) {
     closingNodes.push({ kind: "rubric", text: officeDef.endRubric });
   }
-  return { key: "closing", nodes: closingNodes };
+  return { key: "closing", heading: "The Royal Prayers", nodes: closingNodes };
 };
 
 // the printed order of a 1662 daily office.

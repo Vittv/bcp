@@ -218,13 +218,15 @@ export function NodeView({
                 }
               >
                 <ChoiceMenu
-                  variant="inline"
+                  variant={hosted ? "chip" : "inline"}
                   value={canticlePicker.value}
                   options={canticlePicker.options}
                   label={canticlePicker.label}
                   accessibilityLabel={canticlePicker.label}
                   triggerLabel={node.title}
-                  triggerTextStyle={[minheading, styles.canticleTitle]}
+                  triggerTextStyle={
+                    hosted ? undefined : [minheading, styles.canticleTitle]
+                  }
                   onChange={canticlePicker.onChange}
                 />
               </OfficePicker>
@@ -253,7 +255,7 @@ export function NodeView({
     case "creed": {
       const text = node.text.replace(/\s*\n\s*/g, " ").trim();
       return (
-        <View style={styles.lessonBlock}>
+        <View style={[styles.lessonBlock, flushTop && styles.lessonBlockFirst]}>
           {node.rubric && showRubrics ? (
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}

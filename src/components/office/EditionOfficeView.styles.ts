@@ -25,6 +25,10 @@ export const bcp1662Styles = defineThemedStyles({
   speakerTextCol: officeViewStyles.speakerTextCol,
   speakerTextColText: officeViewStyles.speakerTextColText,
   headingText: { ...officeDocumentStyles.headingText, flexShrink: 1 },
+  // the state prayers read as one block each, so their titles take more air
+  headingSpaced: {
+    marginTop: 20,
+  },
   lessonBlock: {
     ...officeDocumentStyles.lessonBlock,
     paddingLeft: 0,

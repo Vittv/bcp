@@ -424,7 +424,8 @@ export function Bcp1662OfficeView({
             node.kind === "heading" ||
             node.kind === "psalm" ||
             node.kind === "lesson" ||
-            node.kind === "canticle",
+            node.kind === "canticle" ||
+            node.kind === "creed",
         );
         for (const { node, index } of entries) {
           const key = `${section.key}-${node.kind}-${index}`;

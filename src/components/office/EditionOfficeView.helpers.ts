@@ -55,6 +55,7 @@ export type EditionNodeTextStyleKey =
   | "dropCapWebText"
   | "halfVerse"
   | "headingFirst"
+  | "headingSpaced"
   | "label"
   | "lessonRef"
   | "lordsPrayerEnd"

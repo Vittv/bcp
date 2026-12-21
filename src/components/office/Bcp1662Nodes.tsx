@@ -104,7 +104,13 @@ export function NodeView({
   switch (node.kind) {
     case "heading":
       return (
-        <Text style={[minheading, flushTop && styles.headingFirst]}>
+        <Text
+          style={[
+            minheading,
+            node.spaced && styles.headingSpaced,
+            flushTop && styles.headingFirst,
+          ]}
+        >
           {node.text}
         </Text>
       );
@@ -181,7 +187,7 @@ export function NodeView({
       const showDropCap =
         (!!node.dropCap || dropCap) &&
         !speakerLabel &&
-        !continuation &&
+        (!continuation || !!node.dropCap) &&
         !canticleStyle;
       if (canticleStyle) {
         const lines = body.split("\n");
@@ -374,7 +380,8 @@ export function NodeView({
       const text = node.text.replace(/\s*\n\s*/g, " ").trim();
       const chunks = [text];
       return (
-        <View style={styles.lessonBlock}>
+        <View style={[styles.lessonBlock, flushTop && styles.lessonBlockFirst]}>
+          <Text style={[minheading, { marginTop: 0 }]}>{node.title}</Text>
           {node.rubric ? (
             <Text style={styles.rubric}>{node.rubric}</Text>
           ) : null}
@@ -511,13 +518,15 @@ export function NodeView({
                 }
               >
                 <ChoiceMenu
-                  variant="inline"
+                  variant={hosted ? "chip" : "inline"}
                   value={canticlePicker.value}
                   options={canticlePicker.options}
                   label={canticlePicker.label}
                   accessibilityLabel={canticlePicker.label}
                   triggerLabel={node.title}
-                  triggerTextStyle={[minheading, styles.canticleTitle]}
+                  triggerTextStyle={
+                    hosted ? undefined : [minheading, styles.canticleTitle]
+                  }
                   onChange={canticlePicker.onChange}
                 />
               </OfficePicker>

@@ -8,30 +8,43 @@ export function composeBcp1662Litany(
 ): Bcp1662ComposedOffice {
   const litany = getBcp1662Litany();
   const nodes: Bcp1662OfficeNode[] = [];
+  let invocations = false;
   for (const line of litany.lines) {
+    if (line.kind === "heading") {
+      // the Grace is a prayer, not a title
+      if (line.text === "The Grace") continue;
+      nodes.push({ kind: "section-heading", text: line.text });
+      continue;
+    }
     if (line.kind === "rubric") {
+      // the citation rides the grace line
+      if (line.text === "2 Corinthians 13") continue;
       nodes.push({ kind: "rubric", text: line.text });
-    } else if (line.kind === "heading") {
-      nodes.push({ kind: "heading", text: line.text });
-    } else if (
-      line.kind === "text" &&
-      line.text.startsWith("Our Father which art in heaven")
-    ) {
+      continue;
+    }
+    if (!invocations) {
+      invocations = true;
+      nodes.push({ kind: "section-heading", text: "The Invocations" });
+    }
+    if (line.text.startsWith("The grace of our Lord Jesus Christ")) {
+      nodes.push({
+        kind: "text",
+        text: line.text,
+        citation: "2 Corinthians 13. 14.",
+      });
+    } else if (line.text.startsWith("Our Father which art in heaven")) {
       nodes.push({ kind: "text", text: line.text, dropCap: true });
     } else if (
-      line.kind === "text" &&
       line.text.startsWith("We humbly beseech thee, O Father, mercifully")
     ) {
       nodes.push({ kind: "text", text: line.text, dropCap: true });
     } else if (
-      line.kind === "text" &&
       line.text.startsWith(
         "O God, merciful Father, that despisest not the sighing",
       )
     ) {
       nodes.push({ kind: "text", text: line.text, dropCap: true });
     } else if (
-      line.kind === "text" &&
       line.text.startsWith(
         "Almighty God, who hast given us grace at this time with one accord",
       )

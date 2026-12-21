@@ -433,7 +433,8 @@ export function Bcp1962OfficeView({
               node.kind === "heading" ||
               node.kind === "psalm" ||
               node.kind === "lesson" ||
-              node.kind === "canticle",
+              node.kind === "canticle" ||
+              node.kind === "creed",
           );
           for (const { index } of entries) {
             flags.set(index, {

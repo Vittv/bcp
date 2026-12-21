@@ -69,6 +69,7 @@ const TOKEN_LABELS: Record<string, string> = {
   [TOKEN.conclusion]: "Conclusion",
   [TOKEN.blessing]: "The Closing Blessing",
   [TOKEN.addedPrayer]: "Additional Prayer",
+  [TOKEN.litany]: "The Litany",
 };
 
 // only for rows the document leaves unlabeled; a printed heading always wins
