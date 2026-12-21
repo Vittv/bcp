@@ -1,0 +1,12 @@
+Garamond Capitals
+Public domain (CC0 1.0).
+
+Source: "Gold Serif Letters" by OpenClipart, via FreeSVG
+https://freesvg.org/gold-serif-letters
+The letters were set in Adobe Garamond. The original file is a single SVG
+containing upper- and lowercase, digits and punctuation; this directory
+keeps the 26 capitals, one file each, recolored to currentColor and
+normalized to a common scale (cap height 1000 units) with each letter's
+viewBox trimmed to its own ink.
+
+No attribution is required under CC0.

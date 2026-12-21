@@ -9,14 +9,18 @@ import {
 import { G, Path, Svg } from "react-native-svg";
 import { useTheme } from "../../context/ThemeContext";
 import { ELZEVIER_INITIALS } from "./initials/elzevier";
+import { GARAMOND_INITIALS } from "./initials/garamond";
 
 export const DROP_CAP_INITIAL_WIDTH = 84;
 // three body lines (3 × 30): the illuminated initial spans the full block
 const DROP_CAP_HEIGHT_ILLUMINATED = 90;
-// the plain letter stays at two lines
+// the plain letter spans two body lines (2 x 30)
 const DROP_CAP_HEIGHT_PLAIN = 60;
-// narrow enough that the plain letter never spills into the text
-const DROP_CAP_WIDTH_PLAIN = 48;
+// the plain capital is an outline with its ink box trimmed, so it needs no
+// reserved width; this is only the fallback for a letter without an asset
+const DROP_CAP_WIDTH_PLAIN = DROP_CAP_INITIAL_WIDTH;
+// the outline's cap height is 1000 units; 45px keeps it inside two lines
+const PLAIN_CAP_SCALE = 0.045;
 
 export function DropCapInitial({
   letter,
@@ -33,10 +37,12 @@ export function DropCapInitial({
 }) {
   const { tokens, illuminatedDropCaps } = useTheme();
   const initial = ELZEVIER_INITIALS[letter.toUpperCase()];
+  const glyph = GARAMOND_INITIALS[letter.toUpperCase()];
   const isPlain = !illuminatedDropCaps || !initial;
-  // the plain letter is narrower than the illuminated block, so it gets a
-  // tighter column; the text hugs each initial the same
-  const boxWidth = isPlain ? DROP_CAP_WIDTH_PLAIN : width;
+  const plainWidth = glyph
+    ? Math.round(glyph.width * PLAIN_CAP_SCALE) + 2
+    : DROP_CAP_WIDTH_PLAIN;
+  const boxWidth = isPlain ? plainWidth : width;
   const boxHeight = isPlain
     ? DROP_CAP_HEIGHT_PLAIN
     : DROP_CAP_HEIGHT_ILLUMINATED;
@@ -44,7 +50,9 @@ export function DropCapInitial({
     width: boxWidth,
     height: boxHeight,
     marginRight: isPlain ? 2 : 4,
-    marginTop: bottom ? 2 : 0,
+    // keep the plain float box at exactly two rows: the ink is nudged down
+    // inside it, because a lower box edge would shorten the third line too
+    marginTop: isPlain ? (bottom ? 10 : 0) : bottom ? 2 : 0,
     marginBottom: bottom ? 0 : -2,
     flexShrink: 0,
     overflow: "visible",
@@ -57,7 +65,22 @@ export function DropCapInitial({
   const merged = [base, webStyle, style];
 
   if (isPlain) {
-    const plainChar = (
+    // the outline keeps the font's own proportions; only its scale is fixed
+    const plainChar = glyph ? (
+      <Svg
+        width={glyph.width * PLAIN_CAP_SCALE}
+        height={glyph.height * PLAIN_CAP_SCALE}
+        viewBox={`0 0 ${glyph.width} ${glyph.height}`}
+        preserveAspectRatio="xMidYMin meet"
+        accessibilityLabel={letter}
+        // a smidge below the line top so the cap sits with the first line
+        style={{ marginTop: bottom ? 0 : 4 }}
+      >
+        <G fill={tokens.text}>
+          <Path d={glyph.d} transform={glyph.transform} />
+        </G>
+      </Svg>
+    ) : (
       <Text
         style={{
           fontFamily: '"EB Garamond", "EB Garamond 400", serif',
