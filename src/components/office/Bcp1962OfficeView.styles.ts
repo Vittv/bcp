@@ -30,6 +30,9 @@ export const bcp1962Styles = defineThemedStyles({
     paddingLeft: 0,
   },
   canticleTitle: officeDocumentStyles.canticleTitle,
+  canticleFirstLine: {
+    marginTop: 4,
+  },
   verse: {
     fontFamily: SERIF_ITALIC_FONT,
     fontSize: 18,

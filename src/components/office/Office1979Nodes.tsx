@@ -145,7 +145,7 @@ export function NodeView({
   const minheading = useMinheading();
   switch (node.kind) {
     case "heading":
-      return <Text style={minheading}>{node.text}</Text>;
+      return <Text style={[minheading, styles.blockHeading]}>{node.text}</Text>;
     case "section-heading":
       return <SectionHeadingRule text={node.text} />;
     case "menu":
@@ -167,12 +167,15 @@ export function NodeView({
     case "text": {
       const asterisk = node.text.indexOf(" * ");
       const hasHalfVerse = asterisk !== -1;
+      const isConfessionDropCap =
+        node.speaker === "all" &&
+        node.text.startsWith("Most merciful God, we confess");
       const inlineCitation =
         (officeId === "noonday" || officeId === "compline") && !!node.citation;
       const canDropCap =
-        dropCap &&
+        (dropCap || isConfessionDropCap) &&
         !hasHalfVerse &&
-        (!node.speaker || !showSpeakers) &&
+        (!node.speaker || !showSpeakers || isConfessionDropCap) &&
         node.text.length > 0;
       if (canDropCap) {
         return (
@@ -185,7 +188,8 @@ export function NodeView({
           />
         );
       }
-      const hasSpeaker = !!(node.speaker && showSpeakers);
+      const hasSpeaker =
+        !!(node.speaker && showSpeakers) && !isConfessionDropCap;
       const isLordsPrayer = /^our father\b/i.test(node.text.trimStart());
       const body = hasHalfVerse ? (
         <>

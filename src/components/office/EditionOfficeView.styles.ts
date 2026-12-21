@@ -39,6 +39,9 @@ export const bcp1662Styles = defineThemedStyles({
     paddingLeft: 0,
   },
   canticleTitle: officeDocumentStyles.canticleTitle,
+  canticleFirstLine: {
+    marginTop: 4,
+  },
   // printed citations are dimmed, like 1979 inline citations
   citation: officeDocumentStyles.rubricInline,
   psalmSource: {
@@ -70,7 +73,7 @@ export const bcp1662Styles = defineThemedStyles({
     borderRadius: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    backgroundColor: "var(--surface)",
+    backgroundColor: "var(--chrome)",
   },
   psalmToggleOn: {
     backgroundColor: "var(--accent)",

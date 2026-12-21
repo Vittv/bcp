@@ -50,7 +50,7 @@ export function PsalmText({
 
 const psalmStyles = defineThemedStyles({
   block: {
-    marginTop: 2,
+    marginTop: 4,
   },
   verse: {
     fontFamily: SERIF_FONT,

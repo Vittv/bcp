@@ -227,8 +227,11 @@ export function NodeView({
           {(node.text ?? "")
             .split(/\n|(?<=[;.:])\s+(?=[A-Z])/)
             .map((line, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
-              <Text key={i} style={styles.text}>
+              <Text
+                // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
+                key={i}
+                style={[styles.text, i === 0 && styles.canticleFirstLine]}
+              >
                 {line}
               </Text>
             ))}

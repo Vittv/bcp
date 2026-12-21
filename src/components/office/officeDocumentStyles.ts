@@ -7,7 +7,7 @@ import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
 // one vertical step between the office's appointed blocks, so a lesson and a
 // canticle sit the same distance apart in every edition and both directions
-const BLOCK_GAP = 26;
+const BLOCK_GAP = 28;
 
 // an appointed citation (psalm or lesson) reads as a minheading: a title for
 // the passage that follows, not a rubric or a control
@@ -87,8 +87,8 @@ export const officeDocumentStyles = defineThemedStyles({
     paddingLeft: 4,
   },
   // the psalm citation is a title, not a rubric: it takes the minheading rank.
-  // the psalm block supplies the 2px lead, so the title hugs its text like a
-  // canticle title hugs its Latin name
+  // the psalm block supplies the title-to-text lead, so spacing stays on the
+  // block instead of the title
   psalmTitle: {
     ...citationTitle,
   },
@@ -98,8 +98,8 @@ export const officeDocumentStyles = defineThemedStyles({
   },
   // the lesson citation matches the psalm title: the position ("First
   // Lesson", "Gospel") stays in the TOC and rubrics, not over the text. the
-  // scripture block supplies the 2px lead, so the title hugs its text like a
-  // canticle title hugs its Latin name
+  // scripture block supplies the title-to-text lead, so spacing stays on the
+  // block instead of the title
   lessonRef: {
     ...citationTitle,
   },

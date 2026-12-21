@@ -162,6 +162,9 @@ export const officeViewStyles = defineThemedStyles({
     ...officeDocumentStyles.lessonBlock,
   },
   lessonRef: officeDocumentStyles.lessonRef,
+  blockHeading: {
+    marginTop: 28,
+  },
   lessonMissing: {
     fontFamily: SERIF_ITALIC_FONT,
     fontSize: 15,
@@ -183,8 +186,8 @@ export const officeViewStyles = defineThemedStyles({
     fontSize: 15,
     lineHeight: 25,
     color: "var(--text-secondary)",
-    marginTop: 2,
-    marginBottom: 6,
+    marginTop: 4,
+    marginBottom: 0,
   },
   canticleSection: {
     fontFamily: CHROME_FONT,
@@ -200,7 +203,7 @@ export const officeViewStyles = defineThemedStyles({
     fontSize: 18,
     lineHeight: 30,
     color: "var(--text)",
-    marginTop: 6,
+    marginTop: 4,
   },
   canticleControlRow: {
     flexDirection: "row",

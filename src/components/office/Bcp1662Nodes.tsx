@@ -516,8 +516,11 @@ export function NodeView({
             <Text style={[minheading, styles.canticleTitle]}>{node.title}</Text>
           )}
           {lines.map((line, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
-            <Text key={i} style={styles.text}>
+            <Text
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed liturgical text
+              key={i}
+              style={[styles.text, i === 0 && styles.canticleFirstLine]}
+            >
               {inlineAsterisks ? line : halfVerseLine(line, styles)}
             </Text>
           ))}

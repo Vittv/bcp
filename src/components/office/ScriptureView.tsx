@@ -74,7 +74,7 @@ export function ScriptureView({
 
 export const scriptureStyles = defineThemedStyles({
   block: {
-    marginTop: 2,
+    marginTop: 4,
     marginBottom: 0,
   },
   reference: {
