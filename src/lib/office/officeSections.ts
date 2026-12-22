@@ -21,6 +21,26 @@ export function officeNodeKey(sectionKey: string, index: number): string {
 }
 
 /**
+ * The index of the confession's opening exhortation: the first text after
+ * the "Confession of Sin" rule. Callers drop that one entry so every other
+ * node keeps its original index (keys, flags and highlight ranges rely on it).
+ */
+export function confessionExhortationIndex(
+  nodes: readonly OfficeDocumentNode[],
+): number | undefined {
+  let inConfession = false;
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    if (node.kind === "section-heading" && node.text === "Confession of Sin") {
+      inConfession = true;
+      continue;
+    }
+    if (inConfession && node.kind === "text") return i;
+  }
+  return undefined;
+}
+
+/**
  * The first entry after a rule that may take a flush lead: in each group, the
  * first entry that is neither a rubric nor the rule itself, when it is a
  * block. A block further down a group keeps the normal between-blocks gap.

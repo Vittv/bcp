@@ -20,7 +20,7 @@ export function controlChoices(
         case "psalms":
           return ["psalmChoice"];
         case "confession":
-          return ["absolution"];
+          return ["confessionLength", "absolution"];
         case "suffrages-a":
         case "suffrages-b":
           return ["suffrages"];
@@ -40,6 +40,8 @@ export function controlChoices(
           return ["opening"];
         case "absolution":
           return ["absolution"];
+        case "confession-length":
+          return ["confessionLength"];
         case "psalm":
           return ["psalmChoice"];
         case "reading":
@@ -77,6 +79,8 @@ function defaultChoice(
   switch (key) {
     case "absolution":
       return "us";
+    case "confessionLength":
+      return "long";
     case "psalmCycle":
       return "office";
     case "opening":

@@ -109,6 +109,7 @@ export function railControlKey(control: RailControl): string {
 const ANCHOR_TOKENS: Record<string, string> = {
   opening: TOKEN.openingSentence,
   absolution: TOKEN.confession,
+  "confession-length": TOKEN.confession,
   psalm: TOKEN.psalter,
   reading: TOKEN.lessons,
   creed: TOKEN.creed,

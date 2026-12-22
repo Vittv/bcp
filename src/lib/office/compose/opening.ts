@@ -29,6 +29,11 @@ export function composeOpening(
   let collectBuf: string[] = [];
   let skipAbsolution = false;
   let absolutionNext = false;
+  // short confession: the opening exhortation is the first text of the
+  // section, the prayer itself follows it
+  let skipConfessionParagraph =
+    section.key === "confession" &&
+    ctx.prefs.customization?.confessionLength === "short";
   const items = section.items;
   let idx = 0;
   while (idx < items.length) {
@@ -36,6 +41,13 @@ export function composeOpening(
     if (skipAbsolution) {
       idx++;
       continue;
+    }
+    if (skipConfessionParagraph) {
+      if (item.kind === "text") {
+        skipConfessionParagraph = false;
+        idx++;
+        continue;
+      }
     }
     if (item.kind === "season") {
       keep = keepSeasonGroup(item.text, ctx);

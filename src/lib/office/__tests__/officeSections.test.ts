@@ -4,6 +4,7 @@ import type {
   OfficeDocumentNode,
 } from "../../content/officeDocument";
 import {
+  confessionExhortationIndex,
   flushableBlockIndex,
   groupOfficeEntries,
   lastHeaderKeyOf,
@@ -24,6 +25,27 @@ const rule = (value: string): OfficeDocumentNode => ({
 const isRule = (node: OfficeDocumentNode) => node.kind === "section-heading";
 const visible = (section: EditionOfficeSection) =>
   section.nodes.map((node, index) => ({ node, index }));
+
+describe("confession exhortation", () => {
+  it("names the first text after the confession rule only", () => {
+    expect(
+      confessionExhortationIndex([
+        rule("Opening Sentences"),
+        text("sentence"),
+        rule("Confession of Sin"),
+        { kind: "rubric", text: "The Officiant says" },
+        text("Dearly beloved"),
+        text("Most merciful God"),
+      ]),
+    ).toBe(4);
+  });
+
+  it("ignores sections without a confession rule", () => {
+    expect(confessionExhortationIndex([rule("The Prayers"), text("x")])).toBe(
+      undefined,
+    );
+  });
+});
 
 describe("office section keys", () => {
   it("leaves only the final header unsticky", () => {

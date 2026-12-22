@@ -820,6 +820,19 @@ describe("composeOffice: preferences and other offices", () => {
       hasText(you, "Almighty God have mercy on us, forgive us all our sins"),
     ).toBe(false);
   });
+
+  test("the short confession hides its opening exhortation", () => {
+    const date = { year: 2026, month: 11, day: 29 };
+    const long = composeOffice(date, "morning-rite-two");
+    expect(hasText(long, "Dearly beloved, we have come together")).toBe(true);
+    expect(hasText(long, "Most merciful God, we confess")).toBe(true);
+    const short = composeOffice(date, "morning-rite-two", {
+      ...DEFAULT_PREFS,
+      customization: { confessionLength: "short" },
+    });
+    expect(hasText(short, "Dearly beloved, we have come together")).toBe(false);
+    expect(hasText(short, "Most merciful God, we confess")).toBe(true);
+  });
 });
 
 describe("composeOffice: inline choices", () => {

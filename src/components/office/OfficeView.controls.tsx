@@ -176,19 +176,34 @@ export function SectionControl({
       ) : null;
     case "confession":
       return (
-        <Segmented
-          value={customization.absolution ?? "us"}
-          options={[
-            { id: "us", label: "Us" },
-            { id: "you", label: "You" },
-          ]}
-          accessibilityLabel="Absolution"
-          onChange={(id) =>
-            setOfficeChoice(officeId, {
-              absolution: id === "us" ? "us" : "you",
-            })
-          }
-        />
+        <>
+          <Segmented
+            value={customization.confessionLength ?? "long"}
+            options={[
+              { id: "short", label: "Short" },
+              { id: "long", label: "Long" },
+            ]}
+            accessibilityLabel="Confession length"
+            onChange={(id) =>
+              setOfficeChoice(officeId, {
+                confessionLength: id === "short" ? "short" : undefined,
+              })
+            }
+          />
+          <Segmented
+            value={customization.absolution ?? "us"}
+            options={[
+              { id: "us", label: "Us" },
+              { id: "you", label: "You" },
+            ]}
+            accessibilityLabel="Absolution"
+            onChange={(id) =>
+              setOfficeChoice(officeId, {
+                absolution: id === "us" ? "us" : "you",
+              })
+            }
+          />
+        </>
       );
     case "suffrages-a":
     case "suffrages-b":

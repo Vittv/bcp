@@ -7,6 +7,7 @@ import type {
   OfficeDocumentNode,
 } from "../../lib/content/officeDocument";
 import {
+  confessionExhortationIndex,
   flushableBlockIndex,
   lastHeaderKeyOf,
 } from "../../lib/office/officeSections";
@@ -110,6 +111,9 @@ export function Bcp1662OfficeView({
     : activeOccasionalSelection !== (defaultOccasionalValues[0] ?? "none");
   const [collectSelection, setCollectSelection] = useState("suggested");
   const [absolutionSelection, setAbsolutionSelection] = useState("no-priest");
+  const [confessionLength, setConfessionLength] = useState<"short" | "long">(
+    "long",
+  );
   const [speakerLabelWidths, setSpeakerLabelWidths] = useState<
     Record<string, number>
   >({});
@@ -218,14 +222,20 @@ export function Bcp1662OfficeView({
     setOccasionalValues(defaultOccasionalValues);
     setCollectSelection("suggested");
     setAbsolutionSelection("no-priest");
+    setConfessionLength("long");
   };
   type Entry = { node: OfficeDocumentNode; index: number };
   // the same filter drives the document's sticky keys and what renders, so
   // an inline rule's key stays stable when the reader picks another option
-  const visibleNodes = (section: EditionOfficeSection): Entry[] =>
-    section.nodes
+  const visibleNodes = (section: EditionOfficeSection): Entry[] => {
+    const hiddenConfession =
+      confessionLength === "short"
+        ? confessionExhortationIndex(section.nodes)
+        : undefined;
+    return section.nodes
       .map((node, index) => ({ node, index }))
-      .filter(({ node }) => {
+      .filter(({ node, index }) => {
+        if (index === hiddenConfession) return false;
         if (node.kind === "rubric" && node.text === "Psalm 95") return false;
         if (fullText) return true;
         const choice = choiceOf(node);
@@ -267,6 +277,7 @@ export function Bcp1662OfficeView({
         }
         return true;
       });
+  };
 
   const isRule = (node: OfficeDocumentNode) => node.kind === "section-heading";
   // only the document's final header is left unsticky, across section and inline rules
@@ -632,6 +643,27 @@ export function Bcp1662OfficeView({
               flushTop={flags.flushTop}
               canticleStyle={flags.canticleStyle}
             />
+            {node.kind === "section-heading" &&
+            node.text === "Confession of Sin" &&
+            !fullText ? (
+              <OfficePicker
+                anchor="confession-length"
+                anchorStyle={styles.controlRow}
+                modified={confessionLength === "short"}
+              >
+                <Segmented
+                  value={confessionLength}
+                  options={[
+                    { id: "short", label: "Short" },
+                    { id: "long", label: "Long" },
+                  ]}
+                  accessibilityLabel="Confession length"
+                  onChange={(id) =>
+                    setConfessionLength(id === "short" ? "short" : "long")
+                  }
+                />
+              </OfficePicker>
+            ) : null}
           </>
         );
       },

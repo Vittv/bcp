@@ -93,18 +93,18 @@ export function headingSlug(text: string): string {
 // the named movements the books print as rules, shared by every edition pass
 export function knownHeadingToken(text: string): string | undefined {
   const t = text.trim().toLowerCase();
-  if (/^confession/.test(t) || /general confession/.test(t))
+  if (t.startsWith("confession") || /general confession/.test(t))
     return TOKEN.confession;
-  if (/^the absolution/.test(t)) return TOKEN.absolution;
+  if (t.startsWith("the absolution")) return TOKEN.absolution;
   if (/^the lord'?s prayer$/.test(t) || /^the prayers$/.test(t))
     return TOKEN.lordsPrayer;
-  if (/^suffrages/.test(t)) return TOKEN.suffrages;
+  if (t.startsWith("suffrages")) return TOKEN.suffrages;
   if (/^the collect$/.test(t) || /collect of the day/.test(t))
     return TOKEN.collect;
   if (/general thanksgiving/.test(t)) return TOKEN.thanksgiving;
   if (/chrysostom/.test(t)) return TOKEN.chrysostom;
   if (/nunc dimittis/.test(t)) return TOKEN.conclusion;
-  if (/^venite/.test(t)) return TOKEN.invitatory;
+  if (t.startsWith("venite")) return TOKEN.invitatory;
   return undefined;
 }
 

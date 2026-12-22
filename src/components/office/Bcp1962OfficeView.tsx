@@ -8,6 +8,7 @@ import type {
   OfficeDocumentNode,
 } from "../../lib/content/officeDocument";
 import {
+  confessionExhortationIndex,
   flushableBlockIndex,
   groupOfficeEntries,
   lastHeaderKeyOf,
@@ -83,6 +84,9 @@ export function Bcp1962OfficeView({
   const [creedOverride, setCreedOverride] = useState<
     "apostles" | "athanasian" | null
   >(null);
+  const [confessionLength, setConfessionLength] = useState<"short" | "long">(
+    "long",
+  );
   const [speakerLabelWidths, setSpeakerLabelWidths] = useState<
     Record<string, number>
   >({});
@@ -98,6 +102,7 @@ export function Bcp1962OfficeView({
     setCanticleFirst("suggested");
     setCanticleSecond("suggested");
     setCreedOverride(null);
+    setConfessionLength("long");
   };
   const psalmControls = doc.controls?.psalm?.options ?? [];
   const psalmRefs = psalmControls.map((option) => option.id);
@@ -260,9 +265,14 @@ export function Bcp1962OfficeView({
       ? "first"
       : "second";
   const visibleNodes = (section: EditionOfficeSection): Entry[] => {
+    const hiddenConfession =
+      confessionLength === "short"
+        ? confessionExhortationIndex(section.nodes)
+        : undefined;
     const filtered = section.nodes
       .map((node, index) => ({ node, index }))
-      .filter(({ node }) => {
+      .filter(({ node, index }) => {
+        if (index === hiddenConfession) return false;
         if (fullText) return true;
         if (
           section.key === "opening" &&
@@ -662,6 +672,27 @@ export function Bcp1962OfficeView({
                   }
                 />
               )}
+              {node.kind === "section-heading" &&
+              node.text === "Confession of Sin" &&
+              !fullText ? (
+                <OfficePicker
+                  anchor="confession-length"
+                  anchorStyle={styles.controlRow}
+                  modified={confessionLength === "short"}
+                >
+                  <Segmented
+                    value={confessionLength}
+                    options={[
+                      { id: "short", label: "Short" },
+                      { id: "long", label: "Long" },
+                    ]}
+                    accessibilityLabel="Confession length"
+                    onChange={(id) =>
+                      setConfessionLength(id === "short" ? "short" : "long")
+                    }
+                  />
+                </OfficePicker>
+              ) : null}
               {node.kind === "rubric" &&
               node.choiceAnchorFor === "family-collect" ? (
                 <OfficePicker
