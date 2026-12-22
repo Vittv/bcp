@@ -125,8 +125,8 @@ describe("office highlight range", () => {
   });
 
   it("keeps the collect's own title inside its range", () => {
-    // "The Collect of the Day" resolves to the same token, so it cannot end
-    // the block it opens
+    // "The Collect of the Day" is a plain heading, not a TOC anchor, so the
+    // row runs to the next anchored movement
     expect(range("prayers.collect")).toEqual({
       startSection: 0,
       startIndex: 1,
@@ -135,12 +135,13 @@ describe("office highlight range", () => {
     });
   });
 
-  it("ends the mission row at the next prayer title", () => {
+  it("runs the last row to the end of the document", () => {
+    // a plain titled heading ("The General Thanksgiving") is not a TOC anchor
     expect(range("prayers.mission")).toEqual({
       startSection: 0,
       startIndex: 5,
-      endSection: 0,
-      endIndex: 8,
+      endSection: 1,
+      endIndex: -1,
     });
   });
 
