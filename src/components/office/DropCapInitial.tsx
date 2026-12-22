@@ -28,12 +28,15 @@ export function DropCapInitial({
   width = DROP_CAP_INITIAL_WIDTH,
   bottom = false,
   web = false,
+  scale = 1,
   style,
 }: {
   letter: string;
   width?: number;
   bottom?: boolean;
   web?: boolean;
+  /** scales the initial's box and glyph as one unit */
+  scale?: number;
   style?: StyleProp<ViewStyle>;
 }) {
   const { tokens, illuminatedDropCaps } = useTheme();
@@ -49,18 +52,17 @@ export function DropCapInitial({
   const illuminatedWidth = initial
     ? Math.round(initial.width * illuminatedScale)
     : width;
-  const boxWidth = isPlain ? plainWidth : illuminatedWidth;
-  const boxHeight = isPlain
-    ? DROP_CAP_HEIGHT_PLAIN
-    : DROP_CAP_HEIGHT_ILLUMINATED;
+  const boxWidth = (isPlain ? plainWidth : illuminatedWidth) * scale;
+  const boxHeight =
+    (isPlain ? DROP_CAP_HEIGHT_PLAIN : DROP_CAP_HEIGHT_ILLUMINATED) * scale;
   const base: ViewStyle = {
     width: boxWidth,
     height: boxHeight,
-    marginRight: isPlain ? 2 : 4,
+    marginRight: (isPlain ? 2 : 4) * scale,
     // keep the plain float box at exactly two rows: the ink is nudged down
     // inside it, because a lower box edge would shorten the third line too
-    marginTop: isPlain ? (bottom ? 10 : 0) : bottom ? 2 : 0,
-    marginBottom: bottom ? 0 : -2,
+    marginTop: (isPlain ? (bottom ? 10 : 0) : bottom ? 2 : 0) * scale,
+    marginBottom: (bottom ? 0 : -2) * scale,
     flexShrink: 0,
     overflow: "visible",
   };
@@ -75,13 +77,13 @@ export function DropCapInitial({
     // the outline keeps the font's own proportions; only its scale is fixed
     const plainChar = glyph ? (
       <Svg
-        width={glyph.width * PLAIN_CAP_SCALE}
-        height={glyph.height * PLAIN_CAP_SCALE}
+        width={glyph.width * PLAIN_CAP_SCALE * scale}
+        height={glyph.height * PLAIN_CAP_SCALE * scale}
         viewBox={`0 0 ${glyph.width} ${glyph.height}`}
         preserveAspectRatio="xMidYMin meet"
         accessibilityLabel={letter}
         // a smidge below the line top so the cap sits with the first line
-        style={{ marginTop: bottom ? 0 : 4 }}
+        style={{ marginTop: (bottom ? 0 : 4) * scale }}
       >
         <G fill={tokens.text}>
           <Path d={glyph.d} transform={glyph.transform} />

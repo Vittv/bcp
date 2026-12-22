@@ -16,10 +16,13 @@ export function DropCapText({
   text,
   textStyle,
   styles,
+  scale = 1,
 }: {
   text: string;
   textStyle: StyleProp<TextStyle>;
   styles: DropCapStyles;
+  /** scales the initial with the surrounding text */
+  scale?: number;
 }) {
   const flat = text.replace(/\s*\n\s*/g, " ").trim();
   const [singleLine, setSingleLine] = useState(flat.length < 85);
@@ -44,7 +47,7 @@ export function DropCapText({
           ] as unknown as StyleProp<ViewStyle>
         }
       >
-        <DropCapInitial letter={first} bottom={singleLine} web />
+        <DropCapInitial letter={first} bottom={singleLine} web scale={scale} />
         <Text
           style={
             [
@@ -90,7 +93,7 @@ export function DropCapText({
       <View
         style={[styles.dropCapRow, singleLine && { alignItems: "flex-end" }]}
       >
-        <DropCapInitial letter={first} bottom={singleLine} />
+        <DropCapInitial letter={first} bottom={singleLine} scale={scale} />
         <View style={styles.dropCapRest}>
           <Text
             style={[
