@@ -182,7 +182,11 @@ export function composeBcp1662ieOffice(
     if (common.venite.rubric) {
       openingNodes.push({ kind: "rubric", text: common.venite.rubric });
     }
-    openingNodes.push({ kind: "heading", text: common.venite.title });
+    openingNodes.push({
+      kind: "heading",
+      text: common.venite.title,
+      spaced: true,
+    });
     openingNodes.push({ kind: "text", text: common.venite.text });
     if (common.gloria_patri) {
       openingNodes.push({ kind: "text", text: common.gloria_patri });

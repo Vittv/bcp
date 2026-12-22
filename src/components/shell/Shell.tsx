@@ -820,8 +820,20 @@ export function Shell() {
     }
     if (edition === "1662")
       return bcp1662TodayDoc ? officeDocument1662(bcp1662TodayDoc) : null;
-    if (edition === "1662ie")
-      return bcp1662ieTodayDoc ? officeDocument1662(bcp1662ieTodayDoc) : null;
+    if (edition === "1662ie") {
+      if (!bcp1662ieTodayDoc) return null;
+      const outline = officeDocument1662(bcp1662ieTodayDoc);
+      // the closing movement is a rubric tail; its inner rows carry the
+      // pickers, so it gets no TOC row of its own
+      return {
+        ...outline,
+        sections: outline.sections.map((section) =>
+          section.key === "closing"
+            ? { ...section, token: undefined }
+            : section,
+        ),
+      };
+    }
     if (!bcp1962TodayDoc) return null;
     const outline = officeDocument1962(bcp1962TodayDoc);
     // the closing movement is a rubric tail; its inner rows carry the

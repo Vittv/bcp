@@ -110,8 +110,8 @@ export function NodeView({
         <Text
           style={[
             minheading,
-            node.spaced && styles.headingSpaced,
             flushTop && styles.headingFirst,
+            node.spaced && styles.headingSpaced,
           ]}
         >
           {node.text}

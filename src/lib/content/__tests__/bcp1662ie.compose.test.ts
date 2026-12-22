@@ -285,6 +285,10 @@ describe("bcp1662ie composition", () => {
       (n) => n.kind === "heading" && n.text === "Venite, exultemus Domino",
     );
     expect(venite).toBeGreaterThanOrEqual(0);
+    const veniteNode = nodes[venite];
+    expect(veniteNode?.kind === "heading" ? veniteNode.spaced : undefined).toBe(
+      true,
+    );
     const afterVenite = nodes[venite + 2];
     expect(afterVenite?.kind).toBe("text");
     expect(afterVenite?.kind === "text" ? afterVenite.text : undefined).toBe(
