@@ -81,11 +81,11 @@ describe("bcp1662ie composition", () => {
       { year: 2026, month: 12, day: 25 },
       "morning",
     );
-    const creeds = doc.sections
-      .find((s) => s.key === "creed")
-      ?.nodes.flatMap((n) =>
-        n.kind === "creed" ? [{ id: n.id, suggested: n.suggested }] : [],
-      );
+    const creedSection = doc.sections.find((s) => s.key === "creed");
+    expect(creedSection?.heading).toBe("The Creed");
+    const creeds = creedSection?.nodes.flatMap((n) =>
+      n.kind === "creed" ? [{ id: n.id, suggested: n.suggested }] : [],
+    );
     expect(creeds).toEqual([
       { id: "apostles", suggested: false },
       { id: "athanasian", suggested: true },
@@ -359,12 +359,12 @@ describe("bcp1662ie composition", () => {
       n.kind === "heading" ? [n.text] : [],
     );
     expect(headings).toEqual([
+      "The Invocations",
       "The Deprecation",
       "The Supplication",
       "The Lord's Prayer",
       "The Collects and Versicles",
       "A Prayer of Saint Chrysostom",
-      "The Grace",
     ]);
   });
 
@@ -391,8 +391,13 @@ describe("bcp1662ie composition", () => {
       nodes.findIndex((n) => n.kind === "occasional"),
     );
     const grace = nodes.findIndex(
-      (n) => n.kind === "rubric" && n.text === "2 Corinthians 13:14",
+      (n) => n.kind === "text" && n.citation === "2 Corinthians 13:14",
     );
+    expect(
+      nodes.some(
+        (n) => n.kind === "rubric" && n.text === "2 Corinthians 13:14",
+      ),
+    ).toBe(false);
     expect(nodes.findIndex((n) => n.kind === "occasional")).toBeLessThan(grace);
     expect(occasional.at(-1)?.title).toBe("A Prayer of St. Chrysostom");
     const defaults = nodes.flatMap((n) =>

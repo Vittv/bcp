@@ -412,8 +412,11 @@ export function composeBcp1662ieOffice(
       suggested: DEFAULT_MISSION_PRAYER_IDS.has(p.id),
     });
   }
-  closingNodes.push({ kind: "rubric", text: "2 Corinthians 13:14" });
-  closingNodes.push({ kind: "text", text: common.grace });
+  closingNodes.push({
+    kind: "text",
+    text: common.grace,
+    citation: "2 Corinthians 13:14",
+  });
 
   const sections: Bcp1662ComposedSection[] = [
     { key: "opening", nodes: openingNodes },
@@ -425,9 +428,7 @@ export function composeBcp1662ieOffice(
     },
     {
       key: "creed",
-      heading: useAthanasian
-        ? "The Creed of Saint Athanasius"
-        : "The Apostles' Creed",
+      heading: "The Creed",
       nodes: creedNodes,
     },
     { key: "prayers", heading: "The Prayers", nodes: prayersNodes },
@@ -458,6 +459,10 @@ export type Bcp1662ieLitanyDoc = LitanyDoc & {
 const LITANY_HEADINGS: Array<{ title: string; at: (text: string) => boolean }> =
   [
     {
+      title: "The Invocations",
+      at: (text) => text.startsWith("O God the Father of heaven"),
+    },
+    {
       title: "The Deprecation",
       at: (text) => text.startsWith("From all evil and mischief"),
     },
@@ -476,10 +481,6 @@ const LITANY_HEADINGS: Array<{ title: string; at: (text: string) => boolean }> =
     {
       title: "A Prayer of Saint Chrysostom",
       at: (text) => text.startsWith("Almighty God, who hast given us grace"),
-    },
-    {
-      title: "The Grace",
-      at: (text) => text.startsWith("The grace of our Lord Jesus Christ"),
     },
   ];
 
