@@ -168,7 +168,7 @@ export const detailStyles = defineThemedStyles({
     paddingHorizontal: 5,
   },
   dateBtnHover: {
-    backgroundColor: "var(--surface)",
+    backgroundColor: "var(--chrome-hover)",
   },
   dateText: {
     fontFamily: CHROME_FONT,
@@ -195,7 +195,7 @@ export const detailStyles = defineThemedStyles({
     borderRadius: 5,
     borderWidth: 1,
     borderColor: "var(--border)",
-    backgroundColor: "var(--surface)",
+    backgroundColor: "var(--chrome-hover)",
     ...CONTROL_TRANSITION,
   },
   pickerBtnHover: {

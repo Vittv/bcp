@@ -98,7 +98,7 @@ export const overlayStyles = defineThemedStyles({
     paddingHorizontal: 5,
   },
   officeBtnHover: {
-    backgroundColor: "var(--surface)",
+    backgroundColor: "var(--chrome-hover)",
   },
   officeBtnText: {
     fontFamily: CHROME_FONT,
@@ -186,7 +186,7 @@ export const overlayStyles = defineThemedStyles({
     borderRadius: 6,
     borderWidth: 1,
     borderColor: "var(--border)",
-    backgroundColor: "var(--surface)",
+    backgroundColor: "var(--chrome-hover)",
     ...CONTROL_TRANSITION,
   },
   bibleNavBtnHover: {

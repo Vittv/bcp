@@ -75,15 +75,15 @@ export const baseStyles = defineThemedStyles({
     borderRadius: 4,
     borderWidth: 1,
     borderColor: "var(--border)",
-    backgroundColor: "var(--surface)",
+    backgroundColor: "var(--chrome-hover)",
     ...CONTROL_TRANSITION,
   },
   arrowBtnHover: {
     backgroundColor: "var(--control-hover)",
   },
-  // a bare chip in a chrome bar: one step up is the chip surface
+  // a bare chip in a chrome bar: the soft chrome step, which stays gentle in dark palettes
   barHover: {
-    backgroundColor: "var(--surface)",
+    backgroundColor: "var(--chrome-hover)",
   },
   // the floating picker frame (a search tray): a dimmed
   // backdrop, a centered card whose search field is pinned to the top and
