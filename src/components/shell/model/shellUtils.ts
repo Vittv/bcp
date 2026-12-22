@@ -82,7 +82,6 @@ export function isReferencePage(p: PageId): boolean {
     p === "psalms" ||
     p === "psalter" ||
     p === "collects" ||
-    p === "offices" ||
     p === "saints" ||
     p === "lesser-feasts" ||
     p === "proverbs" ||
@@ -102,7 +101,6 @@ const PAGE_IDS = new Set<string>([
   "psalms",
   "psalter",
   "collects",
-  "offices",
   "saints",
   "lesser-feasts",
   "proverbs",

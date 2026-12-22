@@ -248,8 +248,6 @@ export function ReferenceProvider({
     page,
     openPsalm,
     openPsalterDay,
-    openOffice,
-    officeRite,
     selectedCollect,
     openSaint,
     openLesserFeast,

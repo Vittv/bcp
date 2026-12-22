@@ -4,7 +4,6 @@ export {
   LesserFeastsBar,
   LesserFeastsScreen,
 } from "./LesserFeastsScreen";
-export { OfficesBar, OfficesScreen } from "./OfficesScreen";
 export { ProverbsBar, ProverbsScreen } from "./ProverbsScreen";
 export { PsalmsBar, PsalmsScreen } from "./PsalmsScreen";
 export { PsalterBar, PsalterScreen } from "./PsalterScreen";

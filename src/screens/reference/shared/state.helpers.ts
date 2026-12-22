@@ -23,10 +23,6 @@ import {
   defaultLesserFeast,
   defaultSaint,
   FIRST_COLLECT,
-  OFFICE_NAMES,
-  type OfficeRite,
-  type RefOfficeBase,
-  refOfficeId,
   today,
 } from "./model";
 
@@ -35,8 +31,6 @@ export function readingLabelFor(args: {
   page: PageId;
   openPsalm: number | null;
   openPsalterDay: number | null;
-  openOffice: RefOfficeBase | null;
-  officeRite: OfficeRite;
   selectedCollect: CollectSel | null;
   openSaint: string | null;
   openLesserFeast: string | null;
@@ -48,8 +42,6 @@ export function readingLabelFor(args: {
     page,
     openPsalm,
     openPsalterDay,
-    openOffice,
-    officeRite,
     selectedCollect,
     openSaint,
     openLesserFeast,
@@ -61,35 +53,33 @@ export function readingLabelFor(args: {
     ? `Psalm ${openPsalm ?? 1}`
     : page === "psalter"
       ? `Day ${openPsalterDay ?? psalterDayForDate(today())}`
-      : page === "offices"
-        ? OFFICE_NAMES[refOfficeId(openOffice ?? "morning", officeRite)]
-        : page === "collects"
-          ? (selectedCollect?.title ??
-            (edition === "1662ie" || edition === "1662" || edition === "1962"
-              ? firstCollectForEdition(edition).title
-              : FIRST_COLLECT.title))
-          : page === "saints"
-            ? ((traditionForEdition(edition) === "tec"
-                ? sanctoraleBySlug(openSaint ?? defaultSaint("tec"))?.title
-                : holyDayBySlugForTradition(
-                    openSaint ?? defaultSaint(traditionForEdition(edition)),
-                    traditionForEdition(edition),
-                  )?.name) ?? null)
-            : page === "lesser-feasts"
-              ? (lesserFeastBySlugForTradition(
-                  openLesserFeast ??
-                    defaultLesserFeast(traditionForEdition(edition)),
+      : page === "collects"
+        ? (selectedCollect?.title ??
+          (edition === "1662ie" || edition === "1662" || edition === "1962"
+            ? firstCollectForEdition(edition).title
+            : FIRST_COLLECT.title))
+        : page === "saints"
+          ? ((traditionForEdition(edition) === "tec"
+              ? sanctoraleBySlug(openSaint ?? defaultSaint("tec"))?.title
+              : holyDayBySlugForTradition(
+                  openSaint ?? defaultSaint(traditionForEdition(edition)),
                   traditionForEdition(edition),
-                )?.name ?? null)
-              : page === "proverbs"
-                ? `Proverbs ${openProvChapter ?? 1}`
-                : page === "canticles"
-                  ? (() => {
-                      const source = canticleSourceFor(edition);
-                      const key = openCanticle ?? source.list()[0]?.key ?? "";
-                      return source.byKey(key)?.title ?? null;
-                    })()
-                  : null;
+                )?.name) ?? null)
+          : page === "lesser-feasts"
+            ? (lesserFeastBySlugForTradition(
+                openLesserFeast ??
+                  defaultLesserFeast(traditionForEdition(edition)),
+                traditionForEdition(edition),
+              )?.name ?? null)
+            : page === "proverbs"
+              ? `Proverbs ${openProvChapter ?? 1}`
+              : page === "canticles"
+                ? (() => {
+                    const source = canticleSourceFor(edition);
+                    const key = openCanticle ?? source.list()[0]?.key ?? "";
+                    return source.byKey(key)?.title ?? null;
+                  })()
+                : null;
 }
 
 export function registerScriptureStepper(args: {

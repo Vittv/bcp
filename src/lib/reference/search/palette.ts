@@ -175,13 +175,7 @@ function lesserFeastEntries(
 
 // top-level pages reachable from the global palette (simple navigation)
 const PAGE_ENTRIES: Array<{
-  page:
-    | "today"
-    | "calendar"
-    | "lectionary"
-    | "offices"
-    | "saints"
-    | "lesser-feasts";
+  page: "today" | "calendar" | "lectionary" | "saints" | "lesser-feasts";
   label: string;
   detail: string;
   keywords: string[];
@@ -203,12 +197,6 @@ const PAGE_ENTRIES: Array<{
     label: "Lectionary",
     detail: "Page",
     keywords: ["lectionary", "readings", "daily readings"],
-  },
-  {
-    page: "offices",
-    label: "Offices",
-    detail: "Page",
-    keywords: ["offices", "office"],
   },
   {
     page: "saints",

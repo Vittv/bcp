@@ -30,8 +30,6 @@ import {
   CollectsScreen,
   LesserFeastsBar,
   LesserFeastsScreen,
-  OfficesBar,
-  OfficesScreen,
   ProverbsBar,
   ProverbsScreen,
   PsalmsBar,
@@ -112,8 +110,6 @@ export function renderAuxRow(ctx: AuxRowContext): ReactNode {
       return <CanticlesBar leading={sidebarShowButton} />;
     case "collects":
       return <CollectsBar leading={sidebarShowButton} />;
-    case "offices":
-      return <OfficesBar leading={sidebarShowButton} isMobile={isMobile} />;
     case "saints":
       return <SaintsBar leading={sidebarShowButton} />;
     case "lesser-feasts":
@@ -391,14 +387,6 @@ export function renderContent(ctx: ContentContext): ReactNode {
     case "collects":
       return (
         <CollectsScreen
-          isMobile={isMobile}
-          fontScale={fontScale}
-          onScrollProgress={reportScroll}
-        />
-      );
-    case "offices":
-      return (
-        <OfficesScreen
           isMobile={isMobile}
           fontScale={fontScale}
           onScrollProgress={reportScroll}

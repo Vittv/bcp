@@ -5,7 +5,6 @@ import {
   BookIcon,
   BookmarkIcon,
   CalendarIcon,
-  ClockIcon,
   CrossIcon,
   CrownIcon,
   ListIcon,
@@ -23,7 +22,6 @@ export type PageId =
   | "psalms"
   | "psalter"
   | "collects"
-  | "offices"
   | "saints"
   | "lesser-feasts"
   | "proverbs"
@@ -51,7 +49,6 @@ export const NAV: {
   { id: "today", label: "Daily Office", icon: <BookIcon size={15} /> },
   { id: "calendar", label: "Calendar", icon: <CalendarIcon size={15} /> },
   { id: "lectionary", label: "Lectionary", icon: <ListIcon size={15} /> },
-  { id: "offices", label: "Offices", icon: <ClockIcon size={15} /> },
   {
     id: "canticles",
     label: "Canticles",
