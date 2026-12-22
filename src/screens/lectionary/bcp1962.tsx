@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { Platform, ScrollView, Text, View } from "react-native";
 
-import { useSectionHeading } from "../../components/office/contentHeadings";
+import { useMinheading } from "../../components/office/contentHeadings";
+import { LessonCitation } from "../../components/office/LessonCitation";
 import { OFFICE_EDITION_LABELS } from "../../components/office/OfficeHeader";
+import { OfficeStickyLabel } from "../../components/office/OfficeStickyLabel";
 import { PsalmText } from "../../components/office/PsalmText";
 import { ScriptureView } from "../../components/office/ScriptureView";
+import { SectionHeadingRule } from "../../components/office/SectionHeadingRule";
 import { StickyHeading } from "../../components/office/StickyHeading";
 import { useEdition } from "../../context/EditionContext";
 import { useTranslation } from "../../context/TranslationContext";
@@ -36,12 +39,10 @@ function LessonRow({
   label: string;
 }) {
   const styles = useThemedStyles(lectionaryStyles);
+  const minheading = useMinheading();
   return (
     <View style={styles.lesson}>
-      <Text style={styles.lessonRef}>
-        <Text style={styles.lessonLabel}>{label}: </Text>
-        {lesson.ref}
-      </Text>
+      <LessonCitation style={minheading} label={label} citation={lesson.ref} />
       {lesson.ranges
         ?.filter((range) => range.optional)
         .map((range) => (
@@ -69,6 +70,7 @@ function LessonRow({
               key={`${p.book}-${p.chapter}-${first ?? "x"}-${last ?? "x"}`}
               passage={p}
               size="body"
+              showReference={false}
             />
           );
         })
@@ -79,6 +81,7 @@ function LessonRow({
 
 function PsalmsBlock({ refs }: { refs: string[] }) {
   const styles = useThemedStyles(lectionaryStyles);
+  const minheading = useMinheading();
   if (refs.length === 0) return null;
   return (
     <View style={styles.psalmBlock}>
@@ -86,7 +89,7 @@ function PsalmsBlock({ refs }: { refs: string[] }) {
         const passage = getBcp1962PsalmPassage(ref);
         return (
           <View key={ref} style={i === 0 ? undefined : styles.psalmItem}>
-            <Text style={styles.psalmRef}>Psalm {ref}</Text>
+            <Text style={[styles.psalmRef, minheading]}>Psalm {ref}</Text>
             {passage ? <PsalmText passage={passage} size="body" /> : null}
           </View>
         );
@@ -96,11 +99,10 @@ function PsalmsBlock({ refs }: { refs: string[] }) {
 }
 
 function OfficeBlock({ office }: { office: Bcp1962ResolvedOffice }) {
-  const heading = useSectionHeading();
   return (
     <View>
-      <StickyHeading sticky>
-        <Text style={heading}>{OFFICE_LABEL[office.office]}</Text>
+      <StickyHeading>
+        <SectionHeadingRule text={OFFICE_LABEL[office.office]} />
       </StickyHeading>
       <PsalmsBlock refs={office.psalms ?? []} />
       {office.lessons.map((lesson, i) => (
@@ -143,7 +145,7 @@ export function Lectionary1962Screen({ date }: { date: CalendarDate }) {
   }, [date, translation, apocrypha]);
 
   const inner = (
-    <>
+    <OfficeStickyLabel>
       <View style={styles.header}>
         <Text style={styles.title}>Daily Readings</Text>
         <Text style={styles.dateLabel}>{dayLabel(date)}</Text>
@@ -159,7 +161,7 @@ export function Lectionary1962Screen({ date }: { date: CalendarDate }) {
       </View>
       {offices.morning ? <OfficeBlock office={offices.morning} /> : null}
       {offices.evening ? <OfficeBlock office={offices.evening} /> : null}
-    </>
+    </OfficeStickyLabel>
   );
 
   if (IS_WEB) return inner;

@@ -9,8 +9,6 @@ export const baseStyles = defineThemedStyles({
   },
   bar: {
     height: 30,
-    borderBottomWidth: 1,
-    borderBottomColor: "var(--border-faint)",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",

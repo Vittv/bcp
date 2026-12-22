@@ -111,7 +111,7 @@ export const detailStyles = defineThemedStyles({
   // blocks, the way the lectionary page prints its psalms
   psalterBlock: {
     // clear the bottom rule of the heading above the citation line
-    marginTop: 8,
+    marginTop: 0,
     marginBottom: 22,
     paddingLeft: 4,
   },
@@ -122,7 +122,7 @@ export const detailStyles = defineThemedStyles({
     fontFamily: SERIF_ITALIC_FONT,
     fontSize: 15,
     color: "var(--text-secondary)",
-    marginBottom: 6,
+    marginBottom: 2,
   },
   // a lesser feast's title is a block title rather than the page's main
   // heading, so it takes the shared subheading voice; the pane already opens

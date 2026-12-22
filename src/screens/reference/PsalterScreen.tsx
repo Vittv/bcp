@@ -1,7 +1,9 @@
 import { memo, type ReactNode, useCallback, useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
-import { useSectionHeading } from "../../components/office/contentHeadings";
+import { useMinheading } from "../../components/office/contentHeadings";
+import { OfficeStickyLabel } from "../../components/office/OfficeStickyLabel";
 import { PsalmText } from "../../components/office/PsalmText";
+import { SectionHeadingRule } from "../../components/office/SectionHeadingRule";
 import { StickyHeading } from "../../components/office/StickyHeading";
 import {
   BarDropdown,
@@ -452,7 +454,7 @@ const PsalterDetailBody = memo(function PsalterDetailBody({
   // SAFETY: the 1662 and 1979 day helpers both return a PsalterDay.
   const psalterRow = row as PsalterDay;
   return (
-    <>
+    <OfficeStickyLabel>
       <Text style={styles.detailTitle}>Day {day}</Text>
       <Text style={styles.detailSubtitle}>
         {is1662
@@ -474,7 +476,7 @@ const PsalterDetailBody = memo(function PsalterDetailBody({
         citations={psalterRow.evening}
         edition={edition}
       />
-    </>
+    </OfficeStickyLabel>
   );
 });
 
@@ -487,7 +489,7 @@ function PsalterPortion({
   citations: string[];
   edition: string;
 }) {
-  const heading = useSectionHeading();
+  const minheading = useMinheading();
   const styles = useThemedStyles(styleDef);
   if (citations.length === 0) return null;
   // the IE uses the 1662 appointment cycle with its own licensed psalm text
@@ -495,8 +497,8 @@ function PsalterPortion({
   const is1962 = edition === "1962";
   return (
     <View>
-      <StickyHeading sticky>
-        <Text style={heading}>{label}</Text>
+      <StickyHeading>
+        <SectionHeadingRule text={label} />
       </StickyHeading>
       <View style={styles.psalterBlock}>
         {citations.map((citation, i) => {
@@ -515,7 +517,9 @@ function PsalterPortion({
               key={citation}
               style={i === 0 ? undefined : styles.psalterItem}
             >
-              <Text style={styles.psalterRef}>Psalm {citation}</Text>
+              <Text style={[styles.psalterRef, minheading]}>
+                Psalm {citation}
+              </Text>
               {passage ? <PsalmText passage={passage} size="body" /> : null}
             </View>
           );

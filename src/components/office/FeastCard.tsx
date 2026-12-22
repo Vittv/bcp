@@ -24,7 +24,10 @@ import {
   getBcp1962PsalmPassages,
   parseBcp1962PsalmAppointment,
 } from "../../lib/content/bcp1962";
-import { getScripturePassagesFromDolRef } from "../../lib/content/bible";
+import {
+  fullBookRef,
+  getScripturePassagesFromDolRef,
+} from "../../lib/content/bible";
 import { appointmentInCollectTitle } from "../../lib/content/collects";
 import { flattenPsalms, flattenReadings } from "../../lib/content/feast";
 import { feastDayFor } from "../../lib/content/feastPropers";
@@ -36,11 +39,13 @@ import {
   defineThemedStyles,
   useThemedStyles,
 } from "../../lib/theme/themedStyles";
-import { useSectionHeading, useSubheading } from "./contentHeadings";
+import { useMinheading, useSubheading } from "./contentHeadings";
 import { OFFICE_EDITION_LABELS } from "./OfficeHeader";
+import { OfficeStickyLabel } from "./OfficeStickyLabel";
 import { PsalmText } from "./PsalmText";
 import { sanctoraleCardStyles } from "./SanctoraleCard.styles";
 import { ScriptureView } from "./ScriptureView";
+import { SectionHeadingRule } from "./SectionHeadingRule";
 import { StickyHeading } from "./StickyHeading";
 
 const TEC_HOLY_DAY_LINK = {
@@ -124,12 +129,15 @@ const feastStyles = defineThemedStyles({
 function PsalmRow({
   ref,
   tradition,
+  first = false,
 }: {
   ref: string;
   tradition: CalendarTradition;
+  first?: boolean;
 }) {
   const styles = useThemedStyles(sanctoraleCardStyles);
   const feast = useThemedStyles(feastStyles);
+  const minheading = useMinheading();
   const { edition } = useEdition();
   const passages: PsalmPassage[] = [];
   if (tradition === "tec") {
@@ -153,13 +161,17 @@ function PsalmRow({
     );
   }
   return (
-    <View style={[styles.psalmBlock, feast.citation]}>
+    <View
+      style={[styles.psalmBlock, first && styles.blockFirst, feast.citation]}
+    >
       {passages.map((passage, i) => (
         <View
           // biome-ignore lint/suspicious/noArrayIndexKey: an appointment can name the same psalm twice
           key={`${passage.psalm}-${i}`}
         >
-          <Text style={styles.psalmRef}>{`Psalm ${passage.psalm}`}</Text>
+          <Text
+            style={[styles.psalmRef, minheading]}
+          >{`Psalm ${passage.psalm}`}</Text>
           <PsalmText passage={passage} size="body" />
         </View>
       ))}
@@ -168,9 +180,10 @@ function PsalmRow({
 }
 
 // a reading citation resolved to scripture with the reader's current settings.
-function ReadingRow({ ref }: { ref: string }) {
+function ReadingRow({ ref, first = false }: { ref: string; first?: boolean }) {
   const styles = useThemedStyles(sanctoraleCardStyles);
   const feast = useThemedStyles(feastStyles);
+  const minheading = useMinheading();
   const { translation, apocrypha } = useTranslation();
   const [passages, setPassages] = useState<KjvPassage[]>([]);
 
@@ -186,22 +199,27 @@ function ReadingRow({ ref }: { ref: string }) {
     };
   }, [ref, translation, apocrypha]);
 
-  if (passages.length === 0) {
-    return <Text style={[styles.lessonMissing, feast.citation]}>{ref}</Text>;
-  }
   return (
-    <View style={[styles.lessonRow, feast.citation]}>
-      {passages.map((passage) => {
-        const first = passage.verses[0]?.number;
-        const last = passage.verses[passage.verses.length - 1]?.number;
-        return (
-          <ScriptureView
-            key={`${passage.book}-${passage.chapter}-${first ?? "x"}-${last ?? "x"}`}
-            passage={passage}
-            size="body"
-          />
-        );
-      })}
+    <View
+      style={[styles.lessonRow, first && styles.blockFirst, feast.citation]}
+    >
+      <Text style={minheading}>{fullBookRef(ref)}</Text>
+      {passages.length === 0 ? (
+        <Text style={styles.lessonMissing}>Reading text not available</Text>
+      ) : (
+        passages.map((passage) => {
+          const first = passage.verses[0]?.number;
+          const last = passage.verses[passage.verses.length - 1]?.number;
+          return (
+            <ScriptureView
+              key={`${passage.book}-${passage.chapter}-${first ?? "x"}-${last ?? "x"}`}
+              passage={passage}
+              size="body"
+              showReference={false}
+            />
+          );
+        })
+      )}
     </View>
   );
 }
@@ -222,7 +240,6 @@ export function FeastCard({
   showLiturgy?: boolean;
 }) {
   const styles = useThemedStyles(sanctoraleCardStyles);
-  const heading = useSectionHeading();
   const subheading = useSubheading();
   const { edition } = useEdition();
   const observation = observationForTradition(feast, tradition);
@@ -250,77 +267,90 @@ export function FeastCard({
       : styles.detailTitle;
 
   return (
-    <View>
-      {showTitle ? <Text style={titleStyle}>{name}</Text> : null}
-      <Text style={styles.detailSubtitle}>
-        {showTitle ? `${calendarLine}\n` : null}
-        {date}
-        {feast.trial ? " · Trial use" : ""}
-      </Text>
+    <OfficeStickyLabel>
+      <View>
+        {showTitle ? <Text style={titleStyle}>{name}</Text> : null}
+        <Text style={styles.detailSubtitle}>
+          {showTitle ? `${calendarLine}\n` : null}
+          {date}
+          {feast.trial ? " · Trial use" : ""}
+        </Text>
 
-      {showBio ? (
-        <View style={styles.group}>
-          {bio ? (
-            <Text style={styles.bioText}>{bio}</Text>
-          ) : (
-            <Text style={styles.bioText}>{`Commemorated on ${date}.`}</Text>
-          )}
-          <WikiLinks name={name} slug={feast.slug} />
-          {link ? (
-            <Pressable
-              style={styles.linkRow}
-              onPress={() => openExternal(link.url)}
-              accessibilityRole="link"
-              accessibilityLabel={link.label}
-            >
-              {({ hovered }) => (
-                <Text style={[styles.link, hovered && styles.linkHover]}>
-                  {link.label}
-                </Text>
-              )}
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
+        {showBio ? (
+          <View style={styles.group}>
+            {bio ? (
+              <Text style={styles.bioText}>{bio}</Text>
+            ) : (
+              <Text style={styles.bioText}>{`Commemorated on ${date}.`}</Text>
+            )}
+            <WikiLinks name={name} slug={feast.slug} />
+            {link ? (
+              <Pressable
+                style={styles.linkRow}
+                onPress={() => openExternal(link.url)}
+                accessibilityRole="link"
+                accessibilityLabel={link.label}
+              >
+                {({ hovered }) => (
+                  <Text style={[styles.link, hovered && styles.linkHover]}>
+                    {link.label}
+                  </Text>
+                )}
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
 
-      {psalms.length > 0 ? (
-        <View style={styles.group}>
-          <StickyHeading sticky>
-            <Text style={heading}>
-              {day?.psalmSource === "course"
-                ? "Psalms (ordinary course)"
-                : "Psalms"}
-            </Text>
-          </StickyHeading>
-          {psalms.map((ref, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: an appointment can repeat a citation
-            <PsalmRow key={`${ref}-${i}`} ref={ref} tradition={tradition} />
-          ))}
-        </View>
-      ) : null}
+        {psalms.length > 0 ? (
+          <View style={styles.group}>
+            <StickyHeading>
+              <SectionHeadingRule
+                text={
+                  day?.psalmSource === "course"
+                    ? "Psalms (ordinary course)"
+                    : "Psalms"
+                }
+              />
+            </StickyHeading>
+            {psalms.map((ref, i) => (
+              <PsalmRow
+                // biome-ignore lint/suspicious/noArrayIndexKey: an appointment can repeat a citation
+                key={`${ref}-${i}`}
+                ref={ref}
+                tradition={tradition}
+                first={i === 0}
+              />
+            ))}
+          </View>
+        ) : null}
 
-      {readings.length > 0 ? (
-        <View style={styles.group}>
-          <StickyHeading sticky>
-            <Text style={heading}>Readings</Text>
-          </StickyHeading>
-          {readings.map((ref, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: an appointment can repeat a citation
-            <ReadingRow key={`${ref}-${i}`} ref={ref} />
-          ))}
-        </View>
-      ) : null}
+        {readings.length > 0 ? (
+          <View style={styles.group}>
+            <StickyHeading>
+              <SectionHeadingRule text="Readings" />
+            </StickyHeading>
+            {readings.map((ref, i) => (
+              <ReadingRow
+                // biome-ignore lint/suspicious/noArrayIndexKey: an appointment can repeat a citation
+                key={`${ref}-${i}`}
+                ref={ref}
+                first={i === 0}
+              />
+            ))}
+          </View>
+        ) : null}
 
-      {collect ? (
-        <View style={styles.group}>
-          <Text style={[subheading, styles.tightSubheading]}>Collect</Text>
-          <Text style={styles.collectRite}>{collect.title}</Text>
-          {appointmentInCollectTitle(name, collect.title) ? null : (
-            <Text style={styles.lessonRef}>{`Appointed for ${name}`}</Text>
-          )}
-          <Text style={styles.collectText}>{collect.text}</Text>
-        </View>
-      ) : null}
-    </View>
+        {collect ? (
+          <View style={styles.group}>
+            <Text style={[subheading, styles.tightSubheading]}>Collect</Text>
+            <Text style={styles.collectRite}>{collect.title}</Text>
+            {appointmentInCollectTitle(name, collect.title) ? null : (
+              <Text style={styles.lessonRef}>{`Appointed for ${name}`}</Text>
+            )}
+            <Text style={styles.collectText}>{collect.text}</Text>
+          </View>
+        ) : null}
+      </View>
+    </OfficeStickyLabel>
   );
 }

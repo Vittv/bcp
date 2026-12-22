@@ -6,6 +6,7 @@ import {
   useMemo,
 } from "react";
 import { Text, View } from "react-native";
+import { DropCapParagraph } from "../../components/office/DropCapParagraph";
 import { useEdition } from "../../context/EditionContext";
 import { usePalette } from "../../context/PaletteContext";
 import { collectPassage } from "../../lib/content/collects";
@@ -263,7 +264,7 @@ const CollectCompare = memo(function CollectCompare({
         <Text style={styles.detailSubtitle}>
           {sectionLabel(collect.section)}
         </Text>
-        <Text style={styles.collectBody}>{collect.text}</Text>
+        <DropCapParagraph text={collect.text} style={styles.collectBody} />
       </>
     );
   }
@@ -282,7 +283,7 @@ const CollectCompare = memo(function CollectCompare({
         {columns.map((c) => (
           <View key={c.rite} style={styles.compareCol}>
             <Text style={styles.compareRite}>{RITE_LABELS[c.rite]}</Text>
-            <Text style={styles.collectBody}>{c.text}</Text>
+            <DropCapParagraph text={c.text} style={styles.collectBody} />
           </View>
         ))}
       </View>

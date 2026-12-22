@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { Platform, ScrollView, Text, View } from "react-native";
 
-import { useSectionHeading } from "../../components/office/contentHeadings";
+import { useMinheading } from "../../components/office/contentHeadings";
+import { LessonCitation } from "../../components/office/LessonCitation";
 import { OFFICE_EDITION_LABELS } from "../../components/office/OfficeHeader";
+import { OfficeStickyLabel } from "../../components/office/OfficeStickyLabel";
 import { PsalmText } from "../../components/office/PsalmText";
 import { ScriptureView } from "../../components/office/ScriptureView";
+import { SectionHeadingRule } from "../../components/office/SectionHeadingRule";
 import { StickyHeading } from "../../components/office/StickyHeading";
 import { useEdition } from "../../context/EditionContext";
 import { useTranslation } from "../../context/TranslationContext";
@@ -26,6 +29,7 @@ const IS_WEB = Platform.OS === "web";
 
 function LessonRow({ lesson }: { lesson: LectionaryLesson }) {
   const styles = useThemedStyles(lectionaryStyles);
+  const minheading = useMinheading();
   const { translation, apocrypha } = useTranslation();
   const [passages, setPassages] = useState<KjvPassage[] | null>(null);
 
@@ -44,10 +48,11 @@ function LessonRow({ lesson }: { lesson: LectionaryLesson }) {
 
   return (
     <View style={styles.lesson}>
-      <Text style={styles.lessonRef}>
-        <Text style={styles.lessonLabel}>{lesson.label}: </Text>
-        {lesson.ref}
-      </Text>
+      <LessonCitation
+        style={minheading}
+        label={lesson.label}
+        citation={lesson.ref}
+      />
       {passages === null ? (
         <Text style={styles.lessonMissing}>Loading…</Text>
       ) : passages.length === 0 ? (
@@ -61,6 +66,7 @@ function LessonRow({ lesson }: { lesson: LectionaryLesson }) {
               key={`${p.book}-${p.chapter}-${first ?? "x"}-${last ?? "x"}`}
               passage={p}
               size="body"
+              showReference={false}
             />
           );
         })
@@ -73,6 +79,7 @@ function LessonRow({ lesson }: { lesson: LectionaryLesson }) {
 // line ("Psalm 20") leads, the psalm text follows underneath.
 function PsalmsBlock({ citations }: { citations: string[] }) {
   const styles = useThemedStyles(lectionaryStyles);
+  const minheading = useMinheading();
   if (citations.length === 0) return null;
   return (
     <View style={styles.psalmBlock}>
@@ -81,7 +88,7 @@ function PsalmsBlock({ citations }: { citations: string[] }) {
         const passage = parsed ? psalmPassage(parsed) : undefined;
         return (
           <View key={citation} style={i === 0 ? undefined : styles.psalmItem}>
-            <Text style={styles.psalmRef}>Psalm {citation}</Text>
+            <Text style={[styles.psalmRef, minheading]}>Psalm {citation}</Text>
             {passage ? <PsalmText passage={passage} size="body" /> : null}
           </View>
         );
@@ -91,11 +98,10 @@ function PsalmsBlock({ citations }: { citations: string[] }) {
 }
 
 function OfficeBlock({ office }: { office: LectionaryOffice }) {
-  const heading = useSectionHeading();
   return (
     <View>
-      <StickyHeading sticky>
-        <Text style={heading}>{office.label}</Text>
+      <StickyHeading>
+        <SectionHeadingRule text={office.label} />
       </StickyHeading>
       <PsalmsBlock citations={office.psalms} />
       {office.lessons.map((lesson) => (
@@ -107,11 +113,10 @@ function OfficeBlock({ office }: { office: LectionaryOffice }) {
 
 export function Lectionary1979Screen({ date }: { date: CalendarDate }) {
   const styles = useThemedStyles(lectionaryStyles);
-  const heading = useSectionHeading();
   const { edition } = useEdition();
   const day = lectionaryForDate(date);
   const inner = (
-    <>
+    <OfficeStickyLabel>
       <View style={styles.header}>
         <Text style={styles.title}>Daily Readings</Text>
         <Text style={styles.dateLabel}>{dayLabel(date)}</Text>
@@ -130,14 +135,14 @@ export function Lectionary1979Screen({ date }: { date: CalendarDate }) {
       ) : day?.kind === "shared" ? (
         <>
           <View>
-            <StickyHeading sticky>
-              <Text style={heading}>Morning Psalms</Text>
+            <StickyHeading>
+              <SectionHeadingRule text="Morning Psalms" />
             </StickyHeading>
             <PsalmsBlock citations={day.psalms.morning} />
           </View>
           <View>
-            <StickyHeading sticky>
-              <Text style={heading}>Readings</Text>
+            <StickyHeading>
+              <SectionHeadingRule text="Readings" />
             </StickyHeading>
             <Text style={styles.officeNote}>
               Appointed for both offices: two lessons at Morning Prayer and one
@@ -148,14 +153,14 @@ export function Lectionary1979Screen({ date }: { date: CalendarDate }) {
             ))}
           </View>
           <View>
-            <StickyHeading sticky>
-              <Text style={heading}>Evening Psalms</Text>
+            <StickyHeading>
+              <SectionHeadingRule text="Evening Psalms" />
             </StickyHeading>
             <PsalmsBlock citations={day.psalms.evening} />
           </View>
         </>
       ) : null}
-    </>
+    </OfficeStickyLabel>
   );
 
   if (IS_WEB) return inner;

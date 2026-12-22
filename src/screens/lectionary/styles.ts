@@ -51,7 +51,7 @@ export const lectionaryStyles = defineThemedStyles({
   },
   psalmBlock: {
     // clear the bottom rule of the heading above the citation line
-    marginTop: 8,
+    marginTop: 0,
     marginBottom: 22,
     paddingLeft: 4,
   },
@@ -62,11 +62,11 @@ export const lectionaryStyles = defineThemedStyles({
     fontFamily: SERIF_ITALIC_FONT,
     fontSize: 15,
     color: "var(--text-secondary)",
-    marginBottom: 6,
+    marginBottom: 2,
   },
   lesson: {
     // clear the bottom rule of the heading above the citation line
-    marginTop: 8,
+    marginTop: 0,
     marginBottom: 22,
   },
   lessonRef: {
