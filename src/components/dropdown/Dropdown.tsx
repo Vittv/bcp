@@ -34,6 +34,11 @@ import { dropdownStyles } from "./styles";
 
 export type DropdownWidth = "wide" | "compact" | "narrow" | "full" | number;
 
+// a seat that asks its pickers to fit: the trigger spans the available width
+// and the menu matches it. the office TOC uses it, where a picker shares a
+// narrow column and a fixed-width chip would overflow
+export const FitContainerContext = createContext(false);
+
 // lets rows close the menu after a pick, while the caller's onChange still
 // decides what the selection means
 export const DropdownContext = createContext<() => void>(() => undefined);
@@ -80,7 +85,9 @@ export function Dropdown({
   const fill = chipFill(tone);
   const hover = chipHover(tone);
   const notifyParent = useContext(MenuAnchorContext);
+  const fitContainer = useContext(FitContainerContext);
   const rootRef = useRef<View>(null);
+  const triggerRef = useRef<View>(null);
   const menuRef = useRef<View>(null);
   const [open, setOpen] = useState(false);
   const [menuRect, setMenuRect] = useState<{
@@ -107,7 +114,10 @@ export function Dropdown({
       return;
     }
     // SAFETY: on web, react-native-web refs expose DOM elements
-    const el: unknown = rootRef.current;
+    // a fitting picker matches its button; elsewhere the wrapper is the measure
+    const el: unknown = fitContainer
+      ? (triggerRef.current ?? rootRef.current)
+      : rootRef.current;
     if (!(el instanceof HTMLElement)) return;
     const r = el.getBoundingClientRect();
     // keep the portaled menu on screen: near the right edge it shifts left
@@ -124,7 +134,7 @@ export function Dropdown({
       width,
       height: r.height,
     });
-  }, [open]);
+  }, [open, fitContainer]);
 
   // web dismissal uses a document listener; a full-screen absolute backdrop
   // stretches scroll containers on web
@@ -145,14 +155,16 @@ export function Dropdown({
       document.removeEventListener("pointerdown", onPointerDown, true);
   }, [open]);
 
+  // a fitting picker ignores its own width and takes the container's
+  const stretch = width === "full" || fitContainer;
   const wrapWidth =
     variant === "inline"
-      ? width === "full"
+      ? stretch
         ? styles.wrapFull
         : {}
-      : typeof width === "number"
+      : typeof width === "number" && !fitContainer
         ? { width }
-        : width === "full"
+        : stretch
           ? styles.wrapFull
           : width === "narrow"
             ? styles.wrapNarrow
@@ -163,18 +175,19 @@ export function Dropdown({
   return (
     <MenuAnchor
       raised={open}
-      style={[styles.anchor, width === "full" && styles.anchorFull]}
+      style={[styles.anchor, stretch && styles.anchorFull]}
     >
       <View
         ref={rootRef}
         style={[styles.wrap, wrapWidth, align === "end" && styles.alignEnd]}
       >
         <Pressable
+          ref={triggerRef}
           dataSet={{ dropdownVariant: variant }}
           style={({ hovered }) => [
             variant === "inline" ? styles.triggerInline : styles.trigger,
             variant !== "inline" && plain && styles.triggerPlain,
-            variant !== "inline" && width === "full" && styles.triggerFull,
+            variant !== "inline" && stretch && styles.triggerFull,
             centered &&
               (variant === "inline"
                 ? styles.triggerInlineCentered
@@ -201,7 +214,7 @@ export function Dropdown({
                 <Text
                   style={[
                     styles.triggerText,
-                    width === "full" && styles.triggerTextFull,
+                    stretch && styles.triggerTextFull,
                     accent && styles.triggerTextAccent,
                     triggerTextStyle,
                   ]}
@@ -228,7 +241,7 @@ export function Dropdown({
                 <Text
                   style={[
                     styles.triggerText,
-                    width === "full" && styles.triggerTextFull,
+                    stretch && styles.triggerTextFull,
                     accent && styles.triggerTextAccent,
                     styles.triggerTextCentered,
                     triggerTextStyle,
@@ -248,7 +261,7 @@ export function Dropdown({
                 <Text
                   style={[
                     styles.triggerText,
-                    width === "full" && styles.triggerTextFull,
+                    stretch && styles.triggerTextFull,
                     accent && styles.triggerTextAccent,
                     triggerTextStyle,
                   ]}

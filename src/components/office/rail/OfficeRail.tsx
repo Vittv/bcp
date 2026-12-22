@@ -13,6 +13,7 @@ import { EMPTY_CUSTOMIZATION } from "../../../lib/office/customization";
 import type { MenuKey, OfficeDocument } from "../../../lib/office/types";
 import { SurfaceToneProvider } from "../../../lib/theme/surfaceTone";
 import { useThemedStyles } from "../../../lib/theme/themedStyles";
+import { FitContainerContext } from "../../dropdown";
 import {
   type HostedControlNode,
   OFFICE_RESET_TOKEN,
@@ -194,9 +195,12 @@ function RailRow({
           {open ? (
             // the pickers read as controls, not page text: their tone
             // follows the seat, soft on the reading page and the full chip
-            // surface when the rail rides the sidebar's chrome
+            // surface when the rail rides the sidebar's chrome. fitting them
+            // to the panel keeps every row's chip one width
             <SurfaceToneProvider tone={onChrome ? "chrome" : "soft"}>
-              {control}
+              <FitContainerContext.Provider value>
+                {control}
+              </FitContainerContext.Provider>
             </SurfaceToneProvider>
           ) : null}
         </View>

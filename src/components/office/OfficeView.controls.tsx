@@ -337,7 +337,7 @@ export function MenuView({
     setOfficeChoice(officeId, change),
   );
   return (
-    <MenuAnchor style={fullWidth ? styles.menuControlRow : undefined}>
+    <MenuAnchor style={styles.menuControlRow}>
       <ChoiceMenu
         fullWidth={fullWidth}
         variant="chip"

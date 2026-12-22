@@ -57,8 +57,10 @@ export const officeViewStyles = defineThemedStyles({
     marginTop: 4,
     marginBottom: 2,
   },
-  // a menu node sits under its rubric, taking the full column
+  // a menu node sits under its rubric, taking the full column; stretch keeps
+  // the picker inside it resolvable to the panel width under a flex-start parent
   menuControlRow: {
+    alignSelf: "stretch",
     marginTop: 4,
     marginBottom: 2,
   },
