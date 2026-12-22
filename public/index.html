@@ -90,13 +90,13 @@
     <!-- pwa headers for the GitHub Pages deployment. Static, so browsers read
          the manifest at parse time and treat the site as installable. Relative
          hrefs keep the same bundle working under any base URL. -->
-    <meta name="theme-color" id="theme-color" content="#e0dbd0" />
+    <meta name="theme-color" id="theme-color" content="#d8d2c6" />
     <script>
       // paint the os chrome and the loading splash with the saved theme before
       // the bundle hydrates, so first paint matches the chosen family and mode
       // instead of flashing the default palette
       (() => {
-        var themes = {"canterbury":{"l":["#e2eaf6","#8a6414"],"d":["#161a39","#d4b356"]},"winchester":{"l":["#e0dbd0","#7a3040"],"d":["#1b191a","#c85f8b"]},"oxford":{"l":["#e7eaef","#2f5fd0"],"d":["#12161c","#6ea8fe"]},"vague":{"l":["#e5e5e7","#4f63c4"],"d":["#171719","#7e98e8"]},"salisbury":{"l":["#eceae4","#4a6b8a"],"d":["#181b1e","#7fa3c4"]},"york":{"l":["#efe6d5","#2f4a8f"],"d":["#1c1913","#6f8fd8"]},"chester":{"l":["#e9ded4","#a4472a"],"d":["#1b1817","#c69c88"]},"lindisfarne":{"l":["#e6ecec","#1f7a8c"],"d":["#0f1719","#56c6d0"]},"durham":{"l":["#e4e1e6","#6b3fa0"],"d":["#17141c","#a98bd8"]},"iona":{"l":["#e9ece6","#3f7d6a"],"d":["#121815","#6fbf9f"]},"washington":{"l":["#e8e8ea","#8f2d3c"],"d":["#141517","#d76b78"]},"st-pauls":{"l":["#e9e6dc","#a87617"],"d":["#1b1a16","#c4b878"]},"st-patricks":{"l":["#e1e8df","#9a8a4f"],"d":["#121a15","#c8bb85"]}};
+        var themes = {"canterbury":{"l":["#e2eaf6","#8a6414","#d6e1f1"],"d":["#181b2f","#d4b356","#1d2034"]},"winchester":{"l":["#e0dbd0","#7a3040","#d8d2c6"],"d":["#1b191a","#c85f8b","#211f20"]},"oxford":{"l":["#e7eaef","#2f5fd0","#dde1e8"],"d":["#12161c","#6ea8fe","#141920"]},"vague":{"l":["#e5e5e7","#4f63c4","#dcdce1"],"d":["#171719","#7e98e8","#19191e"]},"salisbury":{"l":["#eceae4","#4a6b8a","#e3e1d9"],"d":["#181b1e","#7fa3c4","#1b1e22"]},"york":{"l":["#efe6d5","#2f4a8f","#e8ddc8"],"d":["#1c1913","#6f8fd8","#1f1c15"]},"chester":{"l":["#e9ded4","#a4472a","#e2d5c9"],"d":["#1b1817","#c69c88","#1e1b1a"]},"lindisfarne":{"l":["#e6ecec","#1f7a8c","#d9e4e4"],"d":["#0f1719","#56c6d0","#111b1d"]},"durham":{"l":["#e4e1e6","#6b3fa0","#dbd8df"],"d":["#17141c","#a98bd8","#1a1620"]},"iona":{"l":["#e9ece6","#3f7d6a","#dfe3d9"],"d":["#121815","#6fbf9f","#151b18"]},"washington":{"l":["#e8e8ea","#8f2d3c","#dfdfe2"],"d":["#141517","#d76b78","#17181b"]},"st-pauls":{"l":["#e9e6dc","#a87617","#e0ddd1"],"d":["#1b1a16","#c4b878","#1e1d18"]},"st-patricks":{"l":["#e1e8df","#9a8a4f","#d6e0d3"],"d":["#121a15","#c8bb85","#151d18"]}};
         var meta;
         var mode;
         var family;
@@ -122,7 +122,7 @@
           document.documentElement.dataset.theme = mode;
           document.documentElement.style.setProperty("--splash-bg", colors[0]);
           document.documentElement.style.setProperty("--splash-accent", colors[1]);
-          if (meta) meta.content = colors[0];
+          if (meta) meta.content = colors[2];
         } catch {}
       })();
     </script>

@@ -76,7 +76,7 @@ export function applyTokens(tokens: ThemeTokens, resolved: ResolvedTheme) {
   const themeMeta = document.querySelector<HTMLMetaElement>(
     'meta[name="theme-color"][id="theme-color"]',
   );
-  if (themeMeta) themeMeta.content = tokens.bg;
+  if (themeMeta) themeMeta.content = tokens.chrome;
 
   const id = "scrollbar-style";
   // SAFETY: we only create <style> elements with this id in applyTokens.
