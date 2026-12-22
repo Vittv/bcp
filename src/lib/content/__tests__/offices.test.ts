@@ -218,28 +218,34 @@ describe("offices", () => {
   });
 
   test("the Lord's Prayer doxology follows only the daily offices", () => {
+    const hasDoxology = (
+      id:
+        | "morning-rite-one"
+        | "evening-rite-one"
+        | "morning-rite-two"
+        | "evening-rite-two"
+        | "noonday"
+        | "compline"
+        | "owe",
+    ) =>
+      officeSections(id).some((s) =>
+        s.items.some(
+          (i) =>
+            i.kind === "text" &&
+            (i.text.startsWith("For thine is the kingdom") ||
+              i.text.startsWith("For the kingdom, the power,")),
+        ),
+      );
     for (const id of [
       "morning-rite-one",
       "evening-rite-one",
       "morning-rite-two",
       "evening-rite-two",
     ] as const) {
-      const has = officeSections(id).some((s) =>
-        s.items.some(
-          (i) =>
-            i.kind === "text" && i.text.startsWith("For thine is the kingdom"),
-        ),
-      );
-      expect(has, id).toBe(true);
+      expect(hasDoxology(id), id).toBe(true);
     }
     for (const id of ["noonday", "compline", "owe"] as const) {
-      const has = officeSections(id).some((s) =>
-        s.items.some(
-          (i) =>
-            i.kind === "text" && i.text.startsWith("For thine is the kingdom"),
-        ),
-      );
-      expect(has, id).toBe(false);
+      expect(hasDoxology(id), id).toBe(false);
     }
   });
 
