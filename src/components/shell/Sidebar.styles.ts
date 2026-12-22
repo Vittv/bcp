@@ -4,11 +4,9 @@ import {
   CONTROL_PRESS,
   CONTROL_TRANSITION,
 } from "../../lib/theme/motion";
-import { bareHoverFill, controlHoverFill } from "../../lib/theme/surfaceTone";
+import { bareHoverFill } from "../../lib/theme/surfaceTone";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
-// sidebar controls sit on chrome
-const CHROME_HOVER = controlHoverFill("chrome");
 // bare controls rest on nothing, so their hover is the first step up
 const CHROME_STEP = bareHoverFill("chrome");
 
@@ -201,7 +199,7 @@ export const sidebarStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   editionItemActive: {
-    backgroundColor: CHROME_HOVER,
+    backgroundColor: CHROME_STEP,
   },
   editionItemText: {
     fontFamily: CHROME_FONT,
