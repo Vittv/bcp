@@ -476,6 +476,7 @@ export function ScriptureView({
   showReference = true,
   accentJesus = false,
   paragraphs = false,
+  initials = false,
   columns = false,
 }: {
   passage: KjvPassage;
@@ -487,9 +488,12 @@ export function ScriptureView({
   showReference?: boolean;
   // the reader may accent the words of Jesus; the offices render plain text
   accentJesus?: boolean;
-  // the reader may flow consecutive verses into paragraphs; the offices keep
-  // one verse per line
+  // flow consecutive verses into paragraphs; the offices and the reader both
+  // follow the user's paragraph setting
   paragraphs?: boolean;
+  // open each chapter with an initial; the reader always does, the offices
+  // do once their lessons read in paragraphs
+  initials?: boolean;
   // web-only: flow the text into two columns with a rule between them
   columns?: boolean;
 }) {
@@ -551,7 +555,7 @@ export function ScriptureView({
               {showBreak ? (
                 <Text style={styles.chapterBreak}>Chapter {chapter}</Text>
               ) : null}
-              {opening ? (
+              {opening && initials ? (
                 <OpeningParagraph
                   verses={group}
                   size={size}

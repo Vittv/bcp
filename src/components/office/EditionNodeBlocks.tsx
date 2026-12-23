@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import { useTranslation } from "../../context/TranslationContext";
 import { fullBookRef } from "../../lib/content/bible";
 import type { OfficeDocumentNode } from "../../lib/content/officeDocument";
 import type { EditionNodeStyles } from "./EditionOfficeView.helpers";
@@ -24,6 +25,7 @@ export function LessonBlock({
     "lessonBlock" | "lessonBlockFirst" | "lessonRef" | "rubric"
   >;
 }) {
+  const { paragraphs } = useTranslation();
   return (
     <View style={[styles.lessonBlock, flushTop && styles.lessonBlockFirst]}>
       <LessonCitation
@@ -34,13 +36,16 @@ export function LessonBlock({
       {node.error && showError ? (
         <Text style={styles.rubric}>{node.error}</Text>
       ) : null}
-      {node.passages.map((p) => {
+      {node.passages.map((p, i) => {
         const first = p.verses[0]?.number;
         const last = p.verses[p.verses.length - 1]?.number;
         return (
           <ScriptureView
             key={`${p.book}-${p.chapter}-${first ?? "x"}-${last ?? "x"}`}
             passage={p}
+            paragraphs={paragraphs}
+            // one initial per lesson, on its first passage
+            initials={paragraphs && i === 0}
             showReference={false}
           />
         );

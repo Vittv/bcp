@@ -1,6 +1,7 @@
 /* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- react-native-web requires web-only CSS props not in RN style types */
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
+import { useTranslation } from "../../context/TranslationContext";
 import {
   fullBookRef,
   getScripturePassagesFromDolRef,
@@ -58,6 +59,7 @@ export function LessonRow({
   flushTop?: boolean;
 }) {
   const styles = useThemedStyles(officeViewStyles);
+  const { paragraphs } = useTranslation();
   const [passages, setPassages] = useState<KjvPassage[]>([]);
 
   useEffect(() => {
@@ -77,13 +79,16 @@ export function LessonRow({
         label={lesson.label}
         citation={`${fullBookRef(lesson.ref)}${lesson.optional ? "  (optional)" : ""}`}
       />
-      {passages.map((p) => {
+      {passages.map((p, i) => {
         const first = p.verses[0]?.number;
         const last = p.verses[p.verses.length - 1]?.number;
         return (
           <ScriptureView
             key={`${p.book}-${p.chapter}-${first ?? "x"}-${last ?? "x"}`}
             passage={p}
+            paragraphs={paragraphs}
+            // one initial per lesson, on its first passage
+            initials={paragraphs && i === 0}
             showReference={false}
           />
         );

@@ -107,6 +107,7 @@ export const BibleChapterBody = memo(function BibleChapterBody() {
           size="body"
           accentJesus
           paragraphs={paragraphs}
+          initials
           columns={columns && !viewport.isMobile}
           showReference={false}
         />
