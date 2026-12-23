@@ -227,7 +227,7 @@ export function Dropdown({
               <View style={chevronSlotStyle}>
                 <Chevron
                   direction={open ? "up" : "down"}
-                  size={5}
+                  size={7}
                   color="var(--text)"
                 />
               </View>
@@ -235,7 +235,7 @@ export function Dropdown({
           ) : centered ? (
             <>
               <View style={[styles.chevronSlotCentered, chevronSlotStyle]}>
-                <Chevron direction={open ? "up" : "down"} size={4.5} />
+                <Chevron direction={open ? "up" : "down"} size={7} />
               </View>
               {typeof triggerLabel === "string" ? (
                 <Text
@@ -256,7 +256,7 @@ export function Dropdown({
             </>
           ) : (
             <>
-              <Chevron direction={open ? "up" : "down"} size={4.5} />
+              <Chevron direction={open ? "up" : "down"} size={7} />
               {typeof triggerLabel === "string" ? (
                 <Text
                   style={[
