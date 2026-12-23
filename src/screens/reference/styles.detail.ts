@@ -72,10 +72,12 @@ export const detailStyles = defineThemedStyles({
   },
   // (groupRule removed: categories no longer carry a top border or margin,
   // every element shares the same padded vertical rhythm as the rows)
+  // 30px lines match the illuminated drop cap's three-line box, so the float
+  // ends on a line boundary instead of indenting a fourth line
   collectBody: {
     fontFamily: SERIF_FONT,
     fontSize: 18,
-    lineHeight: 29,
+    lineHeight: 30,
     color: "var(--text)",
   },
   // canticles read like psalms but carry unnumbered verses grouped into
