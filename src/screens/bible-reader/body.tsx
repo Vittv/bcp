@@ -93,7 +93,7 @@ export const BibleChapterBody = memo(function BibleChapterBody() {
         style={header.meta}
         accessibilityLabel={`Chapter ${chapter}${range ? `, verses ${range}` : ""}`}
       >
-        Chapter {toRoman(chapter)}
+        <Text style={header.metaAccent}>Chapter {toRoman(chapter)}</Text>
         {range ? (
           <>
             {" | "}
@@ -183,5 +183,9 @@ const headerStyles = defineThemedStyles({
   range: {
     fontFamily: SERIF_ITALIC_FONT,
     fontStyle: "italic",
+  },
+  // the chapter number takes the accent, the old rubricated red
+  metaAccent: {
+    color: "var(--accent)",
   },
 });
