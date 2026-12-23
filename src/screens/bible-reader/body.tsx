@@ -8,13 +8,18 @@ import { useTranslation } from "../../context/TranslationContext";
 import { loadScriptureBook } from "../../lib/content/bible";
 import { sliceKjvPassage } from "../../lib/content/kjv";
 import type { KjvBook } from "../../lib/content/types";
-import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { HEADING_FONT, SERIF_FONT, SERIF_ITALIC_FONT } from "../../lib/fonts";
+import { toRoman } from "../../lib/roman";
+import {
+  defineThemedStyles,
+  useThemedStyles,
+} from "../../lib/theme/themedStyles";
 import { sharedStyles as styleDef } from "../reference/styles";
 
 export const BibleChapterBody = memo(function BibleChapterBody() {
   const { book, chapter, nextChapter, prevChapter, selectBook, books } =
     useBible();
-  const { translation, apocrypha } = useTranslation();
+  const { translation, apocrypha, paragraphs } = useTranslation();
   const [bookData, setBookData] = useState<KjvBook | null | undefined>(
     undefined,
   );
@@ -32,6 +37,7 @@ export const BibleChapterBody = memo(function BibleChapterBody() {
   }, [book, translation, apocrypha]);
 
   const styles = useThemedStyles(styleDef);
+  const header = useThemedStyles(headerStyles);
 
   const passage = bookData && book ? sliceKjvPassage(bookData, chapter) : null;
 
@@ -66,12 +72,40 @@ export const BibleChapterBody = memo(function BibleChapterBody() {
   const showPrev = !atStart || prevBook;
   const showNext = !atEnd || nextBook;
 
+  const range = passage
+    ? passage.verses.length === 1
+      ? String(passage.verses[0].number)
+      : `${passage.verses[0].number}–${passage.verses[passage.verses.length - 1].number}`
+    : null;
+
   return (
     <>
-      <Text style={styles.detailTitle}>{bibleBookName(book.abbrev)}</Text>
-      <Text style={styles.detailSubtitle}>Chapter {chapter}</Text>
+      <Text
+        style={header.book}
+        accessibilityLabel={`${bibleBookName(book.abbrev)}, chapter ${chapter}`}
+      >
+        {bibleBookName(book.abbrev)}
+      </Text>
+      <Text
+        style={header.meta}
+        accessibilityLabel={`Chapter ${chapter}${range ? `, verses ${range}` : ""}`}
+      >
+        Chapter {toRoman(chapter)}
+        {range ? (
+          <>
+            {" | "}
+            <Text style={header.range}>{range}</Text>
+          </>
+        ) : null}
+      </Text>
       {passage ? (
-        <ScriptureView passage={passage} size="body" />
+        <ScriptureView
+          passage={passage}
+          size="body"
+          accentJesus
+          paragraphs={paragraphs}
+          showReference={false}
+        />
       ) : bookData === undefined ? (
         <Text style={styles.bibleLoading}>Loading…</Text>
       ) : (
@@ -121,4 +155,28 @@ export const BibleChapterBody = memo(function BibleChapterBody() {
       </View>
     </>
   );
+});
+
+// the chapter masthead: book over chapter and verse range, like a printed
+// chapter opening
+const headerStyles = defineThemedStyles({
+  book: {
+    fontFamily: HEADING_FONT,
+    fontWeight: "500",
+    fontSize: 36,
+    lineHeight: 42,
+    color: "var(--text)",
+    marginTop: 2,
+  },
+  meta: {
+    fontFamily: SERIF_FONT,
+    fontSize: 15,
+    color: "var(--text-secondary)",
+    marginTop: 2,
+    marginBottom: 32,
+  },
+  range: {
+    fontFamily: SERIF_ITALIC_FONT,
+    fontStyle: "italic",
+  },
 });

@@ -53,6 +53,7 @@ export function slicePassage(
   endChapter?: number,
 ): KjvPassage | null {
   const chapterKey = String(chapter);
+  let verseSourceKey = chapterKey;
   let chapterVerses = book.verses[chapterKey];
   // Psalm 151 is a single chapter keyed by its published number ("151")
   // rather than "1", per the vendored deuterocanonical numbering. a
@@ -66,6 +67,7 @@ export function slicePassage(
     Object.keys(book.verses).length === 1
   ) {
     const only = Object.keys(book.verses)[0];
+    verseSourceKey = only;
     chapterVerses = book.verses[only];
   }
   if (!chapterVerses) return null;
@@ -80,13 +82,29 @@ export function slicePassage(
     verseEnd ??
     (verseStart !== undefined ? verseStart : verseNums[verseNums.length - 1]);
 
-  const verses: { number: number; text: string; chapter?: number }[] = [];
+  const verses: KjvPassage["verses"] = [];
+  // one entry per sliced verse, carrying its words-of-Jesus spans when the
+  // book has them, so the reader can accent them without a second lookup
+  const pushVerse = (
+    number: number,
+    text: string,
+    sourceKey: string,
+    ch?: number,
+  ) => {
+    const entry: KjvPassage["verses"][number] = { number, text };
+    if (ch !== undefined) entry.chapter = ch;
+    const spans = book.wordsOfJesus?.[sourceKey]?.[String(number)];
+    if (spans) entry.wordsOfJesus = spans;
+    const block = book.blocks?.[sourceKey]?.[String(number)];
+    if (block) entry.block = block;
+    verses.push(entry);
+  };
 
   if (endChapter && endChapter > chapter) {
     // cross-chapter range: verseEnd refers to the end chapter's verse
     for (let v = start; v <= verseNums[verseNums.length - 1]; v++) {
       const text = chapterVerses[String(v)];
-      if (text !== undefined) verses.push({ number: v, text, chapter });
+      if (text !== undefined) pushVerse(v, text, verseSourceKey, chapter);
     }
     for (let c = chapter + 1; c <= endChapter; c++) {
       const cv = book.verses[String(c)];
@@ -99,14 +117,14 @@ export function slicePassage(
       for (let v = cStart; v <= cEnd; v++) {
         const text = cv[String(v)];
         if (text !== undefined) {
-          verses.push({ number: v, text, chapter: c });
+          pushVerse(v, text, String(c), c);
         }
       }
     }
   } else {
     for (let v = start; v <= end; v++) {
       const text = chapterVerses[String(v)];
-      if (text !== undefined) verses.push({ number: v, text });
+      if (text !== undefined) pushVerse(v, text, verseSourceKey);
     }
   }
 

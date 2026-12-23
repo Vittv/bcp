@@ -29,6 +29,7 @@ export function DropCapInitial({
   bottom = false,
   web = false,
   scale = 1,
+  color,
   style,
 }: {
   letter: string;
@@ -37,9 +38,12 @@ export function DropCapInitial({
   web?: boolean;
   /** scales the initial's box and glyph as one unit */
   scale?: number;
+  /** ink color; defaults to the theme's text color */
+  color?: string;
   style?: StyleProp<ViewStyle>;
 }) {
   const { tokens, illuminatedDropCaps } = useTheme();
+  const ink = color ?? tokens.text;
   const initial = ELZEVIER_INITIALS[letter.toUpperCase()];
   const glyph = GARAMOND_INITIALS[letter.toUpperCase()];
   const isPlain = !illuminatedDropCaps || !initial;
@@ -86,7 +90,7 @@ export function DropCapInitial({
         // a smidge below the line top so the cap sits with the first line
         style={{ marginTop: (bottom ? 0 : 4) * scale }}
       >
-        <G fill={tokens.text}>
+        <G fill={ink}>
           <Path d={glyph.d} transform={glyph.transform} />
         </G>
       </Svg>
@@ -130,7 +134,7 @@ export function DropCapInitial({
       preserveAspectRatio="xMidYMin meet"
       accessibilityLabel={letter}
     >
-      <G fill={tokens.text}>
+      <G fill={ink}>
         <Path
           d={initial.d}
           transform={

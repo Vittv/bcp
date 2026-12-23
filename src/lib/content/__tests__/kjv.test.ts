@@ -72,6 +72,7 @@ describe("KJV passage slicing", () => {
         "23": "And Adam said, This is now bone of my bones...",
       },
     },
+    wordsOfJesus: { "2": { "23": [[14, 18]] } },
   };
 
   it("slices a full chapter", () => {
@@ -107,6 +108,13 @@ describe("KJV passage slicing", () => {
   it("returns null for empty verse range", () => {
     const passage = sliceKjvPassage(mockBook, 1, 10, 10);
     expect(passage).toBeNull();
+  });
+
+  it("carries words-of-Jesus spans into the passage", () => {
+    const passage = sliceKjvPassage(mockBook, 2, 23, 23);
+    expect(passage?.verses[0].wordsOfJesus).toEqual([[14, 18]]);
+    const plain = sliceKjvPassage(mockBook, 1);
+    expect(plain?.verses.every((v) => v.wordsOfJesus === undefined)).toBe(true);
   });
 });
 

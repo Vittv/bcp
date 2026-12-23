@@ -208,5 +208,14 @@ export type KjvPassage = {
   abbrev: string;
   testament: Testament;
   chapter: number;
-  verses: { number: number; text: string; chapter?: number }[];
+  verses: {
+    number: number;
+    text: string;
+    chapter?: number;
+    // words-of-Jesus spans of the verse text, when the source carries them
+    wordsOfJesus?: number[][];
+    // the USFM marker that opens this verse's block, absent when it
+    // continues the previous block
+    block?: string;
+  }[];
 };
