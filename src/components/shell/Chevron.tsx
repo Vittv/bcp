@@ -1,12 +1,12 @@
 import { Path, Svg } from "react-native-svg";
 import { useThemeVar } from "../../lib/theme/themedStyles";
 
-// a 16-unit square, the path inset two units so a capped stroke never clips
+// a 16-unit square, the path inset so a capped stroke never clips
 const PATHS = {
-  right: "M5 2L11 8L5 14",
-  left: "M11 2L5 8L11 14",
-  down: "M2 5L8 11L14 5",
-  up: "M2 11L8 5L14 11",
+  right: "M4.75 1.5L11.25 8L4.75 14.5",
+  left: "M11.25 1.5L4.75 8L11.25 14.5",
+  down: "M1.5 4.75L8 11.25L14.5 4.75",
+  up: "M1.5 11.25L8 4.75L14.5 11.25",
 } as const;
 
 // drawn as an svg stroke rather than rotated borders, so it stays crisp at
@@ -14,7 +14,7 @@ const PATHS = {
 export function Chevron({
   direction,
   size = 8,
-  stroke = 1.5,
+  stroke = 1.25,
   color,
 }: {
   direction: "left" | "right" | "up" | "down";
