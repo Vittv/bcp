@@ -4,7 +4,6 @@ import type { CalendarDate } from "../../../lib/calendar/types";
 import { webStorage } from "../../../lib/theme/themePreferences";
 import type { PageId } from "../Sidebar";
 import { sameCalendarDay } from "./officeDate";
-import type { TabId } from "./officeTabUtils";
 
 // a transient history step carries its layer name, so the drawer and modal
 // steps can be told apart even though they snapshot the same app state
@@ -110,17 +109,8 @@ const PAGE_IDS = new Set<string>([
   "apocrypha",
 ]);
 
-const TAB_IDS = new Set<string>([
-  "morning",
-  "noonday",
-  "evening",
-  "compline",
-  "litany",
-]);
-
 export type SavedShellState = {
   page: PageId;
-  tab: TabId;
   date: CalendarDate;
   lectionaryDate: CalendarDate;
   savedDay: CalendarDate;
@@ -128,7 +118,6 @@ export type SavedShellState = {
 
 type ShellStateJson = {
   page?: unknown;
-  tab?: unknown;
   date?: unknown;
   lectionaryDate?: unknown;
   savedDay?: unknown;
@@ -146,7 +135,6 @@ export function loadShellState(): SavedShellState | null {
     const v = JSON.parse(raw) as ShellStateJson;
     const page =
       typeof v.page === "string" && PAGE_IDS.has(v.page) ? v.page : null;
-    const tab = typeof v.tab === "string" && TAB_IDS.has(v.tab) ? v.tab : null;
     // SAFETY: date fields are untrusted; numeric fields are checked below
     const dateRaw = (v.date ?? null) as CalendarDateJson | null;
     // SAFETY: date fields are untrusted; numeric fields are checked below
@@ -174,15 +162,9 @@ export function loadShellState(): SavedShellState | null {
       typeof dayRaw.day === "number"
         ? { year: dayRaw.year, month: dayRaw.month, day: dayRaw.day }
         : null;
-    if (!page || !tab || !date || !lectionaryDate || !savedDay) return null;
-    // SAFETY: page/tab were validated against the known id sets above
-    return {
-      page: page as PageId,
-      tab: tab as TabId,
-      date,
-      lectionaryDate,
-      savedDay,
-    };
+    if (!page || !date || !lectionaryDate || !savedDay) return null;
+    // SAFETY: page was validated against the known id set above
+    return { page: page as PageId, date, lectionaryDate, savedDay };
   } catch {
     return null;
   }

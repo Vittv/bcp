@@ -109,6 +109,10 @@ import { useShellModalFlow } from "./hooks/useShellModalFlow";
 import { useTraditionOfficeDocs } from "./hooks/useTraditionOfficeDocs";
 import { useWindowControlPrefs } from "./hooks/useWindowControlPrefs";
 import { rollOfficeDate, sameCalendarDay } from "./model/officeDate";
+import {
+  nextOfficeChange,
+  officeForHourByEdition,
+} from "./model/officeForHour";
 import { renderAuxRow, renderContent } from "./model/pageChrome";
 import {
   ensureSidebarAnimStyle,
@@ -121,9 +125,6 @@ import {
   OFFICE_LABEL_1662,
   OFFICE_LABEL_1662IE,
   OFFICE_LABEL_1962,
-  officeForHour,
-  officeForHour1662,
-  officeForHour1962,
   saveShellState,
   type TabId,
   today,
@@ -288,14 +289,13 @@ export function Shell() {
   const [lectionaryDate, setLectionaryDate] = useState<CalendarDate>(() =>
     resetOfficeState ? today() : (savedShell?.lectionaryDate ?? today()),
   );
-  const [tab, setTab] = useState<TabId>(() => {
-    if (!resetOfficeState && savedShell) return savedShell.tab;
-    return edition === "1662ie" || edition === "1662"
-      ? officeForHour1662(new Date().getHours())
-      : edition === "1962"
-        ? officeForHour1962(new Date().getHours(), devotions)
-        : officeForHour(new Date().getHours());
-  });
+  // the office follows the clock on every launch; the saved shell state keeps
+  // the page and dates, never which office was last read
+  const [tab, setTab] = useState<TabId>(() =>
+    officeForHourByEdition(edition, new Date().getHours(), devotions),
+  );
+  // a reader's tab pick wins until the next change of the office
+  const followClock = useRef(true);
   const [page, setPage] = useState<PageId>(() => savedShell?.page ?? "today");
   const shellStateReady = useRef(false);
   useEffect(() => {
@@ -303,8 +303,8 @@ export function Shell() {
       shellStateReady.current = true;
       return;
     }
-    saveShellState({ page, tab, date, lectionaryDate });
-  }, [page, tab, date, lectionaryDate]);
+    saveShellState({ page, date, lectionaryDate });
+  }, [page, date, lectionaryDate]);
   // a page left open past midnight follows the new day, but a date the
   // reader picked stays put
   useEffect(() => {
@@ -329,6 +329,28 @@ export function Shell() {
     schedule();
     return () => clearTimeout(timer);
   }, []);
+  // the office rolls forward at each daypart boundary, the way the date rolls
+  // at midnight; a tab the reader picked holds until the next boundary
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      const { minutes } = nextOfficeChange(new Date(), edition, devotions);
+      timer = setTimeout(
+        () => {
+          if (followClock.current) {
+            setTab(
+              officeForHourByEdition(edition, new Date().getHours(), devotions),
+            );
+          }
+          followClock.current = true;
+          schedule();
+        },
+        minutes * 60_000 + 1000,
+      );
+    };
+    schedule();
+    return () => clearTimeout(timer);
+  }, [edition, devotions]);
   // increments on every navigation (including re-entering the same
   // page), so reference searches reset each time a page is entered
   const [navKey, setNavKey] = useState(0);
@@ -416,6 +438,7 @@ export function Shell() {
   });
 
   const handleTabChange = (t: TabId) => {
+    followClock.current = false;
     setTab(t);
     historyController?.push({ tab: t });
     scrollToTop();
@@ -698,12 +721,11 @@ export function Shell() {
   const sidebarDetail: Partial<Record<PageId, SidebarDetail>> = {
     today: {
       text: (() => {
-        const currentTab =
-          edition === "1662ie" || edition === "1662"
-            ? officeForHour1662(new Date().getHours())
-            : edition === "1962"
-              ? officeForHour1962(new Date().getHours(), devotions)
-              : officeForHour(new Date().getHours());
+        const currentTab = officeForHourByEdition(
+          edition,
+          new Date().getHours(),
+          devotions,
+        );
         return edition === "1662ie"
           ? (OFFICE_LABEL_1662IE[currentTab] ?? OFFICE_LABEL[currentTab])
           : edition === "1662"
