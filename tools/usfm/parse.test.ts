@@ -50,6 +50,12 @@ describe("cleanVerseWithSpans", () => {
     expect(cleaned.text).toBe("He said, Watch therefore");
     expect(cleaned.wordsOfJesus).toEqual([[9, 24]]);
   });
+
+  it("does not leave two spaces where a removed marker sat", () => {
+    const cleaned = cleanVerseWithSpans("him, \\wj  Verily\\wj*.");
+    expect(cleaned.text).toBe("him, Verily.");
+    expect(cleaned.wordsOfJesus).toEqual([[5, 11]]);
+  });
 });
 
 describe("parseUsfmText metadata", () => {

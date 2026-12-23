@@ -102,6 +102,8 @@ export function cleanVerseWithSpans(raw: string): CleanedVerse {
         spans.push([start, text.length]);
       }
     } else {
+      // a removed marker can leave two spaces where the source had one
+      if (ch === " " && text.endsWith(" ")) continue;
       text += ch;
     }
   }
@@ -109,7 +111,16 @@ export function cleanVerseWithSpans(raw: string): CleanedVerse {
   for (const start of open) {
     if (text.length > start) spans.push([start, text.length]);
   }
-  return { text, wordsOfJesus: spans };
+  // removing the sentinels can expose edge spaces the earlier trim could not
+  // see; trim again and move the spans onto the final string
+  const lead = text.length - text.trimStart().length;
+  const finalText = text.trim();
+  const shift = (n: number) =>
+    Math.max(0, Math.min(finalText.length, n - lead));
+  const finalSpans = spans
+    .map(([a, b]): [number, number] => [shift(a), shift(b)])
+    .filter(([a, b]) => b > a);
+  return { text: finalText, wordsOfJesus: finalSpans };
 }
 
 export function cleanVerseText(raw: string): string {
