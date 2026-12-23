@@ -6,10 +6,9 @@ import {
   useMemo,
   useState,
 } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { ScriptureView } from "../../components/office/ScriptureView";
 import { BarDropdown } from "../../components/shell/BarDropdown";
-import { Chevron } from "../../components/shell/Chevron";
 import { usePalette } from "../../context/PaletteContext";
 import { useTranslation } from "../../context/TranslationContext";
 import { loadScriptureBook } from "../../lib/content/bible";
@@ -17,6 +16,7 @@ import { sliceKjvPassage } from "../../lib/content/kjv";
 import type { KjvBook, KjvPassage } from "../../lib/content/types";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import { TRANSLATION_OPTIONS } from "../../lib/translations";
+import { NavArrows } from "../reference/shared";
 import {
   DetailPage,
   EmptyMessage,
@@ -136,30 +136,14 @@ export function ProverbsBar({ leading }: { leading?: ReactNode }) {
         />
       </View>
       <View style={styles.barRight}>
-        <Pressable
-          style={({ hovered }) => [
-            styles.arrowBtn,
-            hovered && styles.arrowBtnHover,
-            atStart && { opacity: 0.4 },
-          ]}
-          onPress={() => setOpenProvChapter(n - 1)}
-          disabled={atStart}
-          accessibilityLabel="Previous chapter"
-        >
-          <Chevron direction="left" size={6} />
-        </Pressable>
-        <Pressable
-          style={({ hovered }) => [
-            styles.arrowBtn,
-            hovered && styles.arrowBtnHover,
-            atEnd && { opacity: 0.4 },
-          ]}
-          onPress={() => setOpenProvChapter(n + 1)}
-          disabled={atEnd}
-          accessibilityLabel="Next chapter"
-        >
-          <Chevron direction="right" size={6} />
-        </Pressable>
+        <NavArrows
+          onPrev={() => setOpenProvChapter(n - 1)}
+          onNext={() => setOpenProvChapter(n + 1)}
+          prevLabel="Previous chapter"
+          nextLabel="Next chapter"
+          atStart={atStart}
+          atEnd={atEnd}
+        />
       </View>
     </View>
   );

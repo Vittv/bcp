@@ -129,7 +129,7 @@ export const BibleChapterBody = memo(function BibleChapterBody() {
               atStart ? `Previous book: ${prevBook?.book}` : "Previous chapter"
             }
           >
-            <Chevron direction="left" size={5} />
+            <Chevron direction="left" size={8} />
             <Text style={styles.bibleNavLabel}>
               {atStart && prevBook ? prevBook.book : `Ch. ${chapter - 1}`}
             </Text>
@@ -152,7 +152,7 @@ export const BibleChapterBody = memo(function BibleChapterBody() {
             <Text style={styles.bibleNavLabel}>
               {atEnd && nextBook ? nextBook.book : `Ch. ${chapter + 1}`}
             </Text>
-            <Chevron direction="right" size={5} />
+            <Chevron direction="right" size={8} />
           </Pressable>
         ) : (
           <View />

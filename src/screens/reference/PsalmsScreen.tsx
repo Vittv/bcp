@@ -5,10 +5,9 @@ import {
   useDeferredValue,
   useMemo,
 } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { PsalmText } from "../../components/office/PsalmText";
 import { MONO } from "../../components/shell/BarDropdown.styles";
-import { Chevron } from "../../components/shell/Chevron";
 import { officeBarStyles } from "../../components/shell/officeBarStyles";
 import { useEdition } from "../../context/EditionContext";
 import { usePalette } from "../../context/PaletteContext";
@@ -23,6 +22,7 @@ import {
   searchPsalmsForEdition,
 } from "../../lib/reference/search";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { NavArrows } from "../reference/shared";
 import {
   DetailPage,
   EmptyMessage,
@@ -131,30 +131,14 @@ export function PsalmsBar({ leading }: { leading?: ReactNode }) {
         />
       </View>
       <View style={styles.barRight}>
-        <Pressable
-          style={({ hovered }) => [
-            styles.arrowBtn,
-            hovered && styles.arrowBtnHover,
-            atStart && { opacity: 0.4 },
-          ]}
-          onPress={() => step(-1)}
-          disabled={atStart}
-          accessibilityLabel="Previous psalm"
-        >
-          <Chevron direction="left" size={6} />
-        </Pressable>
-        <Pressable
-          style={({ hovered }) => [
-            styles.arrowBtn,
-            hovered && styles.arrowBtnHover,
-            atEnd && { opacity: 0.4 },
-          ]}
-          onPress={() => step(1)}
-          disabled={atEnd}
-          accessibilityLabel="Next psalm"
-        >
-          <Chevron direction="right" size={6} />
-        </Pressable>
+        <NavArrows
+          onPrev={() => step(-1)}
+          onNext={() => step(1)}
+          prevLabel="Previous psalm"
+          nextLabel="Next psalm"
+          atStart={atStart}
+          atEnd={atEnd}
+        />
       </View>
     </View>
   );

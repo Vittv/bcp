@@ -1,5 +1,5 @@
 import { memo, type ReactNode, useCallback, useMemo } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useMinheading } from "../../components/office/contentHeadings";
 import { OfficeStickyLabel } from "../../components/office/OfficeStickyLabel";
 import { PsalmText } from "../../components/office/PsalmText";
@@ -9,7 +9,6 @@ import {
   BarDropdown,
   type DropdownOption,
 } from "../../components/shell/BarDropdown";
-import { Chevron } from "../../components/shell/Chevron";
 import { useEdition } from "../../context/EditionContext";
 import { usePalette } from "../../context/PaletteContext";
 import {
@@ -33,6 +32,7 @@ import {
 import type { PsalterDay } from "../../lib/content/types";
 import { searchPsalterDays } from "../../lib/reference/search";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
+import { NavArrows } from "../reference/shared";
 import {
   DetailPage,
   EmptyMessage,
@@ -259,30 +259,14 @@ export function PsalterBar({ leading }: { leading?: ReactNode }) {
             steadyWidth
           />
         ) : null}
-        <Pressable
-          style={({ hovered }) => [
-            styles.arrowBtn,
-            hovered && styles.arrowBtnHover,
-            atStart && { opacity: 0.4 },
-          ]}
-          onPress={() => setOpenPsalterDay(n - 1)}
-          disabled={atStart}
-          accessibilityLabel="Previous day"
-        >
-          <Chevron direction="left" size={6} />
-        </Pressable>
-        <Pressable
-          style={({ hovered }) => [
-            styles.arrowBtn,
-            hovered && styles.arrowBtnHover,
-            atEnd && { opacity: 0.4 },
-          ]}
-          onPress={() => setOpenPsalterDay(n + 1)}
-          disabled={atEnd}
-          accessibilityLabel="Next day"
-        >
-          <Chevron direction="right" size={6} />
-        </Pressable>
+        <NavArrows
+          onPrev={() => setOpenPsalterDay(n - 1)}
+          onNext={() => setOpenPsalterDay(n + 1)}
+          prevLabel="Previous day"
+          nextLabel="Next day"
+          atStart={atStart}
+          atEnd={atEnd}
+        />
       </View>
     </View>
   );

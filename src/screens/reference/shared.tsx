@@ -26,6 +26,7 @@ export {
   HOTKEY_MOD,
   IndexRow,
   KeyCap,
+  NavArrows,
   PickerButton,
   SplitPane,
 } from "./shared/ui";

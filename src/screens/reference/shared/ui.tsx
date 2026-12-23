@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 
+import { Chevron } from "../../../components/shell/Chevron";
 import { ListIcon } from "../../../components/shell/Icon";
 import { useThemedStyles, useThemeVar } from "../../../lib/theme/themedStyles";
 import { useShowHotkeyCap } from "../../../lib/viewport";
@@ -266,5 +267,53 @@ export function PickerButton({
         />
       ) : null}
     </Pressable>
+  );
+}
+
+// the topbar's prev/next chip pair: one component so every bar renders the
+// arrows at the same size and weight
+const NAV_ARROW_SIZE = 8;
+
+export function NavArrows({
+  onPrev,
+  onNext,
+  prevLabel,
+  nextLabel,
+  atStart = false,
+  atEnd = false,
+}: {
+  onPrev: () => void;
+  onNext: () => void;
+  prevLabel: string;
+  nextLabel: string;
+  atStart?: boolean;
+  atEnd?: boolean;
+}) {
+  const styles = useThemedStyles(sharedStyles);
+  const chip = (
+    direction: "left" | "right",
+    onPress: () => void,
+    label: string,
+    disabled: boolean,
+  ) => (
+    <Pressable
+      style={({ hovered }) => [
+        styles.arrowBtn,
+        hovered && styles.arrowBtnHover,
+        disabled && { opacity: 0.4 },
+      ]}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityLabel={label}
+      accessibilityRole="button"
+    >
+      <Chevron direction={direction} size={NAV_ARROW_SIZE} />
+    </Pressable>
+  );
+  return (
+    <>
+      {chip("left", onPrev, prevLabel, atStart)}
+      {chip("right", onNext, nextLabel, atEnd)}
+    </>
   );
 }
