@@ -10,6 +10,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { KJV_BOOKS } from "../src/lib/content/kjv";
+import type { KjvBook } from "../src/lib/content/types";
 import { parseUsfmText } from "../tools/usfm/parse";
 
 const SOURCE_URL = "https://eBible.org/Scriptures/eng-webbe_usfm.zip";
@@ -238,13 +239,19 @@ async function main() {
       );
     }
 
-    const book = {
+    const book: KjvBook = {
       book: info.book,
       abbrev: info.abbrev,
       testament: info.testament,
       chapters: parsedBook.chapters,
       verses: parsedBook.verses,
     };
+    if (Object.keys(parsedBook.blocks).length > 0) {
+      book.blocks = parsedBook.blocks;
+    }
+    if (Object.keys(parsedBook.wordsOfJesus).length > 0) {
+      book.wordsOfJesus = parsedBook.wordsOfJesus;
+    }
 
     const filename = `${info.abbrev.toLowerCase().replace(/\s+/g, "")}.json`;
     await writeFile(join(OUT_DIR, filename), `${JSON.stringify(book)}\n`);

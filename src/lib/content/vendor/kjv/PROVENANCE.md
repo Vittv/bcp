@@ -10,15 +10,16 @@ modified, and used for any purpose.
 
 ## Source
 
-Text sourced from the public-domain KJV 1769 edition as provided by:
-- Project Gutenberg (etext #10, #1581)
-- CrossWire Bible Society (KJV module)
-- Unbound Bible (Biola University)
+- eBible.org: https://ebible.org/Scriptures/eng-kjv_usfm.zip
+- Project: https://ebible.org/eng-kjv/
 
-All sources provide the same 1769 standard text. Verse versification follows
+Text sourced from the public-domain KJV 1769 edition as distributed by the
+CrossWire Bible Society and eBible.org. Verse versification follows
 the traditional Protestant canon (66 books: 39 Old Testament, 27 New Testament).
 
 ## Extraction notes
+
+- Parsed from USFM with tools/usfm/parse.ts (see scripts/fetch-kjv.ts)
 
 - Each book is a separate JSON file (gen.json, exod.json, ..., rev.json)
 - Schema: `{ "book": "Genesis", "abbrev": "Gen", "testament": "OT", "chapters": 50, "verses": { "1": { "1": "In the beginning...", ... } } }`

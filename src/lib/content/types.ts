@@ -196,6 +196,11 @@ export type KjvBook = {
   testament: Testament;
   chapters: number;
   verses: Record<string, Record<string, string>>;
+  // optional reader metadata, present when the source carries it: the USFM
+  // marker that opens each verse's block, and words-of-Jesus offsets, each
+  // entry a [start, end) pair
+  blocks?: Record<string, Record<string, string>>;
+  wordsOfJesus?: Record<string, Record<string, number[][]>>;
 };
 
 export type KjvPassage = {

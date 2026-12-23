@@ -215,12 +215,23 @@ const kjvVerseSchema = z.string();
 
 export const kjvChapterSchema = z.record(z.string(), kjvVerseSchema);
 
+// verse -> block-opening USFM marker
+const kjvBlocksSchema = z.record(z.string(), z.record(z.string(), z.string()));
+
+// verse -> [start, end) ranges of the words of Jesus
+const kjvWordsOfJesusSchema = z.record(
+  z.string(),
+  z.record(z.string(), z.array(z.tuple([z.number().int(), z.number().int()]))),
+);
+
 export const kjvBookSchema = z.object({
   book: z.string(),
   abbrev: z.string(),
   testament: z.enum(["OT", "NT", "DC"]),
   chapters: z.number().int().positive(),
   verses: z.record(z.string(), kjvChapterSchema),
+  blocks: kjvBlocksSchema.optional(),
+  wordsOfJesus: kjvWordsOfJesusSchema.optional(),
 }) satisfies z.ZodType<import("./types").KjvBook>;
 
 export const kjvBooksSchema = z.record(z.string(), kjvBookSchema);

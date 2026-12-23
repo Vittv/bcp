@@ -4,10 +4,9 @@
  * convert the deuterocanonical books to our JSON format using
  * tools/usfm/parse.ts.
  *
- * Only the apocrypha is vendored. The canonical books are skipped on purpose:
- * the app already has the 1769 Oxford standard text, which is the better
- * rendering, and putting a second canonical snapshot in the tree would make
- * the canonical text swappable by accident.
+ * Only the apocrypha is vendored here. The canonical books are generated
+ * from the same USFM source by scripts/fetch-kjv.ts into the KJV vendor, so
+ * this script keeps to the fourteen apocryphal books.
  *
  * The fourteen books here are the 1611's own apocryphal corpus, in the 1611's
  * order: the source module's order. Three books the 1611 print does not have
@@ -18,13 +17,12 @@
  * Usage: bun scripts/fetch-kjva.ts
  */
 
-import { existsSync } from "node:fs";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { KjvBook } from "../src/lib/content/types";
 import { type ChapterMap, parseUsfmText } from "../tools/usfm/parse";
+import { ensureKjvUsfmSource } from "./shared";
 
-const SOURCE_URL = "https://eBible.org/Scriptures/eng-kjv_usfm.zip";
 const OUT_DIR = join(import.meta.dir, "../src/lib/content/vendor/kjva");
 
 type BookInfo = {
@@ -76,52 +74,22 @@ const BOOKS: BookInfo[] = [
   { id: "58-2ES", book: "2 Esdras", abbrev: "2 Esd", chapters: 16 },
 ];
 
-async function ensureSource(): Promise<string> {
-  const cacheDir = join(tmpdir(), "bcp-kjvd-usfm");
-  const zipPath = join(cacheDir, "eng-kjv_usfm.zip");
-  const extractedDir = join(cacheDir, "eng-kjv_usfm");
-  await mkdir(cacheDir, { recursive: true });
-
-  if (!existsSync(join(extractedDir, "41-TOBeng-kjv.usfm"))) {
-    if (!existsSync(zipPath)) {
-      console.log(`Downloading ${SOURCE_URL}`);
-      const res = await fetch(SOURCE_URL);
-      if (!res.ok) throw new Error(`download failed: HTTP ${res.status}`);
-      await writeFile(zipPath, Buffer.from(await res.arrayBuffer()));
-    }
-    await rm(extractedDir, { recursive: true, force: true });
-    await mkdir(extractedDir, { recursive: true });
-    const unzip = Bun.spawnSync([
-      "unzip",
-      "-o",
-      "-q",
-      zipPath,
-      "-d",
-      extractedDir,
-    ]);
-    if (unzip.exitCode !== 0) {
-      throw new Error(`unzip failed: ${unzip.stderr?.toString()}`);
-    }
-  }
-  return extractedDir;
-}
-
 // renumber a book the source keys the way the 1611 print does, so the app's
 // single-number chapter count keeps working and the reader sees a normal
 // verse run from 1
-function renumber(
-  verses: ChapterMap,
+function renumberMap<T>(
+  map: Record<string, Record<string, T>>,
   chapterStart: number,
   firstVerseStart: number,
-): ChapterMap {
-  const out: ChapterMap = {};
-  for (const [chapterKey, chapterVerses] of Object.entries(verses)) {
+): Record<string, Record<string, T>> {
+  const out: Record<string, Record<string, T>> = {};
+  for (const [chapterKey, entries] of Object.entries(map)) {
     const chapter = parseInt(chapterKey, 10) - chapterStart + 1;
-    const target: Record<string, string> = {};
-    for (const [verseKey, text] of Object.entries(chapterVerses)) {
+    const target: Record<string, T> = {};
+    for (const [verseKey, value] of Object.entries(entries)) {
       const verse = parseInt(verseKey, 10);
       const renumbered = chapter === 1 ? verse - firstVerseStart + 1 : verse;
-      target[String(renumbered)] = text;
+      target[String(renumbered)] = value;
     }
     out[String(chapter)] = target;
   }
@@ -154,7 +122,7 @@ const BOOK_BY_ID = new Map(BOOKS.map((b) => [b.id, b]));
 
 async function main() {
   console.log("Fetching and parsing KJVD USFM...\n");
-  const extractedDir = await ensureSource();
+  const extractedDir = await ensureKjvUsfmSource();
   const files = (await readdir(extractedDir)).filter((f) =>
     f.endsWith(".usfm"),
   );
@@ -179,22 +147,28 @@ async function main() {
     }
 
     let verses = parsedBook.verses;
+    let blocks = parsedBook.blocks;
+    let wordsOfJesus = parsedBook.wordsOfJesus;
     if (info.sourceChapterStart !== undefined) {
-      verses = renumber(
-        verses,
-        info.sourceChapterStart,
-        info.sourceFirstVerseStart ?? 1,
-      );
+      const chapterStart = info.sourceChapterStart;
+      const firstVerseStart = info.sourceFirstVerseStart ?? 1;
+      verses = renumberMap(verses, chapterStart, firstVerseStart);
+      blocks = renumberMap(blocks, chapterStart, firstVerseStart);
+      wordsOfJesus = renumberMap(wordsOfJesus, chapterStart, firstVerseStart);
       assertRenumbered(info.book, verses, info.chapters);
     }
 
-    const book = {
+    const book: KjvBook = {
       book: info.book,
       abbrev: info.abbrev,
       testament: "DC",
       chapters: parsedBook.chapters,
       verses,
     };
+    if (Object.keys(blocks).length > 0) book.blocks = blocks;
+    if (Object.keys(wordsOfJesus).length > 0) {
+      book.wordsOfJesus = wordsOfJesus;
+    }
 
     const filename = `${info.abbrev.toLowerCase().replace(/\s+/g, "")}.json`;
     await writeFile(join(OUT_DIR, filename), `${JSON.stringify(book)}\n`);

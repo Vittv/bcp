@@ -1,192 +1,156 @@
 #!/usr/bin/env bun
 /**
- * Fetch KJV Bible from aruljohn/Bible-kjv and convert to our JSON format.
+ * Fetch the King James Version from the eBible.org USFM source and convert it
+ * to our JSON format using tools/usfm/parse.ts.
+ *
  * Usage: bun scripts/fetch-kjv.ts
  */
 
-import { writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { KjvBook } from "../src/lib/content/types";
+import { parseUsfmText } from "../tools/usfm/parse";
+import { ensureKjvUsfmSource } from "./shared";
 
-const REPO = "aruljohn/Bible-kjv";
 const OUT_DIR = join(import.meta.dir, "../src/lib/content/vendor/kjv");
 
 // Our book metadata, abbrev and testament
 const BOOKS: {
-  file: string;
   book: string;
   abbrev: string;
   testament: "OT" | "NT";
 }[] = [
   // OT
-  { file: "Genesis", book: "Genesis", abbrev: "Gen", testament: "OT" },
-  { file: "Exodus", book: "Exodus", abbrev: "Exod", testament: "OT" },
-  { file: "Leviticus", book: "Leviticus", abbrev: "Lev", testament: "OT" },
-  { file: "Numbers", book: "Numbers", abbrev: "Num", testament: "OT" },
-  { file: "Deuteronomy", book: "Deuteronomy", abbrev: "Deut", testament: "OT" },
-  { file: "Joshua", book: "Joshua", abbrev: "Josh", testament: "OT" },
-  { file: "Judges", book: "Judges", abbrev: "Judg", testament: "OT" },
-  { file: "Ruth", book: "Ruth", abbrev: "Ruth", testament: "OT" },
-  { file: "1Samuel", book: "1 Samuel", abbrev: "1 Sam", testament: "OT" },
-  { file: "2Samuel", book: "2 Samuel", abbrev: "2 Sam", testament: "OT" },
-  { file: "1Kings", book: "1 Kings", abbrev: "1 Kgs", testament: "OT" },
-  { file: "2Kings", book: "2 Kings", abbrev: "2 Kgs", testament: "OT" },
-  {
-    file: "1Chronicles",
-    book: "1 Chronicles",
-    abbrev: "1 Chr",
-    testament: "OT",
-  },
-  {
-    file: "2Chronicles",
-    book: "2 Chronicles",
-    abbrev: "2 Chr",
-    testament: "OT",
-  },
-  { file: "Ezra", book: "Ezra", abbrev: "Ezra", testament: "OT" },
-  { file: "Nehemiah", book: "Nehemiah", abbrev: "Neh", testament: "OT" },
-  { file: "Esther", book: "Esther", abbrev: "Esth", testament: "OT" },
-  { file: "Job", book: "Job", abbrev: "Job", testament: "OT" },
-  { file: "Psalms", book: "Psalms", abbrev: "Ps", testament: "OT" },
-  { file: "Proverbs", book: "Proverbs", abbrev: "Prov", testament: "OT" },
-  {
-    file: "Ecclesiastes",
-    book: "Ecclesiastes",
-    abbrev: "Eccl",
-    testament: "OT",
-  },
-  {
-    file: "SongofSolomon",
-    book: "Song of Solomon",
-    abbrev: "Song",
-    testament: "OT",
-  },
-  { file: "Isaiah", book: "Isaiah", abbrev: "Isa", testament: "OT" },
-  { file: "Jeremiah", book: "Jeremiah", abbrev: "Jer", testament: "OT" },
-  {
-    file: "Lamentations",
-    book: "Lamentations",
-    abbrev: "Lam",
-    testament: "OT",
-  },
-  { file: "Ezekiel", book: "Ezekiel", abbrev: "Ezek", testament: "OT" },
-  { file: "Daniel", book: "Daniel", abbrev: "Dan", testament: "OT" },
-  { file: "Hosea", book: "Hosea", abbrev: "Hos", testament: "OT" },
-  { file: "Joel", book: "Joel", abbrev: "Joel", testament: "OT" },
-  { file: "Amos", book: "Amos", abbrev: "Amos", testament: "OT" },
-  { file: "Obadiah", book: "Obadiah", abbrev: "Obad", testament: "OT" },
-  { file: "Jonah", book: "Jonah", abbrev: "Jonah", testament: "OT" },
-  { file: "Micah", book: "Micah", abbrev: "Mic", testament: "OT" },
-  { file: "Nahum", book: "Nahum", abbrev: "Nah", testament: "OT" },
-  { file: "Habakkuk", book: "Habakkuk", abbrev: "Hab", testament: "OT" },
-  { file: "Zephaniah", book: "Zephaniah", abbrev: "Zeph", testament: "OT" },
-  { file: "Haggai", book: "Haggai", abbrev: "Hag", testament: "OT" },
-  { file: "Zechariah", book: "Zechariah", abbrev: "Zech", testament: "OT" },
-  { file: "Malachi", book: "Malachi", abbrev: "Mal", testament: "OT" },
+  { book: "Genesis", abbrev: "Gen", testament: "OT" },
+  { book: "Exodus", abbrev: "Exod", testament: "OT" },
+  { book: "Leviticus", abbrev: "Lev", testament: "OT" },
+  { book: "Numbers", abbrev: "Num", testament: "OT" },
+  { book: "Deuteronomy", abbrev: "Deut", testament: "OT" },
+  { book: "Joshua", abbrev: "Josh", testament: "OT" },
+  { book: "Judges", abbrev: "Judg", testament: "OT" },
+  { book: "Ruth", abbrev: "Ruth", testament: "OT" },
+  { book: "1 Samuel", abbrev: "1 Sam", testament: "OT" },
+  { book: "2 Samuel", abbrev: "2 Sam", testament: "OT" },
+  { book: "1 Kings", abbrev: "1 Kgs", testament: "OT" },
+  { book: "2 Kings", abbrev: "2 Kgs", testament: "OT" },
+  { book: "1 Chronicles", abbrev: "1 Chr", testament: "OT" },
+  { book: "2 Chronicles", abbrev: "2 Chr", testament: "OT" },
+  { book: "Ezra", abbrev: "Ezra", testament: "OT" },
+  { book: "Nehemiah", abbrev: "Neh", testament: "OT" },
+  { book: "Esther", abbrev: "Esth", testament: "OT" },
+  { book: "Job", abbrev: "Job", testament: "OT" },
+  { book: "Psalms", abbrev: "Ps", testament: "OT" },
+  { book: "Proverbs", abbrev: "Prov", testament: "OT" },
+  { book: "Ecclesiastes", abbrev: "Eccl", testament: "OT" },
+  { book: "Song of Solomon", abbrev: "Song", testament: "OT" },
+  { book: "Isaiah", abbrev: "Isa", testament: "OT" },
+  { book: "Jeremiah", abbrev: "Jer", testament: "OT" },
+  { book: "Lamentations", abbrev: "Lam", testament: "OT" },
+  { book: "Ezekiel", abbrev: "Ezek", testament: "OT" },
+  { book: "Daniel", abbrev: "Dan", testament: "OT" },
+  { book: "Hosea", abbrev: "Hos", testament: "OT" },
+  { book: "Joel", abbrev: "Joel", testament: "OT" },
+  { book: "Amos", abbrev: "Amos", testament: "OT" },
+  { book: "Obadiah", abbrev: "Obad", testament: "OT" },
+  { book: "Jonah", abbrev: "Jonah", testament: "OT" },
+  { book: "Micah", abbrev: "Mic", testament: "OT" },
+  { book: "Nahum", abbrev: "Nah", testament: "OT" },
+  { book: "Habakkuk", abbrev: "Hab", testament: "OT" },
+  { book: "Zephaniah", abbrev: "Zeph", testament: "OT" },
+  { book: "Haggai", abbrev: "Hag", testament: "OT" },
+  { book: "Zechariah", abbrev: "Zech", testament: "OT" },
+  { book: "Malachi", abbrev: "Mal", testament: "OT" },
   // NT
-  { file: "Matthew", book: "Matthew", abbrev: "Matt", testament: "NT" },
-  { file: "Mark", book: "Mark", abbrev: "Mark", testament: "NT" },
-  { file: "Luke", book: "Luke", abbrev: "Luke", testament: "NT" },
-  { file: "John", book: "John", abbrev: "John", testament: "NT" },
-  { file: "Acts", book: "Acts", abbrev: "Acts", testament: "NT" },
-  { file: "Romans", book: "Romans", abbrev: "Rom", testament: "NT" },
-  {
-    file: "1Corinthians",
-    book: "1 Corinthians",
-    abbrev: "1 Cor",
-    testament: "NT",
-  },
-  {
-    file: "2Corinthians",
-    book: "2 Corinthians",
-    abbrev: "2 Cor",
-    testament: "NT",
-  },
-  { file: "Galatians", book: "Galatians", abbrev: "Gal", testament: "NT" },
-  { file: "Ephesians", book: "Ephesians", abbrev: "Eph", testament: "NT" },
-  { file: "Philippians", book: "Philippians", abbrev: "Phil", testament: "NT" },
-  { file: "Colossians", book: "Colossians", abbrev: "Col", testament: "NT" },
-  {
-    file: "1Thessalonians",
-    book: "1 Thessalonians",
-    abbrev: "1 Thess",
-    testament: "NT",
-  },
-  {
-    file: "2Thessalonians",
-    book: "2 Thessalonians",
-    abbrev: "2 Thess",
-    testament: "NT",
-  },
-  { file: "1Timothy", book: "1 Timothy", abbrev: "1 Tim", testament: "NT" },
-  { file: "2Timothy", book: "2 Timothy", abbrev: "2 Tim", testament: "NT" },
-  { file: "Titus", book: "Titus", abbrev: "Titus", testament: "NT" },
-  { file: "Philemon", book: "Philemon", abbrev: "Phlm", testament: "NT" },
-  { file: "Hebrews", book: "Hebrews", abbrev: "Heb", testament: "NT" },
-  { file: "James", book: "James", abbrev: "Jas", testament: "NT" },
-  { file: "1Peter", book: "1 Peter", abbrev: "1 Pet", testament: "NT" },
-  { file: "2Peter", book: "2 Peter", abbrev: "2 Pet", testament: "NT" },
-  { file: "1John", book: "1 John", abbrev: "1 John", testament: "NT" },
-  { file: "2John", book: "2 John", abbrev: "2 John", testament: "NT" },
-  { file: "3John", book: "3 John", abbrev: "3 John", testament: "NT" },
-  { file: "Jude", book: "Jude", abbrev: "Jude", testament: "NT" },
-  { file: "Revelation", book: "Revelation", abbrev: "Rev", testament: "NT" },
+  { book: "Matthew", abbrev: "Matt", testament: "NT" },
+  { book: "Mark", abbrev: "Mark", testament: "NT" },
+  { book: "Luke", abbrev: "Luke", testament: "NT" },
+  { book: "John", abbrev: "John", testament: "NT" },
+  { book: "Acts", abbrev: "Acts", testament: "NT" },
+  { book: "Romans", abbrev: "Rom", testament: "NT" },
+  { book: "1 Corinthians", abbrev: "1 Cor", testament: "NT" },
+  { book: "2 Corinthians", abbrev: "2 Cor", testament: "NT" },
+  { book: "Galatians", abbrev: "Gal", testament: "NT" },
+  { book: "Ephesians", abbrev: "Eph", testament: "NT" },
+  { book: "Philippians", abbrev: "Phil", testament: "NT" },
+  { book: "Colossians", abbrev: "Col", testament: "NT" },
+  { book: "1 Thessalonians", abbrev: "1 Thess", testament: "NT" },
+  { book: "2 Thessalonians", abbrev: "2 Thess", testament: "NT" },
+  { book: "1 Timothy", abbrev: "1 Tim", testament: "NT" },
+  { book: "2 Timothy", abbrev: "2 Tim", testament: "NT" },
+  { book: "Titus", abbrev: "Titus", testament: "NT" },
+  { book: "Philemon", abbrev: "Phlm", testament: "NT" },
+  { book: "Hebrews", abbrev: "Heb", testament: "NT" },
+  { book: "James", abbrev: "Jas", testament: "NT" },
+  { book: "1 Peter", abbrev: "1 Pet", testament: "NT" },
+  { book: "2 Peter", abbrev: "2 Pet", testament: "NT" },
+  { book: "1 John", abbrev: "1 John", testament: "NT" },
+  { book: "2 John", abbrev: "2 John", testament: "NT" },
+  { book: "3 John", abbrev: "3 John", testament: "NT" },
+  { book: "Jude", abbrev: "Jude", testament: "NT" },
+  { book: "Revelation", abbrev: "Rev", testament: "NT" },
 ];
 
-async function fetchBook(info: (typeof BOOKS)[0]): Promise<void> {
-  const url = `https://raw.githubusercontent.com/${REPO}/master/${encodeURIComponent(info.file)}.json`;
-  const res = await fetch(url);
-  if (!res.ok) {
-    console.error(`  ✗ ${info.book}: HTTP ${res.status}`);
-    return;
-  }
-  // SAFETY: response from Bible API is well-formed JSON with known shape
-  const raw = (await res.json()) as {
-    book_name: string;
-    chapters: { chapter: string; verses: { verse: string; text: string }[] }[];
-  };
-
-  // convert to our format
-  const verses: Record<string, Record<string, string>> = {};
-  for (const ch of raw.chapters) {
-    const chVerses: Record<string, string> = {};
-    for (const v of ch.verses) {
-      chVerses[v.verse] = v.text;
-    }
-    verses[ch.chapter] = chVerses;
-  }
-
-  const book = {
-    book: info.book,
-    abbrev: info.abbrev,
-    testament: info.testament,
-    chapters: raw.chapters.length,
-    verses,
-  };
-
-  const filename = `${info.abbrev.toLowerCase().replace(/\s+/g, "")}.json`;
-  await writeFile(join(OUT_DIR, filename), `${JSON.stringify(book)}\n`);
-  console.log(
-    `  ✓ ${info.book} → ${filename} (${raw.chapters.length} chapters)`,
-  );
-}
+const BOOK_BY_NAME = new Map(BOOKS.map((b) => [b.book, b]));
 
 async function main() {
-  console.log("Fetching KJV Bible from aruljohn/Bible-kjv...\n");
+  console.log("Fetching and parsing KJV USFM...\n");
+  const extractedDir = await ensureKjvUsfmSource();
+  await mkdir(OUT_DIR, { recursive: true });
 
-  // fetch in batches of 10 to avoid rate limiting
-  for (let i = 0; i < BOOKS.length; i += 10) {
-    const batch = BOOKS.slice(i, i + 10);
-    await Promise.all(batch.map(fetchBook));
+  const books: typeof BOOKS = [];
+  for (const file of await readdir(extractedDir)) {
+    if (!file.endsWith("eng-kjv.usfm")) continue;
+    const usfm = await readFile(join(extractedDir, file), "utf8");
+    const name = usfm.match(/^\\h\s+(.+)$/m)?.[1]?.trim();
+    const info = name ? BOOK_BY_NAME.get(name) : undefined;
+    if (!info) continue;
+    const parsed = parseUsfmText(usfm);
+
+    // the source carries a print pilcrow at paragraph starts; blocks already
+    // record those breaks, so the character is dropped from the text
+    const verses: KjvBook["verses"] = {};
+    for (const [ch, chapter] of Object.entries(parsed.verses)) {
+      verses[ch] = {};
+      for (const [v, text] of Object.entries(chapter)) {
+        verses[ch][v] = text.replace(/¶\s*/g, "").trim();
+      }
+    }
+
+    const book: KjvBook = {
+      book: info.book,
+      abbrev: info.abbrev,
+      testament: info.testament,
+      chapters: parsed.chapters,
+      verses,
+    };
+    if (Object.keys(parsed.blocks).length > 0) book.blocks = parsed.blocks;
+    if (Object.keys(parsed.wordsOfJesus).length > 0) {
+      book.wordsOfJesus = parsed.wordsOfJesus;
+    }
+
+    const filename = `${info.abbrev.toLowerCase().replace(/\s+/g, "")}.json`;
+    await writeFile(join(OUT_DIR, filename), `${JSON.stringify(book)}\n`);
+    books.push(info);
+    console.log(`  ✓ ${info.book} → ${filename} (${parsed.chapters} chapters)`);
+  }
+
+  if (books.length !== BOOKS.length) {
+    throw new Error(`expected ${BOOKS.length} books, got ${books.length}`);
   }
 
   // generate lazy loaders (per-book chunks) and a lightweight barrel
   // prefix with b_ to make valid JS identifiers (can't start with number)
-  const toId = (filename: string) => `b_${filename}`;
+  const toId = (abbrev: string) =>
+    `b_${abbrev.toLowerCase().replace(/\s+/g, "")}`;
+  const filenameOf = (abbrev: string) =>
+    abbrev.toLowerCase().replace(/\s+/g, "");
 
-  const loaderEntries = BOOKS.map((b) => {
-    const filename = b.abbrev.toLowerCase().replace(/\s+/g, "");
-    return `  "${toId(filename)}": () => import("./${filename}.json"),`;
-  }).join("\n");
+  const loaderEntries = books
+    .map(
+      (b) =>
+        `  "${toId(b.abbrev)}": () => import("./${filenameOf(b.abbrev)}.json"),`,
+    )
+    .join("\n");
 
   const loaders = `// Auto-generated by scripts/fetch-kjv.ts, do not edit manually
 export const loaders: Record<string, () => Promise<any>> = {
@@ -196,14 +160,14 @@ ${loaderEntries}
 
   await writeFile(join(OUT_DIR, "loaders.ts"), loaders);
 
-  const bundledImports = BOOKS.map((b) => {
-    const filename = b.abbrev.toLowerCase().replace(/\s+/g, "");
-    return `import ${toId(filename)} from "./${filename}.json";`;
-  }).join("\n");
-  const bundledEntries = BOOKS.map((b) => {
-    const filename = b.abbrev.toLowerCase().replace(/\s+/g, "");
-    return `  "${toId(filename)}": ${toId(filename)},`;
-  }).join("\n");
+  const bundledImports = books
+    .map(
+      (b) => `import ${toId(b.abbrev)} from "./${filenameOf(b.abbrev)}.json";`,
+    )
+    .join("\n");
+  const bundledEntries = books
+    .map((b) => `  "${toId(b.abbrev)}": ${toId(b.abbrev)},`)
+    .join("\n");
   const bundled = `// Auto-generated by scripts/fetch-kjv.ts, do not edit manually
 ${bundledImports}
 
