@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { HelpScreen } from "../../components/shell/HelpScreen";
 import { useOfficeSettings } from "../../context/OfficeSettingsContext";
 import { useTheme } from "../../context/ThemeContext";
-import { useTranslation } from "../../context/TranslationContext";
 import type { SettingsSectionId } from "../../lib/settings";
 import type { useUpdateStatus } from "../../lib/updater";
 import type { WindowControlStyleId } from "../../lib/windowDecorations";
@@ -31,7 +30,6 @@ export function SettingsSectionContent({
   updater: ReturnType<typeof useUpdateStatus>;
 }): ReactNode {
   const theme = useTheme();
-  const { translation, setTranslation } = useTranslation();
   const office = useOfficeSettings();
 
   switch (id) {
@@ -96,12 +94,7 @@ export function SettingsSectionContent({
         />
       );
     case "bible":
-      return (
-        <BibleSettingsPanel
-          translation={translation}
-          setTranslation={setTranslation}
-        />
-      );
+      return <BibleSettingsPanel />;
     case "desktop":
       return (
         <DesktopSettingsPanel

@@ -13,10 +13,14 @@ type TranslationContextValue = {
   setTranslation: (t: Translation) => void;
   apocrypha: ApocryphaCorpus;
   setApocrypha: (a: ApocryphaCorpus) => void;
+  // flow Bible verses into paragraphs instead of one verse per line
+  paragraphs: boolean;
+  setParagraphs: (v: boolean) => void;
 };
 
 const STORAGE_KEY = "bcp-translation";
 const APOCRYPHA_STORAGE_KEY = "bcp-apocrypha";
+const PARAGRAPHS_STORAGE_KEY = "bcp-bible-paragraphs";
 
 function loadTranslation(): Translation {
   const v = readStorageString(STORAGE_KEY);
@@ -34,6 +38,11 @@ function loadApocrypha(): ApocryphaCorpus {
   return "web";
 }
 
+function loadParagraphs(): boolean {
+  // paragraphs are the reader default; only an explicit off turns them off
+  return readStorageString(PARAGRAPHS_STORAGE_KEY) !== "0";
+}
+
 function persistTranslation(t: Translation) {
   writeStorageString(STORAGE_KEY, t);
 }
@@ -42,11 +51,17 @@ function persistApocrypha(a: ApocryphaCorpus) {
   writeStorageString(APOCRYPHA_STORAGE_KEY, a);
 }
 
+function persistParagraphs(v: boolean) {
+  writeStorageString(PARAGRAPHS_STORAGE_KEY, v ? "1" : "0");
+}
+
 const Ctx = createContext<TranslationContextValue>({
   translation: "web",
   setTranslation: () => {},
   apocrypha: "web",
   setApocrypha: () => {},
+  paragraphs: true,
+  setParagraphs: () => {},
 });
 
 export function TranslationProvider({ children }: { children: ReactNode }) {
@@ -54,6 +69,7 @@ export function TranslationProvider({ children }: { children: ReactNode }) {
     useState<Translation>(loadTranslation);
   const [apocrypha, setApocryphaState] =
     useState<ApocryphaCorpus>(loadApocrypha);
+  const [paragraphs, setParagraphsState] = useState<boolean>(loadParagraphs);
 
   const setTranslation = useCallback((t: Translation) => {
     setTranslationState(t);
@@ -65,9 +81,21 @@ export function TranslationProvider({ children }: { children: ReactNode }) {
     persistApocrypha(a);
   }, []);
 
+  const setParagraphs = useCallback((v: boolean) => {
+    setParagraphsState(v);
+    persistParagraphs(v);
+  }, []);
+
   return (
     <Ctx.Provider
-      value={{ translation, setTranslation, apocrypha, setApocrypha }}
+      value={{
+        translation,
+        setTranslation,
+        apocrypha,
+        setApocrypha,
+        paragraphs,
+        setParagraphs,
+      }}
     >
       {children}
     </Ctx.Provider>
