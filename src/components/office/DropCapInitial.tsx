@@ -46,9 +46,10 @@ export function DropCapInitial({
   const plainWidth = glyph
     ? Math.round(glyph.width * PLAIN_CAP_SCALE) + 2
     : DROP_CAP_WIDTH_PLAIN;
-  // the illuminated glyph also trims to its ink box: the 1000-unit canvas
-  // keeps only the letter's own width, so a narrow I hugs the text
-  const illuminatedScale = width / 1000;
+  // the illuminated glyph scales to the three-line box height so its ink
+  // reaches the fourth line, and trims to its ink box horizontally, so a
+  // narrow I hugs the text
+  const illuminatedScale = DROP_CAP_HEIGHT_ILLUMINATED / 1000;
   const illuminatedWidth = initial
     ? Math.round(initial.width * illuminatedScale)
     : width;
