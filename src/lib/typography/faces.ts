@@ -36,6 +36,9 @@ export type FaceDef = {
   generic: string;
   // lowercase height as a fraction of the em, read from the shipped file's OS/2
   xHeight?: number;
+  // optical nudge on top of the x-height match, for a face whose caps and
+  // ascenders run small even when its lowercase aligns
+  readingScale?: number;
   // per-face tuning for the drop-cap initial, so the top aligns with the
   // first line across heading faces with different cap heights
   dropCap?: { marginTop?: number; marginTopWeb?: number; fontSize?: number };
@@ -169,6 +172,22 @@ export const FACES = {
       { family: "EB Garamond Italic", weight: 400, style: "italic" },
     ],
   },
+  // the Open Source Bible's Scripture serif
+  "osb-serif": {
+    id: "osb-serif",
+    label: "OSB Serif",
+    role: "reading",
+    generic: SERIF_GENERIC,
+    xHeight: 0.51,
+    // the Scripture serif has a tall lowercase but short caps, so the pure
+    // x-height match reads small; ~10% brings it back to the default's optical size
+    readingScale: 1.1,
+    variants: [
+      { family: "OSB Serif", weight: 400, style: "normal" },
+      { family: "OSB Serif Bold", weight: 700, style: "normal" },
+      { family: "OSB Serif Italic", weight: 400, style: "italic" },
+    ],
+  },
   "jetbrains-mono": {
     id: "jetbrains-mono",
     label: "JetBrains Mono",
@@ -293,12 +312,13 @@ export function faceStack(
 // the reading role normalizes apparent size: the faces differ widely in
 // x-height (Crimson Pro and EB Garamond are small-bodied, Libron is not), so a
 // shared px reads at very different heights. every face is scaled toward one
-// reference x-height (Crimson Pro's), so the body keeps its optical size
-// whichever face is chosen.
+// reference x-height (Crimson Pro's), with an optional per-face nudge, so the
+// body keeps its optical size whichever face is chosen.
 export const READING_X_HEIGHT = 0.42;
 
 export function readingSizeAdjust(def: FaceDef): number {
-  return def.xHeight ? READING_X_HEIGHT / def.xHeight : 1;
+  const xHeightMatch = def.xHeight ? READING_X_HEIGHT / def.xHeight : 1;
+  return xHeightMatch * (def.readingScale ?? 1);
 }
 
 // the loader injects the reading face under an aliased family so `size-adjust`

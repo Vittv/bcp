@@ -100,10 +100,12 @@ excluded from this permission. No geo-blocking is implemented.
 
 Fonts
 
-Crimson Pro, EB Garamond, Grenze Gotisch, Libron, Newsreader, Playfair Display,
-JetBrains Mono and Inter Tight ship under the SIL Open Font License 1.1. Each
-family's copyright notice and the full license ship in licenses/fonts/ alongside
-this notice; sources and roles are in assets/fonts/FONTS.md.
+Crimson Pro, EB Garamond, Grenze Gotisch, Libron, Newsreader, OSB Serif,
+Playfair Display, JetBrains Mono and Inter Tight ship under the SIL Open Font
+License 1.1. Each family's copyright notice and the full license ship in
+licenses/fonts/ alongside this notice; sources and roles are in
+assets/fonts/FONTS.md. OSB Serif comes from
+https://www.opensourcebible.org/downloads.
 
 Illuminated initials
 

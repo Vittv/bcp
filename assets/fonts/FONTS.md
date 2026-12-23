@@ -13,6 +13,7 @@ license text for each family is in `LICENSES/`.
 | Grenze Gotisch | Heading, Subheading | `grenze-gotisch-latin-var.woff2` | https://github.com/Omnibus-Type/Grenze-Gotisch | OFL-1.1, `LICENSES/grenze-gotisch-OFL.txt` |
 | JetBrains Mono | Code | `jetbrains-mono-500.woff2` | https://github.com/JetBrains/JetBrainsMono | OFL-1.1, `LICENSES/jetbrains-mono-OFL.txt` |
 | Inter Tight | Interface | `inter-tight-latin-var.woff2` | https://github.com/rsms/inter-tight | OFL-1.1, `LICENSES/inter-tight-OFL.txt` |
+| OSB Serif | Reading | `osb-serif-400-normal.woff2`, `osb-serif-700-normal.woff2`, `osb-serif-400-italic.woff2` | https://www.opensourcebible.org/downloads/fonts/OSB-Serif.zip | OFL-1.1, `LICENSES/osb-serif-OFL.txt` |
 
 A user-loaded font file is not covered by this file; it lives on the user's
 device and is governed by whatever license came with it.
@@ -21,4 +22,5 @@ A reading face also records its x-height (lowercase height over the em) in the
 registry. The app injects each reading face under an aliased family with a
 `size-adjust` that matches the default face, so swapping the body face does not
 change the printed size. A new reading face needs that value or it renders
-unscaled.
+unscaled. A face whose caps and ascenders run small at that match may also set
+`readingScale`, an optical nudge applied on top of it.

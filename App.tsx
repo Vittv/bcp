@@ -44,6 +44,9 @@ export default function App() {
     "EB Garamond": require("./assets/fonts/eb-garamond-latin-400-normal.woff2"),
     "EB Garamond SemiBold": require("./assets/fonts/eb-garamond-latin-600-normal.woff2"),
     "EB Garamond Italic": require("./assets/fonts/eb-garamond-latin-400-italic.woff2"),
+    "OSB Serif": require("./assets/fonts/osb-serif-400-normal.woff2"),
+    "OSB Serif Bold": require("./assets/fonts/osb-serif-700-normal.woff2"),
+    "OSB Serif Italic": require("./assets/fonts/osb-serif-400-italic.woff2"),
     "Manufacturing Consent": require("./assets/fonts/manufacturing-consent-latin-400-normal.woff2"),
   });
 

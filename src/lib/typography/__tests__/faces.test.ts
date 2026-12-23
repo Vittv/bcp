@@ -82,6 +82,7 @@ describe("face registry", () => {
       "crimson-pro",
       "libron",
       "eb-garamond",
+      "osb-serif",
     ]);
   });
 });
@@ -138,6 +139,13 @@ describe("reading normalization", () => {
         5,
       );
     }
+  });
+
+  it("nudges OSB Serif above its x-height match", () => {
+    const def = FACES["osb-serif"];
+    expect((def.xHeight ?? 0) * readingSizeAdjust(def)).toBeGreaterThan(
+      READING_X_HEIGHT,
+    );
   });
 
   it("aliases the reading families so the scale reaches the body alone", () => {
