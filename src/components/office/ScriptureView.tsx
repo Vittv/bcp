@@ -11,6 +11,28 @@ import { DropCapInitial } from "./DropCapInitial";
 
 export type ScriptureSize = "reading" | "body";
 
+// web-only multi-column flow for the split reader; the extra keys are CSS
+// properties react-native-web forwards, not RN style props
+type WebColumnStyle = import("react-native").ViewStyle & {
+  columnCount?: number;
+  columnGap?: number;
+  columnRuleWidth?: number;
+  columnRuleStyle?: string;
+  columnRuleColor?: string;
+};
+const WEB_COLUMNS: WebColumnStyle = {
+  // multicol only applies to a block container, and RNW's View is flex by
+  // default
+  // SAFETY: react-native-web accepts web-only CSS values not in RN style types.
+  // oxlint-disable-next-line anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion
+  display: "block" as unknown as import("react-native").ViewStyle["display"],
+  columnCount: 2,
+  columnGap: 30,
+  columnRuleWidth: 1,
+  columnRuleStyle: "solid",
+  columnRuleColor: "var(--border)",
+};
+
 // the reader's body line height, which the drop cap's box is built on
 const LINE_HEIGHT = 30;
 
@@ -454,6 +476,7 @@ export function ScriptureView({
   showReference = true,
   accentJesus = false,
   paragraphs = false,
+  columns = false,
 }: {
   passage: KjvPassage;
   size?: ScriptureSize;
@@ -467,6 +490,8 @@ export function ScriptureView({
   // the reader may flow consecutive verses into paragraphs; the offices keep
   // one verse per line
   paragraphs?: boolean;
+  // web-only: flow the text into two columns with a rule between them
+  columns?: boolean;
 }) {
   const styles = useThemedStyles(scriptureStyles);
   const first = passage.verses[0];
@@ -505,7 +530,13 @@ export function ScriptureView({
     // the first paragraph of each chapter carries the initial
     let seenChapter = false;
     return (
-      <View style={[styles.block, blockStyle]}>
+      <View
+        style={[
+          styles.block,
+          blockStyle,
+          columns && typeof document !== "undefined" && WEB_COLUMNS,
+        ]}
+      >
         {showReference ? (
           <Text style={styles.reference}>{reference}</Text>
         ) : null}
@@ -549,7 +580,13 @@ export function ScriptureView({
   }
 
   return (
-    <View style={[styles.block, blockStyle]}>
+    <View
+      style={[
+        styles.block,
+        blockStyle,
+        columns && typeof document !== "undefined" && WEB_COLUMNS,
+      ]}
+    >
       {showReference ? <Text style={styles.reference}>{reference}</Text> : null}
       {passage.verses.map((v) => {
         const chapter = v.chapter ?? passage.chapter;

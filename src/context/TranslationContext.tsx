@@ -16,11 +16,15 @@ type TranslationContextValue = {
   // flow Bible verses into paragraphs instead of one verse per line
   paragraphs: boolean;
   setParagraphs: (v: boolean) => void;
+  // flow the Bible text into two columns; never offered on mobile
+  columns: boolean;
+  setColumns: (v: boolean) => void;
 };
 
 const STORAGE_KEY = "bcp-translation";
 const APOCRYPHA_STORAGE_KEY = "bcp-apocrypha";
 const PARAGRAPHS_STORAGE_KEY = "bcp-bible-paragraphs";
+const COLUMNS_STORAGE_KEY = "bcp-bible-columns";
 
 function loadTranslation(): Translation {
   const v = readStorageString(STORAGE_KEY);
@@ -43,6 +47,10 @@ function loadParagraphs(): boolean {
   return readStorageString(PARAGRAPHS_STORAGE_KEY) !== "0";
 }
 
+function loadColumns(): boolean {
+  return readStorageString(COLUMNS_STORAGE_KEY) === "1";
+}
+
 function persistTranslation(t: Translation) {
   writeStorageString(STORAGE_KEY, t);
 }
@@ -55,6 +63,10 @@ function persistParagraphs(v: boolean) {
   writeStorageString(PARAGRAPHS_STORAGE_KEY, v ? "1" : "0");
 }
 
+function persistColumns(v: boolean) {
+  writeStorageString(COLUMNS_STORAGE_KEY, v ? "1" : "0");
+}
+
 const Ctx = createContext<TranslationContextValue>({
   translation: "web",
   setTranslation: () => {},
@@ -62,6 +74,8 @@ const Ctx = createContext<TranslationContextValue>({
   setApocrypha: () => {},
   paragraphs: true,
   setParagraphs: () => {},
+  columns: false,
+  setColumns: () => {},
 });
 
 export function TranslationProvider({ children }: { children: ReactNode }) {
@@ -70,6 +84,7 @@ export function TranslationProvider({ children }: { children: ReactNode }) {
   const [apocrypha, setApocryphaState] =
     useState<ApocryphaCorpus>(loadApocrypha);
   const [paragraphs, setParagraphsState] = useState<boolean>(loadParagraphs);
+  const [columns, setColumnsState] = useState<boolean>(loadColumns);
 
   const setTranslation = useCallback((t: Translation) => {
     setTranslationState(t);
@@ -86,6 +101,11 @@ export function TranslationProvider({ children }: { children: ReactNode }) {
     persistParagraphs(v);
   }, []);
 
+  const setColumns = useCallback((v: boolean) => {
+    setColumnsState(v);
+    persistColumns(v);
+  }, []);
+
   return (
     <Ctx.Provider
       value={{
@@ -95,6 +115,8 @@ export function TranslationProvider({ children }: { children: ReactNode }) {
         setApocrypha,
         paragraphs,
         setParagraphs,
+        columns,
+        setColumns,
       }}
     >
       {children}

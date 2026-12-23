@@ -33,8 +33,14 @@ import { InlineToggleRow, SelectRow } from "./ui/SelectRow";
 export function BibleSettingsPanel() {
   const styles = useThemedStyles(settingsStyles);
   const progress = useThemedStyles(progressStyles);
-  const { translation, setTranslation, paragraphs, setParagraphs } =
-    useTranslation();
+  const {
+    translation,
+    setTranslation,
+    paragraphs,
+    setParagraphs,
+    columns,
+    setColumns,
+  } = useTranslation();
   // the corpus the reader has selected, and the switch that changes it. the
   // switch lives in the bible provider because it lands the reader on the
   // new corpus's own position, so the row means the same thing here as the
@@ -102,6 +108,13 @@ export function BibleSettingsPanel() {
             value={paragraphs}
             onChange={setParagraphs}
             description="Flow verses into paragraphs like a printed Bible. Off reads one verse per line."
+          />
+          <View style={styles.fontGroupDivider} />
+          <InlineToggleRow
+            label="Two-Column Layout"
+            value={columns}
+            onChange={setColumns}
+            description="Flow the Bible text into two columns with a rule between them. Not offered on mobile widths."
           />
         </View>
       </View>

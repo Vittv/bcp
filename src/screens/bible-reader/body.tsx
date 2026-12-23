@@ -14,12 +14,13 @@ import {
   defineThemedStyles,
   useThemedStyles,
 } from "../../lib/theme/themedStyles";
+import { useViewport } from "../../lib/viewport";
 import { sharedStyles as styleDef } from "../reference/styles";
 
 export const BibleChapterBody = memo(function BibleChapterBody() {
   const { book, chapter, nextChapter, prevChapter, selectBook, books } =
     useBible();
-  const { translation, apocrypha, paragraphs } = useTranslation();
+  const { translation, apocrypha, paragraphs, columns } = useTranslation();
   const [bookData, setBookData] = useState<KjvBook | null | undefined>(
     undefined,
   );
@@ -38,6 +39,8 @@ export const BibleChapterBody = memo(function BibleChapterBody() {
 
   const styles = useThemedStyles(styleDef);
   const header = useThemedStyles(headerStyles);
+  // the two-column option is never offered on mobile widths
+  const viewport = useViewport();
 
   const passage = bookData && book ? sliceKjvPassage(bookData, chapter) : null;
 
@@ -104,6 +107,7 @@ export const BibleChapterBody = memo(function BibleChapterBody() {
           size="body"
           accentJesus
           paragraphs={paragraphs}
+          columns={columns && !viewport.isMobile}
           showReference={false}
         />
       ) : bookData === undefined ? (
