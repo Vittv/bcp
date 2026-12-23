@@ -170,7 +170,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   subheadingFont: DEFAULT_SUBHEADING_FONT,
   minheadingFont: DEFAULT_MINHEADING_FONT,
   readingFont: DEFAULT_READING_FONT,
-  illuminatedDropCaps: true,
+  illuminatedDropCaps: false,
   allCaps: true,
   reducedMotion: false,
   interfaceFaces: INTERFACE_FACES,
