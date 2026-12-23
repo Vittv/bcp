@@ -1,11 +1,16 @@
-import { View } from "react-native";
-import {
-  defineThemedStyles,
-  useThemedStyles,
-  useThemeVar,
-} from "../../lib/theme/themedStyles";
+import { Path, Svg } from "react-native-svg";
+import { useThemeVar } from "../../lib/theme/themedStyles";
 
-// translate compensates for stroke mass biased toward the apex after rotation
+// a 16-unit square, the path inset two units so a capped stroke never clips
+const PATHS = {
+  right: "M5 2L11 8L5 14",
+  left: "M11 2L5 8L11 14",
+  down: "M2 5L8 11L14 5",
+  up: "M2 11L8 5L14 11",
+} as const;
+
+// drawn as an svg stroke rather than rotated borders, so it stays crisp at
+// any size and needs no stroke-mass bias compensation
 export function Chevron({
   direction,
   size = 8,
@@ -17,46 +22,23 @@ export function Chevron({
   stroke?: number;
   color?: string;
 }) {
-  const styles = useThemedStyles(chevronStyles);
   const v = useThemeVar();
-  const bias = 0.354 * (size - stroke);
-  const tx = direction === "left" ? bias : direction === "right" ? -bias : 0;
-  const ty = direction === "up" ? bias : direction === "down" ? -bias : 0;
-  const angle =
-    direction === "left"
-      ? 45
-      : direction === "right"
-        ? -135
-        : direction === "up"
-          ? 135
-          : -45;
+  const strokeColor = v(color ?? "var(--text-secondary)");
+  // the requested weight is in pixels, so convert it to viewBox units and cap
+  // it, otherwise a 1.5px stroke on a 4px glyph would overrun the box
+  const strokeWidth = Math.min((stroke * 16) / size, 3);
   return (
-    <View
-      style={[
-        styles.chevron,
-        {
-          width: size,
-          height: size,
-          borderLeftWidth: stroke,
-          borderBottomWidth: stroke,
-          borderRadius: stroke,
-          transform: [
-            { translateX: tx },
-            { translateY: ty },
-            { rotate: `${angle}deg` },
-          ],
-          ...(color ? { borderColor: v(color) } : null),
-        },
-      ]}
-    />
+    <Svg width={size} height={size} viewBox="0 0 16 16" fill="none">
+      <Path
+        d={PATHS[direction]}
+        stroke={strokeColor}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
   );
 }
-
-const chevronStyles = defineThemedStyles({
-  chevron: {
-    borderColor: "var(--text-secondary)",
-  },
-});
 
 // the drawer tabs are only 14px wide, so their chevron opens wider than the
 // 90 degree glyph elsewhere: a squat arrow disappears at this size, while the
