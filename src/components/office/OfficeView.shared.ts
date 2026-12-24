@@ -13,6 +13,7 @@ export const SPEAKER_LABEL: Record<OfficeSpeaker, string> = {
 export type ScriptureConfig = {
   translation: Translation;
   apocrypha: ApocryphaCorpus;
+  accentJesus?: boolean;
 };
 
 export function scriptureForRite(rite: "One" | "Two" | null): ScriptureConfig {

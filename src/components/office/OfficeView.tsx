@@ -35,7 +35,10 @@ export function OfficeView({
   const customization = customizationFor(document.office);
   const page = officeDocument(document);
   const scripture = useMemo(
-    () => scriptureForRite(document.rite),
+    () => ({
+      ...scriptureForRite(document.rite),
+      accentJesus: true,
+    }),
     [document.rite],
   );
   const lastHeaderKey = lastHeaderKeyFor(document.sections);

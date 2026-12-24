@@ -87,6 +87,7 @@ export function LessonRow({
             key={`${p.book}-${p.chapter}-${first ?? "x"}-${last ?? "x"}`}
             passage={p}
             paragraphs={paragraphs}
+            accentJesus={scripture.accentJesus}
             // one initial per lesson, on its first passage
             initials={paragraphs && i === 0}
             showReference={false}
