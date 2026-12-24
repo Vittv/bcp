@@ -44,7 +44,7 @@
     "web": "expo start --web",
     "export:web": "expo export -p web",
     "test": "bun test src/ tools/usfm/",
-    "check": "biome check . && oxlint && bun scripts/check-vendor-imports.ts --strict",
+    "check": "biome check . && oxlint && tsc --noEmit && bun scripts/check-vendor-imports.ts --strict",
     "format": "biome format --write .",
     "tauri": "tauri",
     "version": "bun scripts/bump-version.ts",
