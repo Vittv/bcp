@@ -322,8 +322,8 @@ export function BibleProvider({
   // the arrow-key sequence of the bible page, matching the reading pane's
   // bottom nav exactly: a chapter step, then the next/previous book at the
   // chapter's edge, so right/left walk the testament linearly. the raw
-  // setters deliberately skip the push the UI arrows make, so arrow strides
-  // never leave their own back/forward steps
+  // setters update state without pushing, but replace keeps the history entry
+  // in sync so a settings round-trip restores the arrow-navigated position
   const stepChapter = useCallback(
     (delta: number): boolean => {
       if (!book) return false;
