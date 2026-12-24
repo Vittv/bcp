@@ -327,7 +327,11 @@ export function BibleProvider({
       if (!book) return false;
       if (delta > 0) {
         if (chapter < book.chapters) {
-          setChapter((c) => c + 1);
+          const newChapter = chapter + 1;
+          setChapter(newChapter);
+          history?.replace({
+            bible: { abbrev: book.abbrev, chapter: newChapter },
+          });
           return true;
         }
         const idx = books.findIndex((b) => b.abbrev === book.abbrev);
@@ -336,13 +340,18 @@ export function BibleProvider({
         if (nextBook) {
           setBook(nextBook);
           setChapter(1);
+          history?.replace({ bible: { abbrev: nextBook.abbrev, chapter: 1 } });
           return true;
         }
         return false;
       }
       if (delta < 0) {
         if (chapter > 1) {
-          setChapter((c) => c - 1);
+          const newChapter = chapter - 1;
+          setChapter(newChapter);
+          history?.replace({
+            bible: { abbrev: book.abbrev, chapter: newChapter },
+          });
           return true;
         }
         const idx = books.findIndex((b) => b.abbrev === book.abbrev);
@@ -350,13 +359,16 @@ export function BibleProvider({
         if (prevBook) {
           setBook(prevBook);
           setChapter(prevBook.chapters);
+          history?.replace({
+            bible: { abbrev: prevBook.abbrev, chapter: prevBook.chapters },
+          });
           return true;
         }
         return false;
       }
       return false;
     },
-    [book, chapter, books],
+    [book, chapter, books, history],
   );
 
   // register the chapter stepper for the shell's arrow keys while a bible
