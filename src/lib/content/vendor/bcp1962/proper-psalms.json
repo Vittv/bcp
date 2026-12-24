@@ -80,7 +80,7 @@
     {
       "id": "christmas-first-evensong",
       "name": "The First Evensong of Christmas",
-      "mattins": "(of Christmas)",
+      "mattins": "45",
       "evensong": "8, 19"
     },
     {
@@ -146,7 +146,7 @@
     {
       "id": "epiphany-first-evensong",
       "name": "The First Evensong of the Epiphany",
-      "mattins": "(of the Epiphany)",
+      "mattins": "87, 93",
       "evensong": "66, 67"
     },
     {
@@ -543,7 +543,7 @@
     {
       "id": "ascension-first-evensong",
       "name": "The First Evensong of the Ascension",
-      "mattins": "(of the Ascension)",
+      "mattins": "8, 15",
       "evensong": "68, Pt 2"
     },
     {
@@ -569,7 +569,7 @@
     {
       "id": "whitsunday-first-evensong",
       "name": "The First Evensong of Whitsunday",
-      "mattins": "(of Whitsunday)",
+      "mattins": "145",
       "evensong": "42, 117"
     },
     {
