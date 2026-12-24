@@ -142,6 +142,12 @@ export function saveBookPos(abbrev: string, chapter: number): void {
   writeStorageJson(BOOK_STORAGE_KEY, positions);
 }
 
+export function clearBookPos(abbrev: string): void {
+  const positions = loadBookPositions();
+  delete positions[abbrev];
+  writeStorageJson(BOOK_STORAGE_KEY, positions);
+}
+
 /** where a book pick opens: the reader's last place, clamped, 1 if never opened */
 export function lastChapterFor(
   abbrev: string,

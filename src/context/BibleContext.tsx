@@ -23,6 +23,7 @@ import { registerPageStepper } from "../lib/input/sequenceNav";
 import {
   bookByAbbrev,
   booksFor,
+  clearBookPos,
   clearSavedPositions,
   consumePendingBibleRef,
   corpusLanding,
@@ -45,6 +46,7 @@ import {
 export type { Testament };
 export {
   booksFor,
+  clearBookPos,
   clearSavedPositions,
   corpusLanding,
   hasSavedPosition,

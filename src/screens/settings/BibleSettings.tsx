@@ -3,6 +3,7 @@ import { Pressable, Text, View, type ViewStyle } from "react-native";
 import { Chevron } from "../../components/shell/Chevron";
 import {
   booksFor,
+  clearBookPos,
   clearSavedPositions,
   hasSavedPosition,
   useBible,
@@ -12,6 +13,7 @@ import {
   type BibleProgress,
   clearProgress,
   getAllProgress,
+  resetBook,
 } from "../../lib/content/bibleProgress";
 import type { ScriptureBookMeta } from "../../lib/content/scripture";
 import {
@@ -69,6 +71,12 @@ export function BibleSettingsPanel() {
   const reset = () => {
     clearProgress();
     clearSavedPositions();
+    reread((v) => v + 1);
+  };
+
+  const handleResetBook = (abbrev: string) => {
+    resetBook(abbrev);
+    clearBookPos(abbrev);
     reread((v) => v + 1);
   };
 
@@ -194,7 +202,12 @@ export function BibleSettingsPanel() {
             .filter((g) => g.books.length > 0)
             .map((g) => (
               <Fragment key={g.title}>
-                <ProgressGroup title={g.title} books={g.books} marks={marks} />
+                <ProgressGroup
+                  title={g.title}
+                  books={g.books}
+                  marks={marks}
+                  onResetBook={handleResetBook}
+                />
                 <View style={styles.fontGroupDivider} />
               </Fragment>
             ))}
@@ -278,10 +291,12 @@ function ProgressGroup({
   title,
   books,
   marks,
+  onResetBook,
 }: {
   title: string;
   books: ScriptureBookMeta[];
   marks: BibleProgress;
+  onResetBook: (abbrev: string) => void;
 }) {
   const progress = useThemedStyles(progressStyles);
   const [open, setOpen] = useState(false);
@@ -309,6 +324,7 @@ function ProgressGroup({
       {open
         ? books.map((b) => {
             const read = Math.min(marks[b.abbrev] ?? 0, b.chapters);
+            const hasMark = read > 0;
             return (
               <View key={b.abbrev} style={progress.bookRow}>
                 <Text style={progress.bookName} numberOfLines={1}>
@@ -317,6 +333,16 @@ function ProgressGroup({
                 <ProgressLine fraction={read / b.chapters} />
                 <Text style={progress.bookCount}>
                   {`${read}/${b.chapters}`}
+                </Text>
+                <Text
+                  style={[
+                    progress.resetBtn,
+                    !hasMark && progress.resetDisabled,
+                  ]}
+                  onPress={hasMark ? () => onResetBook(b.abbrev) : undefined}
+                  aria-disabled={!hasMark}
+                >
+                  ×
                 </Text>
               </View>
             );
@@ -406,6 +432,18 @@ const progressStyles = defineThemedStyles({
     color: "var(--text-secondary)",
     width: 58,
     textAlign: "right",
+  },
+  resetBtn: {
+    fontFamily: CHROME_FONT,
+    fontSize: 14,
+    color: "var(--text-secondary)",
+    width: 16,
+    textAlign: "center",
+    cursor: "pointer",
+  },
+  resetDisabled: {
+    opacity: 0.3,
+    cursor: "default",
   },
   track: {
     flex: 1,
