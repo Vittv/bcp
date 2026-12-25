@@ -73,8 +73,8 @@ export const sanctoraleCardStyles = defineThemedStyles({
   },
   // rite markers styled like the Collects page, scaled down to fit the card
   collectRite: {
-    fontFamily: CHROME_FONT,
-    fontSize: 12,
+    fontFamily: SERIF_FONT,
+    fontSize: 14,
     fontWeight: "700",
     color: "var(--accent)",
     marginBottom: 6,

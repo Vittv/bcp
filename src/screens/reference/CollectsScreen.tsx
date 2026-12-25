@@ -57,6 +57,37 @@ function sectionLabel(section: string): string {
   return SECTION_LABELS[section] ?? section;
 }
 
+function churchYearSeason(title: string): string {
+  if (
+    /^Proper \d+/i.test(title) ||
+    /after Pentecost|Trinity Sunday|after Trinity/i.test(title)
+  ) {
+    return "Season after Pentecost";
+  }
+  if (/Advent/i.test(title)) return "Advent";
+  if (/Christmas|Holy Name|after Christmas/i.test(title)) return "Christmas";
+  if (/Epiphany/i.test(title)) return "Epiphany";
+  if (
+    /Ash Wednesday|Lent|Palm Sunday|Holy Week|Maundy Thursday|Good Friday|Holy Saturday|Passion/i.test(
+      title,
+    )
+  ) {
+    return "Lent";
+  }
+  if (/Easter|Ascension|Pentecost|Whitsunday/i.test(title)) return "Easter";
+  return "The Church Year";
+}
+
+function collectMetaLabel(section: string, title: string): string {
+  if (section === "church-year") {
+    const season = churchYearSeason(title);
+    return season === "The Church Year"
+      ? season
+      : `The Church Year - ${season}`;
+  }
+  return sectionLabel(section);
+}
+
 function isOlderEdition(edition: string): edition is OlderEdition {
   return edition === "1662ie" || edition === "1662" || edition === "1962";
 }
@@ -124,7 +155,11 @@ export function CollectsBar({ leading }: { leading?: ReactNode }) {
         {leading}
         <PickerButton
           label={sel.title}
-          meta={sectionLabel(sel.section)}
+          meta={
+            sel.section === "church-year"
+              ? churchYearSeason(sel.title)
+              : sectionLabel(sel.section)
+          }
           onPress={() => palette.open("collects")}
         />
       </View>
@@ -262,7 +297,7 @@ const CollectCompare = memo(function CollectCompare({
       <>
         <Text style={styles.detailTitle}>{collect.title}</Text>
         <Text style={styles.detailSubtitle}>
-          {sectionLabel(collect.section)}
+          {collectMetaLabel(collect.section, collect.title)}
         </Text>
         <DropCapParagraph text={collect.text} style={styles.collectBody} />
       </>
@@ -278,7 +313,9 @@ const CollectCompare = memo(function CollectCompare({
   return (
     <>
       <Text style={styles.detailTitle}>{sel.title}</Text>
-      <Text style={styles.detailSubtitle}>{sectionLabel(sel.section)}</Text>
+      <Text style={styles.detailSubtitle}>
+        {collectMetaLabel(sel.section, sel.title)}
+      </Text>
       <View style={styles.compareRow}>
         {columns.map((c) => (
           <View key={c.rite} style={styles.compareCol}>

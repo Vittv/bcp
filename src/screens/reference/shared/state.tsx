@@ -14,18 +14,15 @@ import { useHistory, useHistoryField } from "../../../context/HistoryContext";
 import { traditionForEdition } from "../../../lib/calendar/tradition";
 import type { CalendarDate } from "../../../lib/calendar/types";
 import { canticleSourceFor } from "../../../lib/content/canticleSources";
-import {
-  firstCollectForEdition,
-  searchEditionCollects,
-} from "../../../lib/content/collectsEdition";
+import { searchEditionCollects } from "../../../lib/content/collectsEdition";
 import { psalterDayForDate } from "../../../lib/content/psalterDays";
 import { kebabCase } from "../../../lib/kebabCase";
 import { searchCollects } from "../../../lib/reference/search";
 import {
   type CollectSel,
+  defaultCollect,
   defaultLesserFeast,
   defaultSaint,
-  FIRST_COLLECT,
   type OfficeRite,
   type RefOfficeBase,
   today,
@@ -161,12 +158,7 @@ export function ReferenceProvider({
     page,
     history,
     queryRef,
-    initialCollect ??
-      (page === "collects"
-        ? edition === "1979"
-          ? FIRST_COLLECT
-          : firstCollectForEdition(edition)
-        : null),
+    initialCollect ?? (page === "collects" ? defaultCollect(edition) : null),
   );
   const [openSaint, setOpenSaint, setSaintRaw] = useIndexPicker(
     "saint",
@@ -416,10 +408,7 @@ export function ReferenceProvider({
         break;
       case "collects":
         if (selectedCollect == null) {
-          const v =
-            edition === "1979"
-              ? FIRST_COLLECT
-              : firstCollectForEdition(edition);
+          const v = defaultCollect(edition);
           setCollectRaw(v);
           history?.replace({ collect: v });
         }

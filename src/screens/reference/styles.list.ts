@@ -1,4 +1,4 @@
-import { CHROME_FONT } from "../../lib/fonts";
+import { CHROME_FONT, SERIF_FONT } from "../../lib/fonts";
 import { CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
@@ -152,11 +152,13 @@ export const listStyles = defineThemedStyles({
   // rites stack at full measure; each block sizes to its own text
   compareCol: {},
   compareRite: {
-    fontFamily: CHROME_FONT,
-    fontSize: 13,
-    fontWeight: "700",
+    fontFamily: SERIF_FONT,
+    fontSize: 15,
+    fontVariant: ["small-caps"],
+    textTransform: "lowercase",
     color: "var(--accent)",
     marginBottom: 10,
+    letterSpacing: 0.8,
   },
   // fixed-width gutter keeps every incipit on the same edge while the
   // number itself sits flush left, lined up with the search text; digits

@@ -1,3 +1,4 @@
+import { resolve } from "../../../lib/calendar/dol";
 import {
   holyDayForTraditionDate,
   upcomingHolyDayForTradition,
@@ -5,8 +6,13 @@ import {
 } from "../../../lib/calendar/feastsByTradition";
 import { SANCTORALE_ENTRIES } from "../../../lib/calendar/sanctorale";
 import type { CalendarTradition } from "../../../lib/calendar/tradition";
-import type { CalendarDate } from "../../../lib/calendar/types";
+import type {
+  CalendarDate,
+  CalendarEdition,
+} from "../../../lib/calendar/types";
+import { firstCollectForEdition } from "../../../lib/content/collectsEdition";
 import type { CollectSection, OfficeId } from "../../../lib/content/types";
+import { collectForDate } from "../../../lib/office/compose/collects";
 import type { OfficeRite } from "../../../lib/office/types";
 import { searchCollects } from "../../../lib/reference/search";
 
@@ -15,6 +21,18 @@ export type { OfficeRite };
 // the collect the desktop pane shows before anything is picked: the
 // first hit of the full list, i.e. traditional · church-year
 export const FIRST_COLLECT = searchCollects("")[0];
+
+// open on today's proper collect when one can be resolved, otherwise the
+// first collect for the edition
+export function defaultCollect(edition: CalendarEdition): CollectSel {
+  const d = today();
+  if (edition === "1979") {
+    const found = collectForDate(d, resolve(d));
+    if (found) return { section: found.section, title: found.title };
+    return FIRST_COLLECT;
+  }
+  return firstCollectForEdition(edition);
+}
 
 // the saint the desktop pane shows before anything is picked: the first
 // entry of the calendar, i.e. the Confession of Saint Peter the Apostle, Jan 18
