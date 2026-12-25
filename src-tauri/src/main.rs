@@ -7,6 +7,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::Manager;
 
+mod discord;
+
 // set while the rootless installer runs; the banner and the settings
 // section use separate hook instances, so both could be pressed at once
 // without a guard. second trigger bails out instead of racing two mv's.
@@ -206,13 +208,17 @@ fn main() {
     }
 
     tauri::Builder::default()
+        .manage(discord::DiscordState::new())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             run_rootless_update,
             get_changelog_prefs,
-            set_changelog_prefs
+            set_changelog_prefs,
+            discord::discord_set_presence,
+            discord::discord_clear_presence,
+            discord::discord_disconnect
         ])
         .on_page_load(|webview, payload| {
             if payload.event() == tauri::webview::PageLoadEvent::Finished {

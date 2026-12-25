@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Book of Common Prayer</title>
+    <script>
+      (function () {
+        var l = window.location;
+        var base = "/bcp";
+        var path = l.pathname.slice(base.length) || "/";
+        var target = path + l.search + l.hash;
+        l.replace(
+          l.origin +
+            base +
+            "/?__bcp_path=" +
+            encodeURIComponent(target),
+        );
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

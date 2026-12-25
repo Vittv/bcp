@@ -30,6 +30,7 @@ export type UrlState = {
   date?: CalendarDate;
   lectionaryDate?: CalendarDate;
   calendarDate?: CalendarDate;
+  edition?: string;
   psalm?: number;
   psalterDay?: number;
   proverb?: number;
@@ -110,6 +111,7 @@ export function buildBibleRefTail(ref: {
 export function parsePathUrl(pathname: string, search = ""): UrlState {
   const params = new URLSearchParams(search);
   const queryDate = parseIsoDate(params.get("date") ?? "") ?? undefined;
+  const edition = params.get("edition") ?? undefined;
   // SAFETY: query param is untrusted; consumers treat unknown pages as absent
   const queryPage = params.get("page") as UrlPage | null;
   const raw = pathname.replace(/^\/+|\/+$/g, "");
@@ -120,47 +122,53 @@ export function parsePathUrl(pathname: string, search = ""): UrlState {
   const head = seg[0];
   const tail = seg.slice(1).join("/");
 
+  const withEdition = (state: UrlState): UrlState =>
+    edition ? { ...state, edition } : state;
+
   if (head === "daily-office") {
     const tab = seg[1];
-    return {
+    return withEdition({
       page: "today",
       // SAFETY: guarded by the TABS allowlist
       tab: tab && TABS.has(tab) ? (tab as UrlTab) : undefined,
       date: queryDate,
-    };
+    });
   }
   if (head === "lectionary") {
-    return {
+    return withEdition({
       page: "lectionary",
       lectionaryDate: parseIsoDate(seg[1] ?? "") ?? queryDate,
-    };
+    });
   }
   if (head === "calendar") {
-    return {
+    return withEdition({
       page: "calendar",
       calendarDate: parseIsoDate(seg[1] ?? "") ?? queryDate,
-    };
+    });
   }
   if (head === "psalms") {
-    return { page: "psalms", psalm: parseNum(seg[1]) };
+    return withEdition({ page: "psalms", psalm: parseNum(seg[1]) });
   }
   if (head === "psalter") {
-    return { page: "psalter", psalterDay: parseNum(seg[1]) };
+    return withEdition({ page: "psalter", psalterDay: parseNum(seg[1]) });
   }
   if (head === "proverbs") {
-    return { page: "proverbs", proverb: parseNum(seg[1]) };
+    return withEdition({ page: "proverbs", proverb: parseNum(seg[1]) });
   }
   if (head === "canticles") {
-    return { page: "canticles", canticle: tail || undefined };
+    return withEdition({ page: "canticles", canticle: tail || undefined });
   }
   if (head === "collects") {
-    return { page: "collects", collect: tail || undefined };
+    return withEdition({ page: "collects", collect: tail || undefined });
   }
   if (head === "saints" || head === "holy-days") {
-    return { page: "saints", saint: tail || undefined };
+    return withEdition({ page: "saints", saint: tail || undefined });
   }
   if (head === "lesser-feasts") {
-    return { page: "lesser-feasts", lesserFeast: tail || undefined };
+    return withEdition({
+      page: "lesser-feasts",
+      lesserFeast: tail || undefined,
+    });
   }
   if (
     head === "old-testament" ||
@@ -168,14 +176,17 @@ export function parsePathUrl(pathname: string, search = ""): UrlState {
     head === "apocrypha"
   ) {
     // SAFETY: head is narrowed to the three bible page ids by the guard
-    return { page: head as UrlPage, bible: parseBibleRefTail(tail) };
+    return withEdition({
+      page: head as UrlPage,
+      bible: parseBibleRefTail(tail),
+    });
   }
-  if (head === "settings") return { page: "settings" };
-  if (head === "about") return { page: "about" };
-  if (head === "sources") return { page: "sources" };
-  if (head === "install") return { page: "install" };
-  if (queryPage) return { page: queryPage, date: queryDate };
-  return { date: queryDate };
+  if (head === "settings") return withEdition({ page: "settings" });
+  if (head === "about") return withEdition({ page: "about" });
+  if (head === "sources") return withEdition({ page: "sources" });
+  if (head === "install") return withEdition({ page: "install" });
+  if (queryPage) return withEdition({ page: queryPage, date: queryDate });
+  return withEdition({ date: queryDate });
 }
 
 export type BuildUrlState = {
@@ -184,6 +195,7 @@ export type BuildUrlState = {
   date?: CalendarDate;
   lectionaryDate?: CalendarDate;
   calendarDate?: CalendarDate;
+  edition?: string | null;
   psalm?: number | null;
   psalterDay?: number | null;
   proverb?: number | null;

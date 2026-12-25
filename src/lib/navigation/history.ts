@@ -103,6 +103,12 @@ export function createHistoryController<S extends object>(
   const urlFor = (state: Partial<S>): string =>
     platform.buildUrl ? platform.buildUrl(state) : platform.seedUrl;
 
+  const notify = () => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("bcp:url"));
+    }
+  };
+
   // the first push seeds the entry the app was loaded on, so Back from
   // the first navigation returns to it instead of a blank document entry
   const ensureSeeded = () => {
@@ -122,6 +128,7 @@ export function createHistoryController<S extends object>(
     if (sameSnapshot(next, current)) return;
     ensureSeeded();
     platform.history.pushState(next, "", urlFor(next));
+    notify();
   };
 
   const record = () => {
@@ -143,6 +150,7 @@ export function createHistoryController<S extends object>(
     ensureSeeded();
     const next = { ...snapshot(), ...change };
     platform.history.replaceState(next, "", urlFor(next));
+    notify();
   };
 
   const restore = (entry: Partial<S>) => {

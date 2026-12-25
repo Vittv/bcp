@@ -401,7 +401,11 @@ export function Sidebar({
               );
             })()}
           </Text>
-          <Chevron direction={editionOpen ? "down" : "up"} size={5} />
+          <Chevron
+            direction={editionOpen ? "down" : "up"}
+            size={7}
+            stroke={1.5}
+          />
         </Pressable>
       </View>
       <View

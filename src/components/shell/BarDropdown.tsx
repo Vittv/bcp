@@ -92,7 +92,8 @@ export function BarDropdown<T extends string>({
                 ? "up"
                 : "down"
           }
-          size={5}
+          size={7}
+          stroke={1.5}
         />
         {steadyWidth ? (
           <View style={styles.labelWrap}>
@@ -215,7 +216,9 @@ export function BarMenu({
         accessibilityState={{ expanded: open }}
         accessibilityLabel={accessibilityLabel}
       >
-        {label ? <Chevron direction={open ? "up" : "down"} size={5} /> : null}
+        {label ? (
+          <Chevron direction={open ? "up" : "down"} size={7} stroke={1.5} />
+        ) : null}
         {icon
           ? icon(v(open ? "var(--accent)" : "var(--text-secondary)"))
           : null}

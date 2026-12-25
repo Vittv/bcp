@@ -119,9 +119,10 @@ export function useShellHistoryIntegration(args: {
   // reify the modal-open as its own history step, exactly like the drawer:
   // it records on top of the drawer's step when both are open, so Back pops
   // the modal's step first and close-the-modal takes priority over
-  // close-the-drawer instead of leaving the PWA or stepping the page
+  // close-the-drawer instead of leaving the PWA or stepping the page.
+  // settings is transient chrome and should not create history/URL steps.
   useEffect(() => {
-    if (!historyController || !modal) return;
+    if (!historyController || !modal || modal === "settings") return;
     const top = JSON.stringify(window.history.state ?? null) ?? null;
     if (top === modalRecord.current) return;
     historyController.record();

@@ -104,6 +104,7 @@ import { useViewport, WIDTH_MOBILE } from "../../lib/viewport";
 import { ReferenceProvider } from "../../screens/reference";
 import { PaletteHost } from "../../screens/reference/PaletteHost";
 import { AutoscrollGlyph } from "./components/AutoscrollGlyph";
+import { useDiscordPresence } from "./hooks/useDiscordPresence";
 import { useDrawerLayer } from "./hooks/useDrawerLayer";
 import { useScrollTracking } from "./hooks/useScrollTracking";
 import { useShellHistoryIntegration } from "./hooks/useShellHistoryIntegration";
@@ -527,6 +528,15 @@ export function Shell() {
     isMobile,
     setReading,
     scrollToTop,
+  });
+
+  useDiscordPresence({
+    page,
+    tab,
+    date,
+    lectionaryDate,
+    calendarDate,
+    edition,
   });
 
   const handleTabChange = (t: TabId) => {

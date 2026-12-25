@@ -14,6 +14,10 @@ export type BcpEdition = CalendarEdition;
 const STORAGE_KEY = "bcp-edition";
 
 function loadEdition(): BcpEdition {
+  if (typeof window !== "undefined") {
+    const fromUrl = new URLSearchParams(window.location.search).get("edition");
+    if (isCalendarEdition(fromUrl)) return fromUrl;
+  }
   const v = readStorageString(STORAGE_KEY);
   if (isCalendarEdition(v)) return v;
   return DEFAULT_EDITION;
