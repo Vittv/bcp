@@ -60,6 +60,7 @@ import {
   bcp1962CycleLabel,
   bcp1962ShortCycleLabel,
 } from "../../lib/calendar/bcp1962";
+import { parseIsoDate } from "../../lib/calendar/date";
 import {
   upcomingHolyDayForTradition,
   upcomingLesserFeastForTradition,
@@ -279,11 +280,18 @@ export function Shell() {
   const [savedShell] = useState(() => loadShellState());
   const shellStale = !savedShell || isShellStateStale(savedShell);
   const resetOfficeState = resetChoicesDaily && shellStale;
-  const [date, setDate] = useState<CalendarDate>(() =>
-    savedShell && sameCalendarDay(savedShell.date, today())
+  const [date, setDate] = useState<CalendarDate>(() => {
+    const urlDate =
+      typeof window !== "undefined"
+        ? parseIsoDate(
+            new URLSearchParams(window.location.search).get("date") ?? "",
+          )
+        : null;
+    if (urlDate) return urlDate;
+    return savedShell && sameCalendarDay(savedShell.date, today())
       ? savedShell.date
-      : today(),
-  );
+      : today();
+  });
   // the lectionary keeps its own date, independent of the office date shown
   // on Today; stepping its prev/next/today never touches the global date
   const [lectionaryDate, setLectionaryDate] = useState<CalendarDate>(() =>
@@ -291,9 +299,22 @@ export function Shell() {
   );
   // the office follows the clock on every launch; the saved shell state keeps
   // the page and dates, never which office was last read
-  const [tab, setTab] = useState<TabId>(() =>
-    officeForHourByEdition(edition, new Date().getHours(), devotions),
-  );
+  const [tab, setTab] = useState<TabId>(() => {
+    const urlOffice =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("office")
+        : null;
+    if (
+      urlOffice &&
+      ["morning", "noonday", "evening", "compline", "litany"].includes(
+        urlOffice,
+      )
+    ) {
+      // SAFETY: urlOffice is guarded by the includes check above
+      return urlOffice as TabId;
+    }
+    return officeForHourByEdition(edition, new Date().getHours(), devotions);
+  });
   // a reader's tab pick wins until the next change of the office
   const followClock = useRef(true);
   const [page, setPage] = useState<PageId>(() => savedShell?.page ?? "today");

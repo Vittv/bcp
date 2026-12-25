@@ -86,6 +86,18 @@ export function fromDate(date: Date): CalendarDate {
   };
 }
 
-export function toDate(date: CalendarDate): Date {
-  return new Date(date.year, date.month - 1, date.day);
+// parse "YYYY-MM-DD" into a CalendarDate, or null if malformed/out of range
+export function parseIsoDate(value: string): CalendarDate | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [y, m, d] = value.split("-").map(Number);
+  if (m < 1 || m > 12) return null;
+  if (d < 1 || d > daysInMonth(y, m)) return null;
+  return { year: y, month: m, day: d };
+}
+
+export function formatIsoDate(date: CalendarDate): string {
+  const y = String(date.year).padStart(4, "0");
+  const m = String(date.month).padStart(2, "0");
+  const d = String(date.day).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
