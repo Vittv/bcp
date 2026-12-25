@@ -89,6 +89,7 @@ export function StatusBar({
   // clip the reading name
   const [barWidth, setBarWidth] = useState(0);
   const shareRef = useRef<View>(null);
+  const [copied, setCopied] = useState(false);
   const compact = (barWidth || viewportWidth) < 480;
   // the season label and its dot leave together; the name and percent stay
   const veryCompact = (barWidth || viewportWidth) < 340;
@@ -152,7 +153,11 @@ export function StatusBar({
             onPress={() => {
               const url =
                 typeof window !== "undefined" ? window.location.href : "";
-              if (url) void navigator.clipboard?.writeText(url);
+              if (url) {
+                void navigator.clipboard?.writeText(url);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              }
             }}
             style={({ hovered, pressed }) => [
               { marginLeft: 6, borderRadius: 4, padding: 2 },
@@ -166,12 +171,21 @@ export function StatusBar({
                   size={14}
                   color={hovered ? "var(--accent)" : "var(--text-secondary)"}
                 />
-                <Tooltip
-                  label="Share link"
-                  placement="above-right"
-                  visible={hovered}
-                  anchorRef={shareRef}
-                />
+                {copied ? (
+                  <Tooltip
+                    label="Copied"
+                    placement="above-right"
+                    visible
+                    anchorRef={shareRef}
+                  />
+                ) : hovered ? (
+                  <Tooltip
+                    label="Share link"
+                    placement="above-right"
+                    visible
+                    anchorRef={shareRef}
+                  />
+                ) : null}
               </>
             )}
           </Pressable>

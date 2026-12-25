@@ -129,6 +129,7 @@ export function Sidebar({
   const [narrowFooter, setNarrowFooter] = useState(true);
   const hideBtnRef = useRef<View>(null);
   const shareSidebarRef = useRef<View>(null);
+  const [shareCopied, setShareCopied] = useState(false);
 
   useEffect(() => {
     if (!editionOpen) {
@@ -214,7 +215,11 @@ export function Sidebar({
           onPress={() => {
             const url =
               typeof window !== "undefined" ? window.location.href : "";
-            if (url) void navigator.clipboard?.writeText(url);
+            if (url) {
+              void navigator.clipboard?.writeText(url);
+              setShareCopied(true);
+              setTimeout(() => setShareCopied(false), 1500);
+            }
           }}
           accessibilityLabel="Share current page link"
           accessibilityRole="button"
@@ -225,11 +230,15 @@ export function Sidebar({
                 size={14}
                 color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
               />
-              <Tooltip
-                label="Share current page link"
-                visible={hovered}
-                anchorRef={shareSidebarRef}
-              />
+              {shareCopied ? (
+                <Tooltip label="Copied" visible anchorRef={shareSidebarRef} />
+              ) : hovered ? (
+                <Tooltip
+                  label="Share current page link"
+                  visible
+                  anchorRef={shareSidebarRef}
+                />
+              ) : null}
             </>
           )}
         </Pressable>
