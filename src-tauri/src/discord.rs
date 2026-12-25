@@ -33,25 +33,7 @@ pub struct PresencePayload {
     pub button_url: Option<String>,
 }
 
-fn connect_locked(slot: &mut Option<DiscordIpcClient>) -> Result<(), String> {
-    let mut client = DiscordIpcClient::new(APP_ID);
-    client.connect().map_err(|e| e.to_string())?;
-    *slot = Some(client);
-    Ok(())
-}
-
-#[tauri::command]
-pub fn discord_set_presence(
-    state: tauri::State<'_, DiscordState>,
-    payload: PresencePayload,
-) -> Result<(), String> {
-    let mut slot = state.client.lock().map_err(|_| "discord state poisoned".to_string())?;
-    if slot.is_none() {
-        if let Err(err) = connect_locked(&mut slot) {
-            return Err(err);
-        }
-    }
-
+fn build_activity(payload: &PresencePayload) -> Activity<'_> {
     let mut activity = Activity::new()
         .details(&payload.details)
         .status_display_type(StatusDisplayType::Details);
@@ -84,47 +66,90 @@ pub fn discord_set_presence(
         activity = activity.timestamps(Timestamps::new().start(ts));
     }
 
-    let button = match (payload.button_label, payload.button_url) {
+    let button = match (&payload.button_label, &payload.button_url) {
         (Some(label), Some(url)) if !label.is_empty() && !url.is_empty() => Some((label, url)),
         _ => None,
     };
-    if let Some((ref label, ref url)) = button {
+    if let Some((label, url)) = button {
         activity = activity.buttons(vec![Button::new(label, url)]);
     }
 
-    let result = match slot.as_mut() {
-        Some(client) => client.set_activity(activity).map_err(|e| e.to_string()),
-        None => Err("discord client unavailable".to_string()),
-    };
+    activity
+}
 
-    if result.is_err() {
-        // drop the dead connection so the next call reconnects
-        if let Some(mut client) = slot.take() {
-            let _ = client.close();
+fn take_client(state: &tauri::State<'_, DiscordState>) -> Result<Option<DiscordIpcClient>, String> {
+    let mut slot = state
+        .client
+        .try_lock()
+        .map_err(|_| "discord busy".to_string())?;
+    Ok(slot.take())
+}
+
+fn put_client(state: &tauri::State<'_, DiscordState>, client: DiscordIpcClient) {
+    if let Ok(mut slot) = state.client.try_lock() {
+        if slot.is_none() {
+            *slot = Some(client);
+            return;
         }
     }
+    // if we can't return it, close it to avoid leaking the socket
+    let mut client = client;
+    let _ = client.close();
+}
 
-    result
+#[tauri::command]
+pub fn discord_set_presence(
+    state: tauri::State<'_, DiscordState>,
+    payload: PresencePayload,
+) -> Result<(), String> {
+    let mut client = match take_client(&state)? {
+        Some(client) => client,
+        None => {
+            let mut client = DiscordIpcClient::new(APP_ID);
+            client.connect().map_err(|e| e.to_string())?;
+            client
+        }
+    };
+
+    let activity = build_activity(&payload);
+    let result = client.set_activity(activity).map_err(|e| e.to_string());
+    match result {
+        Ok(()) => {
+            put_client(&state, client);
+            Ok(())
+        }
+        Err(err) => {
+            let _ = client.close();
+            Err(err)
+        }
+    }
 }
 
 #[tauri::command]
 pub fn discord_clear_presence(state: tauri::State<'_, DiscordState>) -> Result<(), String> {
-    let mut slot = state.client.lock().map_err(|_| "discord state poisoned".to_string())?;
-    let Some(client) = slot.as_mut() else {
-        return Ok(());
+    let mut client = match take_client(&state)? {
+        Some(client) => client,
+        None => return Ok(()),
     };
     let result = client.clear_activity().map_err(|e| e.to_string());
-    if result.is_err() {
-        if let Some(mut client) = slot.take() {
+    match result {
+        Ok(()) => {
+            put_client(&state, client);
+            Ok(())
+        }
+        Err(err) => {
             let _ = client.close();
+            Err(err)
         }
     }
-    result
 }
 
 #[tauri::command]
 pub fn discord_disconnect(state: tauri::State<'_, DiscordState>) -> Result<(), String> {
-    let mut slot = state.client.lock().map_err(|_| "discord state poisoned".to_string())?;
+    let mut slot = state
+        .client
+        .try_lock()
+        .map_err(|_| "discord busy".to_string())?;
     if let Some(mut client) = slot.take() {
         let _ = client.close();
     }

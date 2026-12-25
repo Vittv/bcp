@@ -1,7 +1,6 @@
 // discord rich presence mapping for the desktop shell. presence is off by
 // default and only active in tauri where a local discord client can be reached.
 
-import { resolve } from "./calendar";
 import { dayInfo, seasonLabel } from "./calendar/observances";
 import type { CalendarDate, CalendarEdition } from "./calendar/types";
 import { getScriptureBookMeta } from "./content/bible";
@@ -17,6 +16,8 @@ export const DISCORD_PRESENCE_EVENT = "bcp:discord-presence";
 
 const APP_BASE_URL = "https://vittv.github.io/bcp";
 
+const SESSION_START = Math.floor(Date.now() / 1000);
+
 export type PresenceSnapshot = {
   page: UrlPage;
   tab: UrlTab;
@@ -24,6 +25,7 @@ export type PresenceSnapshot = {
   lectionaryDate: CalendarDate;
   calendarDate: CalendarDate;
   edition: string;
+  bibleTranslation?: string;
   psalm?: number;
   psalterDay?: number;
   proverb?: number;
@@ -44,24 +46,21 @@ type PresencePayload = {
   buttonUrl?: string;
 };
 
-function ordinal(day: number): string {
-  if (day % 100 >= 11 && day % 100 <= 13) return `${day}th`;
-  switch (day % 10) {
-    case 1:
-      return `${day}st`;
-    case 2:
-      return `${day}nd`;
-    case 3:
-      return `${day}rd`;
-    default:
-      return `${day}th`;
-  }
-}
-
 function shortDate(d: CalendarDate): string {
   const dt = new Date(d.year, d.month - 1, d.day);
   const month = dt.toLocaleDateString("en-US", { month: "short" });
-  return `${month} ${ordinal(d.day)}`;
+  const day = d.day;
+  const suffix =
+    day % 100 >= 11 && day % 100 <= 13
+      ? "th"
+      : day % 10 === 1
+        ? "st"
+        : day % 10 === 2
+          ? "nd"
+          : day % 10 === 3
+            ? "rd"
+            : "th";
+  return `${month} ${day}${suffix}`;
 }
 
 function tabLabel(tab: UrlTab, edition: string): string {
@@ -139,29 +138,6 @@ function humanizeSlug(value: string): string {
     .join(" ");
 }
 
-function calendarContext(date: CalendarDate, edition: string): string {
-  const base = shortDate(date);
-  // SAFETY: edition comes from the app's edition context and is a known CalendarEdition value
-  const bcpEdition = edition as CalendarEdition;
-  const info = dayInfo(date, bcpEdition);
-  const season = seasonLabel(info.season, bcpEdition);
-  const special = info.observances.find((o) => o.rank !== "sunday");
-  let properDay = special?.name;
-  if (!properDay) {
-    const sunday = info.observances.find((o) => o.rank === "sunday");
-    properDay = sunday?.name;
-  }
-  if (!properDay && edition === "1979") {
-    const slot = resolve(date);
-    if (slot.week.kind === "after-pentecost") {
-      properDay = `Proper ${slot.week.proper}`;
-    }
-  }
-  if (!properDay) properDay = season;
-  if (properDay === season) return `${season} · ${base}`;
-  return `${properDay} · ${season} · ${base}`;
-}
-
 export function loadDiscordPresenceEnabled(): boolean {
   const v = readStorageString(DISCORD_PRESENCE_KEY);
   if (v === "true" || v === "false") return v === "true";
@@ -179,52 +155,80 @@ export function buildPresencePayload(
   let context = `BCP ${snapshot.edition}`;
 
   switch (snapshot.page) {
-    case "today":
+    case "today": {
       activity = tabLabel(snapshot.tab, snapshot.edition);
-      context = calendarContext(snapshot.date, snapshot.edition);
+      // SAFETY: edition comes from the app's edition context and is a known CalendarEdition value
+      const bcpEdition = snapshot.edition as CalendarEdition;
+      const info = dayInfo(snapshot.date, bcpEdition);
+      const season = seasonLabel(info.season, bcpEdition);
+      const special = info.observances.find((o) => o.rank !== "sunday")?.name;
+      context = special
+        ? `${snapshot.edition} · ${season} · ${special}`
+        : `${snapshot.edition} · ${season}`;
       break;
-    case "lectionary":
+    }
+    case "lectionary": {
       activity = "Lectionary";
-      context = calendarContext(snapshot.lectionaryDate, snapshot.edition);
+      // SAFETY: edition comes from the app's edition context and is a known CalendarEdition value
+      const bcpEdition = snapshot.edition as CalendarEdition;
+      const info = dayInfo(snapshot.lectionaryDate, bcpEdition);
+      const season = seasonLabel(info.season, bcpEdition);
+      const special = info.observances.find((o) => o.rank !== "sunday")?.name;
+      context = special
+        ? `${shortDate(snapshot.lectionaryDate)}, ${season}, ${special}`
+        : `${shortDate(snapshot.lectionaryDate)}, ${season}`;
       break;
-    case "calendar":
-      activity = "Calendar";
-      context = calendarContext(snapshot.calendarDate, snapshot.edition);
+    }
+    case "calendar": {
+      activity = "Liturgical Calendar";
+      // SAFETY: edition comes from the app's edition context and is a known CalendarEdition value
+      const bcpEdition = snapshot.edition as CalendarEdition;
+      const info = dayInfo(snapshot.calendarDate, bcpEdition);
+      const season = seasonLabel(info.season, bcpEdition);
+      const special = info.observances.find((o) => o.rank !== "sunday")?.name;
+      context = special
+        ? `${shortDate(snapshot.calendarDate)}, ${season}, ${special}`
+        : `${shortDate(snapshot.calendarDate)}, ${season}`;
       break;
+    }
     case "psalms":
       activity = snapshot.psalm ? `Psalm ${snapshot.psalm}` : "Psalms";
-      context = `BCP ${snapshot.edition}`;
+      context = `${snapshot.edition} · Coverdale`;
       break;
     case "psalter":
       activity = snapshot.psalterDay
         ? `Psalter, Day ${snapshot.psalterDay}`
         : "Psalter";
-      context = `BCP ${snapshot.edition}`;
+      context = `${snapshot.edition} · Coverdale`;
       break;
     case "canticles":
       activity = snapshot.canticle
         ? humanizeSlug(snapshot.canticle)
         : "Canticles";
-      context = `BCP ${snapshot.edition}`;
+      context = `${snapshot.edition} · Canticles`;
       break;
     case "collects":
       activity = snapshot.collect ? humanizeSlug(snapshot.collect) : "Collects";
-      context = `BCP ${snapshot.edition}`;
+      context = `${snapshot.edition} · Collects`;
       break;
     case "saints":
       activity = snapshot.saint ? humanizeSlug(snapshot.saint) : "Holy Days";
-      context = `BCP ${snapshot.edition}`;
+      context = `${snapshot.edition} · Holy Days`;
       break;
     case "lesser-feasts":
       activity = snapshot.lesserFeast
         ? humanizeSlug(snapshot.lesserFeast)
         : "Lesser Feasts";
-      context = `BCP ${snapshot.edition}`;
+      context = `${snapshot.edition} · Lesser Feasts`;
       break;
-    case "proverbs":
+    case "proverbs": {
+      const translation = snapshot.bibleTranslation
+        ? ` (${snapshot.bibleTranslation.toUpperCase()})`
+        : "";
       activity = snapshot.proverb ? `Proverbs ${snapshot.proverb}` : "Proverbs";
-      context = "Holy Bible";
+      context = `Old Testament${translation}`;
       break;
+    }
     case "old-testament":
     case "new-testament":
     case "apocrypha": {
@@ -232,10 +236,13 @@ export function buildPresencePayload(
         ? (getScriptureBookMeta(snapshot.bible.abbrev)?.book ??
           snapshot.bible.abbrev)
         : null;
+      const translation = snapshot.bibleTranslation
+        ? ` (${snapshot.bibleTranslation.toUpperCase()})`
+        : "";
       activity = bookName
         ? `${bookName} ${snapshot.bible?.chapter ?? 1}`
         : pageLabel(snapshot.page);
-      context = pageLabel(snapshot.page);
+      context = `${pageLabel(snapshot.page)}${translation}`;
       break;
     }
     case "settings":
@@ -283,27 +290,34 @@ export function buildPresencePayload(
     details,
     state: context,
     largeImage: "app_icon",
-    largeText: "Book of Common Prayer",
+    largeText: snapshot.page === "today" ? "BCP" : "Book of Common Prayer",
+    startTimestamp: SESSION_START,
     buttonLabel: "View in app",
     buttonUrl,
   };
 }
 
+let presenceOp = 0;
+
 export async function syncDiscordPresence(
   snapshot: PresenceSnapshot | null,
-): Promise<void> {
-  if (!IS_TAURI) return;
+): Promise<boolean> {
+  if (!IS_TAURI) return false;
+  const op = ++presenceOp;
   try {
     const { invoke } = await import("@tauri-apps/api/core");
+    if (op !== presenceOp) return true;
     if (!snapshot) {
       await invoke("discord_clear_presence");
-      return;
+      return op === presenceOp;
     }
     await invoke("discord_set_presence", {
       payload: buildPresencePayload(snapshot),
     });
+    return op === presenceOp;
   } catch {
     // discord may not be running; presence is best-effort
+    return false;
   }
 }
 

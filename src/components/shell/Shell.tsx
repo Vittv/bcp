@@ -530,15 +530,6 @@ export function Shell() {
     scrollToTop,
   });
 
-  useDiscordPresence({
-    page,
-    tab,
-    date,
-    lectionaryDate,
-    calendarDate,
-    edition,
-  });
-
   const handleTabChange = (t: TabId) => {
     followClock.current = false;
     setTab(t);
@@ -835,7 +826,17 @@ export function Shell() {
   );
   // the corpus the reader has selected, so the apocrypha row reads the
   // deuterocanonical corpus's own last place rather than the other one's
-  const { apocrypha } = useTranslation();
+  const { apocrypha, translation } = useTranslation();
+
+  useDiscordPresence({
+    page,
+    tab,
+    date,
+    lectionaryDate,
+    calendarDate,
+    edition,
+    bibleTranslation: translation,
+  });
   const saved = savedPositions(apocrypha);
   // abbreviated, not the full name: the row shares one narrow column with
   // "Old Testament", and "1 Thessalonians 12" is wide enough to push the label
