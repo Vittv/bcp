@@ -34,9 +34,15 @@ import { calendarStyles } from "./styles";
 
 type CalendarScreenProps = {
   leading?: ReactNode;
+  date: CalendarDate;
+  onDateChange: (d: CalendarDate) => void;
 };
 
-export function CalendarScreen({ leading }: CalendarScreenProps) {
+export function CalendarScreen({
+  leading,
+  date,
+  onDateChange,
+}: CalendarScreenProps) {
   const { edition } = useEdition();
   const styles = useThemedStyles(calendarStyles);
   const colorMap = useSeasonColorMap();
@@ -63,11 +69,17 @@ export function CalendarScreen({ leading }: CalendarScreenProps) {
     day: new Date().getDate(),
   };
   const [viewMonth, setViewMonth] = useState(() => ({
-    year: todayDate.year,
-    month: todayDate.month,
+    year: date.year,
+    month: date.month,
   }));
-  const [selected, setSelected] = useState<CalendarDate>(todayDate);
+  const selected = date;
+  const setSelected = onDateChange;
   const [openDay, setOpenDay] = useState<CalendarDate | null>(null);
+
+  // keep the visible month aligned when the selected date changes from outside
+  useEffect(() => {
+    setViewMonth({ year: date.year, month: date.month });
+  }, [date.year, date.month]);
 
   const firstDay = weekday({
     year: viewMonth.year,
@@ -277,7 +289,8 @@ export function CalendarScreen({ leading }: CalendarScreenProps) {
                               const closes = isLast && hiddenLabels === 0;
                               return (
                                 <View
-                                  key={l.text}
+                                  // biome-ignore lint/suspicious/noArrayIndexKey: labels are a stable per-day list
+                                  key={`${l.text}-${idx}`}
                                   style={[
                                     styles.cellChip,
                                     {

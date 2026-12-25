@@ -147,8 +147,11 @@ export function BibleProvider({
       const t = entry.testament;
       const ref = pendingRef;
       const found =
-        booksFor(apocrypha)[t].find((b) => b.abbrev === ref.abbrev) ??
-        booksFor(apocrypha)[t][0];
+        booksFor(apocrypha)[t].find(
+          (b) =>
+            b.abbrev.replace(/ /g, "").toLowerCase() ===
+            ref.abbrev.replace(/ /g, "").toLowerCase(),
+        ) ?? booksFor(apocrypha)[t][0];
       if (!found) return;
       const ch = Math.min(Math.max(1, ref.chapter), found.chapters);
       setTestament(t);
@@ -165,8 +168,11 @@ export function BibleProvider({
     if (pendingRef) {
       const ref = pendingRef;
       const found =
-        booksFor(apocrypha)[t].find((b) => b.abbrev === ref.abbrev) ??
-        booksFor(apocrypha)[t][0];
+        booksFor(apocrypha)[t].find(
+          (b) =>
+            b.abbrev.replace(/ /g, "").toLowerCase() ===
+            ref.abbrev.replace(/ /g, "").toLowerCase(),
+        ) ?? booksFor(apocrypha)[t][0];
       if (!found) return;
       const ch = Math.min(Math.max(1, ref.chapter), found.chapters);
       setTestament(t);

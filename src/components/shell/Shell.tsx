@@ -60,7 +60,7 @@ import {
   bcp1962CycleLabel,
   bcp1962ShortCycleLabel,
 } from "../../lib/calendar/bcp1962";
-import { parseIsoDate } from "../../lib/calendar/date";
+
 import {
   upcomingHolyDayForTradition,
   upcomingLesserFeastForTradition,
@@ -85,7 +85,9 @@ import {
   IS_WINDOWS_TAURI,
 } from "../../lib/desktop";
 import { CHROME_FONT } from "../../lib/fonts";
+import { registerPageStepper } from "../../lib/input/sequenceNav";
 import { registerOpenPrintView } from "../../lib/modalBridge";
+import { parsePathUrl as parseLocationUrl } from "../../lib/navigation/urlState";
 import { composeOffice } from "../../lib/office";
 import { dailyOfficeId } from "../../lib/office/daily";
 import { DEFAULT_PREFS } from "../../lib/office/types";
@@ -280,26 +282,80 @@ export function Shell() {
   const [savedShell] = useState(() => loadShellState());
   const shellStale = !savedShell || isShellStateStale(savedShell);
   const resetOfficeState = resetChoicesDaily && shellStale;
+  const [urlSeed] = useState(() => {
+    if (typeof window === "undefined") {
+      // SAFETY: SSR/native fallback; fields are all optional
+      return {} as {
+        page?: PageId;
+        tab?: TabId;
+        date?: CalendarDate;
+        lectionaryDate?: CalendarDate;
+        calendarDate?: CalendarDate;
+        psalm?: number;
+        psalterDay?: number;
+        proverb?: number;
+        saint?: string;
+        lesserFeast?: string;
+        canticle?: string;
+        bible?: { abbrev: string; chapter: number };
+      };
+    }
+    const parsed = parseLocationUrl(
+      window.location.pathname,
+      window.location.search,
+    );
+    const allowed = new Set([
+      "today",
+      "calendar",
+      "lectionary",
+      "psalms",
+      "psalter",
+      "collects",
+      "saints",
+      "lesser-feasts",
+      "proverbs",
+      "canticles",
+      "old-testament",
+      "new-testament",
+      "apocrypha",
+    ]);
+    // SAFETY: allowed.has narrows to the PageId subset handled here
+    const page =
+      parsed.page && allowed.has(parsed.page)
+        ? (parsed.page as PageId)
+        : undefined;
+    // SAFETY: UrlTab and TabId are the same string union
+    const tab = parsed.tab as TabId | undefined;
+    if (
+      parsed.bible &&
+      (page === "old-testament" ||
+        page === "new-testament" ||
+        page === "apocrypha")
+    ) {
+      setBiblePendingRef(parsed.bible);
+    }
+    return { ...parsed, page, tab };
+  });
   const [date, setDate] = useState<CalendarDate>(() => {
-    const urlDate =
-      typeof window !== "undefined"
-        ? parseIsoDate(
-            new URLSearchParams(window.location.search).get("date") ?? "",
-          )
-        : null;
-    if (urlDate) return urlDate;
+    if (urlSeed.date) return urlSeed.date;
     return savedShell && sameCalendarDay(savedShell.date, today())
       ? savedShell.date
       : today();
   });
   // the lectionary keeps its own date, independent of the office date shown
   // on Today; stepping its prev/next/today never touches the global date
-  const [lectionaryDate, setLectionaryDate] = useState<CalendarDate>(() =>
-    resetOfficeState ? today() : (savedShell?.lectionaryDate ?? today()),
-  );
+  const [lectionaryDate, setLectionaryDate] = useState<CalendarDate>(() => {
+    if (urlSeed.lectionaryDate) return urlSeed.lectionaryDate;
+    return resetOfficeState ? today() : (savedShell?.lectionaryDate ?? today());
+  });
+  const [calendarDate, setCalendarDate] = useState<CalendarDate>(() => {
+    if (urlSeed.calendarDate) return urlSeed.calendarDate;
+    return today();
+  });
   // the office follows the clock on every launch; the saved shell state keeps
   // the page and dates, never which office was last read
   const [tab, setTab] = useState<TabId>(() => {
+    if (urlSeed.tab) return urlSeed.tab;
     const urlOffice =
       typeof window !== "undefined"
         ? new URLSearchParams(window.location.search).get("office")
@@ -318,6 +374,7 @@ export function Shell() {
   // a reader's tab pick wins until the next change of the office
   const followClock = useRef(true);
   const [page, setPage] = useState<PageId>(() => {
+    if (urlSeed.page) return urlSeed.page;
     const urlPage =
       typeof window !== "undefined"
         ? new URLSearchParams(window.location.search).get("page")
@@ -454,6 +511,10 @@ export function Shell() {
     setPage,
     date,
     setDate,
+    lectionaryDate,
+    setLectionaryDate,
+    calendarDate,
+    setCalendarDate,
     tab,
     setTab,
     modal,
@@ -476,14 +537,36 @@ export function Shell() {
   };
 
   const stepLectionary = (delta: number) => {
-    setLectionaryDate((d) => addDays(d, delta));
+    setLectionaryDate((d) => {
+      const next = addDays(d, delta);
+      historyController?.replace({ lectionaryDate: next });
+      return next;
+    });
     scrollToTop();
   };
 
   const resetLectionaryDate = () => {
-    setLectionaryDate(today);
+    const next = today();
+    setLectionaryDate(next);
+    historyController?.replace({ lectionaryDate: next });
     scrollToTop();
   };
+
+  // arrow/h/l step the lectionary day while its page is active
+  useEffect(() => {
+    if (page !== "lectionary") return;
+    registerPageStepper("lectionary", (delta) => {
+      if (delta === 0) return false;
+      setLectionaryDate((d) => {
+        const next = addDays(d, delta);
+        historyController?.replace({ lectionaryDate: next });
+        return next;
+      });
+      scrollToTop();
+      return true;
+    });
+    return () => registerPageStepper("lectionary", null);
+  }, [page, scrollToTop, historyController]);
 
   // one navigation funnel: pushes the history entry, then applies the page
   // change the way every navigation does (fresh search key, cleared reading,
@@ -645,6 +728,17 @@ export function Shell() {
   // the settings slider stay on one value
   const stepFont = (dir: number) => setFontPx(stepFontSize(fontPx, dir));
 
+  const setLectionaryDateSynced = useCallback(
+    (v: CalendarDate | ((d: CalendarDate) => CalendarDate)) => {
+      setLectionaryDate((prev) => {
+        const next = typeof v === "function" ? v(prev) : v;
+        historyController?.replace({ lectionaryDate: next });
+        return next;
+      });
+    },
+    [historyController],
+  );
+
   useShellKeyboard({
     modal,
     setModal,
@@ -652,7 +746,7 @@ export function Shell() {
     page,
     date,
     setDate,
-    setLectionaryDate,
+    setLectionaryDate: setLectionaryDateSynced,
     goToPage,
     isMobile,
     mobileOpenRef,
@@ -946,6 +1040,11 @@ export function Shell() {
     showSpeakers,
     sidebarShowButton,
     lectionaryDate,
+    calendarDate,
+    onCalendarDateChange: (d: CalendarDate) => {
+      setCalendarDate(d);
+      historyController?.replace({ calendarDate: d });
+    },
     isMobile,
     fontScale,
     reportScroll,
@@ -960,6 +1059,7 @@ export function Shell() {
             onReadingChange={setReading}
             page={page}
             navKey={navKey}
+            initialUrl={urlSeed}
           >
             <BibleProvider page={page} navKey={navKey}>
               <NavigationContext.Provider
@@ -1016,6 +1116,7 @@ export function Shell() {
               onReadingChange={setReading}
               page={page}
               navKey={navKey}
+              initialUrl={urlSeed}
             >
               <BibleProvider
                 page={page}
@@ -1477,6 +1578,7 @@ export function Shell() {
         onReadingChange={setReading}
         page={page}
         navKey={navKey}
+        initialUrl={urlSeed}
       >
         <BibleProvider page={page} navKey={navKey}>
           <NavigationContext.Provider value={{ navigateTo: handleNavigateTo }}>

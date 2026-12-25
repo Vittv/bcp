@@ -20,6 +20,8 @@ export type HistorySnapshot = {
   date: CalendarDate;
   tab: HistoryTab;
   officeDate: CalendarDate;
+  lectionaryDate: CalendarDate;
+  calendarDate: CalendarDate;
   query: string;
   psalm: number | null;
   psalterDay: number | null;

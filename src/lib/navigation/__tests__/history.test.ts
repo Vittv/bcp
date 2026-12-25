@@ -165,7 +165,8 @@ describe("createHistoryController", () => {
     ctl.start();
     platform.pop({ psalm: 12 });
     expect(applied).toHaveLength(1);
-    expect(platform.entries).toEqual([]);
+    // start() seeds the initial entry; the push during restore is dropped
+    expect(platform.entries).toEqual([{ state: { psalm: null } }]);
   });
 
   it("skips pushes that change nothing", () => {
@@ -223,7 +224,8 @@ describe("createHistoryController", () => {
     );
     ctl.start();
     platform.pop({ psalm: 12 });
-    expect(platform.entries).toEqual([]);
+    // start() seeds the initial entry; the replace during restore is dropped
+    expect(platform.entries).toEqual([{ state: { psalm: null } }]);
   });
 
   it("record pushes the live snapshot even when it equals the current state", () => {
@@ -261,7 +263,8 @@ describe("createHistoryController", () => {
     );
     ctl.start();
     platform.pop({ psalm: 12 });
-    expect(platform.entries).toEqual([]);
+    // start() seeds the initial entry; the record during restore is dropped
+    expect(platform.entries).toEqual([{ state: { psalm: null } }]);
   });
 
   it("skips restoring fields that already match the live state but still notifies", () => {

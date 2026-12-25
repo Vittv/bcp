@@ -2,12 +2,11 @@ import { type MutableRefObject, useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
 import type { HistorySnapshot } from "../../../context/HistoryContext";
 import type { CalendarDate } from "../../../lib/calendar/types";
-import { canticleTitle } from "../../../lib/content/bcp1979/canticles";
-import { kebabCase } from "../../../lib/kebabCase";
 import {
   createHistoryController,
   type HistoryController,
 } from "../../../lib/navigation/history";
+import { buildPathForState } from "../../../lib/navigation/urlState";
 import type { SettingsSectionId } from "../../../lib/settings";
 import { historyLayer, markHistoryStep, type TabId } from "../model/shellUtils";
 import type { ModalType, PageId } from "../Sidebar";
@@ -17,6 +16,10 @@ export function useShellHistoryIntegration(args: {
   setPage: (p: PageId) => void;
   date: CalendarDate;
   setDate: (d: CalendarDate) => void;
+  lectionaryDate: CalendarDate;
+  setLectionaryDate: (d: CalendarDate) => void;
+  calendarDate: CalendarDate;
+  setCalendarDate: (d: CalendarDate) => void;
   tab: TabId;
   setTab: (t: TabId) => void;
   modal: ModalType | null;
@@ -35,6 +38,10 @@ export function useShellHistoryIntegration(args: {
     setPage,
     date,
     setDate,
+    lectionaryDate,
+    setLectionaryDate,
+    calendarDate,
+    setCalendarDate,
     tab,
     setTab,
     modal,
@@ -62,139 +69,9 @@ export function useShellHistoryIntegration(args: {
         buildUrl: (state) => {
           const seedPath = new URL(seedUrl).pathname.replace(/\/+$/, "") || "";
           const url = new URL(window.location.href);
-          url.pathname = seedPath + "/";
-          url.search = "";
-          const params = new URLSearchParams();
-          let page = "";
-          const isBiblePage =
-            state.page === "old-testament" ||
-            state.page === "new-testament" ||
-            state.page === "apocrypha";
-          if (isBiblePage && state.bible) {
-            const abbr = state.bible.abbrev;
-            const isAP = [
-              "Tob",
-              "Jdt",
-              "Wis",
-              "Sir",
-              "Bar",
-              "1 Macc",
-              "2 Macc",
-            ].includes(abbr);
-            const isNT =
-              !isAP &&
-              [
-                "Matt",
-                "Mark",
-                "Luke",
-                "John",
-                "Acts",
-                "Rom",
-                "1 Cor",
-                "2 Cor",
-                "Gal",
-                "Eph",
-                "Phil",
-                "Col",
-                "1 Thess",
-                "2 Thess",
-                "1 Tim",
-                "2 Tim",
-                "Titus",
-                "Phlm",
-                "Heb",
-                "Jas",
-                "1 Pet",
-                "2 Pet",
-                "1 John",
-                "2 John",
-                "3 John",
-                "Jude",
-                "Rev",
-              ].includes(abbr);
-            const section = isAP
-              ? "apocrypha"
-              : isNT
-                ? "new-testament"
-                : "old-testament";
-            page =
-              section +
-              "/" +
-              (abbr + state.bible.chapter).replace(/ /g, "").toLowerCase();
-          } else if (state.page === "today") {
-            page = "daily-office/" + (state.tab || "morning");
-          } else if (state.page === "lectionary") {
-            if (state.date) {
-              const d = state.date;
-              page =
-                "lectionary/" +
-                d.year +
-                "-" +
-                String(d.month).padStart(2, "0") +
-                "-" +
-                String(d.day).padStart(2, "0");
-            } else {
-              page = "lectionary";
-            }
-          } else if (state.page === "calendar") {
-            if (state.date) {
-              const d = state.date;
-              page =
-                "calendar/" +
-                d.year +
-                "-" +
-                String(d.month).padStart(2, "0") +
-                "-" +
-                String(d.day).padStart(2, "0");
-            } else {
-              page = "calendar";
-            }
-          } else if (state.page === "psalter" && state.psalterDay != null) {
-            page = "psalter/" + state.psalterDay;
-          } else if (state.page === "psalms" && state.psalm != null) {
-            page = "psalms/" + state.psalm;
-          } else if (state.page === "lesser-feasts" && state.lesserFeast) {
-            page = "lesser-feasts/" + kebabCase(state.lesserFeast);
-          } else if (state.page === "saints" && state.saint) {
-            page = "holy-days/" + kebabCase(state.saint);
-          } else if (state.page === "collects" && state.collect) {
-            // SAFETY: state.collect is a CollectSel with an optional title field
-            page =
-              "collects/" +
-              kebabCase(
-                (state.collect as { title?: string }).title || "collect",
-              );
-          } else if (state.page === "canticles" && state.canticle) {
-            const title = canticleTitle(Number(state.canticle));
-            page = "canticles/" + kebabCase(title || state.canticle);
-          } else if (state.page === "proverbs" && state.proverb != null) {
-            page = "proverbs/" + state.proverb;
-          } else if (state.page) {
-            page = state.page === "saints" ? "holy-days" : state.page;
-          }
-          if (page) url.pathname = seedPath + "/" + page;
-          if (state.date) {
-            const d = state.date;
-            const now = new Date();
-            const isToday =
-              d.year === now.getFullYear() &&
-              d.month === now.getMonth() + 1 &&
-              d.day === now.getDate();
-            if (!isToday)
-              params.set(
-                "date",
-                d.year +
-                  "-" +
-                  String(d.month).padStart(2, "0") +
-                  "-" +
-                  String(d.day).padStart(2, "0"),
-              );
-          }
-          if (state.tab && state.tab !== "morning" && state.page !== "today")
-            params.set("tab", state.tab);
-          if (state.office) params.set("office", state.office.base);
-          if (state.query) params.set("q", state.query);
-          url.search = params.toString();
+          const built = buildPathForState(state);
+          url.pathname = seedPath + built.pathname;
+          url.search = built.search;
           return url.toString();
         },
       });
@@ -206,6 +83,10 @@ export function useShellHistoryIntegration(args: {
   pageRef.current = page;
   const dateRef = useRef(date);
   dateRef.current = date;
+  const lectionaryDateRef = useRef(lectionaryDate);
+  lectionaryDateRef.current = lectionaryDate;
+  const calendarDateRef = useRef(calendarDate);
+  calendarDateRef.current = calendarDate;
   const tabRef = useRef(tab);
   tabRef.current = tab;
 
@@ -283,12 +164,6 @@ export function useShellHistoryIntegration(args: {
 
   useEffect(() => {
     if (!historyController) return;
-    historyController.start();
-    return () => historyController.stop();
-  }, [historyController]);
-
-  useEffect(() => {
-    if (!historyController) return;
     const offPage = historyController.register(
       "page",
       () => pageRef.current,
@@ -298,6 +173,16 @@ export function useShellHistoryIntegration(args: {
       "date",
       () => dateRef.current,
       (v) => setDate(v),
+    );
+    const offLectionaryDate = historyController.register(
+      "lectionaryDate",
+      () => lectionaryDateRef.current,
+      (v) => setLectionaryDate(v),
+    );
+    const offCalendarDate = historyController.register(
+      "calendarDate",
+      () => calendarDateRef.current,
+      (v) => setCalendarDate(v),
     );
     const offTab = historyController.register(
       "tab",
@@ -344,17 +229,36 @@ export function useShellHistoryIntegration(args: {
       setReading(null);
       scrollToTop();
     });
+    historyController.start();
+    // sync the initial URL once all fields are registered; the timeout
+    // wins over expo-router's own mount-time URL normalization
+    const syncUrl = () =>
+      historyController.replace({
+        page: pageRef.current,
+        tab: tabRef.current,
+        date: dateRef.current,
+        lectionaryDate: lectionaryDateRef.current,
+        calendarDate: calendarDateRef.current,
+      });
+    syncUrl();
+    const syncTimer = setTimeout(syncUrl, 0);
     return () => {
+      clearTimeout(syncTimer);
       offPage();
       offDate();
+      offLectionaryDate();
+      offCalendarDate();
       offTab();
       offRestored();
+      historyController.stop();
     };
   }, [
     historyController,
     scrollToTop,
     setPage,
     setDate,
+    setLectionaryDate,
+    setCalendarDate,
     setTab,
     setModal,
     setSettingsSection,

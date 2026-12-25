@@ -29,15 +29,16 @@ export function useIndexPicker<K extends IndexPickerKey>(
   page: PageId,
   history: HistoryApi | null,
   queryRef: MutableRefObject<string>,
+  initial?: HistorySnapshot[K],
 ): [
   HistorySnapshot[K],
   (v: HistorySnapshot[K]) => void,
   (v: HistorySnapshot[K]) => void,
 ] {
   const [value, setValue] = useState<HistorySnapshot[K]>(
-    // SAFETY: every index-picker key is nullable, and null is the
-    // closed/picker state this picker starts in
-    null as HistorySnapshot[K],
+    // SAFETY: every index-picker key is nullable; URL boot may seed an initial
+    // value so deep links render on first paint
+    (initial ?? null) as HistorySnapshot[K],
   );
   const valueRef = useRef(value);
   valueRef.current = value;

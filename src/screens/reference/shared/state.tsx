@@ -11,9 +11,21 @@ import {
 import type { PageId } from "../../../components/shell/Sidebar";
 import { useEdition } from "../../../context/EditionContext";
 import { useHistory, useHistoryField } from "../../../context/HistoryContext";
+import { traditionForEdition } from "../../../lib/calendar/tradition";
 import type { CalendarDate } from "../../../lib/calendar/types";
+import { canticleSourceFor } from "../../../lib/content/canticleSources";
+import {
+  firstCollectForEdition,
+  searchEditionCollects,
+} from "../../../lib/content/collectsEdition";
+import { psalterDayForDate } from "../../../lib/content/psalterDays";
+import { kebabCase } from "../../../lib/kebabCase";
+import { searchCollects } from "../../../lib/reference/search";
 import {
   type CollectSel,
+  defaultLesserFeast,
+  defaultSaint,
+  FIRST_COLLECT,
   type OfficeRite,
   type RefOfficeBase,
   today,
@@ -81,6 +93,15 @@ type ReferenceProviderProps = {
   // bumps on every navigation into any page, so a search always starts
   // empty (prevents stale queries lingering after a page re-entry)
   navKey: number;
+  initialUrl?: {
+    psalm?: number;
+    psalterDay?: number;
+    proverb?: number;
+    saint?: string;
+    lesserFeast?: string;
+    canticle?: string;
+    collect?: string;
+  };
 };
 
 // owns the shared reference-browsing state consumed by both the per-page
@@ -90,6 +111,7 @@ export function ReferenceProvider({
   onReadingChange,
   page,
   navKey,
+  initialUrl,
 }: ReferenceProviderProps) {
   const [query, setQuery] = useState("");
 
@@ -98,6 +120,7 @@ export function ReferenceProvider({
   // the callbacks on every keystroke (stable identities let the memoized
   // index rows skip re-renders while typing)
   const history = useHistory();
+  const { edition } = useEdition();
   const queryRef = useRef(query);
   queryRef.current = query;
 
@@ -110,6 +133,7 @@ export function ReferenceProvider({
     page,
     history,
     queryRef,
+    initialUrl?.psalm ?? (page === "psalms" ? 1 : null),
   );
   const [openPsalterDay, setOpenPsalterDay, setPsalterDayRaw] = useIndexPicker(
     "psalterDay",
@@ -117,13 +141,32 @@ export function ReferenceProvider({
     page,
     history,
     queryRef,
+    initialUrl?.psalterDay ??
+      (page === "psalter" ? psalterDayForDate(today()) : null),
   );
+  const initialCollect = (() => {
+    const raw = initialUrl?.collect;
+    if (!raw) return null;
+    const all =
+      edition === "1979"
+        ? searchCollects("")
+        : searchEditionCollects(edition, "");
+    const hit = all.find((c) => kebabCase(c.title) === raw);
+    return hit ? { section: hit.section, title: hit.title } : null;
+  })();
+
   const [selectedCollect, setSelectedCollect, setCollectRaw] = useIndexPicker(
     "collect",
     "collects",
     page,
     history,
     queryRef,
+    initialCollect ??
+      (page === "collects"
+        ? edition === "1979"
+          ? FIRST_COLLECT
+          : firstCollectForEdition(edition)
+        : null),
   );
   const [openSaint, setOpenSaint, setSaintRaw] = useIndexPicker(
     "saint",
@@ -131,22 +174,51 @@ export function ReferenceProvider({
     page,
     history,
     queryRef,
+    initialUrl?.saint ??
+      (page === "saints" ? defaultSaint(traditionForEdition(edition)) : null),
   );
   const [openLesserFeast, setOpenLesserFeast, setLesserFeastRaw] =
-    useIndexPicker("lesserFeast", "lesser-feasts", page, history, queryRef);
+    useIndexPicker(
+      "lesserFeast",
+      "lesser-feasts",
+      page,
+      history,
+      queryRef,
+      initialUrl?.lesserFeast ??
+        (page === "lesser-feasts"
+          ? defaultLesserFeast(traditionForEdition(edition))
+          : null),
+    );
   const [openProvChapter, setOpenProvChapter, setProverbRaw] = useIndexPicker(
     "proverb",
     "proverbs",
     page,
     history,
     queryRef,
+    initialUrl?.proverb ??
+      (page === "proverbs" ? Math.min(31, Math.max(1, today().day)) : null),
   );
+  const initialCanticle = (() => {
+    const raw = initialUrl?.canticle;
+    if (!raw) return null;
+    if (/^\d+$/.test(raw)) return raw;
+    const list = canticleSourceFor(edition).list();
+    const hit = list.find(
+      (c) => kebabCase(c.title) === raw || String(c.key) === raw,
+    );
+    return hit ? String(hit.key) : raw;
+  })();
+
   const [openCanticle, setOpenCanticle, setCanticleRaw] = useIndexPicker(
     "canticle",
     "canticles",
     page,
     history,
     queryRef,
+    initialCanticle ??
+      (page === "canticles"
+        ? String(canticleSourceFor(edition).list()[0]?.key ?? "") || null
+        : null),
   );
 
   const [openOffice, setOpenOfficeRaw] = useState<RefOfficeBase | null>(null);
@@ -232,7 +304,6 @@ export function ReferenceProvider({
 
   // the status bar mirrors what the active page shows, including the
   // default-open first item; other pages' selections never leak in
-  const { edition } = useEdition();
   // feast slugs belong to one church's calendar. a selection kept while
   // switching books rarely resolves in the new one, and the natural entry
   // point for these pages is today's observance, so drop it on edition change.
@@ -270,52 +341,118 @@ export function ReferenceProvider({
 
   // apply a pending global-search selection for the page being entered, so
   // cross-page jumps land on the picked item in one history step (the
-  // navigation already carried the selection in its snapshot extras)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-run on navKey so each navigation can apply its pending pick
+  // navigation already carried the selection in its snapshot extras).
+  // with no pending pick, sync the page's default selection into state and
+  // the URL so the displayed content and the address match.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-run on navKey/page to apply pending picks or fill missing defaults
   useEffect(() => {
     const pending = consumePendingReferencePick();
-    if (!pending) return;
+    if (pending) {
+      switch (page) {
+        case "psalms":
+          if (pending.psalm != null) {
+            setPsalmRaw(pending.psalm);
+            history?.replace({ psalm: pending.psalm });
+          }
+          break;
+        case "psalter":
+          if (pending.psalterDay != null) {
+            setPsalterDayRaw(pending.psalterDay);
+            history?.replace({ psalterDay: pending.psalterDay });
+          }
+          break;
+        case "collects":
+          if (pending.collect != null) {
+            setCollectRaw(pending.collect);
+            history?.replace({ collect: pending.collect });
+          }
+          break;
+        case "saints":
+          if (pending.saint != null) {
+            setSaintRaw(pending.saint);
+            history?.replace({ saint: pending.saint });
+          }
+          break;
+        case "lesser-feasts":
+          if (pending.lesserFeast != null) {
+            setLesserFeastRaw(pending.lesserFeast);
+            history?.replace({ lesserFeast: pending.lesserFeast });
+          }
+          break;
+        case "proverbs":
+          if (pending.proverb != null) {
+            setProverbRaw(pending.proverb);
+            history?.replace({ proverb: pending.proverb });
+          }
+          break;
+        case "canticles":
+          if (pending.canticle != null) {
+            setCanticleRaw(pending.canticle);
+            history?.replace({ canticle: pending.canticle });
+          }
+          break;
+        default:
+          break;
+      }
+      return;
+    }
+
+    // no pending pick: ensure the active reference page has a selection so
+    // the URL carries the content, not just the page
     switch (page) {
       case "psalms":
-        if (pending.psalm != null) {
-          setPsalmRaw(pending.psalm);
-          history?.replace({ psalm: pending.psalm });
+        if (openPsalm == null) {
+          const v = 1;
+          setPsalmRaw(v);
+          history?.replace({ psalm: v });
         }
         break;
       case "psalter":
-        if (pending.psalterDay != null) {
-          setPsalterDayRaw(pending.psalterDay);
-          history?.replace({ psalterDay: pending.psalterDay });
+        if (openPsalterDay == null) {
+          const v = psalterDayForDate(today());
+          setPsalterDayRaw(v);
+          history?.replace({ psalterDay: v });
         }
         break;
       case "collects":
-        if (pending.collect != null) {
-          setCollectRaw(pending.collect);
-          history?.replace({ collect: pending.collect });
+        if (selectedCollect == null) {
+          const v =
+            edition === "1979"
+              ? FIRST_COLLECT
+              : firstCollectForEdition(edition);
+          setCollectRaw(v);
+          history?.replace({ collect: v });
         }
         break;
       case "saints":
-        if (pending.saint != null) {
-          setSaintRaw(pending.saint);
-          history?.replace({ saint: pending.saint });
+        if (openSaint == null) {
+          const v = defaultSaint(traditionForEdition(edition));
+          setSaintRaw(v);
+          history?.replace({ saint: v });
         }
         break;
       case "lesser-feasts":
-        if (pending.lesserFeast != null) {
-          setLesserFeastRaw(pending.lesserFeast);
-          history?.replace({ lesserFeast: pending.lesserFeast });
+        if (openLesserFeast == null) {
+          const v = defaultLesserFeast(traditionForEdition(edition));
+          setLesserFeastRaw(v);
+          history?.replace({ lesserFeast: v });
         }
         break;
       case "proverbs":
-        if (pending.proverb != null) {
-          setProverbRaw(pending.proverb);
-          history?.replace({ proverb: pending.proverb });
+        if (openProvChapter == null) {
+          const v = Math.min(31, Math.max(1, today().day));
+          setProverbRaw(v);
+          history?.replace({ proverb: v });
         }
         break;
       case "canticles":
-        if (pending.canticle != null) {
-          setCanticleRaw(pending.canticle);
-          history?.replace({ canticle: pending.canticle });
+        if (openCanticle == null) {
+          const v =
+            String(canticleSourceFor(edition).list()[0]?.key ?? "") || null;
+          if (v != null) {
+            setCanticleRaw(v);
+            history?.replace({ canticle: v });
+          }
         }
         break;
       default:
@@ -325,6 +462,14 @@ export function ReferenceProvider({
     page,
     navKey,
     history,
+    edition,
+    openPsalm,
+    openPsalterDay,
+    selectedCollect,
+    openSaint,
+    openLesserFeast,
+    openProvChapter,
+    openCanticle,
     setPsalmRaw,
     setPsalterDayRaw,
     setCollectRaw,

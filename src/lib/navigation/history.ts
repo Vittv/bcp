@@ -211,7 +211,10 @@ export function createHistoryController<S extends object>(
   };
 
   const start = () => {
-    ensureSeeded();
+    // reseed with the full registered snapshot: an early replace/push can
+    // seed before every field is registered, leaving a partial URL
+    seeded = true;
+    platform.history.replaceState(snapshot(), "", urlFor(snapshot()));
     platform.addEventListener("popstate", onPop);
   };
   const stop = () => platform.removeEventListener("popstate", onPop);

@@ -182,6 +182,8 @@ export type ContentContext = {
   showSpeakers: boolean;
   sidebarShowButton: ReactNode;
   lectionaryDate: CalendarDate;
+  calendarDate: CalendarDate;
+  onCalendarDateChange: (d: CalendarDate) => void;
   isMobile: boolean;
   fontScale: number;
   reportScroll: (pct: number) => void;
@@ -208,6 +210,8 @@ export function renderContent(ctx: ContentContext): ReactNode {
     showSpeakers,
     sidebarShowButton,
     lectionaryDate,
+    calendarDate,
+    onCalendarDateChange,
     isMobile,
     fontScale,
     reportScroll,
@@ -357,7 +361,13 @@ export function renderContent(ctx: ContentContext): ReactNode {
         />
       );
     case "calendar":
-      return <CalendarScreen leading={sidebarShowButton} />;
+      return (
+        <CalendarScreen
+          leading={sidebarShowButton}
+          date={calendarDate}
+          onDateChange={onCalendarDateChange}
+        />
+      );
     case "lectionary":
       return <LectionaryScreen date={lectionaryDate} />;
     case "psalms":
