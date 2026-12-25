@@ -9,6 +9,7 @@ import {
 // @ts-expect-error web-only portal to escape scroll clipping
 import { createPortal } from "react-dom";
 import {
+  BackHandler,
   Platform,
   Pressable,
   ScrollView,
@@ -106,6 +107,17 @@ export function Dropdown({
   useEffect(() => {
     if (!open) return;
     return registerEsc(() => setOpen(false));
+  }, [open]);
+
+  // hardware back on native closes the dropdown before it would reach the
+  // page/app; the shell's Esc path and this share the same dismiss
+  useEffect(() => {
+    if (Platform.OS === "web" || !open) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setOpen(false);
+      return true;
+    });
+    return () => sub.remove();
   }, [open]);
 
   useEffect(() => {
