@@ -8,7 +8,7 @@ import {
 } from "../../../lib/navigation/history";
 import { buildPathForState } from "../../../lib/navigation/urlState";
 import type { SettingsSectionId } from "../../../lib/settings";
-import { historyLayer, markHistoryStep, type TabId } from "../model/shellUtils";
+import { markHistoryStep, type TabId } from "../model/shellUtils";
 import type { ModalType, PageId } from "../Sidebar";
 
 export function useShellHistoryIntegration(args: {
@@ -94,14 +94,6 @@ export function useShellHistoryIntegration(args: {
   // drawer's own record (see the record effect below). kept so re-opening
   // the drawer without navigating in between never stacks another entry.
   const drawerRecord = useRef<string | null>(null);
-  // web only: the modal's own recorded step, mirroring drawerRecord. the
-  // modal records on open so Back pops an entry that closes just it, and a
-  // UI dismiss (X, Esc, backdrop) consumes that step like the drawer does.
-  const modalRecord = useRef<string | null>(null);
-  // web only: true while our own history.back() consumes a closed layer's
-  // phantom step, so that pop does not re-close the drawer kept open beneath
-  // a dismissed modal
-  const consumingStep = useRef(false);
 
   // web only: reify the drawer-opening as its own history step, so the
   // system back button has an entry to pop even at the app root (where back
@@ -116,18 +108,7 @@ export function useShellHistoryIntegration(args: {
     drawerRecord.current = markHistoryStep("drawer");
   }, [mobileOpen, historyController]);
 
-  // reify the modal-open as its own history step, exactly like the drawer:
-  // it records on top of the drawer's step when both are open, so Back pops
-  // the modal's step first and close-the-modal takes priority over
-  // close-the-drawer instead of leaving the PWA or stepping the page.
-  // settings is transient chrome and should not create history/URL steps.
-  useEffect(() => {
-    if (!historyController || !modal || modal === "settings") return;
-    const top = JSON.stringify(window.history.state ?? null) ?? null;
-    if (top === modalRecord.current) return;
-    historyController.record();
-    modalRecord.current = markHistoryStep("modal");
-  }, [modal, historyController]);
+  // modals are transient chrome and should not create history/URL steps.
 
   // whenever the drawer closes while its recorded step is still the top of
   // history, consume that step via history.back() so Back behaves exactly as
@@ -138,30 +119,13 @@ export function useShellHistoryIntegration(args: {
   // this never double-consumes.
   useEffect(() => {
     if (mobileOpen) return;
-    // a modal records its own step on top of the drawer's; both snapshot the
-    // same app state, so popping here while the modal is open would consume
-    // the modal's step and dismiss it. leave the drawer step for after it
-    if (modal || modalRecord.current) return;
+    if (modal) return;
     if (!historyController || !drawerRecord.current) return;
     const top = JSON.stringify(window.history.state ?? null) ?? null;
     if (top !== drawerRecord.current) return;
     drawerRecord.current = null;
     window.history.back();
   }, [mobileOpen, modal, historyController]);
-
-  // a UI dismiss of the modal (X, Esc, backdrop) consumes its recorded step
-  // via history.back() the way the drawer-close path does, so Back never
-  // stops on a phantom modal entry. consumingStep tells the resulting pop
-  // that this is our own consumption, so the drawer below stays open.
-  useEffect(() => {
-    if (modal) return;
-    if (!historyController || !modalRecord.current) return;
-    const top = JSON.stringify(window.history.state ?? null) ?? null;
-    if (top !== modalRecord.current) return;
-    modalRecord.current = null;
-    consumingStep.current = true;
-    window.history.back();
-  }, [modal, historyController]);
 
   useEffect(() => {
     if (!historyController) return;
@@ -195,27 +159,10 @@ export function useShellHistoryIntegration(args: {
       // different page: the mobile drawer closes, and any modal and office
       // reading clear. a pop that changes no snapshot field undoes a
       // transient step instead, so the reading and scroll stay put
-      const consumed = consumingStep.current;
-      consumingStep.current = false;
       if (!changed) {
-        // the open modal owns the topmost transient step, so its pop closes
-        // just the modal and leaves the drawer's step for the next Back,
-        // which is the priority a phone Back grants the modal over the
-        // sidebar. without a modal, a user Back closes the drawer; our own
-        // consumption of a dismissed modal's phantom step changes nothing
         if (modalRef.current) {
-          modalRecord.current = null;
           setModal(null);
           setSettingsSection(null);
-          return;
-        }
-        if (consumed) {
-          // a drawer auto-closed behind the modal can leave its step on top;
-          // consume that too so one Back does not stop on the closed drawer
-          if (!mobileOpenRef.current && historyLayer() === "drawer") {
-            drawerRecord.current = null;
-            window.history.back();
-          }
           return;
         }
         if (mobileOpenRef.current) setMobileOpen(false);
@@ -223,7 +170,6 @@ export function useShellHistoryIntegration(args: {
         return;
       }
       drawerRecord.current = null;
-      modalRecord.current = null;
       setMobileOpen(false);
       setModal(null);
       setSettingsSection(null);
