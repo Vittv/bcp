@@ -492,8 +492,9 @@ export function Shell() {
     (p: PageId, extra: Partial<HistorySnapshot> = {}) => {
       // query is forced empty so a cross-page entry never carries a live
       // filter: the search starts fresh per navigation (mirrors the navKey
-      // reset below) instead of leaking into Forward restores
-      const change = { ...extra, page: p, query: "" };
+      // reset below) instead of leaking into Forward restores. page-specific
+      // fields are cleared so the new page's url reflects only its own state.
+      const change = { ...extra, page: p, query: "", bible: null };
       historyController?.push(change);
       setPage(p);
       setNavKey((k) => k + 1);

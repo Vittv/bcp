@@ -210,7 +210,10 @@ export function createHistoryController<S extends object>(
     };
   };
 
-  const start = () => platform.addEventListener("popstate", onPop);
+  const start = () => {
+    ensureSeeded();
+    platform.addEventListener("popstate", onPop);
+  };
   const stop = () => platform.removeEventListener("popstate", onPop);
 
   return {

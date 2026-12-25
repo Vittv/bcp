@@ -58,10 +58,14 @@ export function useIndexPicker<K extends IndexPickerKey>(
     },
     [page, pageId, key, history, queryRef],
   );
-  // the applier is the raw state setter, so a restored snapshot replays
-  // both branches: a value reopens the detail, null returns to the picker.
-  // the raw setter is also handed out for moves that must not leave a
-  // back/forward step behind, like the shell's arrow-key stepping
+  const setValueWrapped = useCallback(
+    (v: HistorySnapshot[K]) => {
+      setValue(v);
+      // SAFETY: key is a keyof HistorySnapshot, so the computed object is a partial snapshot
+      history?.replace({ [key]: v } as Partial<HistorySnapshot>);
+    },
+    [history, key],
+  );
   useHistoryField(key, () => value, setValue);
-  return [value, open, setValue];
+  return [value, open, setValueWrapped];
 }

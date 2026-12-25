@@ -2,6 +2,8 @@ import { type MutableRefObject, useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
 import type { HistorySnapshot } from "../../../context/HistoryContext";
 import type { CalendarDate } from "../../../lib/calendar/types";
+import { canticleTitle } from "../../../lib/content/bcp1979/canticles";
+import { kebabCase } from "../../../lib/kebabCase";
 import {
   createHistoryController,
   type HistoryController,
@@ -51,24 +53,145 @@ export function useShellHistoryIntegration(args: {
   const [historyController] =
     useState<HistoryController<HistorySnapshot> | null>(() => {
       if (Platform.OS !== "web") return null;
+      const seedUrl = window.location.href;
       return createHistoryController<HistorySnapshot>({
         addEventListener: (type, cb) => window.addEventListener(type, cb),
         removeEventListener: (type, cb) => window.removeEventListener(type, cb),
         history: window.history,
-        seedUrl: window.location.href,
+        seedUrl,
         buildUrl: (state) => {
+          const seedPath = new URL(seedUrl).pathname.replace(/\/+$/, "") || "";
           const url = new URL(window.location.href);
+          url.pathname = seedPath + "/";
           url.search = "";
           const params = new URLSearchParams();
-          if (state.page) params.set("page", state.page);
-          if (state.date)
-            params.set(
-              "date",
-              `${state.date.year}-${String(state.date.month).padStart(2, "0")}-${String(state.date.day).padStart(2, "0")}`,
-            );
-          if (state.tab) params.set("tab", state.tab);
-          if (state.bible)
-            params.set("bible", `${state.bible.abbrev}.${state.bible.chapter}`);
+          let page = "";
+          const isBiblePage =
+            state.page === "old-testament" ||
+            state.page === "new-testament" ||
+            state.page === "apocrypha";
+          if (isBiblePage && state.bible) {
+            const abbr = state.bible.abbrev;
+            const isAP = [
+              "Tob",
+              "Jdt",
+              "Wis",
+              "Sir",
+              "Bar",
+              "1 Macc",
+              "2 Macc",
+            ].includes(abbr);
+            const isNT =
+              !isAP &&
+              [
+                "Matt",
+                "Mark",
+                "Luke",
+                "John",
+                "Acts",
+                "Rom",
+                "1 Cor",
+                "2 Cor",
+                "Gal",
+                "Eph",
+                "Phil",
+                "Col",
+                "1 Thess",
+                "2 Thess",
+                "1 Tim",
+                "2 Tim",
+                "Titus",
+                "Phlm",
+                "Heb",
+                "Jas",
+                "1 Pet",
+                "2 Pet",
+                "1 John",
+                "2 John",
+                "3 John",
+                "Jude",
+                "Rev",
+              ].includes(abbr);
+            const section = isAP
+              ? "apocrypha"
+              : isNT
+                ? "new-testament"
+                : "old-testament";
+            page =
+              section +
+              "/" +
+              (abbr + state.bible.chapter).replace(/ /g, "").toLowerCase();
+          } else if (state.page === "today") {
+            page = "daily-office/" + (state.tab || "morning");
+          } else if (state.page === "lectionary") {
+            if (state.date) {
+              const d = state.date;
+              page =
+                "lectionary/" +
+                d.year +
+                "-" +
+                String(d.month).padStart(2, "0") +
+                "-" +
+                String(d.day).padStart(2, "0");
+            } else {
+              page = "lectionary";
+            }
+          } else if (state.page === "calendar") {
+            if (state.date) {
+              const d = state.date;
+              page =
+                "calendar/" +
+                d.year +
+                "-" +
+                String(d.month).padStart(2, "0") +
+                "-" +
+                String(d.day).padStart(2, "0");
+            } else {
+              page = "calendar";
+            }
+          } else if (state.page === "psalter" && state.psalterDay != null) {
+            page = "psalter/" + state.psalterDay;
+          } else if (state.page === "psalms" && state.psalm != null) {
+            page = "psalms/" + state.psalm;
+          } else if (state.page === "lesser-feasts" && state.lesserFeast) {
+            page = "lesser-feasts/" + kebabCase(state.lesserFeast);
+          } else if (state.page === "saints" && state.saint) {
+            page = "holy-days/" + kebabCase(state.saint);
+          } else if (state.page === "collects" && state.collect) {
+            // SAFETY: state.collect is a CollectSel with an optional title field
+            page =
+              "collects/" +
+              kebabCase(
+                (state.collect as { title?: string }).title || "collect",
+              );
+          } else if (state.page === "canticles" && state.canticle) {
+            const title = canticleTitle(Number(state.canticle));
+            page = "canticles/" + kebabCase(title || state.canticle);
+          } else if (state.page === "proverbs" && state.proverb != null) {
+            page = "proverbs/" + state.proverb;
+          } else if (state.page) {
+            page = state.page === "saints" ? "holy-days" : state.page;
+          }
+          if (page) url.pathname = seedPath + "/" + page;
+          if (state.date) {
+            const d = state.date;
+            const now = new Date();
+            const isToday =
+              d.year === now.getFullYear() &&
+              d.month === now.getMonth() + 1 &&
+              d.day === now.getDate();
+            if (!isToday)
+              params.set(
+                "date",
+                d.year +
+                  "-" +
+                  String(d.month).padStart(2, "0") +
+                  "-" +
+                  String(d.day).padStart(2, "0"),
+              );
+          }
+          if (state.tab && state.tab !== "morning" && state.page !== "today")
+            params.set("tab", state.tab);
           if (state.office) params.set("office", state.office.base);
           if (state.query) params.set("q", state.query);
           url.search = params.toString();
