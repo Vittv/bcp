@@ -766,6 +766,7 @@ export function Shell() {
             <Tooltip
               label="Toggle sidebar"
               keybind="B"
+              placement="above-left"
               visible={hovered}
               anchorRef={showSidebarBtnRef}
             />

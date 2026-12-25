@@ -100,6 +100,7 @@ export const CheckIcon = tabler("Check");
 export const ChevronLeftIcon = tabler("ChevronLeft");
 export const ChevronRightIcon = tabler("ChevronRight");
 export const MagnifierIcon = tabler("Search");
+export const Share2Icon = tabler("Share2");
 export const ListIcon = tabler("List");
 export const CalendarIcon = tabler("Calendar");
 export const ClockIcon = tabler("Clock");

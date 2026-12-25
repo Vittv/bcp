@@ -1,5 +1,5 @@
-import { Fragment, useState, useSyncExternalStore } from "react";
-import { type LayoutChangeEvent, Text, View } from "react-native";
+import { Fragment, useRef, useState, useSyncExternalStore } from "react";
+import { type LayoutChangeEvent, Pressable, Text, View } from "react-native";
 import { useEdition } from "../../context/EditionContext";
 import { seasonLabel } from "../../lib/calendar/observances";
 import type { Color, DolSlot, Season } from "../../lib/calendar/types";
@@ -13,7 +13,9 @@ import {
   useThemedStyles,
 } from "../../lib/theme/themedStyles";
 import { useViewport } from "../../lib/viewport";
+import { Share2Icon } from "./Icon";
 import { SeasonDot } from "./SeasonDot";
+import { Tooltip } from "./Tooltip";
 
 // bundled via expo-font; system monospace is the fallback on native
 const MONO = '"JetBrains Mono", monospace';
@@ -81,11 +83,12 @@ export function StatusBar({
     getScrollProgress,
   );
   const styles = useThemedStyles(statusBarStyles);
-  const { width: viewportWidth } = useViewport();
+  const { isMobile, width: viewportWidth } = useViewport();
   // the window width overstates the bar once the sidebar takes its column, so
   // measure the bar itself and shed the year, week, and season before they
   // clip the reading name
   const [barWidth, setBarWidth] = useState(0);
+  const shareRef = useRef<View>(null);
   const compact = (barWidth || viewportWidth) < 480;
   // the season label and its dot leave together; the name and percent stay
   const veryCompact = (barWidth || viewportWidth) < 340;
@@ -143,6 +146,36 @@ export function StatusBar({
         <Text style={[styles.text, styles.rightText]} numberOfLines={1}>
           {reading ?? officeName}
         </Text>
+        {isMobile ? (
+          <Pressable
+            ref={shareRef}
+            onPress={() => {
+              const url =
+                typeof window !== "undefined" ? window.location.href : "";
+              if (url) void navigator.clipboard?.writeText(url);
+            }}
+            style={({ hovered, pressed }) => [
+              { marginLeft: 6, borderRadius: 4, padding: 2 },
+              hovered && { backgroundColor: "var(--chrome-hover)" },
+              pressed && { backgroundColor: "var(--selected-bg)" },
+            ]}
+          >
+            {({ hovered }) => (
+              <>
+                <Share2Icon
+                  size={14}
+                  color={hovered ? "var(--accent)" : "var(--text-secondary)"}
+                />
+                <Tooltip
+                  label="Share link"
+                  placement="above-right"
+                  visible={hovered}
+                  anchorRef={shareRef}
+                />
+              </>
+            )}
+          </Pressable>
+        ) : null}
         <Text style={styles.pct}>{scrollPct}%</Text>
       </View>
     </View>

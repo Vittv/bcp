@@ -24,6 +24,7 @@ import {
   HelpIcon,
   InfoIcon,
   SettingsIcon,
+  Share2Icon,
   SidebarIcon,
 } from "./Icon";
 import {
@@ -52,17 +53,21 @@ function ToolButton({
   onPress,
   accessibilityLabel,
   footer = false,
+  placement = "above",
   children,
 }: {
   onPress: () => void;
   accessibilityLabel: string;
   footer?: boolean;
+  placement?: "above" | "below" | "above-left";
   children: (color: string) => ReactNode;
 }) {
   const styles = useThemedStyles(sidebarStyles);
   const v = useThemeVar();
+  const ref = useRef<View>(null);
   return (
     <Pressable
+      ref={ref}
       dataSet={{ bcpBtn: "" }}
       style={({ hovered }) => [
         styles.toolBtn,
@@ -76,7 +81,12 @@ function ToolButton({
       {({ hovered }) => (
         <>
           {children(hovered ? v("var(--text)") : v("var(--text-secondary)"))}
-          <Tooltip label={accessibilityLabel} visible={hovered} />
+          <Tooltip
+            label={accessibilityLabel}
+            placement={placement}
+            visible={hovered}
+            anchorRef={ref}
+          />
         </>
       )}
     </Pressable>
@@ -118,6 +128,7 @@ export function Sidebar({
   const [hoveredEdition, setHoveredEdition] = useState<string | null>(null);
   const [narrowFooter, setNarrowFooter] = useState(true);
   const hideBtnRef = useRef<View>(null);
+  const shareSidebarRef = useRef<View>(null);
 
   useEffect(() => {
     if (!editionOpen) {
@@ -165,6 +176,7 @@ export function Sidebar({
               <Tooltip
                 label="Toggle sidebar"
                 keybind="B"
+                placement="above-left"
                 visible={hovered}
                 anchorRef={hideBtnRef}
               />
@@ -192,6 +204,35 @@ export function Sidebar({
         >
           {(color) => <HelpIcon size={14} color={color} />}
         </ToolButton>
+        <Pressable
+          ref={shareSidebarRef}
+          dataSet={{ bcpBtn: "" }}
+          style={({ hovered }) => [
+            styles.toolBtn,
+            hovered && styles.toolBtnHover,
+          ]}
+          onPress={() => {
+            const url =
+              typeof window !== "undefined" ? window.location.href : "";
+            if (url) void navigator.clipboard?.writeText(url);
+          }}
+          accessibilityLabel="Share current page link"
+          accessibilityRole="button"
+        >
+          {({ hovered }) => (
+            <>
+              <Share2Icon
+                size={14}
+                color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+              />
+              <Tooltip
+                label="Share current page link"
+                visible={hovered}
+                anchorRef={shareSidebarRef}
+              />
+            </>
+          )}
+        </Pressable>
       </View>
       <View style={styles.bodyWrap}>
         {toc && tocOpen ? (

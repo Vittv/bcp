@@ -37,8 +37,6 @@ export const GLYPHS: Record<string, [string, Record<string, string>][]> = {
     ["path", { d: "M16 3v4" }],
     ["path", { d: "M8 3v4" }],
     ["path", { d: "M4 11h16" }],
-    ["path", { d: "M11 15h1" }],
-    ["path", { d: "M12 15v3" }],
   ],
   Check: [["path", { d: "M5 12l5 5l10 -10" }]],
   ChevronLeft: [["path", { d: "M15 6l-6 6l6 6" }]],
@@ -180,6 +178,16 @@ export const GLYPHS: Record<string, [string, Record<string, string>][]> = {
   Search: [
     ["path", { d: "M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" }],
     ["path", { d: "M21 21l-6 -6" }],
+  ],
+  Share2: [
+    [
+      "path",
+      {
+        d: "M8 9h-1a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-8a2 2 0 0 0 -2 -2h-1",
+      },
+    ],
+    ["path", { d: "M12 14v-11" }],
+    ["path", { d: "M9 6l3 -3l3 3" }],
   ],
   Settings: [
     [

@@ -36,7 +36,7 @@ export function Tooltip({
   keybind?: string;
   // hover-only chrome, so a touch screen never shows one; above and below
   // are the only seats the app uses
-  placement?: "above" | "below";
+  placement?: "above" | "below" | "above-left" | "above-right";
   visible?: boolean;
   anchorRef?: RefObject<ViewType | null>;
 }) {
@@ -53,19 +53,36 @@ export function Tooltip({
           top: r.bottom + 4,
           transform: [{ translateX: "-50%" }],
         }
-      : {
-          // centered on the anchor's top edge
-          left: r.left + r.width / 2,
-          top: r.top - 4,
-          transform: [{ translateX: "-50%" }, { translateY: "-100%" }],
-        };
+      : placement === "above-left"
+        ? {
+            // aligned to the anchor's top-left corner, extending right
+            left: r.left,
+            top: r.top - 4,
+            transform: [{ translateY: "-100%" }],
+          }
+        : placement === "above-right"
+          ? {
+              // aligned to the anchor's top-right corner, extending left
+              left: r.right,
+              top: r.top - 4,
+              transform: [{ translateX: "-100%" }, { translateY: "-100%" }],
+            }
+          : {
+              // centered on the anchor's top edge
+              left: r.left + r.width / 2,
+              top: r.top - 4,
+              transform: [{ translateX: "-50%" }, { translateY: "-100%" }],
+            };
 
   const node = (
     <View
       dataSet={{ bcpTooltip: "", visible: visible ? "true" : "false" }}
       style={[
         styles.tooltip,
-        !fixedStyle && styles[placement],
+        !fixedStyle &&
+          (placement === "above-left" || placement === "above-right"
+            ? styles.above
+            : styles[placement]),
         fixedStyle && styles.fixed,
         fixedStyle,
       ]}
@@ -84,7 +101,7 @@ export function Tooltip({
 const tooltipStyles = defineThemedStyles({
   tooltip: {
     position: "absolute",
-    zIndex: 20,
+    zIndex: 100,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
