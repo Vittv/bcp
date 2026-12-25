@@ -317,7 +317,17 @@ export function Shell() {
   });
   // a reader's tab pick wins until the next change of the office
   const followClock = useRef(true);
-  const [page, setPage] = useState<PageId>(() => savedShell?.page ?? "today");
+  const [page, setPage] = useState<PageId>(() => {
+    const urlPage =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("page")
+        : null;
+    if (urlPage) {
+      // SAFETY: urlPage is a string from URLSearchParams; PageId is a union of string literals
+      return urlPage as PageId;
+    }
+    return savedShell?.page ?? "today";
+  });
   const shellStateReady = useRef(false);
   useEffect(() => {
     if (!shellStateReady.current) {

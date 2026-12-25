@@ -56,6 +56,24 @@ export function useShellHistoryIntegration(args: {
         removeEventListener: (type, cb) => window.removeEventListener(type, cb),
         history: window.history,
         seedUrl: window.location.href,
+        buildUrl: (state) => {
+          const url = new URL(window.location.href);
+          url.search = "";
+          const params = new URLSearchParams();
+          if (state.page) params.set("page", state.page);
+          if (state.date)
+            params.set(
+              "date",
+              `${state.date.year}-${String(state.date.month).padStart(2, "0")}-${String(state.date.day).padStart(2, "0")}`,
+            );
+          if (state.tab) params.set("tab", state.tab);
+          if (state.bible)
+            params.set("bible", `${state.bible.abbrev}.${state.bible.chapter}`);
+          if (state.office) params.set("office", state.office.base);
+          if (state.query) params.set("q", state.query);
+          url.search = params.toString();
+          return url.toString();
+        },
       });
     });
 

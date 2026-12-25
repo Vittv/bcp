@@ -31,6 +31,9 @@ export type HistoryPlatform<S> = {
   // the URL every entry keeps: we rewrite state in place rather than
   // changing the address bar (a reload must land on the app root)
   seedUrl: string;
+  // optional: build a shareable URL from a snapshot so the address bar
+  // reflects the current page (like a regular website). defaults to seedUrl.
+  buildUrl?: (state: Partial<S>) => string;
 };
 
 export type HistoryController<S> = {
@@ -97,12 +100,15 @@ export function createHistoryController<S extends object>(
     return snap;
   };
 
+  const urlFor = (state: Partial<S>): string =>
+    platform.buildUrl ? platform.buildUrl(state) : platform.seedUrl;
+
   // the first push seeds the entry the app was loaded on, so Back from
   // the first navigation returns to it instead of a blank document entry
   const ensureSeeded = () => {
     if (seeded) return;
     seeded = true;
-    platform.history.replaceState(snapshot(), "", platform.seedUrl);
+    platform.history.replaceState(snapshot(), "", urlFor(snapshot()));
   };
 
   const push = (change: Partial<S>) => {
@@ -115,7 +121,7 @@ export function createHistoryController<S extends object>(
     // produce a distinct back/forward destination
     if (sameSnapshot(next, current)) return;
     ensureSeeded();
-    platform.history.pushState(next, "", platform.seedUrl);
+    platform.history.pushState(next, "", urlFor(next));
   };
 
   const record = () => {
@@ -123,7 +129,7 @@ export function createHistoryController<S extends object>(
     const current = snapshot();
     if (Object.keys(current).length === 0) return;
     ensureSeeded();
-    platform.history.pushState(current, "", platform.seedUrl);
+    platform.history.pushState(current, "", urlFor(current));
   };
 
   // rewrite the top-of-history entry instead of pushing a new step. unlike
@@ -136,7 +142,7 @@ export function createHistoryController<S extends object>(
     if (keys.length === 0) return;
     ensureSeeded();
     const next = { ...snapshot(), ...change };
-    platform.history.replaceState(next, "", platform.seedUrl);
+    platform.history.replaceState(next, "", urlFor(next));
   };
 
   const restore = (entry: Partial<S>) => {
