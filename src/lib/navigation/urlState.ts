@@ -108,6 +108,15 @@ export function buildBibleRefTail(ref: {
   return (ref.abbrev + String(ref.chapter)).replace(/ /g, "").toLowerCase();
 }
 
+export function getBasePath(pathname: string): string {
+  const raw = pathname.replace(/^\/+|\/+$/g, "");
+  const parts = raw ? raw.split("/") : [];
+  let i = parts.findIndex((p) => ROOTS.has(p));
+  if (i === -1) i = parts.length;
+  const baseParts = parts.slice(0, i);
+  return baseParts.length ? "/" + baseParts.join("/") : "";
+}
+
 export function parsePathUrl(pathname: string, search = ""): UrlState {
   const params = new URLSearchParams(search);
   const queryDate = parseIsoDate(params.get("date") ?? "") ?? undefined;

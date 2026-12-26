@@ -6,7 +6,10 @@ import {
   createHistoryController,
   type HistoryController,
 } from "../../../lib/navigation/history";
-import { buildPathForState } from "../../../lib/navigation/urlState";
+import {
+  buildPathForState,
+  getBasePath,
+} from "../../../lib/navigation/urlState";
 import type { SettingsSectionId } from "../../../lib/settings";
 import { markHistoryStep, type TabId } from "../model/shellUtils";
 import type { ModalType, PageId } from "../Sidebar";
@@ -67,10 +70,10 @@ export function useShellHistoryIntegration(args: {
         history: window.history,
         seedUrl,
         buildUrl: (state) => {
-          const seedPath = new URL(seedUrl).pathname.replace(/\/+$/, "") || "";
+          const basePath = getBasePath(new URL(seedUrl).pathname);
           const url = new URL(window.location.href);
           const built = buildPathForState(state);
-          url.pathname = seedPath + built.pathname;
+          url.pathname = basePath + built.pathname;
           url.search = built.search;
           return url.toString();
         },

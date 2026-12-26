@@ -317,6 +317,24 @@
 
   <body>
     <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var restored = params.get("__bcp_path");
+        var base;
+        var next;
+        if (restored) {
+          base = window.location.pathname.replace(/\/+$/, "");
+          next = restored.charAt(0) === "/" ? restored : "/" + restored;
+          if (base === next || (base.length > next.length && base.endsWith(next))) {
+            next = base;
+          } else if (base && next.indexOf(base + "/") !== 0 && next !== base) {
+            next = base + next;
+          }
+          window.history.replaceState(null, "", next);
+        }
+      })();
+    </script>
     <noscript>
       You need to enable JavaScript to run this app.
     </noscript>
