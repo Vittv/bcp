@@ -48,7 +48,8 @@ function loadParagraphs(): boolean {
 }
 
 function loadColumns(): boolean {
-  return readStorageString(COLUMNS_STORAGE_KEY) === "1";
+  // columns are the default; only an explicit off turns them off
+  return readStorageString(COLUMNS_STORAGE_KEY) !== "0";
 }
 
 function persistTranslation(t: Translation) {
@@ -74,7 +75,7 @@ const Ctx = createContext<TranslationContextValue>({
   setApocrypha: () => {},
   paragraphs: true,
   setParagraphs: () => {},
-  columns: false,
+  columns: true,
   setColumns: () => {},
 });
 
