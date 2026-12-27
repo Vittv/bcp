@@ -347,12 +347,18 @@ export function NodeView({
         <View style={styles.collectBlock}>
           <Text style={styles.collectLabel}>
             <MentionedText
-              text={node.passage.title}
+              text={
+                node.slug
+                  ? (node.appointment ?? node.passage.title)
+                  : node.passage.title
+              }
               todaySlug={todaySlug}
               slug={node.slug}
+              collect={!!node.slug}
             />
           </Text>
           {node.appointment &&
+          !node.slug &&
           !appointmentInCollectTitle(node.appointment, node.passage.title) ? (
             <Text style={styles.collectAppointment}>
               {`Appointed for ${node.appointment}`}

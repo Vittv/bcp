@@ -29,6 +29,7 @@ import {
 import { bcp1962Styles } from "./Bcp1962OfficeView.styles";
 import { useMinheading } from "./contentHeadings";
 import { EditionOfficeHeader } from "./EditionOfficeHeader";
+import { MentionedText } from "./MentionedText";
 import { OFFICE_RESET_TOKEN, OfficePicker } from "./OfficeControlHost";
 import {
   ChoiceMenu,
@@ -614,6 +615,17 @@ export function Bcp1962OfficeView({
               node.choiceGroup === "collect" &&
               node.choiceHeading ? (
                 <Text style={minheading}>{node.choiceHeading}</Text>
+              ) : null}
+              {node.kind === "text" &&
+              node.choiceGroup === "collect" &&
+              node.choiceRubric ? (
+                <Text style={styles.rubric}>
+                  <MentionedText
+                    text={node.choiceRubric}
+                    slug={node.choiceRubricSlug}
+                    collect={!!node.choiceRubricSlug}
+                  />
+                </Text>
               ) : null}
               {node.kind === "text" &&
               node.choiceGroup === "compline-reading" ? (

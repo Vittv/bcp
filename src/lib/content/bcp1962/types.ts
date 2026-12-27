@@ -129,6 +129,8 @@ export type Bcp1962OfficeNode =
       choiceId?: string;
       choiceLabel?: string;
       choiceHeading?: string;
+      choiceRubric?: string;
+      choiceRubricSlug?: string;
       lordsPrayer?: boolean;
       lordsPrayerFirst?: boolean;
       lordsPrayerLast?: boolean;

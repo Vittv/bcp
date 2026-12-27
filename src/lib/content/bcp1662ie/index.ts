@@ -6,6 +6,7 @@
 import { adventSunday, athanasianCreedDay } from "../../calendar/bcp1662";
 import { sundayOnOrBefore, toDays } from "../../calendar/date";
 import { feastsForEasterYear } from "../../calendar/feasts";
+import { holyDaySlugForName } from "../../calendar/holyDaySlug";
 import { easterYear, seasonFor } from "../../calendar/season";
 import type { CalendarDate } from "../../calendar/types";
 import {
@@ -22,6 +23,7 @@ import type { LitanyDoc, LitanyNode } from "../litany";
 import { lordsPrayerNodes } from "../litany";
 import { lordsPrayerLines } from "../lordPrayer";
 import type { Bcp1662Office } from "../vendor/bcp1662";
+import { getBcp1662ProperCollect } from "../vendor/bcp1662";
 import {
   BCP1662IE_LITANY,
   BCP1662IE_OFFICES,
@@ -331,17 +333,39 @@ export function composeBcp1662ieOffice(
     prayersNodes.push({ kind: "text", text: v.text, speaker: v.speaker });
   }
 
+  const holyDayName =
+    composed.observance.holyDay ?? composed.observance.properHolyDayName;
   const candidates = [
     title,
     resolved.name,
     composed.observance.holyDay,
     composed.observance.properSundayName,
   ].filter((n): n is string => typeof n === "string" && n.length > 0);
-  let collect =
-    getBcp1662ieProperCollectForDate(isoDate(date)) ??
-    candidates
-      .map((name) => getBcp1662ieProperCollect(name))
-      .find((c) => c !== undefined);
+  let collect = candidates
+    .map((name) => getBcp1662ieProperCollect(name))
+    .find((c) => c !== undefined);
+  if (!collect) {
+    const byDate = getBcp1662ieProperCollectForDate(isoDate(date));
+    const holyDay1662 =
+      holyDayName === undefined
+        ? undefined
+        : (getBcp1662ieProperCollect(holyDayName) ??
+          (() => {
+            const c = getBcp1662ProperCollect(holyDayName);
+            return c ? { name: c.name, date: "", text: c.text } : undefined;
+          })());
+    const byDateIsSunday = /sunday/i.test(byDate?.name ?? "");
+    if (
+      holyDay1662 &&
+      byDateIsSunday &&
+      holyDayName &&
+      !/sunday/i.test(holyDayName)
+    ) {
+      collect = holyDay1662;
+    } else {
+      collect = byDate ?? holyDay1662 ?? undefined;
+    }
+  }
   if (!collect) {
     collect = getBcp1662ieProperCollectForDate(isoDate(sundayOnOrBefore(date)));
   }
@@ -350,12 +374,11 @@ export function composeBcp1662ieOffice(
     { kind: "section-heading", text: "The Collect", menu: "collect" },
   ];
   if (collect) {
-    collectNodes.push({
-      kind: "rubric",
-      text: collect.name,
-      choiceGroup: "collect",
-      choiceId: "suggested",
-    });
+    const isHolyDayCollect =
+      holyDayName !== undefined && collect.name === holyDayName;
+    const holyDaySlug = isHolyDayCollect
+      ? holyDaySlugForName(holyDayName)
+      : undefined;
     collectNodes.push({
       kind: "text",
       text: collect.text,
@@ -363,6 +386,8 @@ export function composeBcp1662ieOffice(
       choiceId: "suggested",
       choiceLabel: "Collect of the Day",
       choiceHeading: "The Collect of the Day",
+      choiceRubric: collect.name,
+      choiceRubricSlug: holyDaySlug,
     });
     if (isInAdventSeason(date)) {
       const advent1 = getBcp1662ieProperCollect("First Sunday of Advent");
@@ -384,6 +409,21 @@ export function composeBcp1662ieOffice(
       choiceGroup: "collect",
       choiceId: "suggested",
     });
+  }
+  if (holyDayName && collect?.name !== holyDayName) {
+    const holyCollect =
+      getBcp1662ieProperCollect(holyDayName) ??
+      getBcp1662ProperCollect(holyDayName);
+    if (holyCollect) {
+      const holyDaySlug = holyDaySlugForName(holyDayName);
+      collectNodes.push({
+        kind: "text",
+        text: holyCollect.text,
+        choiceHeading: `The Collect for ${holyDayName}`,
+        choiceRubric: holyDayName,
+        choiceRubricSlug: holyDaySlug,
+      });
+    }
   }
   // the book prints these in sequence after the collect of the day, so they
   // are not alternatives in a picker

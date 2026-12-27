@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { Text } from "react-native";
+import { useMemo, useState } from "react";
+import { Platform, Text } from "react-native";
 import {
   sanctoraleBySlug,
   tokenizeSanctoraleMentions,
@@ -10,6 +10,46 @@ import {
 } from "../../lib/theme/themedStyles";
 import { useSaintPopover } from "./SaintPopover";
 
+function MentionLink({
+  slug,
+  text,
+  todaySlug,
+  collect,
+}: {
+  slug: string;
+  text: string;
+  todaySlug?: string;
+  collect?: boolean;
+}) {
+  const { openSaint } = useSaintPopover();
+  const styles = useThemedStyles(mentionStyles);
+  const [hovered, setHovered] = useState(false);
+  // SAFETY: react-native-web supports pointer hover props on Text; RN types omit them.
+  const hoverProps = (
+    Platform.OS === "web"
+      ? {
+          onPointerEnter: () => setHovered(true),
+          onPointerLeave: () => setHovered(false),
+        }
+      : {}
+  ) as { onPointerEnter?: () => void; onPointerLeave?: () => void };
+  return (
+    <Text
+      onPress={() => openSaint(slug)}
+      {...hoverProps}
+      style={[
+        styles.mention,
+        collect && styles.collectMention,
+        hovered && styles.mentionHover,
+        slug === todaySlug && styles.mentionToday,
+      ]}
+      accessibilityRole="button"
+    >
+      {text}
+    </Text>
+  );
+}
+
 // a text run with saint names rendered as tappable mentions. saints are
 // linked by exact-case surface (word-boundary guarded), so first names in
 // prose ("we bring before you all you saints" style bodies) never fire.
@@ -18,29 +58,26 @@ export function MentionedText({
   text,
   todaySlug,
   slug,
+  collect,
 }: {
   text: string;
   todaySlug?: string;
   /** link the whole run to this feast, whatever its printed wording. */
   slug?: string;
+  /** emphasize the link when it names a collect. */
+  collect?: boolean;
 }) {
-  const { openSaint } = useSaintPopover();
-  const styles = useThemedStyles(mentionStyles);
   const runs = useMemo(() => tokenizeSanctoraleMentions(text), [text]);
   // a slug links the whole run to its feast, whatever the printed title
   const forced = slug ? sanctoraleBySlug(slug) : undefined;
   if (forced) {
     return (
-      <Text
-        onPress={() => openSaint(forced.slug)}
-        style={[
-          styles.mention,
-          forced.slug === todaySlug && styles.mentionToday,
-        ]}
-        accessibilityRole="button"
-      >
-        {text}
-      </Text>
+      <MentionLink
+        slug={forced.slug}
+        text={text}
+        todaySlug={todaySlug}
+        collect={collect}
+      />
     );
   }
   // keyed by text start-offset (not the array index): unique and stable
@@ -54,17 +91,13 @@ export function MentionedText({
         if (!run.entry) return <Text key={key}>{run.text}</Text>;
         const entry = run.entry;
         return (
-          <Text
+          <MentionLink
             key={key}
-            onPress={() => openSaint(entry.slug)}
-            style={[
-              styles.mention,
-              entry.slug === todaySlug && styles.mentionToday,
-            ]}
-            accessibilityRole="button"
-          >
-            {run.text}
-          </Text>
+            slug={entry.slug}
+            text={run.text}
+            todaySlug={todaySlug}
+            collect={collect}
+          />
         );
       })}
     </>
@@ -78,6 +111,12 @@ const mentionStyles = defineThemedStyles({
     textDecorationColor: "var(--accent)",
     textDecorationStyle: "solid" as const,
     cursor: "pointer",
+  },
+  mentionHover: {
+    textDecorationLine: "none" as const,
+  },
+  collectMention: {
+    fontWeight: "600",
   },
   mentionToday: {
     fontWeight: "600",

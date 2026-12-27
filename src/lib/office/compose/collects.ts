@@ -76,6 +76,31 @@ export function collectNode(ctx: ComposeContext): ComposedNode | undefined {
   return { kind: "collect", passage, slug, appointment: found.appointment };
 }
 
+export function holyDayCollectNode(
+  ctx: ComposeContext,
+): ComposedNode | undefined {
+  const holyDay = ctx.litSlot.holyDay;
+  if (!holyDay) return undefined;
+  const inHolyWeek =
+    ctx.litSlot.week.kind === "holy-week" ||
+    ctx.litSlot.week.kind === "easter-week";
+  if (inHolyWeek) return undefined;
+  const title = HOLY_DAY_COLLECTS[holyDay];
+  if (!title) return undefined;
+  const primary = collectForDate(ctx.litDate, ctx.litSlot);
+  if (primary?.section === "holy-days" && primary.title === title) {
+    return undefined;
+  }
+  const passage = collectPassage(ctx.prefs.collectRite, "holy-days", title);
+  if (!passage) return undefined;
+  return {
+    kind: "collect",
+    passage,
+    slug: holyDay,
+    appointment: sanctoraleBySlug(holyDay)?.title ?? holyDay,
+  };
+}
+
 export function collectForDate(
   date: CalendarDate,
   slot: DolSlot,

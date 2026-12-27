@@ -535,8 +535,8 @@ describe("bcp1962 office composition", () => {
     expect(
       collects.some(
         (n) =>
-          n.kind === "rubric" &&
-          n.text === "The Twenty-fourth Sunday after Trinity",
+          n.kind === "text" &&
+          n.choiceRubric === "The Twenty-fourth Sunday after Trinity",
       ),
     ).toBe(true);
     expect(

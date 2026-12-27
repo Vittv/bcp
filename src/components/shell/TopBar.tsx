@@ -3,8 +3,10 @@ import { Image, Pressable, Text, View } from "react-native";
 import { useEdition } from "../../context/EditionContext";
 import { usePalette } from "../../context/PaletteContext";
 import { useTheme } from "../../context/ThemeContext";
+import { feastBySlug } from "../../lib/calendar/feastsByTradition";
 import { seasonLabel } from "../../lib/calendar/observances";
 import { sanctoraleTitle } from "../../lib/calendar/sanctorale";
+import { traditionForEdition } from "../../lib/calendar/tradition";
 import type { Season } from "../../lib/calendar/types";
 import { IS_MACOS_TAURI, IS_TAURI } from "../../lib/desktop";
 import { useThemedStyles, useThemeVar } from "../../lib/theme/themedStyles";
@@ -89,8 +91,14 @@ export function TopBar({
   // on a feast of a saint, the countdown gives way to the feast name so
   // the day's observance is visible at a glance; it's a single source of
   // truth (the office data), rendered nowhere else in the chrome
+  const holyDayFeast = holyDay ? feastBySlug(holyDay) : undefined;
+  const holyDayTraditionObs = holyDayFeast?.observations.find(
+    (o) => o.tradition === traditionForEdition(edition),
+  );
   const holyDayLabel = holyDay
-    ? (sanctoraleTitle(holyDay) ?? formatHolyDay(holyDay))
+    ? (holyDayTraditionObs?.name ??
+      sanctoraleTitle(holyDay) ??
+      formatHolyDay(holyDay))
     : null;
 
   return (

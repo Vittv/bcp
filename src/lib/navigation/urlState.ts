@@ -114,7 +114,7 @@ export function getBasePath(pathname: string): string {
   let i = parts.findIndex((p) => ROOTS.has(p));
   if (i === -1) i = parts.length;
   const baseParts = parts.slice(0, i);
-  return baseParts.length ? "/" + baseParts.join("/") : "";
+  return baseParts.length ? `/${baseParts.join("/")}` : "";
 }
 
 export function parsePathUrl(pathname: string, search = ""): UrlState {

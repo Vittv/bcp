@@ -12,6 +12,7 @@ import {
   type OpeningSentence,
   SPEAKER_LABEL,
 } from "./EditionOfficeView.helpers";
+import { MentionedText } from "./MentionedText";
 import { OfficePicker, useControlsHosted } from "./OfficeControlHost";
 import { ChoiceMenu, type ControlOption } from "./OfficeControls";
 import { SectionHeadingRule } from "./SectionHeadingRule";
@@ -153,7 +154,11 @@ export function NodeView({
     }
     case "rubric":
       if (!showRubrics) return null;
-      return <Text style={styles.rubric}>{node.text}</Text>;
+      return (
+        <Text style={styles.rubric}>
+          <MentionedText text={node.text} />
+        </Text>
+      );
     case "text": {
       const sp =
         showSpeakers && node.speaker && SPEAKER_LABEL[node.speaker]
@@ -219,6 +224,15 @@ export function NodeView({
             {node.choiceHeading && !fullText ? (
               <Text style={minheading}>{node.choiceHeading}</Text>
             ) : null}
+            {node.choiceRubric && !fullText ? (
+              <Text style={styles.rubric}>
+                <MentionedText
+                  text={node.choiceRubric}
+                  slug={node.choiceRubricSlug}
+                  collect={!!node.choiceRubricSlug}
+                />
+              </Text>
+            ) : null}
             <DropCapText text={body} textStyle={textStyle} styles={styles} />
             {citation || node.citation ? (
               <Text style={styles.citation}> {citation ?? node.citation}</Text>
@@ -254,6 +268,15 @@ export function NodeView({
         <View>
           {node.choiceHeading && !fullText ? (
             <Text style={minheading}>{node.choiceHeading}</Text>
+          ) : null}
+          {node.choiceRubric && !fullText ? (
+            <Text style={styles.rubric}>
+              <MentionedText
+                text={node.choiceRubric}
+                slug={node.choiceRubricSlug}
+                collect={!!node.choiceRubricSlug}
+              />
+            </Text>
           ) : null}
           {showSpeakers && speakerColWidth !== undefined ? (
             <View style={styles.speakerRow}>

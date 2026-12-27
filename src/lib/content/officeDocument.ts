@@ -103,6 +103,8 @@ type OfficeDocumentNodeBody =
       choiceId?: string;
       choiceLabel?: string;
       choiceHeading?: string;
+      choiceRubric?: string;
+      choiceRubricSlug?: string;
     }
   | {
       kind: "psalm";

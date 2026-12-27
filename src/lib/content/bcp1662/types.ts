@@ -87,6 +87,8 @@ export type Bcp1662OfficeNode =
       choiceId?: string;
       choiceLabel?: string;
       choiceHeading?: string;
+      choiceRubric?: string;
+      choiceRubricSlug?: string;
       citation?: string;
     }
   | {

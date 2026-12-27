@@ -8,7 +8,10 @@ import {
 import { Pressable, Text } from "react-native";
 import { useEdition } from "../../context/EditionContext";
 import { useNavigation } from "../../context/NavigationContext";
-import { feastBySlug } from "../../lib/calendar/feastsByTradition";
+import {
+  feastBySlug,
+  observationForTradition,
+} from "../../lib/calendar/feastsByTradition";
 import { sanctoraleBySlug } from "../../lib/calendar/sanctorale";
 import { traditionForEdition } from "../../lib/calendar/tradition";
 import { CHROME_FONT, HEADING_FONT } from "../../lib/fonts";
@@ -62,13 +65,18 @@ export function SaintPopoverProvider({ children }: { children: ReactNode }) {
   };
 
   const entry = slug ? sanctoraleBySlug(slug) : undefined;
+  const feast = slug ? feastBySlug(slug) : undefined;
+  const tradition = traditionForEdition(edition);
+  const modalTitle = feast
+    ? observationForTradition(feast, tradition).name
+    : (entry?.title ?? "");
 
   return (
     <SaintPopoverContext.Provider value={{ openSaint, close }}>
       {children}
       {slug && entry ? (
         <AppModal
-          title={entry.title}
+          title={modalTitle}
           onClose={close}
           titleStyle={{
             fontFamily: HEADING_FONT,
@@ -87,23 +95,16 @@ export function SaintPopoverProvider({ children }: { children: ReactNode }) {
             </Pressable>
           }
         >
-          {(() => {
-            const feast = feastBySlug(slug);
-            return feast ? (
-              <FeastCard
-                feast={feast}
-                tradition={traditionForEdition(edition)}
-                showTitle={false}
-                showLiturgy={false}
-              />
-            ) : (
-              <SanctoraleCard
-                slug={slug}
-                showTitle={false}
-                showLiturgy={false}
-              />
-            );
-          })()}
+          {feast ? (
+            <FeastCard
+              feast={feast}
+              tradition={tradition}
+              showTitle={false}
+              showLiturgy={false}
+            />
+          ) : (
+            <SanctoraleCard slug={slug} showTitle={false} showLiturgy={false} />
+          )}
         </AppModal>
       ) : null}
     </SaintPopoverContext.Provider>

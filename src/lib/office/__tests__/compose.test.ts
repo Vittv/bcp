@@ -1076,6 +1076,25 @@ describe("composeOffice: precedence of Sundays and Holy Week", () => {
     );
   });
 
+  test("a suppressed holy day still contributes its proper collect", () => {
+    // St. John (Dec 27) falls on First Sunday after Christmas in 2026.
+    const doc = composeOffice(
+      { year: 2026, month: 12, day: 27 },
+      "morning-rite-two",
+    );
+    const collects = doc.sections
+      .flatMap((s) => s.nodes)
+      .filter(
+        (n): n is Extract<ComposedNode, { kind: "collect" }> =>
+          n.kind === "collect",
+      );
+    expect(collects[0]?.passage.title).toBe("First Sunday after Christmas Day");
+    expect(collects.some((n) => n.passage.title === "Saint John")).toBe(true);
+    expect(collects.find((n) => n.passage.title === "Saint John")?.slug).toBe(
+      "st-john",
+    );
+  });
+
   test("Advent 1 wins over St. Andrew on the same date", () => {
     // St. Andrew (Nov 30) falls on Advent 1 in 2025.
     expect(collectTitle({ year: 2025, month: 11, day: 30 })).toBe(

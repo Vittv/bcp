@@ -1,5 +1,9 @@
 import { adventSunday } from "../../../calendar/bcp1662";
 import type { Bcp1962Observance } from "../../../calendar/bcp1962";
+import {
+  holyDaySlugForKey,
+  holyDaySlugForName,
+} from "../../../calendar/holyDaySlug";
 import type { CalendarDate } from "../../../calendar/types";
 import type { Bcp1962Office } from "../../vendor/bcp1962";
 import {
@@ -377,12 +381,17 @@ export const collectsSection: OfficeSectionBuilder = ({
     title,
   ]);
   if (collectOfDay) {
-    collectNodes.push({
-      kind: "rubric",
-      text: titleCaseCollectName(collectOfDay.name),
-      choiceGroup: "collect",
-      choiceId: "suggested",
-    });
+    const holyDaySlug =
+      holyDaySlugForKey(source.observance.dayKey) ??
+      holyDaySlugForName(source.name) ??
+      holyDaySlugForName(resolved.name);
+    const isHolyDayCollect =
+      holyDaySlug !== undefined &&
+      (source.name === resolved.name ||
+        findBcp1962Collect([source.name])?.text === collectOfDay.text);
+    const rubricName = isHolyDayCollect
+      ? titleCaseCollectName(source.name ?? collectOfDay.name)
+      : titleCaseCollectName(collectOfDay.name);
     collectNodes.push({
       kind: "text",
       text: collectOfDay.text,
@@ -391,6 +400,8 @@ export const collectsSection: OfficeSectionBuilder = ({
       choiceId: "suggested",
       choiceLabel: "Collect of the Day",
       choiceHeading: "The Collect of the Day",
+      choiceRubric: rubricName,
+      choiceRubricSlug: isHolyDayCollect ? holyDaySlug : undefined,
     });
     if (isInAdventSeason(date)) {
       const advent1 = findBcp1962Collect(["First Sunday in Advent"]);
@@ -406,6 +417,24 @@ export const collectsSection: OfficeSectionBuilder = ({
             : "First Sunday of Advent",
         });
       }
+    }
+  }
+  const holyDaySlug =
+    holyDaySlugForKey(source.observance.dayKey) ??
+    holyDaySlugForName(source.name);
+  const holyDayName = source.name;
+  if (holyDaySlug && collectOfDay && holyDayName) {
+    const holyCollect = findBcp1962Collect([holyDayName]);
+    if (holyCollect && holyCollect.text !== collectOfDay.text) {
+      const displayName = titleCaseCollectName(holyDayName);
+      collectNodes.push({
+        kind: "text",
+        text: holyCollect.text,
+        collect: true,
+        choiceHeading: `The Collect for ${displayName}`,
+        choiceRubric: displayName,
+        choiceRubricSlug: holyDaySlug,
+      });
     }
   }
   for (const c of fixedCollects) {

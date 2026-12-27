@@ -1,6 +1,11 @@
 import type { OfficeSection } from "../../content/types";
 import type { ComposedNode } from "../types";
-import { collectNode, flushCollectBuf, PRAYER_TITLES } from "./collects";
+import {
+  collectNode,
+  flushCollectBuf,
+  holyDayCollectNode,
+  PRAYER_TITLES,
+} from "./collects";
 import { chosenOf } from "./menus";
 import { chosenBlessingId, chosenMissionId } from "./mission";
 import { type ComposeContext, convert, isEveningOffice } from "./shared";
@@ -97,6 +102,16 @@ export function composeSuffragesB(
         if (collect && (fullText || chosenCollect === "suggested")) {
           nodes.push({ kind: "heading", text: item.text });
           nodes.push(collect);
+        }
+        const holyDayCollect = holyDayCollectNode(ctx);
+        if (holyDayCollect?.kind === "collect") {
+          const name =
+            holyDayCollect.appointment ?? holyDayCollect.passage.title;
+          nodes.push({
+            kind: "heading",
+            text: `The Collect for ${name}`,
+          });
+          nodes.push(holyDayCollect);
         }
         continue;
       }

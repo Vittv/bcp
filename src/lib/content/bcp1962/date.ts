@@ -119,9 +119,11 @@ export function findBcp1962Collect(names: Array<string | null | undefined>) {
     const direct = getBcp1962ProperCollect(name);
     if (direct) return direct;
     const key = normalizeFeastKey(name);
-    const match = BCP1962_PROPER_COLLECTS.collects.find((c) =>
-      normalizeFeastKey(c.name).includes(key),
-    );
+    const saintKey = /^st\.?\s/i.test(name) ? key.replace(/^st/, "saint") : key;
+    const match = BCP1962_PROPER_COLLECTS.collects.find((c) => {
+      const cn = normalizeFeastKey(c.name);
+      return cn.includes(key) || cn.includes(saintKey);
+    });
     if (match) return match;
   }
   return undefined;

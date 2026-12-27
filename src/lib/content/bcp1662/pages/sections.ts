@@ -5,6 +5,7 @@ import {
 } from "../../../calendar/bcp1662";
 import { sundayOnOrBefore, toDays } from "../../../calendar/date";
 import { feastsForEasterYear } from "../../../calendar/feasts";
+import { holyDaySlugForName } from "../../../calendar/holyDaySlug";
 import { easterYear, seasonFor } from "../../../calendar/season";
 import type { CalendarDate } from "../../../calendar/types";
 import { lordsPrayerLines } from "../../lordPrayer";
@@ -508,12 +509,14 @@ export const collectsSection: OfficeSectionBuilder = ({
     collectNodes.push({ kind: "rubric", text: officeDef.collectsRubric });
   }
   if (collectOfDay) {
-    collectNodes.push({
-      kind: "rubric",
-      text: collectOfDay.name,
-      choiceGroup: "collect",
-      choiceId: "suggested",
-    });
+    const holyDayName =
+      source.observance.holyDay ?? source.observance.properHolyDayName;
+    const isHolyDayCollect =
+      holyDayName !== undefined && collectOfDay.name === holyDayName;
+    const holyDaySlug = isHolyDayCollect
+      ? holyDaySlugForName(holyDayName)
+      : undefined;
+    const rubric = collectOfDay.name;
     collectNodes.push({
       kind: "text",
       text: collectOfDay.text,
@@ -521,6 +524,8 @@ export const collectsSection: OfficeSectionBuilder = ({
       choiceId: "suggested",
       choiceLabel: "Collect of the Day",
       choiceHeading: "The Collect of the Day",
+      choiceRubric: rubric,
+      choiceRubricSlug: holyDaySlug,
     });
     if (isInAdventSeason(date)) {
       const advent1 = getBcp1662ProperCollect("First Sunday in Advent");
@@ -542,6 +547,22 @@ export const collectsSection: OfficeSectionBuilder = ({
       choiceGroup: "collect",
       choiceId: "suggested",
     });
+  }
+  const holyDayName =
+    source.observance.holyDay ?? source.observance.properHolyDayName;
+  if (holyDayName && collectOfDay?.name !== holyDayName) {
+    const holyCollect = getBcp1662ProperCollect(holyDayName);
+    if (holyCollect) {
+      const holyDaySlug = holyDaySlugForName(holyDayName);
+      const displayName = holyDayName;
+      collectNodes.push({
+        kind: "text",
+        text: holyCollect.text,
+        choiceHeading: `The Collect for ${displayName}`,
+        choiceRubric: displayName,
+        choiceRubricSlug: holyDaySlug,
+      });
+    }
   }
   for (const c of fixedCollects) {
     collectNodes.push({

@@ -11,7 +11,7 @@ import type {
   MenuKey,
   OfficeMenus,
 } from "../types";
-import { collectNode } from "./collects";
+import { collectNode, holyDayCollectNode } from "./collects";
 import { buildOfficeMenus, chosenOf } from "./menus";
 import { type ComposeContext, convert } from "./shared";
 
@@ -178,6 +178,16 @@ export function composeMenuSection(
           if (chosenCollect === "day" && dayCollect !== undefined) {
             nodes.push({ kind: "heading", text: "The Collect of the Day" });
             nodes.push(dayCollect);
+          }
+          const holyDayCollect = holyDayCollectNode(ctx);
+          if (holyDayCollect?.kind === "collect") {
+            const name =
+              holyDayCollect.appointment ?? holyDayCollect.passage.title;
+            nodes.push({
+              kind: "heading",
+              text: `The Collect for ${name}`,
+            });
+            nodes.push(holyDayCollect);
           }
           continue;
         }
