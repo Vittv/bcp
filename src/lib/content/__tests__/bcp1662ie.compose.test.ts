@@ -70,7 +70,7 @@ describe("bcp1662ie composition", () => {
     expect(collect?.name).toBe("Christmas Day");
     const collectText = doc.sections
       .flatMap((s) => s.nodes)
-      .find((n) => n.kind === "text" && n.choiceId === "suggested");
+      .find((n) => n.kind === "text" && n.choiceId === "collect-of-the-day");
     expect(collectText?.kind === "text" ? collectText.text : "").toBe(
       collect?.text ?? "",
     );
@@ -99,8 +99,8 @@ describe("bcp1662ie composition", () => {
     );
     const nodes = doc.sections.find((s) => s.key === "collects")?.nodes ?? [];
     const texts = nodes.flatMap((n) => (n.kind === "text" ? [n] : []));
-    expect(texts.filter((n) => n.choiceGroup === "collect")).toHaveLength(1);
-    const ofDay = texts.findIndex((n) => n.choiceId === "suggested");
+    expect(texts.filter((n) => n.choiceGroup === "collect")).toHaveLength(3);
+    const ofDay = texts.findIndex((n) => n.choiceId === "collect-of-the-day");
     const peace = texts.findIndex((n) =>
       n.text.startsWith("O God, from whom all holy desires"),
     );
@@ -110,7 +110,9 @@ describe("bcp1662ie composition", () => {
     expect(ofDay).toBeLessThan(peace);
     expect(peace).toBeLessThan(aid);
     expect(
-      nodes.flatMap((n) => (n.kind === "heading" ? [n.text] : [])),
+      texts
+        .filter((n) => n.choiceId !== "collect-of-the-day")
+        .map((n) => n.choiceHeading),
     ).toEqual([
       "The Second Collect at Evening Prayer",
       "The Third Collect, for Aid against All Perils",
@@ -129,7 +131,12 @@ describe("bcp1662ie composition", () => {
     const advent1 = getBcp1662ieProperCollectForDate("2026-11-29");
     const day = getBcp1662ieProperCollectForDate("2026-12-10");
     if (!advent1 || !day) throw new Error("missing test fixture");
-    expect(texts).toHaveLength(2);
+    expect(texts.map((n) => n.choiceId)).toEqual([
+      "collect-of-the-day",
+      "advent-collect",
+      "morning-peace",
+      "morning-grace",
+    ]);
     expect(texts[0].text).toBe(day.text);
     expect(texts[1].text).toBe(advent1.text);
   });
@@ -141,7 +148,11 @@ describe("bcp1662ie composition", () => {
     );
     const nodes = doc.sections.find((s) => s.key === "collects")?.nodes ?? [];
     expect(
-      nodes.flatMap((n) => (n.kind === "heading" ? [n.text] : [])),
+      nodes.flatMap((n) =>
+        n.kind === "text" && n.choiceId !== "collect-of-the-day"
+          ? [n.choiceHeading]
+          : [],
+      ),
     ).toEqual([
       "The Second Collect, for Peace",
       "The Third Collect, for Grace",

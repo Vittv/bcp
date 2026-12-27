@@ -103,7 +103,14 @@ export function composeSuffragesB(
           nodes.push({ kind: "heading", text: item.text });
           nodes.push(collect);
         }
-        const holyDayCollect = holyDayCollectNode(ctx);
+        const isDailyOffice =
+          ctx.officeId === "morning-rite-one" ||
+          ctx.officeId === "morning-rite-two" ||
+          ctx.officeId === "evening-rite-one" ||
+          ctx.officeId === "evening-rite-two";
+        const holyDayCollect = isDailyOffice
+          ? holyDayCollectNode(ctx)
+          : undefined;
         if (holyDayCollect?.kind === "collect") {
           const name =
             holyDayCollect.appointment ?? holyDayCollect.passage.title;

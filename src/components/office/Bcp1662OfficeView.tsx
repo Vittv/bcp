@@ -109,7 +109,6 @@ export function Bcp1662OfficeView({
     ? activeOccasionalValues.length !== defaultOccasionalValues.length ||
       activeOccasionalValues.some((id) => !defaultOccasionalValues.includes(id))
     : activeOccasionalSelection !== (defaultOccasionalValues[0] ?? "none");
-  const [collectSelection, setCollectSelection] = useState("suggested");
   const [absolutionSelection, setAbsolutionSelection] = useState("no-priest");
   const [confessionLength, setConfessionLength] = useState<"short" | "long">(
     "long",
@@ -196,11 +195,38 @@ export function Bcp1662OfficeView({
     { id: "all", label: "All sentences", group: "Other" },
   ];
 
-  // the collect menu prints one option instead of the whole printed list
-  const collectOptions: ControlOption[] = doc.controls?.collect?.options ?? [];
-  const activeCollect = collectOptions.some((o) => o.id === collectSelection)
-    ? collectSelection
-    : "suggested";
+  // the collect menu toggles the day's collects (day/holy day/2nd/3rd)
+  const collectOptions: ControlOption[] = doc.sections
+    .filter((s) => s.key === "collects")
+    .flatMap((s) => s.nodes)
+    .flatMap((n) => {
+      if (
+        (n.kind !== "text" && n.kind !== "placeholder") ||
+        n.choiceGroup !== "collect" ||
+        !n.choiceId
+      ) {
+        return [];
+      }
+      const label =
+        n.kind === "text"
+          ? (n.choiceLabel ?? n.choiceHeading ?? n.choiceId)
+          : n.choiceId;
+      return [{ id: n.choiceId, label }];
+    });
+  const defaultCollectValues = collectOptions.map((o) => o.id);
+  const [collectValues, setCollectValues] =
+    useState<string[]>(defaultCollectValues);
+  const activeCollectValues = collectValues.filter((id) =>
+    collectOptions.some((o) => o.id === id),
+  );
+  const collectTouched =
+    collectValues.length > 0 || collectOptions.length === 0;
+  const resolvedCollectValues = collectTouched
+    ? activeCollectValues
+    : defaultCollectValues;
+  const collectModified =
+    resolvedCollectValues.length !== defaultCollectValues.length ||
+    defaultCollectValues.some((id) => !resolvedCollectValues.includes(id));
 
   // the priest's absolution and the no-priest collect are printed alternatives
   const absolutionOptions: ControlOption[] =
@@ -220,7 +246,7 @@ export function Bcp1662OfficeView({
     setCreedOverride(null);
     setOccasionalSelection("thanksgiving-general-thanksgiving");
     setOccasionalValues(defaultOccasionalValues);
-    setCollectSelection("suggested");
+    setCollectValues(defaultCollectValues);
     setAbsolutionSelection("no-priest");
     setConfessionLength("long");
   };
@@ -240,7 +266,9 @@ export function Bcp1662OfficeView({
         if (fullText) return true;
         const choice = choiceOf(node);
         if (choice.choiceGroup === "collect") {
-          return isSelectedChoice(choice, () => activeCollect);
+          const id = choice.choiceId;
+          if (!id) return true;
+          return activeCollectValues.includes(id);
         }
         if (choice.choiceGroup === "absolution") {
           return isSelectedChoice(choice, () => activeAbsolution);
@@ -604,8 +632,20 @@ export function Bcp1662OfficeView({
               showSpeakers={showSpeakers}
               collect={section.key === "collects"}
               collectOptions={collectOptions}
-              collectSelection={activeCollect}
-              onCollectChange={setCollectSelection}
+              collectValues={resolvedCollectValues}
+              collectModified={collectModified}
+              onCollectToggle={(id) => {
+                setCollectValues((values) => {
+                  const base = values.filter((v) =>
+                    collectOptions.some((o) => o.id === v),
+                  );
+                  const current = base.length > 0 ? base : defaultCollectValues;
+                  const next = current.includes(id)
+                    ? current.filter((v) => v !== id)
+                    : [...current, id];
+                  return defaultCollectValues.filter((v) => next.includes(v));
+                });
+              }}
               fullText={fullText}
               openingSentences={sentences}
               inlineAsterisks={resolvedInlineAsterisks}

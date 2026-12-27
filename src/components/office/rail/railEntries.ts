@@ -228,11 +228,11 @@ function nodeControls(
     case "text":
     case "occasional":
     case "placeholder":
-      return node.choiceGroup
+      return node.choiceGroup && controls?.[node.choiceGroup]
         ? [choiceControl(node.choiceGroup, controls)]
         : [];
     case "rubric":
-      return node.choiceAnchorFor
+      return node.choiceAnchorFor && controls?.[node.choiceAnchorFor]
         ? [choiceControl(node.choiceAnchorFor, controls)]
         : [];
     default:
@@ -297,9 +297,14 @@ export function railEntries(document: RailOutlineSource): OfficeRailEntry[] {
       }
     }
     // a printed menu split into its own section lives on the section itself
-    if (section.menu) {
-      // SAFETY: a split section's menu is one of the shared printed menus
-      sectionControls.push({ kind: "menu", menu: section.menu as MenuKey });
+    // SAFETY: a split section's menu is one of the shared printed menus
+    const sectionMenu = section.menu as MenuKey | undefined;
+    if (
+      sectionMenu &&
+      isOfficeDocument(document) &&
+      document.choices.menus?.[sectionMenu]
+    ) {
+      sectionControls.push({ kind: "menu", menu: sectionMenu });
     }
     if (section.controls) sectionControls.push(...section.controls);
     let lastToken: string | undefined;
@@ -322,16 +327,34 @@ export function railEntries(document: RailOutlineSource): OfficeRailEntry[] {
       );
     }
     for (const node of section.nodes) {
-      const controls = nodeControls(node, document.controls);
+      const controls = nodeControls(node, document.controls).filter((c) => {
+        if (c.kind === "menu") {
+          return (
+            isOfficeDocument(document) && !!document.choices.menus?.[c.menu]
+          );
+        }
+        return true;
+      });
       if (node.token) {
         add(node.token, section.key, nodeLabel(node, node.token), controls);
         lastToken = node.token;
         continue;
       }
-      if (controls.length === 0) continue;
+      if (controls.length === 0) {
+        // a section heading without a token still names the row
+        if (node.kind === "section-heading" && node.text && !lastToken) {
+          lastToken = `prayers.${section.key}`;
+          add(lastToken, section.key, node.text, []);
+        }
+        continue;
+      }
       // a loose picker joins the row it sits under, never a new one
       lastToken = lastToken ?? `prayers.${section.key}`;
-      add(lastToken, section.key, tokenLabel(lastToken), controls);
+      const label =
+        node.kind === "section-heading" && node.text
+          ? node.text
+          : tokenLabel(lastToken);
+      add(lastToken, section.key, label, controls);
     }
   }
 

@@ -521,7 +521,7 @@ export const collectsSection: OfficeSectionBuilder = ({
       kind: "text",
       text: collectOfDay.text,
       choiceGroup: "collect",
-      choiceId: "suggested",
+      choiceId: "collect-of-the-day",
       choiceLabel: "Collect of the Day",
       choiceHeading: "The Collect of the Day",
       choiceRubric: rubric,
@@ -558,6 +558,9 @@ export const collectsSection: OfficeSectionBuilder = ({
       collectNodes.push({
         kind: "text",
         text: holyCollect.text,
+        choiceGroup: "collect",
+        choiceId: "holy-day-collect",
+        choiceLabel: `Collect for ${displayName}`,
         choiceHeading: `The Collect for ${displayName}`,
         choiceRubric: displayName,
         choiceRubricSlug: holyDaySlug,

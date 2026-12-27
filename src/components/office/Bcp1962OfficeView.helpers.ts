@@ -27,13 +27,16 @@ export type ChoiceNode = Extract<Bcp1962OfficeNode, { kind: "text" }> & {
 export type MenuKey = OfficeMenuKey;
 export type MenuSet = {
   options: ControlOption[];
-  value: string;
-  onChange: (id: string) => void;
+  value?: string;
+  values?: string[];
+  onChange?: (id: string) => void;
+  onToggle?: (id: string) => void;
   label: string;
   /** the picker holds a value other than the printed default */
   modified?: boolean;
   /** compline's two collects are a printed either/or, shown as chips */
   segmented?: boolean;
+  multi?: boolean;
 };
 export type MenuSets = Partial<Record<MenuKey, MenuSet>>;
 

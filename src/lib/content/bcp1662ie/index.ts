@@ -383,7 +383,7 @@ export function composeBcp1662ieOffice(
       kind: "text",
       text: collect.text,
       choiceGroup: "collect",
-      choiceId: "suggested",
+      choiceId: "collect-of-the-day",
       choiceLabel: "Collect of the Day",
       choiceHeading: "The Collect of the Day",
       choiceRubric: collect.name,
@@ -396,7 +396,7 @@ export function composeBcp1662ieOffice(
           kind: "text",
           text: advent1.text,
           choiceGroup: "collect",
-          choiceId: "suggested",
+          choiceId: "advent-collect",
           choiceLabel: advent1.name ?? "First Sunday of Advent",
         });
       }
@@ -407,7 +407,7 @@ export function composeBcp1662ieOffice(
       key: "collect-day",
       text: "Collect of the day is not available in the 1662 International Edition text.",
       choiceGroup: "collect",
-      choiceId: "suggested",
+      choiceId: "collect-of-the-day",
     });
   }
   if (holyDayName && collect?.name !== holyDayName) {
@@ -419,6 +419,9 @@ export function composeBcp1662ieOffice(
       collectNodes.push({
         kind: "text",
         text: holyCollect.text,
+        choiceGroup: "collect",
+        choiceId: "holy-day-collect",
+        choiceLabel: `Collect for ${holyDayName}`,
         choiceHeading: `The Collect for ${holyDayName}`,
         choiceRubric: holyDayName,
         choiceRubricSlug: holyDaySlug,
@@ -429,10 +432,13 @@ export function composeBcp1662ieOffice(
   // are not alternatives in a picker
   for (const c of getBcp1662ieFixedCollects(office)) {
     collectNodes.push({
-      kind: "heading",
-      text: FIXED_COLLECT_TITLES[c.id] ?? c.title,
+      kind: "text",
+      text: c.text,
+      choiceGroup: "collect",
+      choiceId: c.id,
+      choiceLabel: c.title,
+      choiceHeading: FIXED_COLLECT_TITLES[c.id] ?? c.title,
     });
-    collectNodes.push({ kind: "text", text: c.text });
   }
 
   const closingNodes: Bcp1662OfficeNode[] = [];

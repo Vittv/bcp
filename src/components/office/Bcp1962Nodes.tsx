@@ -9,7 +9,7 @@ import { LessonBlock, PsalmBlock } from "./EditionNodeBlocks";
 import { isScriptureCitation } from "./EditionOfficeView.helpers";
 import { OfficePicker, useControlsHosted } from "./OfficeControlHost";
 import type { ControlOption } from "./OfficeControls";
-import { ChoiceMenu, Segmented } from "./OfficeControls";
+import { ChoiceMenu, MultiChoiceMenu, Segmented } from "./OfficeControls";
 import { SectionHeadingRule } from "./SectionHeadingRule";
 
 export function NodeView({
@@ -84,21 +84,29 @@ export function NodeView({
             <OfficePicker anchor={menuKey} modified={menu.modified}>
               {menu.segmented ? (
                 <Segmented
-                  value={menu.value}
+                  value={menu.value ?? ""}
                   options={menu.options.map((option) => ({
                     id: option.id,
                     label: option.label,
                   }))}
                   accessibilityLabel={menu.label}
-                  onChange={menu.onChange}
+                  onChange={menu.onChange ?? (() => {})}
                 />
-              ) : (
-                <ChoiceMenu
-                  value={menu.value}
+              ) : menu.multi ? (
+                <MultiChoiceMenu
+                  values={menu.values ?? []}
                   options={menu.options}
                   label={menu.label}
                   accessibilityLabel={menu.label}
-                  onChange={menu.onChange}
+                  onToggle={menu.onToggle ?? (() => {})}
+                />
+              ) : (
+                <ChoiceMenu
+                  value={menu.value ?? ""}
+                  options={menu.options}
+                  label={menu.label}
+                  accessibilityLabel={menu.label}
+                  onChange={menu.onChange ?? (() => {})}
                 />
               )}
             </OfficePicker>

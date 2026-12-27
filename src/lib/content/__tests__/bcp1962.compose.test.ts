@@ -576,7 +576,7 @@ describe("bcp1962 office composition", () => {
           : [],
       ),
     ).toEqual([
-      { id: "suggested", title: "The Collect of the Day" },
+      { id: "collect-of-the-day", title: "The Collect of the Day" },
       { id: "morning-peace", title: "The Second Collect, for Peace" },
       { id: "morning-grace", title: "The Third Collect, for Grace" },
     ]);

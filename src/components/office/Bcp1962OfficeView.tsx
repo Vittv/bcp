@@ -103,6 +103,7 @@ export function Bcp1962OfficeView({
     setCanticleFirst("suggested");
     setCanticleSecond("suggested");
     setCreedOverride(null);
+    setCollectValues(defaultCollectValues);
     setConfessionLength("long");
   };
   const psalmControls = doc.controls?.psalm?.options ?? [];
@@ -132,11 +133,25 @@ export function Bcp1962OfficeView({
   const middayPrayerOptions: ControlOption[] =
     doc.controls?.["midday-prayer"]?.options ?? [];
 
-  // the collect menu sits in its rule instead of a full-width row
-  const collectOptions: ControlOption[] = doc.controls?.collect?.options ?? [];
-  const collectSelection = choiceValue("collect");
-  const setCollectSelection = (id: string) =>
-    setChoiceSelections((prev) => ({ ...prev, collect: id }));
+  // the collect menu toggles the day's collects (day/holy day/2nd/3rd)
+  const collectOptions: ControlOption[] = doc.sections
+    .filter((s) => s.key === "collects")
+    .flatMap((s) => s.nodes)
+    .flatMap((n) => {
+      if (n.kind !== "text" || n.choiceGroup !== "collect" || !n.choiceId)
+        return [];
+      return [
+        {
+          id: n.choiceId,
+          label: n.choiceLabel ?? n.choiceHeading ?? n.choiceId,
+        },
+      ];
+    });
+  const defaultCollectValues = collectOptions.map((o) => o.id);
+  const [collectValues, setCollectValues] =
+    useState<string[]>(defaultCollectValues);
+  const resolvedCollectValues =
+    collectValues.length > 0 ? collectValues : defaultCollectValues;
 
   const creedNodes =
     doc.sections
@@ -219,11 +234,21 @@ export function Bcp1962OfficeView({
   const menus: MenuSets = {
     collect: {
       options: collectOptions,
-      value: collectSelection,
-      onChange: setCollectSelection,
-      label: "Collect",
-      modified: choiceSelections.collect !== undefined,
-      segmented: doc.office === "compline",
+      values: resolvedCollectValues,
+      onToggle: (id: string) => {
+        setCollectValues((values) => {
+          const current = values.length > 0 ? values : defaultCollectValues;
+          const next = current.includes(id)
+            ? current.filter((v) => v !== id)
+            : [...current, id];
+          return defaultCollectValues.filter((v) => next.includes(v));
+        });
+      },
+      label: "Collects",
+      modified:
+        resolvedCollectValues.length !== defaultCollectValues.length ||
+        defaultCollectValues.some((id) => !resolvedCollectValues.includes(id)),
+      multi: true,
     },
     mission: {
       options: missionOptions,
@@ -296,9 +321,15 @@ export function Bcp1962OfficeView({
         if (choice.choiceGroup === "prayer") {
           return isSelectedChoice(choice, () => addedPrayerSelection);
         }
+        if (choice.choiceGroup === "collect") {
+          const id = choice.choiceId;
+          if (!id) return true;
+          return resolvedCollectValues.includes(id);
+        }
         if (
           choice.choiceGroup !== undefined &&
           choice.choiceGroup !== "midday-prayer" &&
+          choice.choiceGroup !== "collect" &&
           !isSelectedChoice(choice, choiceValue)
         ) {
           return false;

@@ -14,7 +14,11 @@ import {
 } from "./EditionOfficeView.helpers";
 import { MentionedText } from "./MentionedText";
 import { OfficePicker, useControlsHosted } from "./OfficeControlHost";
-import { ChoiceMenu, type ControlOption } from "./OfficeControls";
+import {
+  ChoiceMenu,
+  type ControlOption,
+  MultiChoiceMenu,
+} from "./OfficeControls";
 import { SectionHeadingRule } from "./SectionHeadingRule";
 
 function halfVerseLine(
@@ -44,8 +48,9 @@ export function NodeView({
   showSpeakers,
   collect,
   collectOptions,
-  collectSelection,
-  onCollectChange,
+  collectValues,
+  collectModified = false,
+  onCollectToggle,
   fullText,
   openingSentences,
   inlineAsterisks,
@@ -65,8 +70,9 @@ export function NodeView({
   showSpeakers: boolean;
   collect?: boolean;
   collectOptions: ControlOption[];
-  collectSelection: string;
-  onCollectChange: (id: string) => void;
+  collectValues: string[];
+  collectModified?: boolean;
+  onCollectToggle: (id: string) => void;
   fullText: boolean;
   openingSentences: OpeningSentence[];
   inlineAsterisks: boolean;
@@ -130,14 +136,14 @@ export function NodeView({
             <OfficePicker
               anchor="collect"
               anchorStyle={styles.controlRow}
-              modified={collectSelection !== "suggested"}
+              modified={collectModified}
             >
-              <ChoiceMenu
-                value={collectSelection}
+              <MultiChoiceMenu
+                values={collectValues}
                 options={collectOptions}
-                label="Collect"
-                accessibilityLabel="Collect"
-                onChange={onCollectChange}
+                label="Collects"
+                accessibilityLabel="Collects"
+                onToggle={onCollectToggle}
               />
             </OfficePicker>
           ) : withMission ? (
