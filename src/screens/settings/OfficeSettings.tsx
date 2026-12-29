@@ -23,10 +23,11 @@ type OfficeSettingsProps = {
   setRite: (r: OfficeRite) => void;
 };
 
-const EDITIONS: BcpEdition[] = ["1979", "1662", "1962", "1662ie"];
+const EDITIONS: BcpEdition[] = ["1979", "1928", "1662", "1962", "1662ie"];
 
 const SHORT_EDITION_LABELS: Record<BcpEdition, string> = {
   "1979": "1979 TEC BCP",
+  "1928": "1928 PECUSA BCP",
   "1662": "1662 CoE BCP",
   "1962": "1962 ACC BCP",
   "1662ie": "1662 IE BCP",
@@ -54,6 +55,8 @@ export function OfficeSettingsPanel({
   const {
     lectionaryForEdition,
     setLectionaryForEdition,
+    bcp1928Lectionary,
+    setBcp1928Lectionary,
     resetChoicesDaily,
     setResetChoicesDaily,
   } = useOfficeSettings();
@@ -87,6 +90,23 @@ export function OfficeSettingsPanel({
             options={lectionaryOptions}
             onChange={(id) => setLectionaryForEdition(edition, id)}
           />
+          {edition === "1928" ? (
+            <>
+              <View style={styles.fontGroupDivider} />
+              <SelectRow
+                label="1928 lectionary"
+                description="Daily Office lectionary used with the 1928 book"
+                value={bcp1928Lectionary}
+                options={[
+                  { id: "1945", label: "1945 (revised)" },
+                  { id: "1928", label: "1928 (original)" },
+                ]}
+                onChange={(id) =>
+                  setBcp1928Lectionary(id === "1928" ? "1928" : "1945")
+                }
+              />
+            </>
+          ) : null}
 
           {edition === "1979" ? (
             <>

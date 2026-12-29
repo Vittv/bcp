@@ -32,6 +32,7 @@ const MENU_SECTION: Record<
   mission: { key: "suffrages-b", heading: "Prayers for Mission" },
   blessing: { key: "suffrages-b", heading: "The Closing Blessing" },
   "added-prayer": { key: "prayers", heading: "The Collect" },
+  "prayer-option": { key: "prayers", heading: "The Prayers and Thanksgivings" },
 };
 
 export function composeMenuSections(

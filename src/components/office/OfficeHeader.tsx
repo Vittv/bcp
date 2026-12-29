@@ -29,6 +29,7 @@ import {
 // page share it verbatim, and each edition supplies only its own label
 export const OFFICE_EDITION_LABELS: Record<BcpEdition, string> = {
   "1979": "1979 - The Episcopal Church BCP",
+  "1928": "1928 - Protestant Episcopal Church of USA BCP",
   "1662": "1662 - Church of England BCP",
   "1962": "1962 - Anglican Church of Canada BCP",
   "1662ie": "1662 - International Edition (IVP)",

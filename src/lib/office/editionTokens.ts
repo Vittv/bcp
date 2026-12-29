@@ -48,6 +48,7 @@ export function assignEditionTokens<T extends EditionOfficeSection>(
 
 function sectionToken(section: EditionOfficeSection): string | undefined {
   const heading = section.heading?.toLowerCase() ?? "";
+  if (section.key === "invitatory") return TOKEN.invitatory;
   if (heading.includes("collect")) return TOKEN.collect;
   if (heading.includes("psalm")) return TOKEN.psalter;
   if (heading.includes("reading")) return TOKEN.lessons;
@@ -56,8 +57,6 @@ function sectionToken(section: EditionOfficeSection): string | undefined {
       return TOKEN.openingSentence;
     case "confession":
       return TOKEN.confession;
-    case "invitatory":
-      return TOKEN.invitatory;
     case "psalms":
     case "selection-from-the-psalter":
       return TOKEN.psalter;

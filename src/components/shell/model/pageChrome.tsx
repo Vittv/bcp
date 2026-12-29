@@ -10,6 +10,8 @@ import {
   type Bcp1662ieComposedOffice,
   composeBcp1662ieLitany,
 } from "../../../lib/content/bcp1662ie";
+import { composeBcp1928Litany } from "../../../lib/content/bcp1928";
+import { composeBcp1928FamilyPrayer } from "../../../lib/content/bcp1928/familyPrayer";
 import {
   type Bcp1962ComposedOffice,
   composeBcp1962Compline,
@@ -19,6 +21,7 @@ import {
   officeDocument as officeDocument1962,
 } from "../../../lib/content/bcp1962";
 import { composeBcp1979Litany } from "../../../lib/content/litany";
+import type { EditionOfficeDocument } from "../../../lib/content/officeDocument";
 import type { OfficeDocument, OfficeRite } from "../../../lib/office/types";
 import { BibleBar, BibleReaderScreen } from "../../../screens/bible-reader";
 import { CalendarScreen } from "../../../screens/calendar";
@@ -42,6 +45,7 @@ import {
 import { TodayScreen } from "../../../screens/TodayScreen";
 import { Bcp1662ieOfficeView } from "../../office/Bcp1662ieOfficeView";
 import { Bcp1662OfficeView } from "../../office/Bcp1662OfficeView";
+import { Bcp1928OfficeView } from "../../office/Bcp1928OfficeView";
 import { Bcp1962LitanyView, LitanyView } from "../../office/Bcp1962LitanyView";
 import { Bcp1962OfficeView } from "../../office/Bcp1962OfficeView";
 import { OfficeTabs } from "../OfficeTabs";
@@ -178,6 +182,8 @@ export type ContentContext = {
   bcp1662ieTodayLoading: boolean;
   bcp1962TodayDoc: Bcp1962ComposedOffice | null;
   bcp1962TodayLoading: boolean;
+  bcp1928TodayDoc: EditionOfficeDocument | null;
+  bcp1928TodayLoading: boolean;
   showRubrics: boolean;
   showSpeakers: boolean;
   sidebarShowButton: ReactNode;
@@ -206,6 +212,8 @@ export function renderContent(ctx: ContentContext): ReactNode {
     bcp1662ieTodayLoading,
     bcp1962TodayDoc,
     bcp1962TodayLoading,
+    bcp1928TodayDoc,
+    bcp1928TodayLoading,
     showRubrics,
     showSpeakers,
     sidebarShowButton,
@@ -315,6 +323,62 @@ export function renderContent(ctx: ContentContext): ReactNode {
         return (
           <Bcp1662OfficeView
             doc={officeDocument(bcp1662TodayDoc)}
+            showRubrics={showRubrics}
+            showSpeakers={showSpeakers}
+          />
+        );
+      }
+      if (edition === "1928" && devotions) {
+        if (tab !== "morning" && tab !== "evening") {
+          return (
+            <View>
+              <Text style={{ opacity: 0.7 }}>
+                This office is not yet available in the 1928 Book of Common
+                Prayer.
+              </Text>
+            </View>
+          );
+        }
+        return (
+          <Bcp1928OfficeView
+            doc={composeBcp1928FamilyPrayer(tab, date)}
+            showRubrics={showRubrics}
+            showSpeakers={showSpeakers}
+          />
+        );
+      }
+      if (edition === "1928") {
+        if (tab === "litany") {
+          return (
+            <LitanyView
+              doc={composeBcp1928Litany(date)}
+              edition="1928"
+              showRubrics={showRubrics}
+              showSpeakers={showSpeakers}
+            />
+          );
+        }
+        if (tab !== "morning" && tab !== "evening") {
+          return (
+            <View>
+              <Text style={{ opacity: 0.7 }}>
+                This office is not yet available in the 1928 Book of Common
+                Prayer.
+              </Text>
+            </View>
+          );
+        }
+        if (bcp1928TodayLoading && !bcp1928TodayDoc) {
+          return (
+            <View>
+              <Text style={{ opacity: 0.7 }}>Composing office…</Text>
+            </View>
+          );
+        }
+        if (!bcp1928TodayDoc) return null;
+        return (
+          <Bcp1928OfficeView
+            doc={bcp1928TodayDoc}
             showRubrics={showRubrics}
             showSpeakers={showSpeakers}
           />

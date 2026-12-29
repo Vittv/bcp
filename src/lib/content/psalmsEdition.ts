@@ -1,6 +1,7 @@
 import type { CalendarEdition } from "../calendar/types";
 import { psalterSource as bcp1662Psalter } from "./bcp1662/psalterSource";
 import { psalterSource as bcp1662iePsalter } from "./bcp1662ie/psalterSource";
+import { psalterSource as bcp1928Psalter } from "./bcp1928/psalterSource";
 import { psalterSource as bcp1962Psalter } from "./bcp1962/psalterSource";
 import { psalterSource as bcp1979Psalter } from "./bcp1979/psalterSource";
 import type { PsalterSource } from "./psalterSource";
@@ -10,6 +11,7 @@ import type { PsalmPassage } from "./types";
 // cycle through an edition root.
 const SOURCES: Record<CalendarEdition, PsalterSource> = {
   "1979": bcp1979Psalter,
+  "1928": bcp1928Psalter,
   "1662": bcp1662Psalter,
   "1662ie": bcp1662iePsalter,
   "1962": bcp1962Psalter,

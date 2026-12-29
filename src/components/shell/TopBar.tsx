@@ -35,7 +35,7 @@ import {
 import { CROSS_ICON, noSelect, topBarStyles } from "./TopBar.styles";
 import { WindowControls } from "./WindowControls";
 
-const EDITIONS = ["1979", "1662", "1962", "1662ie"] as const;
+const EDITIONS = ["1979", "1928", "1662", "1962", "1662ie"] as const;
 
 type TopBarProps = {
   isMobile: boolean;

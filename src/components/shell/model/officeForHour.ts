@@ -31,7 +31,7 @@ export function officeForHourByEdition(
   hour: number,
   devotions = false,
 ): TabId {
-  if (edition === "1662ie" || edition === "1662")
+  if (edition === "1662ie" || edition === "1662" || edition === "1928")
     return officeForHour1662(hour);
   if (edition === "1962") return officeForHour1962(hour, devotions);
   return officeForHour(hour);
@@ -42,7 +42,8 @@ export function officeBoundaryHours(
   edition: CalendarEdition,
   devotions = false,
 ): number[] {
-  if (edition === "1662ie" || edition === "1662") return [0, 12];
+  if (edition === "1662ie" || edition === "1662" || edition === "1928")
+    return [0, 12];
   if (edition === "1962" && devotions) return [0, 12];
   return [0, 12, 17, 21];
 }

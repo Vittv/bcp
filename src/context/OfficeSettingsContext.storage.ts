@@ -25,7 +25,11 @@ export const KEY_RITE = "rite";
 export const KEY_CUSTOMIZATIONS = "office:customizations:v1";
 export const KEY_LECTIONARY_OVERRIDES = "lectionaryOverrides";
 export const KEY_RESET_CHOICES_DAILY = "office:reset-choices-daily";
+export const KEY_BCP1928_LECTIONARY = "bcp1928:lectionary";
 export const DEFAULT_RESET_CHOICES_DAILY = true;
+
+export type Bcp1928Lectionary = "1945" | "1928";
+export const DEFAULT_BCP1928_LECTIONARY: Bcp1928Lectionary = "1945";
 
 // the printed book always carries rubrics and speakers, so a reader with no
 // stored preference starts with both shown; an explicit off survives
@@ -57,7 +61,17 @@ export function persistRite(v: OfficeRite): void {
   writeStorageString(KEY_RITE, v);
 }
 
-const EDITIONS = new Set(["1979", "1662", "1962", "1662ie"]);
+export function loadBcp1928Lectionary(): Bcp1928Lectionary {
+  const v = readStorageString(KEY_BCP1928_LECTIONARY);
+  if (v === "1945" || v === "1928") return v;
+  return DEFAULT_BCP1928_LECTIONARY;
+}
+
+export function persistBcp1928Lectionary(v: Bcp1928Lectionary): void {
+  writeStorageString(KEY_BCP1928_LECTIONARY, v);
+}
+
+const EDITIONS = new Set(["1979", "1928", "1662", "1962", "1662ie"]);
 
 function isEdition(value: string): value is BcpEdition {
   return EDITIONS.has(value);

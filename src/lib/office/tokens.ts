@@ -123,5 +123,7 @@ export function menuToken(menu: MenuKey): OfficeToken {
       return TOKEN.blessing;
     case "added-prayer":
       return TOKEN.addedPrayer;
+    case "prayer-option":
+      return TOKEN.addedPrayer;
   }
 }

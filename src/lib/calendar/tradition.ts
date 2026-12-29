@@ -9,6 +9,7 @@ export const TRADITIONS: readonly CalendarTradition[] = ["tec", "coe", "acc"];
 export const TRADITION_BY_EDITION: Record<CalendarEdition, CalendarTradition> =
   {
     "1979": "tec",
+    "1928": "tec",
     "1662": "coe",
     "1962": "acc",
     "1662ie": "coe",
@@ -25,6 +26,7 @@ export function isCalendarEdition(
 ): value is CalendarEdition {
   return (
     value === "1979" ||
+    value === "1928" ||
     value === "1662" ||
     value === "1962" ||
     value === "1662ie"

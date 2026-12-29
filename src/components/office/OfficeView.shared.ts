@@ -138,6 +138,11 @@ export const MENU_META: Record<
     label: "Prayer",
     a11y: "Additional prayer",
   },
+  "prayer-option": {
+    key: "addedPrayerMenu",
+    label: "Prayers and Thanksgivings",
+    a11y: "Prayers and thanksgivings",
+  },
 };
 
 export function nodeKey(node: ComposedNode): string {

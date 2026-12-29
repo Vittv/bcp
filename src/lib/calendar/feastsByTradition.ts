@@ -424,6 +424,7 @@ export function feastsByCanonical(
 
 const EDITION_TRADITION: Record<CalendarEdition, CalendarTradition> = {
   "1979": "tec",
+  "1928": "tec",
   "1662": "coe",
   "1962": "acc",
   "1662ie": "coe",

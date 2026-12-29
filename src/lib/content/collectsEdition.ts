@@ -3,7 +3,7 @@ import { BCP1662IE_PROPER_COLLECTS } from "./bcp1662ie";
 import { BCP1962_PROPER_COLLECTS } from "./bcp1962";
 import type { CollectSection } from "./types";
 
-export type OlderEdition = "1662" | "1962" | "1662ie";
+export type OlderEdition = "1662" | "1928" | "1962" | "1662ie";
 
 export type EditionCollect = {
   section: CollectSection;
@@ -88,11 +88,10 @@ function sectionFor(name: string): CollectSection {
 function sourceFor(
   edition: OlderEdition,
 ): Array<{ name: string; text: string }> {
-  return edition === "1662ie"
-    ? BCP1662IE_PROPER_COLLECTS.collects
-    : edition === "1662"
-      ? BCP1662_PROPER_COLLECTS.collects
-      : BCP1962_PROPER_COLLECTS.collects;
+  if (edition === "1662ie") return BCP1662IE_PROPER_COLLECTS.collects;
+  if (edition === "1662") return BCP1662_PROPER_COLLECTS.collects;
+  if (edition === "1962") return BCP1962_PROPER_COLLECTS.collects;
+  return [];
 }
 
 export function collectsForEdition(edition: OlderEdition): EditionCollect[] {
@@ -118,7 +117,8 @@ export function firstCollectForEdition(edition: OlderEdition): {
   title: string;
 } {
   const first = collectsForEdition(edition)[0];
-  return { section: first.section, title: first.title };
+  if (first) return { section: first.section, title: first.title };
+  return { section: "church-year", title: "" };
 }
 
 export function searchEditionCollects(

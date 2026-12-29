@@ -13,6 +13,8 @@ import { Chevron } from "./Chevron";
 
 const PRINT_SOURCE_LABELS: Record<string, string> = {
   "1979": "The Book of Common Prayer (1979), The Episcopal Church.",
+  "1928":
+    "The Book of Common Prayer (1928), Protestant Episcopal Church of USA.",
   "1662": "The Book of Common Prayer (1662), Church of England.",
   "1962": "The Book of Common Prayer (1962), Anglican Church of Canada.",
   "1662ie":

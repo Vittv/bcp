@@ -21,7 +21,8 @@ export type OfficeMenuKey =
   | "collect"
   | "mission"
   | "blessing"
-  | "added-prayer";
+  | "added-prayer"
+  | "prayer-option";
 
 /** one printed option a control offers. */
 export type OfficeMenuOption = {

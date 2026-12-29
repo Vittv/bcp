@@ -59,7 +59,8 @@ export type MenuKey =
   | "collect"
   | "mission"
   | "blessing"
-  | "added-prayer";
+  | "added-prayer"
+  | "prayer-option";
 
 export type MenuChoiceOption = {
   id: string;

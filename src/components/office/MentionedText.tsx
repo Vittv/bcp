@@ -88,7 +88,13 @@ export function MentionedText({
       {runs.map((run) => {
         const key = cursor;
         cursor += run.text.length;
-        if (!run.entry) return <Text key={key}>{run.text}</Text>;
+        if (!run.entry) {
+          return (
+            <Text key={key} style={collect ? { fontWeight: "600" } : undefined}>
+              {run.text}
+            </Text>
+          );
+        }
         const entry = run.entry;
         return (
           <MentionLink

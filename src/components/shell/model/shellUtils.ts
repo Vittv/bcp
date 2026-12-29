@@ -35,10 +35,12 @@ export type { TabId } from "./officeTabUtils";
 export {
   is1662ieOfficeTab,
   is1662OfficeTab,
+  is1928OfficeTab,
   is1962OfficeTab,
   OFFICE_LABEL,
   OFFICE_LABEL_1662,
   OFFICE_LABEL_1662IE,
+  OFFICE_LABEL_1928,
   OFFICE_LABEL_1962,
 } from "./officeTabUtils";
 

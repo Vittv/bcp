@@ -84,6 +84,7 @@ const MENU_CAPTIONS: Record<MenuKey, string> = {
   mission: "Prayers for Mission",
   blessing: "Closing Blessing",
   "added-prayer": "Additional Prayer",
+  "prayer-option": "Prayers and Thanksgivings",
 };
 
 function controlCaption(

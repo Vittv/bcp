@@ -10,6 +10,7 @@ import { traditionForEdition } from "../calendar/tradition";
 import { type CalendarEdition, DEFAULT_EDITION } from "../calendar/types";
 import { feastLiturgy as bcp1662Feast } from "./bcp1662";
 import { feastLiturgy as bcp1662ieFeast } from "./bcp1662ie/feast";
+import { feastLiturgy as bcp1928Feast } from "./bcp1928/feast";
 import { feastLiturgy as bcp1962Feast } from "./bcp1962/feast";
 import { feastLiturgy as bcp1979Feast } from "./bcp1979/feast";
 import {
@@ -22,6 +23,7 @@ import {
 
 const RESOLVERS: Record<CalendarEdition, FeastResolver> = {
   "1979": bcp1979Feast,
+  "1928": bcp1928Feast,
   "1662": bcp1662Feast,
   "1662ie": bcp1662ieFeast,
   "1962": bcp1962Feast,

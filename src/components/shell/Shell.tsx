@@ -60,7 +60,6 @@ import {
   bcp1962CycleLabel,
   bcp1962ShortCycleLabel,
 } from "../../lib/calendar/bcp1962";
-
 import {
   upcomingHolyDayForTradition,
   upcomingLesserFeastForTradition,
@@ -69,6 +68,10 @@ import { traditionForEdition } from "../../lib/calendar/tradition";
 import type { CalendarDate } from "../../lib/calendar/types";
 import { officeDocument as officeDocument1662 } from "../../lib/content/bcp1662";
 import { composeBcp1662ieLitany } from "../../lib/content/bcp1662ie";
+import {
+  composeBcp1928FamilyPrayer,
+  composeBcp1928Litany,
+} from "../../lib/content/bcp1928";
 import {
   composeBcp1962Compline,
   composeBcp1962FamilyPrayer,
@@ -128,6 +131,7 @@ import {
   OFFICE_LABEL,
   OFFICE_LABEL_1662,
   OFFICE_LABEL_1662IE,
+  OFFICE_LABEL_1928,
   OFFICE_LABEL_1962,
   saveShellState,
   type TabId,
@@ -279,6 +283,7 @@ export function Shell() {
     resetChoicesDaily,
     customizationFor,
     lectionaryForEdition,
+    bcp1928Lectionary,
   } = useOfficeSettings();
   const [savedShell] = useState(() => loadShellState());
   const shellStale = !savedShell || isShellStateStale(savedShell);
@@ -784,12 +789,15 @@ export function Shell() {
     bcp1662ieTodayLoading,
     bcp1962TodayDoc,
     bcp1962TodayLoading,
+    bcp1928TodayDoc,
+    bcp1928TodayLoading,
   } = useTraditionOfficeDocs({
     edition,
     page,
     tab,
     date,
     lectionaryEdition,
+    bcp1928Lectionary,
   });
   // the app's season context (top bar and status bar) always reflects the
   // real current date, never a date a page happened to be scrolled to; only
@@ -867,9 +875,11 @@ export function Shell() {
           ? (OFFICE_LABEL_1662IE[currentTab] ?? OFFICE_LABEL[currentTab])
           : edition === "1662"
             ? (OFFICE_LABEL_1662[currentTab] ?? OFFICE_LABEL[currentTab])
-            : edition === "1962"
-              ? (OFFICE_LABEL_1962[currentTab] ?? OFFICE_LABEL[currentTab])
-              : OFFICE_LABEL[currentTab];
+            : edition === "1928"
+              ? (OFFICE_LABEL_1928[currentTab] ?? OFFICE_LABEL[currentTab])
+              : edition === "1962"
+                ? (OFFICE_LABEL_1962[currentTab] ?? OFFICE_LABEL[currentTab])
+                : OFFICE_LABEL[currentTab];
       })(),
     },
     saints: nextFeast
@@ -961,6 +971,7 @@ export function Shell() {
         return devotions ? null : litanyOutline(composeBcp1962Litany(date));
       if (edition === "1662ie")
         return litanyOutline(composeBcp1662ieLitany(date));
+      if (edition === "1928") return litanyOutline(composeBcp1928Litany(date));
       // 1662 composes the Litany as a regular office document below
     }
     if (edition === "1979") return document;
@@ -968,6 +979,12 @@ export function Shell() {
     if (edition === "1962" && devotions) {
       return officeDocument1962(
         composeBcp1962FamilyPrayer(tab === "litany" ? "morning" : tab, date),
+      );
+    }
+    if (edition === "1928" && devotions) {
+      return composeBcp1928FamilyPrayer(
+        tab === "evening" ? "evening" : "morning",
+        date,
       );
     }
     // the short offices are composed directly, not by the tradition hook
@@ -994,6 +1011,9 @@ export function Shell() {
         ),
       };
     }
+    if (edition === "1928") {
+      return bcp1928TodayDoc;
+    }
     if (!bcp1962TodayDoc) return null;
     const outline = officeDocument1962(bcp1962TodayDoc);
     // the closing movement is a rubric tail; its inner rows carry the
@@ -1014,17 +1034,21 @@ export function Shell() {
     bcp1662TodayDoc,
     bcp1662ieTodayDoc,
     bcp1962TodayDoc,
+    bcp1928TodayDoc,
   ]);
   // only the 1979 office has live pickers the rail can open; the Litany
   // outlines are read-only
   const railDocument =
     edition === "1979" && tab !== "litany" ? document : undefined;
   // daily devotions have an outline of their own in 1979 and 1962; the
-  // older editions' devotions (family prayers) do not
+  // 1928 family prayers have their own outline too
   const railEnabled =
     IS_WEB &&
     page === "today" &&
-    (!devotions || edition === "1979" || edition === "1962") &&
+    (!devotions ||
+      edition === "1979" ||
+      edition === "1962" ||
+      edition === "1928") &&
     showSections &&
     railOutline !== null;
   // the drawer cannot outlive the outline it shows
@@ -1047,6 +1071,8 @@ export function Shell() {
     bcp1662ieTodayLoading,
     bcp1962TodayDoc,
     bcp1962TodayLoading,
+    bcp1928TodayDoc,
+    bcp1928TodayLoading,
     showRubrics,
     showSpeakers,
     sidebarShowButton,

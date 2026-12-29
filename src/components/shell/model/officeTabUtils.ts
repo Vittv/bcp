@@ -30,8 +30,19 @@ export const OFFICE_LABEL_1662IE: Partial<Record<TabId, string>> = {
   litany: "The Litany",
 };
 
+export const OFFICE_LABEL_1928: Partial<Record<TabId, string>> = {
+  morning: "Morning",
+  evening: "Evening",
+  litany: "The Litany",
+};
+
 // the 1662 book has Matins, Evensong and the Litany, no other daily offices
 export function is1662OfficeTab(tab: TabId): boolean {
+  return tab === "morning" || tab === "evening" || tab === "litany";
+}
+
+// the 1928 US BCP has Morning and Evening Prayer and the Litany
+export function is1928OfficeTab(tab: TabId): boolean {
   return tab === "morning" || tab === "evening" || tab === "litany";
 }
 

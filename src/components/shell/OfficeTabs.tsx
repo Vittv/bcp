@@ -119,34 +119,54 @@ export function OfficeTabs({
             { id: "evening", label: "Evening" },
             { id: "litany", label: "The Litany" },
           ] as const)
-        : edition === "1962" && devotions
+        : edition === "1928" && devotions
           ? ([
               { id: "morning", label: "Morning" },
               { id: "evening", label: "Evening" },
             ] as const)
-          : edition === "1662"
+          : edition === "1928"
             ? ([
-                { id: "morning", label: "Matins" },
-                { id: "evening", label: "Evensong" },
+                { id: "morning", label: "Morning" },
+                { id: "evening", label: "Evening" },
                 { id: "litany", label: "The Litany" },
               ] as const)
-            : edition === "1962"
+            : edition === "1962" && devotions
               ? ([
                   { id: "morning", label: "Morning" },
-                  { id: "noonday", label: "Mid-day" },
                   { id: "evening", label: "Evening" },
-                  { id: "compline", label: "Compline" },
-                  { id: "litany", label: "The Litany" },
                 ] as const)
-              : devotions
-                ? TABS
-                : TABS_1979,
+              : edition === "1662"
+                ? ([
+                    { id: "morning", label: "Matins" },
+                    { id: "evening", label: "Evensong" },
+                    { id: "litany", label: "The Litany" },
+                  ] as const)
+                : edition === "1962"
+                  ? ([
+                      { id: "morning", label: "Morning" },
+                      { id: "noonday", label: "Mid-day" },
+                      { id: "evening", label: "Evening" },
+                      { id: "compline", label: "Compline" },
+                      { id: "litany", label: "The Litany" },
+                    ] as const)
+                  : devotions
+                    ? TABS
+                    : TABS_1979,
     [devotions, edition],
   );
   useEffect(() => {
     if (
       (edition === "1662ie" && !is1662ieOfficeTab(active)) ||
       (edition === "1662" && !is1662OfficeTab(active)) ||
+      (edition === "1928" &&
+        devotions &&
+        active !== "morning" &&
+        active !== "evening") ||
+      (edition === "1928" &&
+        !devotions &&
+        active !== "morning" &&
+        active !== "evening" &&
+        active !== "litany") ||
       (edition === "1962" && !is1962OfficeTab(active)) ||
       (edition === "1962" &&
         devotions &&
@@ -163,7 +183,7 @@ export function OfficeTabs({
   const shortLabels = width < 640;
   const compact = width < WIDTH_COMPACT;
   const devotionsLabel =
-    edition === "1962"
+    edition === "1962" || edition === "1928"
       ? width >= 640
         ? "Family Prayers"
         : width < 400
@@ -177,6 +197,7 @@ export function OfficeTabs({
   const showRite =
     edition !== "1662ie" &&
     edition !== "1662" &&
+    edition !== "1928" &&
     edition !== "1962" &&
     !devotions &&
     (active === "morning" || active === "evening");

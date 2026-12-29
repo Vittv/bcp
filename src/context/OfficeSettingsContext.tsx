@@ -15,7 +15,9 @@ import {
 import type { OfficeRite } from "../lib/office/types";
 import {
   applyOfficeChoice,
+  type Bcp1928Lectionary,
   customizationFor as customizationForState,
+  DEFAULT_BCP1928_LECTIONARY,
   DEFAULT_DEVOTIONS,
   DEFAULT_RESET_CHOICES_DAILY,
   DEFAULT_RITE,
@@ -29,10 +31,12 @@ import {
   KEY_SPEAKERS,
   type LectionaryOverrides,
   lectionaryForEdition as lectionaryForEditionState,
+  loadBcp1928Lectionary,
   loadBoolean,
   loadCustomizations,
   loadLectionaryOverrides,
   loadRite,
+  persistBcp1928Lectionary,
   persistBoolean,
   persistCustomizations,
   persistLectionaryOverrides,
@@ -57,6 +61,7 @@ type OfficeSettingsValue = {
   rite: OfficeRite;
   resetChoicesDaily: boolean;
   lectionaryOverrides: LectionaryOverrides;
+  bcp1928Lectionary: Bcp1928Lectionary;
   customizations: OfficeCustomizations;
   setShowRubrics: (update: ToggleUpdate) => void;
   setShowSpeakers: (update: ToggleUpdate) => void;
@@ -66,6 +71,7 @@ type OfficeSettingsValue = {
   setResetChoicesDaily: (v: boolean) => void;
   lectionaryForEdition: (edition: BcpEdition) => BcpEdition;
   setLectionaryForEdition: (edition: BcpEdition, value: BcpEdition) => void;
+  setBcp1928Lectionary: (v: Bcp1928Lectionary) => void;
   customizationFor: (officeId: OfficeId) => OfficeCustomization;
   setOfficeChoice: (
     officeId: OfficeId,
@@ -82,6 +88,7 @@ const Ctx = createContext<OfficeSettingsValue>({
   rite: DEFAULT_RITE,
   resetChoicesDaily: DEFAULT_RESET_CHOICES_DAILY,
   lectionaryOverrides: {},
+  bcp1928Lectionary: DEFAULT_BCP1928_LECTIONARY,
   customizations: {},
   setShowRubrics: () => {},
   setShowSpeakers: () => {},
@@ -91,6 +98,7 @@ const Ctx = createContext<OfficeSettingsValue>({
   setResetChoicesDaily: () => {},
   lectionaryForEdition: (edition) => edition,
   setLectionaryForEdition: () => {},
+  setBcp1928Lectionary: () => {},
   customizationFor: () => EMPTY_CUSTOMIZATION,
   setOfficeChoice: () => {},
   resetOffice: () => {},
@@ -115,6 +123,9 @@ export function OfficeSettingsProvider({ children }: { children: ReactNode }) {
   );
   const [lectionaryOverrides, setLectionaryOverrides] = useState(
     loadLectionaryOverrides,
+  );
+  const [bcp1928Lectionary, setBcp1928LectionaryState] = useState(
+    loadBcp1928Lectionary,
   );
   const [customizations, setCustomizations] =
     useState<OfficeCustomizations>(loadCustomizations);
@@ -191,6 +202,11 @@ export function OfficeSettingsProvider({ children }: { children: ReactNode }) {
     },
     [],
   );
+
+  const setBcp1928Lectionary = useCallback((v: Bcp1928Lectionary) => {
+    setBcp1928LectionaryState(v);
+    persistBcp1928Lectionary(v);
+  }, []);
   const customizationFor = useCallback(
     (officeId: OfficeId) => customizationForState(customizations, officeId),
     [customizations],
@@ -224,6 +240,7 @@ export function OfficeSettingsProvider({ children }: { children: ReactNode }) {
         rite,
         resetChoicesDaily,
         lectionaryOverrides,
+        bcp1928Lectionary,
         customizations,
         setShowRubrics,
         setShowSpeakers,
@@ -233,6 +250,7 @@ export function OfficeSettingsProvider({ children }: { children: ReactNode }) {
         setResetChoicesDaily,
         lectionaryForEdition,
         setLectionaryForEdition,
+        setBcp1928Lectionary,
         customizationFor,
         setOfficeChoice,
         resetOffice,

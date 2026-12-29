@@ -10,10 +10,12 @@ import {
   type Bcp1662ieComposedOffice,
   composeBcp1662ieOfficeForDate,
 } from "../../../lib/content/bcp1662ie";
+import { composeBcp1928OfficeForDate } from "../../../lib/content/bcp1928";
 import {
   type Bcp1962ComposedOffice,
   composeBcp1962OfficeForDate,
 } from "../../../lib/content/bcp1962";
+import type { EditionOfficeDocument } from "../../../lib/content/officeDocument";
 import type { TabId } from "../model/officeTabUtils";
 
 export function useTraditionOfficeDocs({
@@ -22,12 +24,14 @@ export function useTraditionOfficeDocs({
   tab,
   date,
   lectionaryEdition,
+  bcp1928Lectionary = "1945",
 }: {
   edition: BcpEdition;
   page: string;
   tab: TabId;
   date: CalendarDate;
   lectionaryEdition?: BcpEdition;
+  bcp1928Lectionary?: "1945" | "1928";
 }) {
   const [bcp1662TodayDoc, setBcp1662TodayDoc] =
     useState<Bcp1662ComposedOffice | null>(null);
@@ -38,6 +42,10 @@ export function useTraditionOfficeDocs({
   const [bcp1962TodayDoc, setBcp1962TodayDoc] =
     useState<Bcp1962ComposedOffice | null>(null);
   const [bcp1962TodayLoading, setBcp1962TodayLoading] = useState(false);
+
+  const [bcp1928TodayDoc, setBcp1928TodayDoc] =
+    useState<EditionOfficeDocument | null>(null);
+  const [bcp1928TodayLoading, setBcp1928TodayLoading] = useState(false);
 
   useEffect(() => {
     if (edition !== "1662" || page !== "today") return;
@@ -117,6 +125,31 @@ export function useTraditionOfficeDocs({
     };
   }, [edition, page, tab, date, lectionaryEdition]);
 
+  useEffect(() => {
+    if (edition !== "1928" || page !== "today") return;
+    if (tab !== "morning" && tab !== "evening") {
+      setBcp1928TodayDoc(null);
+      setBcp1928TodayLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setBcp1928TodayDoc(null);
+    setBcp1928TodayLoading(true);
+    void composeBcp1928OfficeForDate(date, tab, bcp1928Lectionary)
+      .then((doc) => {
+        if (!cancelled) setBcp1928TodayDoc(doc);
+      })
+      .catch(() => {
+        if (!cancelled) setBcp1928TodayDoc(null);
+      })
+      .finally(() => {
+        if (!cancelled) setBcp1928TodayLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [edition, page, tab, date, bcp1928Lectionary]);
+
   return {
     bcp1662TodayDoc,
     bcp1662TodayLoading,
@@ -124,5 +157,7 @@ export function useTraditionOfficeDocs({
     bcp1662ieTodayLoading,
     bcp1962TodayDoc,
     bcp1962TodayLoading,
+    bcp1928TodayDoc,
+    bcp1928TodayLoading,
   };
 }
