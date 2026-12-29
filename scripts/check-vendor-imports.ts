@@ -42,6 +42,7 @@ const ALLOWLIST = new Set([
   "src/lib/content/kjva.ts",
   "src/lib/content/web.ts",
   "src/lib/content/prefetchScripture.ts",
+  "src/lib/content/lessonPassages.ts",
 ]);
 
 // content tests stay in one folder by policy and may import vendor directly
