@@ -1,0 +1,3352 @@
+{
+  "meta": {
+    "edition": "1928",
+    "title": "1945 Lectionary for the Daily Office (American 1928 BCP)",
+    "status": "partial-structured",
+    "source": "reference/1928/Lectionary_1945.pdf (pdftotext -layout)",
+    "notes": [
+      "Heuristically extracted from Lectionary_1945.pdf.",
+      "Structured into named sections with weekday children where parser could detect them.",
+      "Movable Sunday/season mapping still needs calendar-key resolver; some names may be split/dirty."
+    ]
+  },
+  "byDate": {
+    "december-29": {
+      "morning": {
+        "psalms": "27",
+        "first": "Isa. 56:1-8",
+        "second": "1 John 1"
+      },
+      "evening": {
+        "psalms": "20, 21:1-6",
+        "first": "Isa. 57:13",
+        "second": "Heb. 1"
+      }
+    },
+    "december-30": {
+      "morning": {
+        "psalms": "33",
+        "first": "Isa. 59:1-3, 15b-21",
+        "second": "1 John 2:1-17"
+      },
+      "evening": {
+        "psalms": "111, 112",
+        "first": "Isa. 60:13",
+        "second": "Heb. 2"
+      }
+    },
+    "december-31": {
+      "morning": {
+        "psalms": "147",
+        "first": "Isa. 62",
+        "second": "1 John 2:18"
+      },
+      "evening": {
+        "psalms": "90, 150",
+        "first": "Deut. 10:12-11:1",
+        "second": "Heb. 3"
+      }
+    },
+    "january-2": {
+      "morning": {
+        "psalms": "37:26",
+        "first": "Isa. 63:7-14",
+        "second": "1 John 3:1-11"
+      },
+      "evening": {
+        "psalms": "2, 110",
+        "first": "Isa. 63:15-64:1",
+        "second": "Heb. 4:1-13"
+      }
+    },
+    "january-3": {
+      "morning": {
+        "psalms": "66",
+        "first": "Isa. 64:4",
+        "second": "1 John 3:13"
+      },
+      "evening": {
+        "psalms": "34",
+        "first": "Isa. 65:8-16",
+        "second": "Heb. 4:14-5:14"
+      }
+    },
+    "january-4": {
+      "morning": {
+        "psalms": "92",
+        "first": "Isa. 65:17",
+        "second": "1 John 4"
+      },
+      "evening": {
+        "psalms": "91",
+        "first": "Isa. 66:1-2, 5-13",
+        "second": "Heb. 6:1-12"
+      }
+    },
+    "january-5": {
+      "morning": {
+        "psalms": "144",
+        "first": "Isa. 66:18-23",
+        "second": "1 John 5"
+      }
+    },
+    "january-7": {
+      "morning": {
+        "psalms": "85",
+        "first": "Isa. 42:1-9",
+        "second": "Matt. 3:13"
+      },
+      "evening": {
+        "psalms": "97, 99",
+        "first": "Isa. 43:1-12",
+        "second": "Acts 11:1-18"
+      }
+    },
+    "january-8": {
+      "morning": {
+        "psalms": "65",
+        "first": "Isa. 45:20",
+        "second": "Mark 9:2-13"
+      },
+      "evening": {
+        "psalms": "93,96",
+        "first": "Isa. 48:12-21",
+        "second": "Acts 26:1, 13-23"
+      }
+    },
+    "january-9": {
+      "morning": {
+        "psalms": "22:23 & 24",
+        "first": "Isa. 49:8-13, 22-23",
+        "second": "1 John 1:1-9"
+      },
+      "evening": {
+        "psalms": "48, 117",
+        "first": "Isa. 54:1-10",
+        "second": "Acts 28:23"
+      }
+    },
+    "january-10": {
+      "morning": {
+        "psalms": "67, 87",
+        "first": "Isa. 19:19",
+        "second": "Col. 2:6-17"
+      },
+      "evening": {
+        "psalms": "138, 146",
+        "first": "Zech. 8:11-13, 20-23",
+        "second": "Rom. 10:1-20"
+      }
+    },
+    "january-11": {
+      "morning": {
+        "psalms": "102:15",
+        "first": "Jonah 4",
+        "second": "Pet. 1:1-9"
+      },
+      "evening": {
+        "psalms": "147",
+        "first": "Tobit 13:1b-5, 7-11",
+        "second": "Rom. 11:13-27"
+      }
+    },
+    "january-12": {
+      "morning": {
+        "psalms": "50",
+        "first": "Mal. 1:11",
+        "second": "2 Thess. 1"
+      },
+      "evening": {
+        "psalms": "145",
+        "first": "Isa. 9:2-7",
+        "second": "Gal. 3:27-4:7"
+      }
+    },
+    "november-30": {
+      "morning": {
+        "psalms": "34",
+        "first": "Isa. 55:1-5",
+        "second": "John 1:35-42 ST. THOMAS Eve"
+      }
+    },
+    "december-21": {
+      "morning": {
+        "psalms": "27",
+        "first": "Job 42:1-6",
+        "second": "John 14:1-7 ST. PAUL Eve"
+      }
+    },
+    "january-25": {
+      "morning": {
+        "psalms": "66",
+        "first": "Isa. 45:18",
+        "second": "2 Cor. 12:1-9 PURIFICATION Eve"
+      }
+    },
+    "february-2": {
+      "morning": {
+        "psalms": "84",
+        "first": "1 Sam. 1:21",
+        "second": "Gal. 4:1-7† ST. MATTHIAS Eve"
+      }
+    },
+    "february-24": {
+      "morning": {
+        "psalms": "15, 24",
+        "first": "1 Sam. 2:27-35",
+        "second": "Matt. 7:15-27 ANNUNCIATION Eve"
+      }
+    },
+    "march-25": {
+      "morning": {
+        "psalms": "8, 113",
+        "first": "Isa. 52:7-10",
+        "second": "Heb. 2:5†† ST. MARK Eve"
+      }
+    },
+    "april-25": {
+      "morning": {
+        "psalms": "102:15",
+        "first": "Isa. 62:6",
+        "second": "Rom. 15:4-13 ST. PHILIP AND ST. JAMES Eve"
+      }
+    },
+    "may-1": {
+      "morning": {
+        "psalms": "139",
+        "first": "Job 23:3-12",
+        "second": "John 1:43 ST. BARNABAS Eve"
+      }
+    },
+    "june-11": {
+      "morning": {
+        "psalms": "1, 15",
+        "first": "Job 29:11-16",
+        "second": "Acts 9:26-31§ ST. JOHN BAPTIST Eve"
+      }
+    },
+    "june-24": {
+      "morning": {
+        "psalms": "82, 98",
+        "first": "Mal. 3:1-6",
+        "second": "Matt. 3 ST. PETER Eve"
+      }
+    },
+    "june-29": {
+      "morning": {
+        "psalms": "22:23 & 67",
+        "first": "Ezek. 2:1-7",
+        "second": "Acts 11:1-18¶ ST. JAMES Eve"
+      }
+    },
+    "july-25": {
+      "morning": {
+        "psalms": "34",
+        "first": "Jer. 45",
+        "second": "1 Pet. 1:22-2:10 TRANSFIGURATION Eve"
+      }
+    },
+    "august-6": {
+      "morning": {
+        "psalms": "27",
+        "first": "Exod. 34:29",
+        "second": "2 Cor. 3 ST. BARTHOLOMEW Eve"
+      }
+    },
+    "august-24": {
+      "morning": {
+        "psalms": "91",
+        "first": "Gen. 28:10-12,",
+        "second": "John 1:43"
+      }
+    },
+    "september-21": {
+      "morning": {
+        "psalms": "119:1-16",
+        "first": "1 Kings 19:15-",
+        "second": "Matt. 19:16 16, 19-21 ST. MICHAEL AND ALL ANGELS Eve"
+      }
+    },
+    "september-29": {
+      "morning": {
+        "psalms": "8, 91",
+        "first": "Job 38:1-7",
+        "second": "Heb. 1:13-2:10 ST. LUKE Eve"
+      }
+    },
+    "october-18": {
+      "morning": {
+        "psalms": "67, 96",
+        "first": "Isa. 52:7-10",
+        "second": "Acts 1:1-8 ST. SIMON AND ST. JUDE Eve"
+      }
+    },
+    "october-28": {
+      "morning": {
+        "psalms": "118",
+        "first": "Isa. 28:9-16",
+        "second": "Eph. 2:11-18 ALL SAINTS Eve"
+      }
+    },
+    "november-1": {
+      "morning": {
+        "psalms": "1, 15",
+        "first": "Wisdom 3:1-9",
+        "second": "Rev. 19:1-46 † After Septuagesima, read Rom. 8:14-21. †† After Easter, read 1 John 4:7-14. § In the week of Trinity I, read Luke 14:25. ¶ Before Trinity III, read Acts 3."
+      }
+    }
+  },
+  "named": {
+    "FIRST SUNDAY": {
+      "morning": {
+        "psalms": "66",
+        "first": "Wisdom 2:23-3:9",
+        "second": "Rom. 1:1-12 FIR"
+      },
+      "evening": {
+        "psalms": "84, 122",
+        "first": "1 Sam. 1:21",
+        "second": "Matt. 18:1-14"
+      }
+    },
+    "IN ADVENT": {
+      "morning": {
+        "psalms": "77, 100",
+        "first": "Jer. 33:7-16 1 Thess. 1",
+        "second": ""
+      },
+      "evening": {
+        "psalms": "102:15 & 146 Isa. 42:1-16",
+        "first": "Matt. 11:11-24",
+        "second": ""
+      }
+    },
+    "Monday": {
+      "morning": {
+        "psalms": "124, 128",
+        "first": "Joel 1:13",
+        "second": "2 Pet. 1:1-11 A"
+      },
+      "evening": {
+        "psalms": "4, 8",
+        "first": "Eccles. 5:8",
+        "second": "Matt. 22:15-33"
+      }
+    },
+    "Tuesday": {
+      "morning": {
+        "psalms": "82, 101",
+        "first": "Obadiah 10",
+        "second": "1 Pet. 1:13 T"
+      },
+      "evening": {
+        "psalms": "11, 12",
+        "first": "Eccles. 6:1-2, 7-12",
+        "second": "Matt. 22:34 the Christian Year nesday 13, 14 Eccles. 8:12-9:1 Matt. 23:1-12 rsday 16, 17 Eccles. 9:11 Matt. 23:13-23 day 6, 26 Eccles. 11 Matt. 23:25 urday 18:1-20 Eccles. 12 Matt. 24:1-14"
+      }
+    },
+    "Wednesday": {
+      "morning": {
+        "psalms": "86",
+        "first": "Mal. 1:6-11",
+        "second": "1 Pet. 2:1-10 W"
+      },
+      "evening": {
+        "psalms": "135",
+        "first": "Eccles. 2:18",
+        "second": "Matt. 20:17"
+      }
+    },
+    "Thursday": {
+      "morning": {
+        "psalms": "94",
+        "first": "Mal. 2:1-10",
+        "second": "1 Pet. 2:11-17"
+      },
+      "evening": {
+        "psalms": "137:1-6 & 138",
+        "first": "Eccles. 3:1-2, 9-15",
+        "second": "Matt. 21:1-16"
+      }
+    },
+    "Friday": {
+      "morning": {
+        "psalms": "142, 143",
+        "first": "Joel 3:1-8",
+        "second": "2 Pet. 3:1-10"
+      },
+      "evening": {
+        "psalms": "139",
+        "first": "Eccles. 3:16",
+        "second": "Matt. 21:17-32"
+      }
+    },
+    "Saturday": {
+      "morning": {
+        "psalms": "79",
+        "first": "Lev. 26:27-42",
+        "second": "Phil. 4 Sat Psalms and Lessons f"
+      },
+      "evening": {
+        "psalms": "19, 46",
+        "first": "Eccles. 5:1-7",
+        "second": "Matt. 21:33"
+      }
+    },
+    "SECOND SUNDAY": {
+      "morning": {
+        "psalms": "75, 138",
+        "first": "Isa. 2:6-19",
+        "second": "Matt. 25:14-29 S"
+      },
+      "evening": {
+        "psalms": "102:15 & 117 Isa. 45:1-15",
+        "first": "Rom. 9:14-26",
+        "second": ""
+      }
+    },
+    "THIRD SUNDAY": {
+      "morning": {
+        "psalms": "15, 85",
+        "first": "Ruth 1:1-17",
+        "second": "Col. 3:5-11 T"
+      },
+      "evening": {
+        "psalms": "27, 134",
+        "first": "Isa. 56:1-8",
+        "second": "John 2:13"
+      }
+    },
+    "Ember Wednesday": {
+      "morning": {
+        "psalms": "1, 15",
+        "first": "Deut. 18:15",
+        "second": "1 Cor. 1:1-18 E"
+      },
+      "evening": {
+        "psalms": "84",
+        "first": "Wisdom 9:9-11, 17-18",
+        "second": "Acts 5:12-28"
+      }
+    },
+    "Ember Friday": {
+      "morning": {
+        "psalms": "48",
+        "first": "2 Kings 2:1-15",
+        "second": "1 Cor. 9:7 E"
+      },
+      "evening": {
+        "psalms": "43, 134",
+        "first": "Isa. 52:1-10",
+        "second": "Acts 6"
+      }
+    },
+    "Ember Saturday": {
+      "morning": {
+        "psalms": "19",
+        "first": "Micah 3:5-8",
+        "second": "2 Tim. 1:1-14"
+      },
+      "evening": {
+        "psalms": "19, 23",
+        "first": "Ezek. 37:21b",
+        "second": "1 Tim. 6:6"
+      }
+    },
+    "FOURTH SUNDAY": {
+      "morning": {
+        "psalms": "116",
+        "first": "*Job 19:21-27a",
+        "second": "John 12:44"
+      },
+      "evening": {
+        "psalms": "116",
+        "first": "Isa. 55",
+        "second": "John 6:41-51"
+      }
+    },
+    "Christmas Eve": {
+      "morning": {
+        "psalms": "50",
+        "first": "Baruch 4:36-5:9",
+        "second": "Luke 1:67"
+      },
+      "evening": {
+        "psalms": "85",
+        "first": "Zech. 2:10",
+        "second": "Matt. 1:18"
+      }
+    },
+    "CHRISTMAS DAY": {
+      "morning": {
+        "psalms": "89:1-30",
+        "first": "Isa. 9:2-7",
+        "second": "Luke 2:1-20"
+      },
+      "evening": {
+        "psalms": "45",
+        "first": "Micah 4:1-5 &",
+        "second": "1 John 4:7-14 5:2-4"
+      }
+    },
+    "ST. STEPHEN": {
+      "morning": {
+        "psalms": "118",
+        "first": "2 Chron. 24:17-22",
+        "second": "Acts 6 Psalms and Lessons"
+      },
+      "evening": {
+        "psalms": "30, 31:1-6",
+        "first": "Wisdom 4:7-15",
+        "second": "Acts 7:59-8:8 for the Christian Year"
+      }
+    },
+    "ST. JOHN EVAN-": {
+      "morning": {
+        "psalms": "23, 24",
+        "first": "Exod. 33:12",
+        "second": "John 13:20-26,"
+      }
+    },
+    "HOLY INNOCENTS": {
+      "morning": {
+        "psalms": "8, 26",
+        "first": "Jer. 31:1-6, 15-16",
+        "second": "Matt. 18:1-14"
+      },
+      "evening": {
+        "psalms": "19, 126",
+        "first": "Isa. 54:1-13",
+        "second": "Mark 10:13-16, 23-31"
+      }
+    },
+    "AFTER CHRISTMAS": {
+      "morning": {
+        "psalms": "89:1-30",
+        "first": "Isa. 44:1-8, 21-23",
+        "second": "Col. 2:6-17"
+      },
+      "evening": {
+        "psalms": "132",
+        "first": "Haggai 2:1-9",
+        "second": "Luke 2:34-40"
+      }
+    },
+    "CIRCUMCISION": {
+      "morning": {
+        "psalms": "103",
+        "first": "Deut. 30:1-10",
+        "second": "Eph. 2:11"
+      },
+      "evening": {
+        "psalms": "148",
+        "first": "Deut. 30:11",
+        "second": "Rev. 19:11-16"
+      }
+    },
+    "EPIPHANY": {
+      "morning": {
+        "psalms": "16, 18-23",
+        "first": "Psalms and Lessons",
+        "second": "f"
+      },
+      "evening": {
+        "psalms": "76, 96",
+        "first": "2 Esdras 8:63-9:13",
+        "second": "2 Pet. 3:1-14, 17-18 or the Christian Year onday 103 Wisdom 1:1-7 1 Thess. 5:12 uesday 104 Wisdom 6:1-11 2 Thess. 1 ednesday 105 Wisdom 6:12-21 2 Thess. 2:1-12 hursday 114, 124 Wisdom 7:7-14 2 Thess. 2:13- 3:5 riday 116 Wisdom 7:15-22a 2 Thess. 3:6 aturday 85, 134 Wisdom 7:22-8:1 Jude"
+      }
+    },
+    "AFTER EPIPHANY": {
+      "morning": {
+        "psalms": "112, 113",
+        "first": "*Hab. 1:12-2:4,9-14",
+        "second": "Luke 12:35-48"
+      },
+      "evening": {
+        "psalms": "7",
+        "first": "Amos 5:14-24",
+        "second": "Gal. 6:1-10"
+      }
+    },
+    "FIFTH SUNDAY": {
+      "morning": {
+        "psalms": "65, 67",
+        "first": "*Ezek. 34:25",
+        "second": "Luke 11:1-13"
+      },
+      "evening": {
+        "psalms": "147",
+        "first": "Isa. 48:12-21",
+        "second": "Rev. 5"
+      }
+    },
+    "SIXTH SUNDAY": {
+      "morning": {
+        "psalms": "24, 97",
+        "first": "*Zech. 9:9-12",
+        "second": "Mark 11:1-11"
+      },
+      "evening": {
+        "psalms": "9",
+        "first": "Gen. 19:1-3, 12-17,",
+        "second": "Luke 17:20"
+      }
+    },
+    "AFTER": {
+      "morning": {
+        "psalms": "27",
+        "first": "Baruch 3:14-15, 29-37 John 9:1-38",
+        "second": ""
+      },
+      "evening": {
+        "psalms": "119:89-104",
+        "first": "Deut. 5:1-21",
+        "second": "Matt. 22:34"
+      }
+    },
+    "Friday F": {
+      "morning": {
+        "psalms": "106",
+        "first": "Lam. 4:11-20",
+        "second": "1 Pet. 5:1-7"
+      }
+    },
+    "Saturday S": {
+      "morning": {
+        "psalms": "104",
+        "first": "Mal. 3:16-4:6",
+        "second": "1 Pet. 3:1-12 F"
+      }
+    },
+    "SEPTUAGESIMA S": {
+      "morning": {
+        "psalms": "20, 121",
+        "first": "*Joshua 1:1-9",
+        "second": "2 Tim. 2:1-13"
+      }
+    },
+    "SUNDAY S M": {
+      "morning": {
+        "psalms": "1 & 18:21-35",
+        "first": "Ezek. 3:4-11",
+        "second": "Matt. 5:1-16 or 1 & 125"
+      }
+    },
+    "Monday T": {
+      "morning": {
+        "psalms": "123, 127",
+        "first": "Gen. 1:1-19",
+        "second": "Mark 6:7-13"
+      }
+    },
+    "Tuesday W": {
+      "morning": {
+        "psalms": "135",
+        "first": "Gen. 1:20-2:3",
+        "second": "Mark 6:14-29"
+      }
+    },
+    "SEXAGESIMA": {
+      "morning": {
+        "psalms": "71",
+        "first": "*Isa. 50:4-10",
+        "second": "2 Cor. 12:1-12 S"
+      }
+    },
+    "SUNDAY": {
+      "morning": {
+        "psalms": "8, 138",
+        "first": "*Isa. 64",
+        "second": "Matt. 23:1-12 AFT"
+      },
+      "evening": {
+        "psalms": "30, 146",
+        "first": "2 Kings 5:1-15a",
+        "second": "John 4:46b"
+      }
+    },
+    "Saturday Q": {
+      "morning": {
+        "psalms": "16",
+        "first": "Gen. 13:2, 5-18",
+        "second": "Mark 9:30-37 QUINQUAGESIMA 103 Wisdom 7:7-14 John 15:1-17 S"
+      }
+    },
+    "ASH WEDNESDAY": {
+      "morning": {
+        "psalms": "32, 143",
+        "first": "Isa. 58:1-12",
+        "second": "Heb. 12:1-14 T"
+      }
+    },
+    "Saturday F": {
+      "morning": {
+        "psalms": "28",
+        "first": "Gen. 22:1-14, 19",
+        "second": "1 Cor. 2"
+      }
+    },
+    "IN LENT": {
+      "morning": {
+        "psalms": "18:1-20",
+        "first": "*Ezek. 39:21",
+        "second": "2 Cor. 3:12"
+      },
+      "evening": {
+        "psalms": "46, 122",
+        "first": "2 Esdras 2:15-32",
+        "second": "Rev. 3:1-12"
+      }
+    },
+    "Ember Saturday SECOND SUNDAY": {
+      "morning": {
+        "psalms": "101",
+        "first": "Ezek. 34:17-25,",
+        "second": "2 Tim. 2:1-15 30-31 86, 142 *1 Kings 8:37-43 Col. 3:12-17"
+      }
+    },
+    "IN LENT I": {
+      "morning": {
+        "psalms": "71",
+        "first": "Deut. 18:15",
+        "second": "Luke 20:9-18 F"
+      }
+    },
+    "Tuesday M T": {
+      "morning": {
+        "psalms": "123, 127",
+        "first": "Exod. 4:10-18,",
+        "second": "1 Cor. 15:20-34 27-31"
+      }
+    },
+    "Wednesday W T": {
+      "morning": {
+        "psalms": "128, 129",
+        "first": "Exod. 5:1-9, 19-",
+        "second": "1 Cor. 15:35-49 6:1"
+      }
+    },
+    "Thursday F": {
+      "morning": {
+        "psalms": "144",
+        "first": "Exod. 11:1-8",
+        "second": "1 Cor. 15:50"
+      }
+    },
+    "Friday S": {
+      "morning": {
+        "psalms": "95 & 141:1-4,",
+        "first": "Exod. 12:21-28",
+        "second": "1 Cor. 16:1-14 146"
+      }
+    },
+    "Saturday S I": {
+      "morning": {
+        "psalms": "147",
+        "first": "Exod. 12:29-39,",
+        "second": "1 Cor. 16:15 42"
+      }
+    },
+    "IN LENT M": {
+      "morning": {
+        "psalms": "22",
+        "first": "Isa. 52:13-53:12",
+        "second": "Matt. 26 Mon. before Easter 71 Isa. 42:1-7 John 14:1-14 T Tues. before Easter 6, 12 Hosea 14 John 15:1-16 W Wed. before Easter 94 Zech. 12:9-10 & John 16:1-15 M 13:1, 7-9 G Maundy Thursday 116 Jer. 31:31-34 John 13:18 E"
+      }
+    },
+    "GOOD FRIDAY": {
+      "morning": {
+        "psalms": "22, 40:1-16, 54",
+        "first": "Gen. 22:1-18 or",
+        "second": "John 18 Wisdom 2:1, 12-24"
+      }
+    },
+    "Easter Even E": {
+      "morning": {
+        "psalms": "14, 16",
+        "first": "Job 14:1-14",
+        "second": "John 19:38 or E Heb. 4 D"
+      }
+    },
+    "EASTER E": {
+      "morning": {
+        "psalms": "93, 111",
+        "first": "* Isa. 25:1-9 Matt. 28:1-10, 16-20",
+        "second": ""
+      }
+    },
+    "DAY W": {
+      "morning": {
+        "psalms": "57",
+        "first": "Exod. 12:1-14 Rev. 14:1-7, 12-13",
+        "second": ""
+      }
+    },
+    "Easter Monday": {
+      "morning": {
+        "psalms": "2",
+        "first": "Isa. 61:1-3, 10-11 Luke 24:1-12",
+        "second": "T"
+      }
+    },
+    "Easter Tuesday": {
+      "morning": {
+        "psalms": "30",
+        "first": "Dan. 12:1-4, 13",
+        "second": "1 Thess. 4:13 F"
+      }
+    },
+    "AFTER EASTER": {
+      "morning": {
+        "psalms": "118",
+        "first": "2 Esdras 14:27-35",
+        "second": "Acts 4:1-13, 33"
+      },
+      "evening": {
+        "psalms": "144",
+        "first": "Ezek. 36:25",
+        "second": "Mark 11:22-26"
+      }
+    },
+    "Saturday SEC AFT": {
+      "morning": {
+        "psalms": "42, 43",
+        "first": "Exod. 17:1-7",
+        "second": "Heb. 4:14-5:14"
+      }
+    },
+    "SECOND SUNDAY EAS": {
+      "morning": {
+        "psalms": "23, 146",
+        "first": "*Isa. 40:1-11",
+        "second": "John 10:1-10"
+      }
+    },
+    "AFTER EASTER AFT": {
+      "morning": {
+        "psalms": "113, 124",
+        "first": "*1 Sam. 2:1b-10",
+        "second": "Acts 2:22-36 THI"
+      }
+    },
+    "Saturday FOU AFT": {
+      "morning": {
+        "psalms": "99, 100",
+        "first": "Exod. 34:1-10, 29-",
+        "second": "Heb. 11:17-31 35"
+      }
+    },
+    "Rogation Monday": {
+      "morning": {
+        "psalms": "104",
+        "first": "Deut. 8:1-11, 17-20 Matt. 6:5-15",
+        "second": ""
+      },
+      "evening": {
+        "psalms": "34",
+        "first": "Deut. 28:1-14",
+        "second": "James 1:1-17"
+      }
+    },
+    "Rogation Tuesday": {
+      "morning": {
+        "psalms": "80",
+        "first": "Deut. 11:10-17",
+        "second": "Matt. 6:24 Rogation Wednesday 144 Jer. 14:1-9 1 John 5:5-15"
+      },
+      "evening": {
+        "psalms": "65, 67",
+        "first": "1 Kings 8:22-30",
+        "second": "James 4:8"
+      }
+    },
+    "ASCENSION DAY": {
+      "morning": {
+        "psalms": "96",
+        "first": "Dan. 7:9-10, 13-14 Eph. 4:1-16",
+        "second": ""
+      },
+      "evening": {
+        "psalms": "24, 47",
+        "first": "Isa. 33:5-6, 17, 20-22",
+        "second": "Heb. 4:14-5:10"
+      }
+    },
+    "ASCENSION": {
+      "morning": {
+        "psalms": "72",
+        "first": "Isa. 65:17",
+        "second": "Rev. 21:1-14, 21-27"
+      },
+      "evening": {
+        "psalms": "97, 110",
+        "first": "Dan. 7:9-10, 13-14",
+        "second": "Rev. 22"
+      }
+    },
+    "WHITSUNDAY": {
+      "morning": {
+        "psalms": "68 or 18:1-20 Wisdom 1:1-7",
+        "first": "John 4:19-26",
+        "second": "145 *Joel 2:28 Rom. 8:1-11"
+      },
+      "evening": {
+        "psalms": "104",
+        "first": "Wisdom 7:22-8:1",
+        "second": "1 Cor. 2 48, 122 Isa. 11:1-9 John 6:53-69"
+      }
+    },
+    "Whit Monday": {
+      "morning": {
+        "psalms": "139",
+        "first": "Wisdom 9:1-6",
+        "second": "1 Cor. 3:9-17"
+      },
+      "evening": {
+        "psalms": "103",
+        "first": "Jer. 31:31-34",
+        "second": "Acts 4:13-22"
+      }
+    },
+    "Whit Tuesday": {
+      "morning": {
+        "psalms": "148",
+        "first": "Ezek. 36:22-28",
+        "second": "1 Cor. 12:1-13"
+      },
+      "evening": {
+        "psalms": "145",
+        "first": "Num. 11:16-17, 24-30",
+        "second": "Acts 4:23"
+      }
+    },
+    "TRINITY": {
+      "morning": {
+        "psalms": "91",
+        "first": "Exod. 33:1, 12-23",
+        "second": "Heb. 4:1-13"
+      },
+      "evening": {
+        "psalms": "111, 112",
+        "first": "2 Kings 2:1-15",
+        "second": "Acts 24:10"
+      }
+    },
+    "FIRST": {
+      "morning": {
+        "psalms": "73",
+        "first": "*Jer. 23:23-32",
+        "second": "Matt. 7:13-14, FI"
+      }
+    },
+    "SECOND": {
+      "morning": {
+        "psalms": "15, 19",
+        "first": "Job 31:13-28",
+        "second": "1 Cor. 13 SE"
+      },
+      "evening": {
+        "psalms": "26, 119:1-16",
+        "first": "2 Sam. 12:1-10,",
+        "second": "1 Cor. 6:9"
+      }
+    },
+    "AFTER TRINITY": {
+      "morning": {
+        "psalms": "23, 102:15",
+        "first": "Deut. 34",
+        "second": "2 Tim. 4:1-8"
+      },
+      "evening": {
+        "psalms": "118",
+        "first": "2 Kings 6:8-23",
+        "second": "Acts 25:1-22"
+      }
+    },
+    "THIRD": {
+      "morning": {
+        "psalms": "145",
+        "first": "*Jer 31:1-14",
+        "second": "Matt. 9:9-13"
+      },
+      "evening": {
+        "psalms": "119:113-128 &",
+        "first": "Amos 5:4-15",
+        "second": "Gal. 5:16-24"
+      }
+    },
+    "FOURTH": {
+      "morning": {
+        "psalms": "91",
+        "first": "*Lam 3:22-33",
+        "second": "Matt. 10:24-39"
+      },
+      "evening": {
+        "psalms": "51",
+        "first": "Isa. 29:9-15",
+        "second": "Matt. 15:1-20"
+      }
+    },
+    "FIFTH": {
+      "morning": {
+        "psalms": "62, 63",
+        "first": "*Eccles. 2:1-11, 18-23 Matt. 19:16",
+        "second": ""
+      },
+      "evening": {
+        "psalms": "66",
+        "first": "Prov. 3:1-7, 11-12",
+        "second": "Luke 14:25"
+      }
+    },
+    "SIXTH": {
+      "morning": {
+        "psalms": "85",
+        "first": "2 Sam. 19:16-23",
+        "second": "Matt. 5:38"
+      },
+      "evening": {
+        "psalms": "57, 130",
+        "first": "Exod. 24:1-11, 16-18",
+        "second": "Heb. 9:18"
+      }
+    },
+    "SEVENTH": {
+      "morning": {
+        "psalms": "18:1-20",
+        "first": "*Hosea 14",
+        "second": "Rom. 6:12-18"
+      },
+      "evening": {
+        "psalms": "50",
+        "first": "Dan. 5:1-9, 13-30",
+        "second": "Rom. 1:17-21,"
+      }
+    },
+    "EIGHTH": {
+      "morning": {
+        "psalms": "119:33-48",
+        "first": "*Ecclus 1:18-27",
+        "second": "John 7:14-24 EI"
+      }
+    },
+    "NINTH NI": {
+      "morning": {
+        "psalms": "115",
+        "first": "Ezek. 14:1-11",
+        "second": "1 Thess. 4:1-12"
+      }
+    },
+    "SUNDAY SU": {
+      "morning": {
+        "psalms": "103",
+        "first": "* Wisdom 11:21-12:2",
+        "second": "John 8:1-11"
+      }
+    },
+    "AFTER TRINITY AF": {
+      "morning": {
+        "psalms": "91",
+        "first": "Gen. 28:10",
+        "second": "2 Cor. 9"
+      }
+    },
+    "TENTH": {
+      "morning": {
+        "psalms": "145",
+        "first": "*Ecclus. 1:1-10",
+        "second": "John 8:25-36 Sa"
+      }
+    },
+    "ELEVENTH": {
+      "morning": {
+        "psalms": "124, 125",
+        "first": "*Isa. 26:12-16, 19",
+        "second": "Rom. 8:26"
+      }
+    },
+    "TWELFTH": {
+      "morning": {
+        "psalms": "139",
+        "first": "*Ecclus. 15:11",
+        "second": "Phil. 2:12-18"
+      },
+      "evening": {
+        "psalms": "27",
+        "first": "Tobit 13:1b-5, 7-11",
+        "second": "Rom. 15:14-21"
+      }
+    },
+    "THIRTEENTH": {
+      "morning": {
+        "psalms": "104",
+        "first": "*Ecclus. 17:1-15",
+        "second": "Mark 3:20-21,"
+      },
+      "evening": {
+        "psalms": "11, 12",
+        "first": "Deut. 15:7-15",
+        "second": "Matt. 26:6-13"
+      }
+    },
+    "FOURTEENTH": {
+      "morning": {
+        "psalms": "19, 24",
+        "first": "*Micah 6:1-8",
+        "second": "Phil. 4:4-13"
+      },
+      "evening": {
+        "psalms": "50",
+        "first": "Jer. 7:1-11",
+        "second": "Luke 13:18-30"
+      }
+    },
+    "FIFTEENTH": {
+      "morning": {
+        "psalms": "49",
+        "first": "*Ecclus 5:1-10",
+        "second": "Luke 12:13-21"
+      },
+      "evening": {
+        "psalms": "26, 128",
+        "first": "Eccles. 5:8",
+        "second": "1 Tim. 6:1-10"
+      }
+    },
+    "SIXTEENTH": {
+      "morning": {
+        "psalms": "116",
+        "first": "*Isa. 12",
+        "second": "John 11:21-44"
+      },
+      "evening": {
+        "psalms": "90",
+        "first": "Ezek. 33:1-9",
+        "second": "Matt. 24:37"
+      }
+    },
+    "SEVENTEENTH": {
+      "morning": {
+        "psalms": "25",
+        "first": "*Jer. 13:15-21",
+        "second": "Mark 10:35-45"
+      },
+      "evening": {
+        "psalms": "36:5 & 130",
+        "first": "Mal. 2:1-10",
+        "second": "Luke 13:10-17"
+      }
+    },
+    "EIGHTEENTH": {
+      "morning": {
+        "psalms": "48, 112",
+        "first": "Prov. 2:1-9",
+        "second": "1 Tim. 3:14-"
+      },
+      "evening": {
+        "psalms": "147",
+        "first": "Deut. 11:18-21, 26-",
+        "second": "Gal. 1:1-12"
+      }
+    },
+    "NINETEENTH": {
+      "morning": {
+        "psalms": "72",
+        "first": "*Job 24:1-17",
+        "second": "Titus 2"
+      },
+      "evening": {
+        "psalms": "80",
+        "first": "Jer. 5:7-19",
+        "second": "2 Cor. 13"
+      }
+    },
+    "TWENTIETH": {
+      "morning": {
+        "psalms": "11, 12",
+        "first": "Mal. 2:14",
+        "second": "Matt. 19:3-9a,"
+      },
+      "evening": {
+        "psalms": "145",
+        "first": "Jer. 31:31-37",
+        "second": "John 13:31-35"
+      }
+    },
+    "TWENTY-FIRST": {
+      "morning": {
+        "psalms": "76, 121",
+        "first": "*Isa. 59:15b",
+        "second": "2 Cor. 10:1-7,"
+      },
+      "evening": {
+        "psalms": "25",
+        "first": "Gen. 15:1-6",
+        "second": "Rom. 4:1-8"
+      }
+    },
+    "Saturday TWE": {
+      "morning": {
+        "psalms": "31",
+        "first": "2 Kings 23:24-30",
+        "second": "3 John"
+      }
+    },
+    "TWENTY-THIRD": {
+      "morning": {
+        "psalms": "33",
+        "first": "Jer. 29:1, 4-14",
+        "second": "Titus 3:1-8 SUN"
+      }
+    },
+    "SUNDAY AFT": {
+      "morning": {
+        "psalms": "20, 28",
+        "first": "Ecclus. 36:1-17",
+        "second": "1 Tim. 2:1-8 SUN AFTER TRINITY 136 Joshua 23:1-3, 11-16 Luke 13:1-9"
+      }
+    },
+    "BEFORE ADVENT": {
+      "morning": {
+        "psalms": "93, 98",
+        "first": "*Isa. 66:1-2, 10,",
+        "second": "2 Thess. 1 B 12-16, 18-23 A"
+      }
+    },
+    "Monday M": {
+      "morning": {
+        "psalms": "105",
+        "first": "Lam. 1:1-6",
+        "second": "1 Pet. 3:13"
+      }
+    },
+    "Tuesday T": {
+      "morning": {
+        "psalms": "106",
+        "first": "Lam. 1:15",
+        "second": "1 Pet. 4:1-6"
+      }
+    },
+    "Wednesday W": {
+      "morning": {
+        "psalms": "113, 114",
+        "first": "Lam. 2:1-10",
+        "second": "1 Pet. 4:7-11"
+      }
+    },
+    "Thursday T": {
+      "morning": {
+        "psalms": "115",
+        "first": "Lam. 4:1-6, 9",
+        "second": "1 Pet. 4:12"
+      }
+    },
+    "Saturday F S": {
+      "morning": {
+        "psalms": "120, 123",
+        "first": "Lam. 5",
+        "second": "1 Pet. 5:8"
+      }
+    },
+    "SUNDAY NEXT": {
+      "morning": {
+        "psalms": "39",
+        "first": "Jer. 4:23",
+        "second": "Matt. 25:31"
+      }
+    },
+    "BEFORE ADVENT B": {
+      "morning": {
+        "psalms": "145",
+        "first": "*Jer. 3:14-18",
+        "second": "1 Cor. 11:17-32 S"
+      }
+    },
+    "Tuesday M": {
+      "morning": {
+        "psalms": "129, 130",
+        "first": "Joel 2:1-11",
+        "second": "2 Pet. 1:12"
+      }
+    },
+    "Wednesday T": {
+      "morning": {
+        "psalms": "136",
+        "first": "Joel 2:12-19",
+        "second": "2 Pet. 2:1-10a"
+      }
+    },
+    "Thursday W": {
+      "morning": {
+        "psalms": "137:1-6 & 138",
+        "first": "Joel 2:21",
+        "second": "2 Pet. 2:10b"
+      }
+    },
+    "Saturday T F S AUTUMNAL EMBER DAYS": {
+      "morning": {
+        "psalms": "146, 149",
+        "first": "Joel 3:9-17",
+        "second": "2 Pet. 3:11 OPTIONAL PSALMS AND LESSONS FOR THE"
+      }
+    },
+    "Ember Saturday THE DEDICATION": {
+      "morning": {
+        "psalms": "132",
+        "first": "Ezek. 33:1-9",
+        "second": "2 Cor. 6:1-10 E Psalms and Lessons Occasions Psalms First Lesson Second Lesson"
+      }
+    },
+    "OF A CHURCH PATRONAL FESTIVAL PATRONAL FESTIVAL PATRONAL FESTIVAL PATRONAL FESTIVAL PATRONAL FESTIVAL": {
+      "morning": {
+        "psalms": "132",
+        "first": "1 Kings 8:22-30",
+        "second": "John 10:22-30 (OF A BISHOP) 132 Isa. 61 Matt. 10:1-20 (OF A CONFESSOR) 3, 8 Jer. 15:15 Eph. 4:1-13 (OF A MARTYR) 30 Job 19:23-27 Luke 6:20-36 (OF A VIRGIN) 96, 97 Isa. 54:1-5, 11-14 Luke 10:38 (OF A MATRON) 85 Prov. 31:10 Rom. 12"
+      }
+    },
+    "INDEPENDENCE DAY": {
+      "morning": {
+        "psalms": "18:1-20",
+        "first": "Isa. 26:1-4, 7-8, 12",
+        "second": "John 8:31-36"
+      },
+      "evening": {
+        "psalms": "121, 122",
+        "first": "Deut. 4:1-14",
+        "second": "Gal. 4:26-5:1"
+      }
+    },
+    "THANKSGIVING": {
+      "morning": {
+        "psalms": "65",
+        "first": "Deut. 8:1-11, 17-20 1 Thess. 5:12-23",
+        "second": ""
+      },
+      "evening": {
+        "psalms": "147",
+        "first": "Isa. 12",
+        "second": "Phil. 4:4-7"
+      }
+    },
+    "DAY": {
+      "morning": {
+        "psalms": "145",
+        "first": "Deut. 26:1-11",
+        "second": "John 6:26-35"
+      },
+      "evening": {
+        "psalms": "104",
+        "first": "Deut. 11:8-21",
+        "second": "1 Tim. 6:6-16"
+      }
+    },
+    "A MEMORIAL DAY": {
+      "morning": {
+        "psalms": "148",
+        "first": "Ecclus. 44:1-15",
+        "second": "Heb. 11:32-12:2"
+      }
+    },
+    "A NATIONAL OR": {
+      "morning": {
+        "psalms": "145 or",
+        "first": "Isa. 25:1-9 & 26:1-4 Heb. 11:8-16 &",
+        "second": ""
+      }
+    },
+    "STATE FESTIVAL A NATIONAL OR": {
+      "morning": {
+        "psalms": "46, 47",
+        "first": "12:28",
+        "second": ""
+      }
+    },
+    "STATE FAST": {
+      "morning": {
+        "psalms": "3, 20 or 80 Dan. 9:3-19",
+        "first": "1 Pet. 2:9",
+        "second": ""
+      }
+    },
+    "THE END OF THE YEAR": {
+      "morning": {
+        "psalms": "90",
+        "first": "Eccles. 11:1-4, 6-10 Rev. 21:1-7",
+        "second": "& 12:13-14"
+      }
+    },
+    "BEFORE A": {
+      "morning": {
+        "psalms": "143:1-10",
+        "first": "Isa. 11:1-9",
+        "second": "Acts 19:1-7"
+      }
+    },
+    "CONFIRMATION BEFORE ORDINATIONS:": {
+      "morning": {
+        "psalms": "1, 15",
+        "first": "Ezek. 36:25-28",
+        "second": "Eph. 3:14"
+      }
+    },
+    "OF A DEACON": {
+      "morning": {
+        "psalms": "36:5 & 63 Isa. 6:1-8",
+        "first": "Mark 10:32-45",
+        "second": ""
+      }
+    },
+    "OF A PRIEST": {
+      "morning": {
+        "psalms": "132",
+        "first": "Ezek. 3:1-11",
+        "second": "2 Cor. 5:11-6:10"
+      }
+    },
+    "OF A BISHOP AT THE INSTITUTION": {
+      "morning": {
+        "psalms": "23, 100",
+        "first": "Isa. 61",
+        "second": "2 Tim. 2:1-15, 19-26"
+      }
+    },
+    "OF A MINISTER AT THE LAYING OF": {
+      "morning": {
+        "psalms": "99, 100",
+        "first": "Ezek. 33:1-9",
+        "second": "John 10:1-18"
+      }
+    },
+    "A CORNERSTONE ST. ANDREW": {
+      "morning": {
+        "psalms": "118",
+        "first": "Isa. 28:14-22",
+        "second": "1 Pet. 2:1-10 Psalms and Lessons for the Fixed Holy Da WHICH ARE NOT IN THE TABLE OF LESSON Eve"
+      }
+    },
+    "ST. MATTHEW": {
+      "morning": {
+        "psalms": "16-17",
+        "first": "Eve",
+        "second": ""
+      }
+    },
+    "ST. JOHN EVANGELIST": {
+      "evening": {
+        "psalms": "97",
+        "first": "Isa. 6:1-8",
+        "second": "Rev. 1"
+      }
+    },
+    "Epiphany Eve": {
+      "evening": {
+        "psalms": "29, 98",
+        "first": "Isa. 49:1-7",
+        "second": "Luke 3:15-22"
+      }
+    },
+    "EPTUAGESIMA": {
+      "evening": {
+        "psalms": "144",
+        "first": "1 Macc. 2:49-64",
+        "second": "1 Tim. 6:11-19"
+      }
+    },
+    "UNDAY": {
+      "evening": {
+        "psalms": "69:1-19,",
+        "first": "Dan. 9:3-10",
+        "second": "Luke 5:33-6:10"
+      }
+    },
+    "EXAGESIMA": {
+      "evening": {
+        "psalms": "147",
+        "first": "Eccles. 11:1-6",
+        "second": "John 4:31-38"
+      }
+    },
+    "UINQUAGESIMA": {
+      "evening": {
+        "psalms": "119:33-48",
+        "first": "Lev. 19:1-2, 9-18",
+        "second": "1 John 4"
+      }
+    },
+    "IRST": {
+      "evening": {
+        "psalms": "15, 92",
+        "first": "Jer. 17:5-14",
+        "second": "1 Cor. 10:1-13"
+      }
+    },
+    "N LENT": {
+      "evening": {
+        "psalms": "77",
+        "first": "Isa. 59:1-3, 9-21",
+        "second": "John 12:20-36 on. before Easter 42, 43 Lam. 1:7-12 John 14:15 ues. before Easter 51 Lam. 2:10, 13-19 John 15:17 ed. before Easter 74 Lam. 3:1, 14-33 John 16:16 aundy Thursday 142, 143 Lam. 3:40-58 John 17"
+      }
+    },
+    "IFTH SUNDAY": {
+      "evening": {
+        "psalms": "42, 43",
+        "first": "Hosea 6:1-6",
+        "second": "Heb. 10:1-25"
+      }
+    },
+    "IXTH SUNDAY": {
+      "evening": {
+        "psalms": "130, 138",
+        "first": "Jer. 8:9-15, 18-9:1",
+        "second": "1 Cor. 1:17"
+      }
+    },
+    "OOD FRIDAY": {
+      "evening": {
+        "psalms": "69:1-22 & 88",
+        "first": "Isa. 52:13-53:12",
+        "second": "1 Pet. 2:11 aster Even 27 Job 19:21-27a Rom. 6:3-11"
+      }
+    },
+    "ASTER": {
+      "evening": {
+        "psalms": "98, 114",
+        "first": "Isa. 51:9-16",
+        "second": "Luke 24:13-35"
+      }
+    },
+    "AY": {
+      "evening": {
+        "psalms": "118",
+        "first": "Isa. 12",
+        "second": "John 20:11-18 aster Monday 103 Exod. 15:1-13 John 20:1-10 aster Tuesday 115 Isa. 30:18-21 John 20:11-18 ednesday 148 Isa. 26:12-16, 19 John 20:19-23 hursday 147 Isa. 52:1-10 John 20:24 riday 110, 114 Zeph. 3:14 John 21:1-14 aturday 18:1-20 Jer. 31:10-14 John 21:15 the Christian Year"
+      }
+    },
+    "ST SUNDAY": {
+      "evening": {
+        "psalms": "33",
+        "first": "Zeph. 3:14",
+        "second": "John 20:19"
+      }
+    },
+    "ER EASTER": {
+      "evening": {
+        "psalms": "27",
+        "first": "Isa. 60:13",
+        "second": "John 8:12-30 day 111, 113 Isa. 51:1-11 Eph. 4:1-16 sday 121, 122 Isa. 51:12-16 Eph. 4:17 nesday 135 Isa. 52:1-2, 7-12 Eph. 5:1-14 for the Christian Year"
+      }
+    },
+    "OND SUNDAY": {
+      "evening": {
+        "psalms": "145",
+        "first": "Ezek. 34:11-16, 30-",
+        "second": "John 21:1-19"
+      }
+    },
+    "TER": {
+      "evening": {
+        "psalms": "49",
+        "first": "Job 21:17-33",
+        "second": "Luke 16:19"
+      }
+    },
+    "RD SUNDAY": {
+      "evening": {
+        "psalms": "68:1-20",
+        "first": "Isa. 26:12-16, 19",
+        "second": "2 Cor. 5"
+      }
+    },
+    "RTH SUNDAY": {
+      "evening": {
+        "psalms": "18:1-20",
+        "first": "Dan. 12:1-4, 13",
+        "second": "1 Thess. 4:13"
+      }
+    },
+    "Ascension Eve": {
+      "evening": {
+        "psalms": "99",
+        "first": "Three Children 29-37",
+        "second": "Luke 24:44"
+      }
+    },
+    "Whitsun Eve": {
+      "evening": {
+        "psalms": "46, 133",
+        "first": "Deut. 16:9-12",
+        "second": "Rom. 8:12-18"
+      }
+    },
+    "Trinity Eve": {
+      "evening": {
+        "psalms": "111, 113",
+        "first": "Num. 6:22",
+        "second": "2 Cor. 13:5"
+      }
+    },
+    "RST": {
+      "evening": {
+        "psalms": "119:33-48",
+        "first": "Deut. 30:11",
+        "second": "John 13:1-17,"
+      }
+    },
+    "INITY": {
+      "evening": {
+        "psalms": "85",
+        "first": "1 Sam. 1:1-11, 19-20",
+        "second": "Acts 6 nday 31 Ezra 5:1-2,6-17 Acts 9:1-19 esday 33 Ezra 6:1-12 Acts 9:20-31 dnesday 34 Ezra 6:13-18 Acts 9:32 ursday 39 Zech. 7:8 Acts 10:1-23 iday 41, 54 Zech. 8:1-13 Acts 10:24-33 turday 46, 47 Zech. 8:14 Acts 10:34"
+      }
+    },
+    "COND": {
+      "evening": {
+        "psalms": "112, 113",
+        "first": "1 Sam. 20:1-7, 12-42",
+        "second": "1 Pet. 1:17"
+      }
+    },
+    "NDAY": {
+      "evening": {
+        "psalms": "100, 101",
+        "first": "Eccles. 5:1-7",
+        "second": "Luke 18:9-14"
+      }
+    },
+    "TER TRINITY": {
+      "evening": {
+        "psalms": "30, 121",
+        "first": "2 Sam. 7:18",
+        "second": "Acts 15:1-21 nday 77 Nahum 1:3-8, 15 Rom. 8:18-27 esday 78 Nahum 2 Rom. 8:28 for the Christian Year"
+      }
+    },
+    "IRD": {
+      "evening": {
+        "psalms": "32, 36:5",
+        "first": "Jer. 23:1-8",
+        "second": "Luke 19:2-10"
+      }
+    },
+    "GHTH": {
+      "evening": {
+        "psalms": "25",
+        "first": "Ecclus. 6:22",
+        "second": "Luke 10:38"
+      }
+    },
+    "NTH": {
+      "evening": {
+        "psalms": "15, 46",
+        "first": "Isa. 44:1-8, 21-23",
+        "second": "Rom. 12:1-9"
+      }
+    },
+    "EVENTH": {
+      "evening": {
+        "psalms": "68 or 123, 142",
+        "first": "Ecclus. 35:10-19",
+        "second": "Mark 12:38"
+      }
+    },
+    "SUNDAY AFTER": {
+      "evening": {
+        "psalms": "107:1-9, 33-43 Jer. 2:1-9, 13",
+        "first": "Matt. 22:1-14",
+        "second": "or 84"
+      }
+    },
+    "NTY-SECOND": {
+      "evening": {
+        "psalms": "51",
+        "first": "1 Kings 8:46-53",
+        "second": "Luke 7:36"
+      }
+    },
+    "ER TRINITY": {
+      "evening": {
+        "psalms": "73",
+        "first": "2 Chron. 36:11",
+        "second": "Acts 28:16 day 56, 57 Deut. 10:12 Matt. 27:11-26 sday 67, 84 Deut. 13:1-11 Matt. 27:27-44 nesday 72 Deut. 15:7-15 Matt. 27:45-56 rsday 77 Deut. 17:14 Matt. 27:57 day 80 Deut. 18:15 Matt. 28:1-10 urday 65 Deut. 19:11 Matt. 28:11 or the Christian Year"
+      }
+    },
+    "NTY-THIRD": {
+      "evening": {
+        "psalms": "19, 67",
+        "first": "Ezek. 33:30",
+        "second": "1 Cor. 4:8-16"
+      }
+    },
+    "NTY-FOURTH": {
+      "evening": {
+        "psalms": "139",
+        "first": "Deut. 33:1-3, 26-29",
+        "second": "Jude 1-4, 17-25"
+      }
+    },
+    "HIRD SUNDAY": {
+      "evening": {
+        "psalms": "21, 22:23",
+        "first": "Joel 3:9-17",
+        "second": "Matt. 13:36-52"
+      }
+    },
+    "EFORE ADVENT": {
+      "evening": {
+        "psalms": "7",
+        "first": "Amos 5:14-24",
+        "second": "Gal. 6:1-10 onday 90 Deut. 24:10-18 1 Thess. 1 uesday 91 Deut. 25:1-3, 13-16 1 Thess. 2:1-16 ednesday 92 Deut. 26:1-11 1 Thess. 2:17- 3:13 hursday 103 Deut. 28:1-14 1 Thess. 4:1-12 riday 102 Deut. 29:2, 9-21 1 Thess. 4:13 aturday 145 Deut. 30:11 1 Thess. 5:1-11"
+      }
+    },
+    "ECOND SUNDAY": {
+      "evening": {
+        "psalms": "9",
+        "first": "Gen. 19:1-3, 12-17,",
+        "second": "Luke 17:20"
+      }
+    },
+    "DVENT": {
+      "evening": {
+        "psalms": "76, 96",
+        "first": "2 Esdras 8:63-9:13",
+        "second": "2 Pet. 3:1-14, 17-18 onday 107 Wisdom 1:1-7 1 Thess. 5:12 uesday 111, 112 Wisdom 6:1-11 2 Thess. 1 ednesday 118 Wisdom 6:12-21 2 Thess. 2:1-12 hursday 121, 122 Wisdom 7:7-14 2 Thess. 2:13- 3:5 riday 125, 126, 127 Wisdom 7:15-22a 2 Thess. 3:6 aturday 99, 100 Wisdom 7:22-8:1 Jude"
+      }
+    },
+    "UNDAY NEXT": {
+      "evening": {
+        "psalms": "90",
+        "first": "Eccles. 11:9-12:8,",
+        "second": "Heb. 13:1-21"
+      }
+    },
+    "DVENT AUTUMNAL EMBER DAYS": {
+      "evening": {
+        "psalms": "103",
+        "first": "Isa. 25:1-9",
+        "second": "John 5:17-29 onday 131, 133, 134 Wisdom 9:1-4, 9-11 Rev. 1:1-8 uesday 132 Wisdom 9:13 Rev. 1:9 ednesday 139 Wisdom 10:1-4, 15- Rev. 2:1-11 21 hursday 140, 141:1-4 Wisdom 11:21-12:2 Rev. 2:12-17 riday 144 Wisdom 12:12-19 Rev. 3:1-6 aturday 148, 150 Wisdom 13:1-9 Rev. 3:7-13 OPTIONAL PSALMS AND LESSONS FOR THE mber Wednesday 24, 26 Jer. 42:1-6 1 Tim. 3 mber Friday 84, 134 Ezek. 13:1-9 2 Tim. 2:19 mber Saturday 100 Isa. 6:1-8 Heb. 13:7-21 for Special Occasions Occasions Psalms First Lesson Second Lesson"
+      }
+    },
+    "THE DEDICATION": {
+      "evening": {
+        "psalms": "84",
+        "first": "Haggai 2:1-9",
+        "second": "1 Cor. 3:9-17"
+      }
+    },
+    "OF A CHURCH": {
+      "evening": {
+        "psalms": "48, 122",
+        "first": "Gen. 28:10-12, 16-17",
+        "second": "Heb. 10:19-25"
+      }
+    },
+    "PATRONAL FESTIVAL": {
+      "evening": {
+        "psalms": "148",
+        "first": "Esther 4:1, 5-17",
+        "second": "Luke 23:50- (OF A MATRON) 24:10 34 Isa. 49:14-21 2 John"
+      }
+    },
+    "AT A CHURCH": {
+      "evening": {
+        "psalms": "48",
+        "first": "Isa. 55",
+        "second": "Acts 15:22-31"
+      }
+    },
+    "CONVENTION": {
+      "evening": {
+        "psalms": "27",
+        "first": "Isa. 60",
+        "second": "1 Cor. 12:1-26"
+      }
+    },
+    "AT": {
+      "evening": {
+        "psalms": "67, 138",
+        "first": "Isa. 43:1-12",
+        "second": "Matt. 28:16"
+      }
+    },
+    "SERVICES": {
+      "evening": {
+        "psalms": "65",
+        "first": "Isa. 49:5-13",
+        "second": "Luke 10:1-9"
+      }
+    },
+    "IN THE": {
+      "evening": {
+        "psalms": "46, 47",
+        "first": "Isa. 55:1-11",
+        "second": "Luke 24:44-49"
+      }
+    },
+    "INTEREST": {
+      "evening": {
+        "psalms": "111, 112",
+        "first": "Job 28:12",
+        "second": "Gal. 3:24-4:7"
+      }
+    },
+    "OF": {
+      "evening": {
+        "psalms": "25",
+        "first": "Deut. 6:1-9, 20-25",
+        "second": "2 Tim. 3:14-"
+      }
+    },
+    "CHURCH": {
+      "evening": {
+        "psalms": "96",
+        "first": "Isa. 45:20",
+        "second": "Eph. 2:10"
+      }
+    },
+    "MISSIONS": {
+      "evening": {
+        "psalms": "97",
+        "first": "Isa. 60:1-11",
+        "second": "Eph. 3:1-12"
+      }
+    },
+    "AT SERVICES IN": {
+      "evening": {
+        "psalms": "41",
+        "first": "Prov. 11:24",
+        "second": "Matt. 7:15-21"
+      }
+    },
+    "THE INTEREST": {
+      "evening": {
+        "psalms": "112, 146",
+        "first": "Deut. 24:10",
+        "second": "Luke 10:23-37"
+      }
+    },
+    "SERVICE": {
+      "evening": {
+        "psalms": "34",
+        "first": "Eccles. 9:4-10",
+        "second": "Eph. 6:1-9"
+      }
+    },
+    "AT SERVICES": {
+      "evening": {
+        "psalms": "19, 63",
+        "first": "Deut. 11:18-21,",
+        "second": "Matt. 18:1-14"
+      }
+    },
+    "EDUCATION": {
+      "evening": {
+        "psalms": "27",
+        "first": "Isa. 28:9-17",
+        "second": "1 Pet. 2:1-10"
+      }
+    },
+    "CHRISTIAN UNITY": {
+      "evening": {
+        "psalms": "85 or 122, Isa. 35",
+        "first": "John 17",
+        "second": "133 ys S FOR THE CHRISTIAN YEAR Psalms First Lesson Second Lesson 102:15 & 117 Isa. 49:1-6 1 Cor. 4:1-16 96, 100 Zech. 8:20 John 12:20-36 23, 121 2 Sam. 15:17-21 John 11:1-16 112, 113 Isa. 43:8-13 1 Pet. 1:3-9 1, 19 Ecclus. 39:1-10 Gal. 1:1-5, 11-24‡ 67, 138 Jer. 1:4-10 Acts 26:1-23 113, 122 Exod. 13:11-16 Heb. 10:1-10 48, 134 Haggai 2:1-9 1 John 3:1-8 33 1 Sam. 16:1-13 1 John 2:15 145 1 Sam. 12:1-5 Acts 20:17-35 111, 131 Gen. 3:1-15 Rom. 5:12 36:5 & 138 1 Sam. 2:1-10 Matt. 1:18-23 67, 96 Ecclus. 51:13-22 Acts 12:25-13:3 19, 112 Ecclus. 2:1-11 2 Tim. 4:1-11, 16-18 119:33-48 Prov. 4:7-18 John 12:20-26 27 Isa. 30:18-21 John 17:1-8 112, 146 Ecclus. 31:3-11 Acts 4:32 97, 100 Isa. 42:5-12 Acts 14:8‡‡ 103 Ecclus. 48:1-10 Luke 1:5-23§§ 24, 96 Mal. 4 Matt. 11:2-19 118 Ezek. 3:4-11 Acts 4:8-20 23, 146 Ezek. 34:11-16 John 21:15-22 112, 113 Exod. 3:1-15 Mark 1:14-20 33 Jer. 26:8-15 Matt. 10:16-32 97, 99 1 Kings 19:1-12 2 Cor. 4:1-6 29, 93 Exod. 24:12 Phil. 3:13 1, 15 Deut. 18:15-19 Luke 6:12-23 46, 102:15 Isa. 66:1-2, 18-23 1 Pet. 5:1-11 65, 117 1 Chron. 29:9-17 Rom. 10:1-15 19, 112 Job 28:12 1 Tim. 6:6-19 148, 150 Dan. 12:1-3 Rev. 5 34 2 Kings 6:8-17 Acts 12:1-11 103 Ezek. 47:1-2,6-8,12 Luke 1:1-4 147 Ecclus. 38:1-14 Col. 4:2 66 Isa. 4:2 Acts 1:6-14 62, 121 Deut. 32:1-4 John 14:15 97, 112 Ecclus. 44:1-15 Heb. 11:32-12:2 148, 150 Wisdom 5:1-5, 14-16 Rev. 21:1-4, 22- 22:5 ‡ After Septuagesima, read Acts 22:1-21. ‡‡ After Trinity III, read Rom. 10:1-15. §§ In the week after Trinity, read Matt. 21:23-27."
+      }
+    }
+  },
+  "sections": {
+    "FIRST SUNDAY": {
+      "morning": {
+        "psalms": "66",
+        "first": "Wisdom 2:23-3:9",
+        "second": "Rom. 1:1-12 FIR"
+      },
+      "evening": {
+        "psalms": "84, 122",
+        "first": "1 Sam. 1:21",
+        "second": "Matt. 18:1-14"
+      }
+    },
+    "IN ADVENT": {
+      "morning": {
+        "psalms": "77, 100",
+        "first": "Jer. 33:7-16 1 Thess. 1",
+        "second": ""
+      },
+      "evening": {
+        "psalms": "102:15 & 146 Isa. 42:1-16",
+        "first": "Matt. 11:11-24",
+        "second": ""
+      },
+      "weekdays": {
+        "Monday": {
+          "morning": {
+            "psalms": "124, 128",
+            "first": "Joel 1:13",
+            "second": "2 Pet. 1:1-11 A"
+          },
+          "evening": {
+            "psalms": "4, 8",
+            "first": "Eccles. 5:8",
+            "second": "Matt. 22:15-33"
+          }
+        },
+        "Tuesday": {
+          "morning": {
+            "psalms": "82, 101",
+            "first": "Obadiah 10",
+            "second": "1 Pet. 1:13 T"
+          },
+          "evening": {
+            "psalms": "11, 12",
+            "first": "Eccles. 6:1-2, 7-12",
+            "second": "Matt. 22:34 the Christian Year nesday 13, 14 Eccles. 8:12-9:1 Matt. 23:1-12 rsday 16, 17 Eccles. 9:11 Matt. 23:13-23 day 6, 26 Eccles. 11 Matt. 23:25 urday 18:1-20 Eccles. 12 Matt. 24:1-14"
+          }
+        },
+        "Wednesday": {
+          "morning": {
+            "psalms": "86",
+            "first": "Mal. 1:6-11",
+            "second": "1 Pet. 2:1-10 W"
+          },
+          "evening": {
+            "psalms": "135",
+            "first": "Eccles. 2:18",
+            "second": "Matt. 20:17"
+          }
+        },
+        "Thursday": {
+          "morning": {
+            "psalms": "94",
+            "first": "Mal. 2:1-10",
+            "second": "1 Pet. 2:11-17"
+          },
+          "evening": {
+            "psalms": "137:1-6 & 138",
+            "first": "Eccles. 3:1-2, 9-15",
+            "second": "Matt. 21:1-16"
+          }
+        },
+        "Friday": {
+          "morning": {
+            "psalms": "142, 143",
+            "first": "Joel 3:1-8",
+            "second": "2 Pet. 3:1-10"
+          },
+          "evening": {
+            "psalms": "139",
+            "first": "Eccles. 3:16",
+            "second": "Matt. 21:17-32"
+          }
+        },
+        "Saturday": {
+          "morning": {
+            "psalms": "79",
+            "first": "Lev. 26:27-42",
+            "second": "Phil. 4 Sat Psalms and Lessons f"
+          },
+          "evening": {
+            "psalms": "19, 46",
+            "first": "Eccles. 5:1-7",
+            "second": "Matt. 21:33"
+          }
+        }
+      }
+    },
+    "SECOND SUNDAY": {
+      "morning": {
+        "psalms": "75, 138",
+        "first": "Isa. 2:6-19",
+        "second": "Matt. 25:14-29 S"
+      },
+      "evening": {
+        "psalms": "102:15 & 117 Isa. 45:1-15",
+        "first": "Rom. 9:14-26",
+        "second": ""
+      }
+    },
+    "THIRD SUNDAY": {
+      "morning": {
+        "psalms": "15, 85",
+        "first": "Ruth 1:1-17",
+        "second": "Col. 3:5-11 T"
+      },
+      "evening": {
+        "psalms": "27, 134",
+        "first": "Isa. 56:1-8",
+        "second": "John 2:13"
+      }
+    },
+    "Ember Wednesday": {
+      "morning": {
+        "psalms": "1, 15",
+        "first": "Deut. 18:15",
+        "second": "1 Cor. 1:1-18 E"
+      },
+      "evening": {
+        "psalms": "84",
+        "first": "Wisdom 9:9-11, 17-18",
+        "second": "Acts 5:12-28"
+      }
+    },
+    "Ember Friday": {
+      "morning": {
+        "psalms": "48",
+        "first": "2 Kings 2:1-15",
+        "second": "1 Cor. 9:7 E"
+      },
+      "evening": {
+        "psalms": "43, 134",
+        "first": "Isa. 52:1-10",
+        "second": "Acts 6"
+      }
+    },
+    "Ember Saturday": {
+      "morning": {
+        "psalms": "19",
+        "first": "Micah 3:5-8",
+        "second": "2 Tim. 1:1-14"
+      },
+      "evening": {
+        "psalms": "19, 23",
+        "first": "Ezek. 37:21b",
+        "second": "1 Tim. 6:6"
+      }
+    },
+    "FOURTH SUNDAY": {
+      "morning": {
+        "psalms": "116",
+        "first": "*Job 19:21-27a",
+        "second": "John 12:44"
+      },
+      "evening": {
+        "psalms": "116",
+        "first": "Isa. 55",
+        "second": "John 6:41-51"
+      }
+    },
+    "Christmas Eve": {
+      "morning": {
+        "psalms": "50",
+        "first": "Baruch 4:36-5:9",
+        "second": "Luke 1:67"
+      },
+      "evening": {
+        "psalms": "85",
+        "first": "Zech. 2:10",
+        "second": "Matt. 1:18"
+      }
+    },
+    "CHRISTMAS DAY": {
+      "morning": {
+        "psalms": "89:1-30",
+        "first": "Isa. 9:2-7",
+        "second": "Luke 2:1-20"
+      },
+      "evening": {
+        "psalms": "45",
+        "first": "Micah 4:1-5 &",
+        "second": "1 John 4:7-14 5:2-4"
+      }
+    },
+    "ST. STEPHEN": {
+      "morning": {
+        "psalms": "118",
+        "first": "2 Chron. 24:17-22",
+        "second": "Acts 6 Psalms and Lessons"
+      },
+      "evening": {
+        "psalms": "30, 31:1-6",
+        "first": "Wisdom 4:7-15",
+        "second": "Acts 7:59-8:8 for the Christian Year"
+      }
+    },
+    "ST. JOHN EVAN-": {
+      "morning": {
+        "psalms": "23, 24",
+        "first": "Exod. 33:12",
+        "second": "John 13:20-26,"
+      }
+    },
+    "HOLY INNOCENTS": {
+      "morning": {
+        "psalms": "8, 26",
+        "first": "Jer. 31:1-6, 15-16",
+        "second": "Matt. 18:1-14"
+      },
+      "evening": {
+        "psalms": "19, 126",
+        "first": "Isa. 54:1-13",
+        "second": "Mark 10:13-16, 23-31"
+      }
+    },
+    "AFTER CHRISTMAS": {
+      "morning": {
+        "psalms": "89:1-30",
+        "first": "Isa. 44:1-8, 21-23",
+        "second": "Col. 2:6-17"
+      },
+      "evening": {
+        "psalms": "132",
+        "first": "Haggai 2:1-9",
+        "second": "Luke 2:34-40"
+      }
+    },
+    "CIRCUMCISION": {
+      "morning": {
+        "psalms": "103",
+        "first": "Deut. 30:1-10",
+        "second": "Eph. 2:11"
+      },
+      "evening": {
+        "psalms": "148",
+        "first": "Deut. 30:11",
+        "second": "Rev. 19:11-16"
+      }
+    },
+    "EPIPHANY": {
+      "morning": {
+        "psalms": "16, 18-23",
+        "first": "Psalms and Lessons",
+        "second": "f"
+      },
+      "evening": {
+        "psalms": "76, 96",
+        "first": "2 Esdras 8:63-9:13",
+        "second": "2 Pet. 3:1-14, 17-18 or the Christian Year onday 103 Wisdom 1:1-7 1 Thess. 5:12 uesday 104 Wisdom 6:1-11 2 Thess. 1 ednesday 105 Wisdom 6:12-21 2 Thess. 2:1-12 hursday 114, 124 Wisdom 7:7-14 2 Thess. 2:13- 3:5 riday 116 Wisdom 7:15-22a 2 Thess. 3:6 aturday 85, 134 Wisdom 7:22-8:1 Jude"
+      }
+    },
+    "AFTER EPIPHANY": {
+      "morning": {
+        "psalms": "112, 113",
+        "first": "*Hab. 1:12-2:4,9-14",
+        "second": "Luke 12:35-48"
+      },
+      "evening": {
+        "psalms": "7",
+        "first": "Amos 5:14-24",
+        "second": "Gal. 6:1-10"
+      }
+    },
+    "FIFTH SUNDAY": {
+      "morning": {
+        "psalms": "65, 67",
+        "first": "*Ezek. 34:25",
+        "second": "Luke 11:1-13"
+      },
+      "evening": {
+        "psalms": "147",
+        "first": "Isa. 48:12-21",
+        "second": "Rev. 5"
+      }
+    },
+    "SIXTH SUNDAY": {
+      "morning": {
+        "psalms": "24, 97",
+        "first": "*Zech. 9:9-12",
+        "second": "Mark 11:1-11"
+      },
+      "evening": {
+        "psalms": "9",
+        "first": "Gen. 19:1-3, 12-17,",
+        "second": "Luke 17:20"
+      }
+    },
+    "AFTER": {
+      "morning": {
+        "psalms": "27",
+        "first": "Baruch 3:14-15, 29-37 John 9:1-38",
+        "second": ""
+      },
+      "evening": {
+        "psalms": "119:89-104",
+        "first": "Deut. 5:1-21",
+        "second": "Matt. 22:34"
+      }
+    },
+    "Friday F": {
+      "morning": {
+        "psalms": "106",
+        "first": "Lam. 4:11-20",
+        "second": "1 Pet. 5:1-7"
+      }
+    },
+    "Saturday S": {
+      "morning": {
+        "psalms": "104",
+        "first": "Mal. 3:16-4:6",
+        "second": "1 Pet. 3:1-12 F"
+      }
+    },
+    "SEPTUAGESIMA S": {
+      "morning": {
+        "psalms": "20, 121",
+        "first": "*Joshua 1:1-9",
+        "second": "2 Tim. 2:1-13"
+      }
+    },
+    "SUNDAY S M": {
+      "morning": {
+        "psalms": "1 & 18:21-35",
+        "first": "Ezek. 3:4-11",
+        "second": "Matt. 5:1-16 or 1 & 125"
+      }
+    },
+    "Monday T": {
+      "morning": {
+        "psalms": "123, 127",
+        "first": "Gen. 1:1-19",
+        "second": "Mark 6:7-13"
+      }
+    },
+    "Tuesday W": {
+      "morning": {
+        "psalms": "135",
+        "first": "Gen. 1:20-2:3",
+        "second": "Mark 6:14-29"
+      }
+    },
+    "SEXAGESIMA": {
+      "morning": {
+        "psalms": "71",
+        "first": "*Isa. 50:4-10",
+        "second": "2 Cor. 12:1-12 S"
+      }
+    },
+    "SUNDAY": {
+      "morning": {
+        "psalms": "8, 138",
+        "first": "*Isa. 64",
+        "second": "Matt. 23:1-12 AFT"
+      },
+      "evening": {
+        "psalms": "30, 146",
+        "first": "2 Kings 5:1-15a",
+        "second": "John 4:46b"
+      }
+    },
+    "Saturday Q": {
+      "morning": {
+        "psalms": "16",
+        "first": "Gen. 13:2, 5-18",
+        "second": "Mark 9:30-37 QUINQUAGESIMA 103 Wisdom 7:7-14 John 15:1-17 S"
+      }
+    },
+    "ASH WEDNESDAY": {
+      "morning": {
+        "psalms": "32, 143",
+        "first": "Isa. 58:1-12",
+        "second": "Heb. 12:1-14 T"
+      }
+    },
+    "Saturday F": {
+      "morning": {
+        "psalms": "28",
+        "first": "Gen. 22:1-14, 19",
+        "second": "1 Cor. 2"
+      }
+    },
+    "IN LENT": {
+      "morning": {
+        "psalms": "18:1-20",
+        "first": "*Ezek. 39:21",
+        "second": "2 Cor. 3:12"
+      },
+      "evening": {
+        "psalms": "46, 122",
+        "first": "2 Esdras 2:15-32",
+        "second": "Rev. 3:1-12"
+      }
+    },
+    "Ember Saturday SECOND SUNDAY": {
+      "morning": {
+        "psalms": "101",
+        "first": "Ezek. 34:17-25,",
+        "second": "2 Tim. 2:1-15 30-31 86, 142 *1 Kings 8:37-43 Col. 3:12-17"
+      }
+    },
+    "IN LENT I": {
+      "morning": {
+        "psalms": "71",
+        "first": "Deut. 18:15",
+        "second": "Luke 20:9-18 F"
+      }
+    },
+    "Tuesday M T": {
+      "morning": {
+        "psalms": "123, 127",
+        "first": "Exod. 4:10-18,",
+        "second": "1 Cor. 15:20-34 27-31"
+      }
+    },
+    "Wednesday W T": {
+      "morning": {
+        "psalms": "128, 129",
+        "first": "Exod. 5:1-9, 19-",
+        "second": "1 Cor. 15:35-49 6:1"
+      }
+    },
+    "Thursday F": {
+      "morning": {
+        "psalms": "144",
+        "first": "Exod. 11:1-8",
+        "second": "1 Cor. 15:50"
+      }
+    },
+    "Friday S": {
+      "morning": {
+        "psalms": "95 & 141:1-4,",
+        "first": "Exod. 12:21-28",
+        "second": "1 Cor. 16:1-14 146"
+      }
+    },
+    "Saturday S I": {
+      "morning": {
+        "psalms": "147",
+        "first": "Exod. 12:29-39,",
+        "second": "1 Cor. 16:15 42"
+      }
+    },
+    "IN LENT M": {
+      "morning": {
+        "psalms": "22",
+        "first": "Isa. 52:13-53:12",
+        "second": "Matt. 26 Mon. before Easter 71 Isa. 42:1-7 John 14:1-14 T Tues. before Easter 6, 12 Hosea 14 John 15:1-16 W Wed. before Easter 94 Zech. 12:9-10 & John 16:1-15 M 13:1, 7-9 G Maundy Thursday 116 Jer. 31:31-34 John 13:18 E"
+      }
+    },
+    "GOOD FRIDAY": {
+      "morning": {
+        "psalms": "22, 40:1-16, 54",
+        "first": "Gen. 22:1-18 or",
+        "second": "John 18 Wisdom 2:1, 12-24"
+      }
+    },
+    "Easter Even E": {
+      "morning": {
+        "psalms": "14, 16",
+        "first": "Job 14:1-14",
+        "second": "John 19:38 or E Heb. 4 D"
+      }
+    },
+    "EASTER E": {
+      "morning": {
+        "psalms": "93, 111",
+        "first": "* Isa. 25:1-9 Matt. 28:1-10, 16-20",
+        "second": ""
+      }
+    },
+    "DAY W": {
+      "morning": {
+        "psalms": "57",
+        "first": "Exod. 12:1-14 Rev. 14:1-7, 12-13",
+        "second": ""
+      }
+    },
+    "Easter Monday": {
+      "morning": {
+        "psalms": "2",
+        "first": "Isa. 61:1-3, 10-11 Luke 24:1-12",
+        "second": "T"
+      }
+    },
+    "Easter Tuesday": {
+      "morning": {
+        "psalms": "30",
+        "first": "Dan. 12:1-4, 13",
+        "second": "1 Thess. 4:13 F"
+      }
+    },
+    "AFTER EASTER": {
+      "morning": {
+        "psalms": "118",
+        "first": "2 Esdras 14:27-35",
+        "second": "Acts 4:1-13, 33"
+      },
+      "evening": {
+        "psalms": "144",
+        "first": "Ezek. 36:25",
+        "second": "Mark 11:22-26"
+      }
+    },
+    "Saturday SEC AFT": {
+      "morning": {
+        "psalms": "42, 43",
+        "first": "Exod. 17:1-7",
+        "second": "Heb. 4:14-5:14"
+      }
+    },
+    "SECOND SUNDAY EAS": {
+      "morning": {
+        "psalms": "23, 146",
+        "first": "*Isa. 40:1-11",
+        "second": "John 10:1-10"
+      }
+    },
+    "AFTER EASTER AFT": {
+      "morning": {
+        "psalms": "113, 124",
+        "first": "*1 Sam. 2:1b-10",
+        "second": "Acts 2:22-36 THI"
+      }
+    },
+    "Saturday FOU AFT": {
+      "morning": {
+        "psalms": "99, 100",
+        "first": "Exod. 34:1-10, 29-",
+        "second": "Heb. 11:17-31 35"
+      }
+    },
+    "Rogation Monday": {
+      "morning": {
+        "psalms": "104",
+        "first": "Deut. 8:1-11, 17-20 Matt. 6:5-15",
+        "second": ""
+      },
+      "evening": {
+        "psalms": "34",
+        "first": "Deut. 28:1-14",
+        "second": "James 1:1-17"
+      }
+    },
+    "Rogation Tuesday": {
+      "morning": {
+        "psalms": "80",
+        "first": "Deut. 11:10-17",
+        "second": "Matt. 6:24 Rogation Wednesday 144 Jer. 14:1-9 1 John 5:5-15"
+      },
+      "evening": {
+        "psalms": "65, 67",
+        "first": "1 Kings 8:22-30",
+        "second": "James 4:8"
+      }
+    },
+    "ASCENSION DAY": {
+      "morning": {
+        "psalms": "96",
+        "first": "Dan. 7:9-10, 13-14 Eph. 4:1-16",
+        "second": ""
+      },
+      "evening": {
+        "psalms": "24, 47",
+        "first": "Isa. 33:5-6, 17, 20-22",
+        "second": "Heb. 4:14-5:10"
+      }
+    },
+    "ASCENSION": {
+      "morning": {
+        "psalms": "72",
+        "first": "Isa. 65:17",
+        "second": "Rev. 21:1-14, 21-27"
+      },
+      "evening": {
+        "psalms": "97, 110",
+        "first": "Dan. 7:9-10, 13-14",
+        "second": "Rev. 22"
+      }
+    },
+    "WHITSUNDAY": {
+      "morning": {
+        "psalms": "68 or 18:1-20 Wisdom 1:1-7",
+        "first": "John 4:19-26",
+        "second": "145 *Joel 2:28 Rom. 8:1-11"
+      },
+      "evening": {
+        "psalms": "104",
+        "first": "Wisdom 7:22-8:1",
+        "second": "1 Cor. 2 48, 122 Isa. 11:1-9 John 6:53-69"
+      }
+    },
+    "Whit Monday": {
+      "morning": {
+        "psalms": "139",
+        "first": "Wisdom 9:1-6",
+        "second": "1 Cor. 3:9-17"
+      },
+      "evening": {
+        "psalms": "103",
+        "first": "Jer. 31:31-34",
+        "second": "Acts 4:13-22"
+      }
+    },
+    "Whit Tuesday": {
+      "morning": {
+        "psalms": "148",
+        "first": "Ezek. 36:22-28",
+        "second": "1 Cor. 12:1-13"
+      },
+      "evening": {
+        "psalms": "145",
+        "first": "Num. 11:16-17, 24-30",
+        "second": "Acts 4:23"
+      }
+    },
+    "TRINITY": {
+      "morning": {
+        "psalms": "91",
+        "first": "Exod. 33:1, 12-23",
+        "second": "Heb. 4:1-13"
+      },
+      "evening": {
+        "psalms": "111, 112",
+        "first": "2 Kings 2:1-15",
+        "second": "Acts 24:10"
+      }
+    },
+    "FIRST": {
+      "morning": {
+        "psalms": "73",
+        "first": "*Jer. 23:23-32",
+        "second": "Matt. 7:13-14, FI"
+      }
+    },
+    "SECOND": {
+      "morning": {
+        "psalms": "15, 19",
+        "first": "Job 31:13-28",
+        "second": "1 Cor. 13 SE"
+      },
+      "evening": {
+        "psalms": "26, 119:1-16",
+        "first": "2 Sam. 12:1-10,",
+        "second": "1 Cor. 6:9"
+      }
+    },
+    "AFTER TRINITY": {
+      "morning": {
+        "psalms": "23, 102:15",
+        "first": "Deut. 34",
+        "second": "2 Tim. 4:1-8"
+      },
+      "evening": {
+        "psalms": "118",
+        "first": "2 Kings 6:8-23",
+        "second": "Acts 25:1-22"
+      }
+    },
+    "THIRD": {
+      "morning": {
+        "psalms": "145",
+        "first": "*Jer 31:1-14",
+        "second": "Matt. 9:9-13"
+      },
+      "evening": {
+        "psalms": "119:113-128 &",
+        "first": "Amos 5:4-15",
+        "second": "Gal. 5:16-24"
+      }
+    },
+    "FOURTH": {
+      "morning": {
+        "psalms": "91",
+        "first": "*Lam 3:22-33",
+        "second": "Matt. 10:24-39"
+      },
+      "evening": {
+        "psalms": "51",
+        "first": "Isa. 29:9-15",
+        "second": "Matt. 15:1-20"
+      }
+    },
+    "FIFTH": {
+      "morning": {
+        "psalms": "62, 63",
+        "first": "*Eccles. 2:1-11, 18-23 Matt. 19:16",
+        "second": ""
+      },
+      "evening": {
+        "psalms": "66",
+        "first": "Prov. 3:1-7, 11-12",
+        "second": "Luke 14:25"
+      }
+    },
+    "SIXTH": {
+      "morning": {
+        "psalms": "85",
+        "first": "2 Sam. 19:16-23",
+        "second": "Matt. 5:38"
+      },
+      "evening": {
+        "psalms": "57, 130",
+        "first": "Exod. 24:1-11, 16-18",
+        "second": "Heb. 9:18"
+      }
+    },
+    "SEVENTH": {
+      "morning": {
+        "psalms": "18:1-20",
+        "first": "*Hosea 14",
+        "second": "Rom. 6:12-18"
+      },
+      "evening": {
+        "psalms": "50",
+        "first": "Dan. 5:1-9, 13-30",
+        "second": "Rom. 1:17-21,"
+      }
+    },
+    "EIGHTH": {
+      "morning": {
+        "psalms": "119:33-48",
+        "first": "*Ecclus 1:18-27",
+        "second": "John 7:14-24 EI"
+      }
+    },
+    "NINTH NI": {
+      "morning": {
+        "psalms": "115",
+        "first": "Ezek. 14:1-11",
+        "second": "1 Thess. 4:1-12"
+      }
+    },
+    "SUNDAY SU": {
+      "morning": {
+        "psalms": "103",
+        "first": "* Wisdom 11:21-12:2",
+        "second": "John 8:1-11"
+      }
+    },
+    "AFTER TRINITY AF": {
+      "morning": {
+        "psalms": "91",
+        "first": "Gen. 28:10",
+        "second": "2 Cor. 9"
+      }
+    },
+    "TENTH": {
+      "morning": {
+        "psalms": "145",
+        "first": "*Ecclus. 1:1-10",
+        "second": "John 8:25-36 Sa"
+      }
+    },
+    "ELEVENTH": {
+      "morning": {
+        "psalms": "124, 125",
+        "first": "*Isa. 26:12-16, 19",
+        "second": "Rom. 8:26"
+      }
+    },
+    "TWELFTH": {
+      "morning": {
+        "psalms": "139",
+        "first": "*Ecclus. 15:11",
+        "second": "Phil. 2:12-18"
+      },
+      "evening": {
+        "psalms": "27",
+        "first": "Tobit 13:1b-5, 7-11",
+        "second": "Rom. 15:14-21"
+      }
+    },
+    "THIRTEENTH": {
+      "morning": {
+        "psalms": "104",
+        "first": "*Ecclus. 17:1-15",
+        "second": "Mark 3:20-21,"
+      },
+      "evening": {
+        "psalms": "11, 12",
+        "first": "Deut. 15:7-15",
+        "second": "Matt. 26:6-13"
+      }
+    },
+    "FOURTEENTH": {
+      "morning": {
+        "psalms": "19, 24",
+        "first": "*Micah 6:1-8",
+        "second": "Phil. 4:4-13"
+      },
+      "evening": {
+        "psalms": "50",
+        "first": "Jer. 7:1-11",
+        "second": "Luke 13:18-30"
+      }
+    },
+    "FIFTEENTH": {
+      "morning": {
+        "psalms": "49",
+        "first": "*Ecclus 5:1-10",
+        "second": "Luke 12:13-21"
+      },
+      "evening": {
+        "psalms": "26, 128",
+        "first": "Eccles. 5:8",
+        "second": "1 Tim. 6:1-10"
+      }
+    },
+    "SIXTEENTH": {
+      "morning": {
+        "psalms": "116",
+        "first": "*Isa. 12",
+        "second": "John 11:21-44"
+      },
+      "evening": {
+        "psalms": "90",
+        "first": "Ezek. 33:1-9",
+        "second": "Matt. 24:37"
+      }
+    },
+    "SEVENTEENTH": {
+      "morning": {
+        "psalms": "25",
+        "first": "*Jer. 13:15-21",
+        "second": "Mark 10:35-45"
+      },
+      "evening": {
+        "psalms": "36:5 & 130",
+        "first": "Mal. 2:1-10",
+        "second": "Luke 13:10-17"
+      }
+    },
+    "EIGHTEENTH": {
+      "morning": {
+        "psalms": "48, 112",
+        "first": "Prov. 2:1-9",
+        "second": "1 Tim. 3:14-"
+      },
+      "evening": {
+        "psalms": "147",
+        "first": "Deut. 11:18-21, 26-",
+        "second": "Gal. 1:1-12"
+      }
+    },
+    "NINETEENTH": {
+      "morning": {
+        "psalms": "72",
+        "first": "*Job 24:1-17",
+        "second": "Titus 2"
+      },
+      "evening": {
+        "psalms": "80",
+        "first": "Jer. 5:7-19",
+        "second": "2 Cor. 13"
+      }
+    },
+    "TWENTIETH": {
+      "morning": {
+        "psalms": "11, 12",
+        "first": "Mal. 2:14",
+        "second": "Matt. 19:3-9a,"
+      },
+      "evening": {
+        "psalms": "145",
+        "first": "Jer. 31:31-37",
+        "second": "John 13:31-35"
+      }
+    },
+    "TWENTY-FIRST": {
+      "morning": {
+        "psalms": "76, 121",
+        "first": "*Isa. 59:15b",
+        "second": "2 Cor. 10:1-7,"
+      },
+      "evening": {
+        "psalms": "25",
+        "first": "Gen. 15:1-6",
+        "second": "Rom. 4:1-8"
+      }
+    },
+    "Saturday TWE": {
+      "morning": {
+        "psalms": "31",
+        "first": "2 Kings 23:24-30",
+        "second": "3 John"
+      }
+    },
+    "TWENTY-THIRD": {
+      "morning": {
+        "psalms": "33",
+        "first": "Jer. 29:1, 4-14",
+        "second": "Titus 3:1-8 SUN"
+      }
+    },
+    "SUNDAY AFT": {
+      "morning": {
+        "psalms": "20, 28",
+        "first": "Ecclus. 36:1-17",
+        "second": "1 Tim. 2:1-8 SUN AFTER TRINITY 136 Joshua 23:1-3, 11-16 Luke 13:1-9"
+      }
+    },
+    "BEFORE ADVENT": {
+      "morning": {
+        "psalms": "93, 98",
+        "first": "*Isa. 66:1-2, 10,",
+        "second": "2 Thess. 1 B 12-16, 18-23 A"
+      }
+    },
+    "Monday M": {
+      "morning": {
+        "psalms": "105",
+        "first": "Lam. 1:1-6",
+        "second": "1 Pet. 3:13"
+      }
+    },
+    "Tuesday T": {
+      "morning": {
+        "psalms": "106",
+        "first": "Lam. 1:15",
+        "second": "1 Pet. 4:1-6"
+      }
+    },
+    "Wednesday W": {
+      "morning": {
+        "psalms": "113, 114",
+        "first": "Lam. 2:1-10",
+        "second": "1 Pet. 4:7-11"
+      }
+    },
+    "Thursday T": {
+      "morning": {
+        "psalms": "115",
+        "first": "Lam. 4:1-6, 9",
+        "second": "1 Pet. 4:12"
+      }
+    },
+    "Saturday F S": {
+      "morning": {
+        "psalms": "120, 123",
+        "first": "Lam. 5",
+        "second": "1 Pet. 5:8"
+      }
+    },
+    "SUNDAY NEXT": {
+      "morning": {
+        "psalms": "39",
+        "first": "Jer. 4:23",
+        "second": "Matt. 25:31"
+      }
+    },
+    "BEFORE ADVENT B": {
+      "morning": {
+        "psalms": "145",
+        "first": "*Jer. 3:14-18",
+        "second": "1 Cor. 11:17-32 S"
+      }
+    },
+    "Tuesday M": {
+      "morning": {
+        "psalms": "129, 130",
+        "first": "Joel 2:1-11",
+        "second": "2 Pet. 1:12"
+      }
+    },
+    "Wednesday T": {
+      "morning": {
+        "psalms": "136",
+        "first": "Joel 2:12-19",
+        "second": "2 Pet. 2:1-10a"
+      }
+    },
+    "Thursday W": {
+      "morning": {
+        "psalms": "137:1-6 & 138",
+        "first": "Joel 2:21",
+        "second": "2 Pet. 2:10b"
+      }
+    },
+    "Saturday T F S AUTUMNAL EMBER DAYS": {
+      "morning": {
+        "psalms": "146, 149",
+        "first": "Joel 3:9-17",
+        "second": "2 Pet. 3:11 OPTIONAL PSALMS AND LESSONS FOR THE"
+      }
+    },
+    "Ember Saturday THE DEDICATION": {
+      "morning": {
+        "psalms": "132",
+        "first": "Ezek. 33:1-9",
+        "second": "2 Cor. 6:1-10 E Psalms and Lessons Occasions Psalms First Lesson Second Lesson"
+      }
+    },
+    "OF A CHURCH PATRONAL FESTIVAL PATRONAL FESTIVAL PATRONAL FESTIVAL PATRONAL FESTIVAL PATRONAL FESTIVAL": {
+      "morning": {
+        "psalms": "132",
+        "first": "1 Kings 8:22-30",
+        "second": "John 10:22-30 (OF A BISHOP) 132 Isa. 61 Matt. 10:1-20 (OF A CONFESSOR) 3, 8 Jer. 15:15 Eph. 4:1-13 (OF A MARTYR) 30 Job 19:23-27 Luke 6:20-36 (OF A VIRGIN) 96, 97 Isa. 54:1-5, 11-14 Luke 10:38 (OF A MATRON) 85 Prov. 31:10 Rom. 12"
+      }
+    },
+    "INDEPENDENCE DAY": {
+      "morning": {
+        "psalms": "18:1-20",
+        "first": "Isa. 26:1-4, 7-8, 12",
+        "second": "John 8:31-36"
+      },
+      "evening": {
+        "psalms": "121, 122",
+        "first": "Deut. 4:1-14",
+        "second": "Gal. 4:26-5:1"
+      }
+    },
+    "THANKSGIVING": {
+      "morning": {
+        "psalms": "65",
+        "first": "Deut. 8:1-11, 17-20 1 Thess. 5:12-23",
+        "second": ""
+      },
+      "evening": {
+        "psalms": "147",
+        "first": "Isa. 12",
+        "second": "Phil. 4:4-7"
+      }
+    },
+    "A MEMORIAL DAY": {
+      "morning": {
+        "psalms": "148",
+        "first": "Ecclus. 44:1-15",
+        "second": "Heb. 11:32-12:2"
+      }
+    },
+    "A NATIONAL OR": {
+      "morning": {
+        "psalms": "145 or",
+        "first": "Isa. 25:1-9 & 26:1-4 Heb. 11:8-16 &",
+        "second": ""
+      }
+    },
+    "STATE FESTIVAL A NATIONAL OR": {
+      "morning": {
+        "psalms": "46, 47",
+        "first": "12:28",
+        "second": ""
+      }
+    },
+    "STATE FAST": {
+      "morning": {
+        "psalms": "3, 20 or 80 Dan. 9:3-19",
+        "first": "1 Pet. 2:9",
+        "second": ""
+      }
+    },
+    "THE END OF THE YEAR": {
+      "morning": {
+        "psalms": "90",
+        "first": "Eccles. 11:1-4, 6-10 Rev. 21:1-7",
+        "second": "& 12:13-14"
+      }
+    },
+    "BEFORE A": {
+      "morning": {
+        "psalms": "143:1-10",
+        "first": "Isa. 11:1-9",
+        "second": "Acts 19:1-7"
+      }
+    },
+    "CONFIRMATION BEFORE ORDINATIONS:": {
+      "morning": {
+        "psalms": "1, 15",
+        "first": "Ezek. 36:25-28",
+        "second": "Eph. 3:14"
+      }
+    },
+    "OF A DEACON": {
+      "morning": {
+        "psalms": "36:5 & 63 Isa. 6:1-8",
+        "first": "Mark 10:32-45",
+        "second": ""
+      }
+    },
+    "OF A PRIEST": {
+      "morning": {
+        "psalms": "132",
+        "first": "Ezek. 3:1-11",
+        "second": "2 Cor. 5:11-6:10"
+      }
+    },
+    "OF A BISHOP AT THE INSTITUTION": {
+      "morning": {
+        "psalms": "23, 100",
+        "first": "Isa. 61",
+        "second": "2 Tim. 2:1-15, 19-26"
+      }
+    },
+    "OF A MINISTER AT THE LAYING OF": {
+      "morning": {
+        "psalms": "99, 100",
+        "first": "Ezek. 33:1-9",
+        "second": "John 10:1-18"
+      }
+    },
+    "A CORNERSTONE ST. ANDREW": {
+      "morning": {
+        "psalms": "118",
+        "first": "Isa. 28:14-22",
+        "second": "1 Pet. 2:1-10 Psalms and Lessons for the Fixed Holy Da WHICH ARE NOT IN THE TABLE OF LESSON Eve"
+      }
+    },
+    "ST. MATTHEW": {
+      "morning": {
+        "psalms": "16-17",
+        "first": "Eve",
+        "second": ""
+      }
+    },
+    "ST. JOHN EVANGELIST": {
+      "evening": {
+        "psalms": "97",
+        "first": "Isa. 6:1-8",
+        "second": "Rev. 1"
+      }
+    },
+    "Epiphany Eve": {
+      "evening": {
+        "psalms": "29, 98",
+        "first": "Isa. 49:1-7",
+        "second": "Luke 3:15-22"
+      }
+    },
+    "EPTUAGESIMA": {
+      "evening": {
+        "psalms": "144",
+        "first": "1 Macc. 2:49-64",
+        "second": "1 Tim. 6:11-19"
+      }
+    },
+    "UNDAY": {
+      "evening": {
+        "psalms": "69:1-19,",
+        "first": "Dan. 9:3-10",
+        "second": "Luke 5:33-6:10"
+      }
+    },
+    "EXAGESIMA": {
+      "evening": {
+        "psalms": "147",
+        "first": "Eccles. 11:1-6",
+        "second": "John 4:31-38"
+      }
+    },
+    "UINQUAGESIMA": {
+      "evening": {
+        "psalms": "119:33-48",
+        "first": "Lev. 19:1-2, 9-18",
+        "second": "1 John 4"
+      }
+    },
+    "IRST": {
+      "evening": {
+        "psalms": "15, 92",
+        "first": "Jer. 17:5-14",
+        "second": "1 Cor. 10:1-13"
+      }
+    },
+    "N LENT": {
+      "evening": {
+        "psalms": "77",
+        "first": "Isa. 59:1-3, 9-21",
+        "second": "John 12:20-36 on. before Easter 42, 43 Lam. 1:7-12 John 14:15 ues. before Easter 51 Lam. 2:10, 13-19 John 15:17 ed. before Easter 74 Lam. 3:1, 14-33 John 16:16 aundy Thursday 142, 143 Lam. 3:40-58 John 17"
+      }
+    },
+    "IFTH SUNDAY": {
+      "evening": {
+        "psalms": "42, 43",
+        "first": "Hosea 6:1-6",
+        "second": "Heb. 10:1-25"
+      }
+    },
+    "IXTH SUNDAY": {
+      "evening": {
+        "psalms": "130, 138",
+        "first": "Jer. 8:9-15, 18-9:1",
+        "second": "1 Cor. 1:17"
+      }
+    },
+    "OOD FRIDAY": {
+      "evening": {
+        "psalms": "69:1-22 & 88",
+        "first": "Isa. 52:13-53:12",
+        "second": "1 Pet. 2:11 aster Even 27 Job 19:21-27a Rom. 6:3-11"
+      }
+    },
+    "ASTER": {
+      "evening": {
+        "psalms": "98, 114",
+        "first": "Isa. 51:9-16",
+        "second": "Luke 24:13-35"
+      }
+    },
+    "ST SUNDAY": {
+      "evening": {
+        "psalms": "33",
+        "first": "Zeph. 3:14",
+        "second": "John 20:19"
+      }
+    },
+    "ER EASTER": {
+      "evening": {
+        "psalms": "27",
+        "first": "Isa. 60:13",
+        "second": "John 8:12-30 day 111, 113 Isa. 51:1-11 Eph. 4:1-16 sday 121, 122 Isa. 51:12-16 Eph. 4:17 nesday 135 Isa. 52:1-2, 7-12 Eph. 5:1-14 for the Christian Year"
+      }
+    },
+    "OND SUNDAY": {
+      "evening": {
+        "psalms": "145",
+        "first": "Ezek. 34:11-16, 30-",
+        "second": "John 21:1-19"
+      }
+    },
+    "RD SUNDAY": {
+      "evening": {
+        "psalms": "68:1-20",
+        "first": "Isa. 26:12-16, 19",
+        "second": "2 Cor. 5"
+      }
+    },
+    "RTH SUNDAY": {
+      "evening": {
+        "psalms": "18:1-20",
+        "first": "Dan. 12:1-4, 13",
+        "second": "1 Thess. 4:13"
+      }
+    },
+    "Ascension Eve": {
+      "evening": {
+        "psalms": "99",
+        "first": "Three Children 29-37",
+        "second": "Luke 24:44"
+      }
+    },
+    "Whitsun Eve": {
+      "evening": {
+        "psalms": "46, 133",
+        "first": "Deut. 16:9-12",
+        "second": "Rom. 8:12-18"
+      }
+    },
+    "Trinity Eve": {
+      "evening": {
+        "psalms": "111, 113",
+        "first": "Num. 6:22",
+        "second": "2 Cor. 13:5"
+      }
+    },
+    "INITY": {
+      "evening": {
+        "psalms": "85",
+        "first": "1 Sam. 1:1-11, 19-20",
+        "second": "Acts 6 nday 31 Ezra 5:1-2,6-17 Acts 9:1-19 esday 33 Ezra 6:1-12 Acts 9:20-31 dnesday 34 Ezra 6:13-18 Acts 9:32 ursday 39 Zech. 7:8 Acts 10:1-23 iday 41, 54 Zech. 8:1-13 Acts 10:24-33 turday 46, 47 Zech. 8:14 Acts 10:34"
+      }
+    },
+    "COND": {
+      "evening": {
+        "psalms": "112, 113",
+        "first": "1 Sam. 20:1-7, 12-42",
+        "second": "1 Pet. 1:17"
+      }
+    },
+    "NDAY": {
+      "evening": {
+        "psalms": "100, 101",
+        "first": "Eccles. 5:1-7",
+        "second": "Luke 18:9-14"
+      }
+    },
+    "TER TRINITY": {
+      "evening": {
+        "psalms": "30, 121",
+        "first": "2 Sam. 7:18",
+        "second": "Acts 15:1-21 nday 77 Nahum 1:3-8, 15 Rom. 8:18-27 esday 78 Nahum 2 Rom. 8:28 for the Christian Year"
+      }
+    },
+    "GHTH": {
+      "evening": {
+        "psalms": "25",
+        "first": "Ecclus. 6:22",
+        "second": "Luke 10:38"
+      }
+    },
+    "EVENTH": {
+      "evening": {
+        "psalms": "68 or 123, 142",
+        "first": "Ecclus. 35:10-19",
+        "second": "Mark 12:38"
+      }
+    },
+    "SUNDAY AFTER": {
+      "evening": {
+        "psalms": "107:1-9, 33-43 Jer. 2:1-9, 13",
+        "first": "Matt. 22:1-14",
+        "second": "or 84"
+      }
+    },
+    "NTY-SECOND": {
+      "evening": {
+        "psalms": "51",
+        "first": "1 Kings 8:46-53",
+        "second": "Luke 7:36"
+      }
+    },
+    "ER TRINITY": {
+      "evening": {
+        "psalms": "73",
+        "first": "2 Chron. 36:11",
+        "second": "Acts 28:16 day 56, 57 Deut. 10:12 Matt. 27:11-26 sday 67, 84 Deut. 13:1-11 Matt. 27:27-44 nesday 72 Deut. 15:7-15 Matt. 27:45-56 rsday 77 Deut. 17:14 Matt. 27:57 day 80 Deut. 18:15 Matt. 28:1-10 urday 65 Deut. 19:11 Matt. 28:11 or the Christian Year"
+      }
+    },
+    "NTY-THIRD": {
+      "evening": {
+        "psalms": "19, 67",
+        "first": "Ezek. 33:30",
+        "second": "1 Cor. 4:8-16"
+      }
+    },
+    "NTY-FOURTH": {
+      "evening": {
+        "psalms": "139",
+        "first": "Deut. 33:1-3, 26-29",
+        "second": "Jude 1-4, 17-25"
+      }
+    },
+    "HIRD SUNDAY": {
+      "evening": {
+        "psalms": "21, 22:23",
+        "first": "Joel 3:9-17",
+        "second": "Matt. 13:36-52"
+      }
+    },
+    "EFORE ADVENT": {
+      "evening": {
+        "psalms": "7",
+        "first": "Amos 5:14-24",
+        "second": "Gal. 6:1-10 onday 90 Deut. 24:10-18 1 Thess. 1 uesday 91 Deut. 25:1-3, 13-16 1 Thess. 2:1-16 ednesday 92 Deut. 26:1-11 1 Thess. 2:17- 3:13 hursday 103 Deut. 28:1-14 1 Thess. 4:1-12 riday 102 Deut. 29:2, 9-21 1 Thess. 4:13 aturday 145 Deut. 30:11 1 Thess. 5:1-11"
+      }
+    },
+    "ECOND SUNDAY": {
+      "evening": {
+        "psalms": "9",
+        "first": "Gen. 19:1-3, 12-17,",
+        "second": "Luke 17:20"
+      }
+    },
+    "DVENT": {
+      "evening": {
+        "psalms": "76, 96",
+        "first": "2 Esdras 8:63-9:13",
+        "second": "2 Pet. 3:1-14, 17-18 onday 107 Wisdom 1:1-7 1 Thess. 5:12 uesday 111, 112 Wisdom 6:1-11 2 Thess. 1 ednesday 118 Wisdom 6:12-21 2 Thess. 2:1-12 hursday 121, 122 Wisdom 7:7-14 2 Thess. 2:13- 3:5 riday 125, 126, 127 Wisdom 7:15-22a 2 Thess. 3:6 aturday 99, 100 Wisdom 7:22-8:1 Jude"
+      }
+    },
+    "UNDAY NEXT": {
+      "evening": {
+        "psalms": "90",
+        "first": "Eccles. 11:9-12:8,",
+        "second": "Heb. 13:1-21"
+      }
+    },
+    "DVENT AUTUMNAL EMBER DAYS": {
+      "evening": {
+        "psalms": "103",
+        "first": "Isa. 25:1-9",
+        "second": "John 5:17-29 onday 131, 133, 134 Wisdom 9:1-4, 9-11 Rev. 1:1-8 uesday 132 Wisdom 9:13 Rev. 1:9 ednesday 139 Wisdom 10:1-4, 15- Rev. 2:1-11 21 hursday 140, 141:1-4 Wisdom 11:21-12:2 Rev. 2:12-17 riday 144 Wisdom 12:12-19 Rev. 3:1-6 aturday 148, 150 Wisdom 13:1-9 Rev. 3:7-13 OPTIONAL PSALMS AND LESSONS FOR THE mber Wednesday 24, 26 Jer. 42:1-6 1 Tim. 3 mber Friday 84, 134 Ezek. 13:1-9 2 Tim. 2:19 mber Saturday 100 Isa. 6:1-8 Heb. 13:7-21 for Special Occasions Occasions Psalms First Lesson Second Lesson"
+      }
+    },
+    "THE DEDICATION": {
+      "evening": {
+        "psalms": "84",
+        "first": "Haggai 2:1-9",
+        "second": "1 Cor. 3:9-17"
+      }
+    },
+    "OF A CHURCH": {
+      "evening": {
+        "psalms": "48, 122",
+        "first": "Gen. 28:10-12, 16-17",
+        "second": "Heb. 10:19-25"
+      }
+    },
+    "PATRONAL FESTIVAL": {
+      "evening": {
+        "psalms": "148",
+        "first": "Esther 4:1, 5-17",
+        "second": "Luke 23:50- (OF A MATRON) 24:10 34 Isa. 49:14-21 2 John"
+      }
+    },
+    "AT A CHURCH": {
+      "evening": {
+        "psalms": "48",
+        "first": "Isa. 55",
+        "second": "Acts 15:22-31"
+      }
+    },
+    "CONVENTION": {
+      "evening": {
+        "psalms": "27",
+        "first": "Isa. 60",
+        "second": "1 Cor. 12:1-26"
+      }
+    },
+    "SERVICES": {
+      "evening": {
+        "psalms": "65",
+        "first": "Isa. 49:5-13",
+        "second": "Luke 10:1-9"
+      }
+    },
+    "IN THE": {
+      "evening": {
+        "psalms": "46, 47",
+        "first": "Isa. 55:1-11",
+        "second": "Luke 24:44-49"
+      }
+    },
+    "INTEREST": {
+      "evening": {
+        "psalms": "111, 112",
+        "first": "Job 28:12",
+        "second": "Gal. 3:24-4:7"
+      }
+    },
+    "CHURCH": {
+      "evening": {
+        "psalms": "96",
+        "first": "Isa. 45:20",
+        "second": "Eph. 2:10"
+      }
+    },
+    "MISSIONS": {
+      "evening": {
+        "psalms": "97",
+        "first": "Isa. 60:1-11",
+        "second": "Eph. 3:1-12"
+      }
+    },
+    "AT SERVICES IN": {
+      "evening": {
+        "psalms": "41",
+        "first": "Prov. 11:24",
+        "second": "Matt. 7:15-21"
+      }
+    },
+    "THE INTEREST": {
+      "evening": {
+        "psalms": "112, 146",
+        "first": "Deut. 24:10",
+        "second": "Luke 10:23-37"
+      }
+    },
+    "SERVICE": {
+      "evening": {
+        "psalms": "34",
+        "first": "Eccles. 9:4-10",
+        "second": "Eph. 6:1-9"
+      }
+    },
+    "AT SERVICES": {
+      "evening": {
+        "psalms": "19, 63",
+        "first": "Deut. 11:18-21,",
+        "second": "Matt. 18:1-14"
+      }
+    },
+    "EDUCATION": {
+      "evening": {
+        "psalms": "27",
+        "first": "Isa. 28:9-17",
+        "second": "1 Pet. 2:1-10"
+      }
+    },
+    "CHRISTIAN UNITY": {
+      "evening": {
+        "psalms": "85 or 122, Isa. 35",
+        "first": "John 17",
+        "second": "133 ys S FOR THE CHRISTIAN YEAR Psalms First Lesson Second Lesson 102:15 & 117 Isa. 49:1-6 1 Cor. 4:1-16 96, 100 Zech. 8:20 John 12:20-36 23, 121 2 Sam. 15:17-21 John 11:1-16 112, 113 Isa. 43:8-13 1 Pet. 1:3-9 1, 19 Ecclus. 39:1-10 Gal. 1:1-5, 11-24‡ 67, 138 Jer. 1:4-10 Acts 26:1-23 113, 122 Exod. 13:11-16 Heb. 10:1-10 48, 134 Haggai 2:1-9 1 John 3:1-8 33 1 Sam. 16:1-13 1 John 2:15 145 1 Sam. 12:1-5 Acts 20:17-35 111, 131 Gen. 3:1-15 Rom. 5:12 36:5 & 138 1 Sam. 2:1-10 Matt. 1:18-23 67, 96 Ecclus. 51:13-22 Acts 12:25-13:3 19, 112 Ecclus. 2:1-11 2 Tim. 4:1-11, 16-18 119:33-48 Prov. 4:7-18 John 12:20-26 27 Isa. 30:18-21 John 17:1-8 112, 146 Ecclus. 31:3-11 Acts 4:32 97, 100 Isa. 42:5-12 Acts 14:8‡‡ 103 Ecclus. 48:1-10 Luke 1:5-23§§ 24, 96 Mal. 4 Matt. 11:2-19 118 Ezek. 3:4-11 Acts 4:8-20 23, 146 Ezek. 34:11-16 John 21:15-22 112, 113 Exod. 3:1-15 Mark 1:14-20 33 Jer. 26:8-15 Matt. 10:16-32 97, 99 1 Kings 19:1-12 2 Cor. 4:1-6 29, 93 Exod. 24:12 Phil. 3:13 1, 15 Deut. 18:15-19 Luke 6:12-23 46, 102:15 Isa. 66:1-2, 18-23 1 Pet. 5:1-11 65, 117 1 Chron. 29:9-17 Rom. 10:1-15 19, 112 Job 28:12 1 Tim. 6:6-19 148, 150 Dan. 12:1-3 Rev. 5 34 2 Kings 6:8-17 Acts 12:1-11 103 Ezek. 47:1-2,6-8,12 Luke 1:1-4 147 Ecclus. 38:1-14 Col. 4:2 66 Isa. 4:2 Acts 1:6-14 62, 121 Deut. 32:1-4 John 14:15 97, 112 Ecclus. 44:1-15 Heb. 11:32-12:2 148, 150 Wisdom 5:1-5, 14-16 Rev. 21:1-4, 22- 22:5 ‡ After Septuagesima, read Acts 22:1-21. ‡‡ After Trinity III, read Rom. 10:1-15. §§ In the week after Trinity, read Matt. 21:23-27."
+      }
+    }
+  }
+}
