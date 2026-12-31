@@ -101,27 +101,10 @@ export const FACES = {
       },
     ],
   },
-  newsreader: {
-    id: "newsreader",
-    label: "Newsreader",
-    role: "heading",
-    // one variable file covers the heading and semibold subheading registers
-    roles: ["heading", "subheading", "minheading"],
-    generic: HEADING_GENERIC,
-    variants: [
-      {
-        family: "Newsreader",
-        weight: 400,
-        style: "normal",
-        weightRange: [200, 800],
-      },
-    ],
-  },
   "grenze-gotisch": {
     id: "grenze-gotisch",
     label: "Grenze Gotisch",
     role: "heading",
-    roles: ["heading", "subheading", "minheading"],
     generic: HEADING_GENERIC,
     headingScale: 1.08,
     variants: [
@@ -172,6 +155,19 @@ export const FACES = {
       { family: "EB Garamond Italic", weight: 400, style: "italic" },
     ],
   },
+  "pt-serif": {
+    id: "pt-serif",
+    label: "PT Serif",
+    role: "reading",
+    roles: ["interface", "reading", "heading", "subheading", "minheading"],
+    generic: SERIF_GENERIC,
+    xHeight: 0.484,
+    variants: [
+      { family: "PT Serif", weight: 400, style: "normal" },
+      { family: "PT Serif Bold", weight: 700, style: "normal" },
+      { family: "PT Serif Italic", weight: 400, style: "italic" },
+    ],
+  },
   // the Open Source Bible's Scripture serif
   "osb-serif": {
     id: "osb-serif",
@@ -216,8 +212,49 @@ const BY_ID = new Map<string, FaceDef>(
   FACE_LIST.map((face) => [face.id, face]),
 );
 
+export const SYSTEM_FONT_PREFIX = "sys:";
+
+export function isSystemFontId(id: string): boolean {
+  return id.startsWith(SYSTEM_FONT_PREFIX);
+}
+
+export function systemFontId(family: string): string {
+  return SYSTEM_FONT_PREFIX + family;
+}
+
+export function systemFontFamily(id: string): string {
+  return id.slice(SYSTEM_FONT_PREFIX.length);
+}
+
+// a detected installed font, usable in any role. no bundled variants; the
+// browser/os resolves the family name and its real styles/weights.
+export function systemFaceDef(family: string): FaceDef {
+  const name = family.trim();
+  return {
+    id: systemFontId(name),
+    label: name,
+    role: "reading",
+    roles: [
+      "interface",
+      "reading",
+      "heading",
+      "subheading",
+      "minheading",
+      "code",
+    ],
+    generic: SYSTEM_UI,
+    variants: [{ family: name, weight: 400, style: "normal" }],
+  };
+}
+
 export function faceById(id: string): FaceDef | undefined {
-  return BY_ID.get(id);
+  const bundled = BY_ID.get(id);
+  if (bundled) return bundled;
+  if (isSystemFontId(id)) {
+    const family = systemFontFamily(id).trim();
+    if (family.length > 0) return systemFaceDef(family);
+  }
+  return undefined;
 }
 
 export function faceRoles(def: FaceDef): FaceRole[] {
@@ -241,10 +278,10 @@ export const MINHEADING_FACES = facesByRole("minheading");
 export const READING_FACES = facesByRole("reading");
 
 export const DEFAULT_INTERFACE_FONT: FaceId = "inter";
-export const DEFAULT_HEADING_FONT: FaceId = "eb-garamond";
-export const DEFAULT_SUBHEADING_FONT: FaceId = "crimson-pro";
-export const DEFAULT_MINHEADING_FONT: FaceId = "eb-garamond";
-export const DEFAULT_READING_FONT: FaceId = "libron";
+export const DEFAULT_HEADING_FONT: FaceId = "pt-serif";
+export const DEFAULT_SUBHEADING_FONT: FaceId = "pt-serif";
+export const DEFAULT_MINHEADING_FONT: FaceId = "crimson-pro";
+export const DEFAULT_READING_FONT: FaceId = "pt-serif";
 
 // the reader's three registers: the body face plus the emphasis and italic files
 // a family ships, each falling back to the body face when that file is absent

@@ -8,7 +8,6 @@ export const FACE_ASSETS: Record<string, number> = {
   "Crimson Pro SemiBold": require("../../../assets/fonts/crimson-pro-latin-600-normal.woff2"),
   "Crimson Pro Italic": require("../../../assets/fonts/crimson-pro-latin-400-italic.woff2"),
   "Playfair Display": require("../../../assets/fonts/playfair-display-latin-var.woff2"),
-  Newsreader: require("../../../assets/fonts/newsreader-latin-var.woff2"),
   "Grenze Gotisch": require("../../../assets/fonts/grenze-gotisch-latin-var.woff2"),
   "Manufacturing Consent": require("../../../assets/fonts/manufacturing-consent-latin-400-normal.woff2"),
   "JetBrains Mono": require("../../../assets/fonts/jetbrains-mono-500.woff2"),
@@ -21,4 +20,7 @@ export const FACE_ASSETS: Record<string, number> = {
   "OSB Serif": require("../../../assets/fonts/osb-serif-400-normal.woff2"),
   "OSB Serif Bold": require("../../../assets/fonts/osb-serif-700-normal.woff2"),
   "OSB Serif Italic": require("../../../assets/fonts/osb-serif-400-italic.woff2"),
+  "PT Serif": require("../../../assets/fonts/pt-serif-latin-400-normal.woff2"),
+  "PT Serif Bold": require("../../../assets/fonts/pt-serif-latin-700-normal.woff2"),
+  "PT Serif Italic": require("../../../assets/fonts/pt-serif-latin-400-italic.woff2"),
 };

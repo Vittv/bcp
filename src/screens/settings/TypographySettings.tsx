@@ -96,7 +96,7 @@ export function TypographySettings({
               hovered && styles.resetHover,
             ]}
             accessibilityRole="button"
-            accessibilityLabel="Reset font family"
+            accessibilityLabel="Reset typography defaults"
           >
             <Text style={styles.resetText}>Default</Text>
           </Pressable>

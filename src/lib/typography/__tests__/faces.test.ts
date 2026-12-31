@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
   DEFAULT_HEADING_FONT,
   DEFAULT_INTERFACE_FONT,
+  DEFAULT_MINHEADING_FONT,
   DEFAULT_READING_FONT,
   DEFAULT_SUBHEADING_FONT,
   FACE_LIST,
@@ -11,6 +12,7 @@ import {
   faceStack,
   HEADING_FACES,
   INTERFACE_FACES,
+  MINHEADING_FACES,
   READING_FACES,
   READING_X_HEIGHT,
   readingSizeAdjust,
@@ -50,38 +52,47 @@ describe("face registry", () => {
     const iface = faceById(DEFAULT_INTERFACE_FONT);
     const heading = faceById(DEFAULT_HEADING_FONT);
     const subheading = faceById(DEFAULT_SUBHEADING_FONT);
+    const minheading = faceById(DEFAULT_MINHEADING_FONT);
     const reading = faceById(DEFAULT_READING_FONT);
     expect(iface && faceHasRole(iface, "interface")).toBe(true);
     expect(heading && faceHasRole(heading, "heading")).toBe(true);
     expect(subheading && faceHasRole(subheading, "subheading")).toBe(true);
+    expect(minheading && faceHasRole(minheading, "minheading")).toBe(true);
     expect(reading && faceHasRole(reading, "reading")).toBe(true);
   });
 
-  it("offers the interface, heading, subheading, and reading roles in the pickers", () => {
+  it("offers the interface, heading, subheading, minheading, and reading roles in the pickers", () => {
     expect(INTERFACE_FACES.map((face) => face.id)).toEqual([
       "inter",
       "libron",
+      "pt-serif",
       "system",
     ]);
     expect(HEADING_FACES.map((face) => face.id)).toEqual([
       "crimson-pro",
       "playfair-display",
-      "newsreader",
       "grenze-gotisch",
       "manufacturing-consent",
       "eb-garamond",
+      "pt-serif",
     ]);
     expect(SUBHEADING_FACES.map((face) => face.id)).toEqual([
       "crimson-pro",
       "playfair-display",
-      "newsreader",
-      "grenze-gotisch",
       "eb-garamond",
+      "pt-serif",
+    ]);
+    expect(MINHEADING_FACES.map((face) => face.id)).toEqual([
+      "crimson-pro",
+      "playfair-display",
+      "eb-garamond",
+      "pt-serif",
     ]);
     expect(READING_FACES.map((face) => face.id)).toEqual([
       "crimson-pro",
       "libron",
       "eb-garamond",
+      "pt-serif",
       "osb-serif",
     ]);
   });

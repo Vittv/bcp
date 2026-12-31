@@ -75,6 +75,8 @@ export function SettingsSectionContent({
             theme.resetSubheadingFont();
             theme.resetMinheadingFont();
             theme.resetReadingFont();
+            theme.setAllCaps(true);
+            theme.setIlluminatedDropCaps(false);
           }}
         />
       );

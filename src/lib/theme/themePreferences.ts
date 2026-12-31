@@ -169,7 +169,7 @@ export function loadIlluminatedDropCaps(): boolean {
   const stored = webStorage()?.getItem(STORAGE_KEY_ILLUMINATED_DROPCAPS);
   if (stored === "0" || stored === "false") return false;
   if (stored === "1" || stored === "true") return true;
-  return true;
+  return false;
 }
 
 export function loadAllCaps(): boolean {
