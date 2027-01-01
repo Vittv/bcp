@@ -168,8 +168,8 @@ const headerStyles = defineThemedStyles({
   book: {
     fontFamily: HEADING_FONT,
     fontWeight: "500",
-    fontSize: 36,
-    lineHeight: 42,
+    fontSize: 30,
+    lineHeight: 38,
     color: "var(--text)",
     marginTop: 2,
   },
