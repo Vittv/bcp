@@ -278,8 +278,8 @@ export const MINHEADING_FACES = facesByRole("minheading");
 export const READING_FACES = facesByRole("reading");
 
 export const DEFAULT_INTERFACE_FONT: FaceId = "inter";
-export const DEFAULT_HEADING_FONT: FaceId = "pt-serif";
-export const DEFAULT_SUBHEADING_FONT: FaceId = "pt-serif";
+export const DEFAULT_HEADING_FONT: FaceId = "eb-garamond";
+export const DEFAULT_SUBHEADING_FONT: FaceId = "eb-garamond";
 export const DEFAULT_MINHEADING_FONT: FaceId = "crimson-pro";
 export const DEFAULT_READING_FONT: FaceId = "pt-serif";
 
