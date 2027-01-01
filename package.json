@@ -28,12 +28,12 @@
   "devDependencies": {
     "@biomejs/biome": "2.5.8",
     "@oxlint/plugins": "1.78.0",
-    "@tabler/icons-react": "^3.62.0",
     "@tauri-apps/cli": "^2.13.1",
     "@types/react": "~19.2.18",
     "bun-types": "^1.5.0",
     "icon-gen": "^5.0.0",
     "knip": "^6.58.0",
+    "lucide": "^1.98.0",
     "oxlint": "1.78.0",
     "sharp": "^0.35.6",
     "typescript": "~6.0.3"

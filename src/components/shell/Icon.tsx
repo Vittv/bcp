@@ -1,5 +1,5 @@
 import { type CSSProperties, createElement } from "react";
-import { GLYPHS } from "./icons.tabler.generated";
+import { GLYPHS } from "./icons.lucide.generated";
 
 type IconProps = {
   size?: number;
@@ -8,10 +8,8 @@ type IconProps = {
   style?: CSSProperties;
 };
 
-// all icons are a vendored subset of @tabler/icons-react (MIT, 24x24 grid,
-// 2px stroke) in icons.tabler.generated.ts; the whole pack would be ~8MB of
-// dead code under Metro, so tools/icons/vendor-tabler.mjs picks the glyphs
-// the app uses.
+// ui icons are a vendored subset of lucide glyphs (24x24 grid, 2px stroke)
+// in icons.lucide.generated.ts; only the glyphs the app uses are bundled.
 
 // inline svg builder: renders to a real DOM <svg> (the app is web/PWA plus
 // the Tauri webview), inherits color via currentColor, and rasterizes at 2x
@@ -52,63 +50,63 @@ function icon(
   );
 }
 
-// one vendored tabler glyph under bcp's usual props, rendered through the
-// same 2x supersampled svg as the hand-rolled icons
-function tabler(name: string) {
+// one vendored glyph under bcp's usual props, rendered through the same
+// 2x supersampled svg as the hand-rolled icons
+function glyph(name: string) {
   return function IconWrapper({
     size = 16,
     strokeWidth = 2,
     color,
     style,
   }: IconProps) {
-    const glyphs = GLYPHS[name];
-    if (!glyphs) {
-      throw new Error(`unknown tabler glyph: ${name}`);
+    const nodes = GLYPHS[name];
+    if (!nodes) {
+      throw new Error(`unknown icon glyph: ${name}`);
     }
     return icon(
       size,
       strokeWidth,
       color,
       style,
-      glyphs.map(([tag, attrs], index) =>
+      nodes.map(([tag, attrs], index) =>
         createElement(tag, { ...attrs, key: index }),
       ),
     );
   };
 }
 
-export const DownloadIcon = tabler("Download");
-export const CoffeeIcon = tabler("Coffee");
-export const FileTextIcon = tabler("FileText");
-export const SettingsIcon = tabler("Settings");
-export const SparklesIcon = tabler("Sparkles");
-export const SunIcon = tabler("Sun");
-export const MoonIcon = tabler("Moon");
-export const SystemIcon = tabler("DeviceDesktop");
-export const BookIcon = tabler("Book");
-export const BookmarkIcon = tabler("Bookmark");
-export const BibleIcon = tabler("Bible");
-export const DesktopIcon = tabler("DeviceLaptop");
-export const InfoIcon = tabler("InfoCircle");
-export const SidebarIcon = tabler("LayoutSidebar");
-export const TocIcon = tabler("LayoutSidebarRight");
-export const CloseIcon = tabler("X");
-export const HelpIcon = tabler("Help");
-export const GithubIcon = tabler("BrandGithub");
-export const CopyIcon = tabler("Copy");
-export const CheckIcon = tabler("Check");
-export const ChevronLeftIcon = tabler("ChevronLeft");
-export const ChevronRightIcon = tabler("ChevronRight");
-export const MagnifierIcon = tabler("Search");
-export const Share2Icon = tabler("Share2");
-export const ListIcon = tabler("List");
-export const CalendarIcon = tabler("Calendar");
-export const ClockIcon = tabler("Clock");
-export const MusicIcon = tabler("Music");
-export const StarIcon = tabler("Star");
-export const CrownIcon = tabler("Crown");
-export const CrossIcon = tabler("Cross");
-export const TypographyIcon = tabler("Typography");
-export const DiscordIcon = tabler("BrandDiscord");
-export const WifiOffIcon = tabler("WifiOff");
-export const PrinterIcon = tabler("Printer");
+export const DownloadIcon = glyph("Download");
+export const CoffeeIcon = glyph("Coffee");
+export const FileTextIcon = glyph("FileText");
+export const SettingsIcon = glyph("Settings");
+export const SparklesIcon = glyph("Sparkles");
+export const SunIcon = glyph("Sun");
+export const MoonIcon = glyph("Moon");
+export const SystemIcon = glyph("DeviceDesktop");
+export const BookIcon = glyph("Book");
+export const BookmarkIcon = glyph("Bookmark");
+export const BibleIcon = glyph("Bible");
+export const DesktopIcon = glyph("DeviceLaptop");
+export const InfoIcon = glyph("InfoCircle");
+export const SidebarIcon = glyph("LayoutSidebar");
+export const TocIcon = glyph("LayoutSidebarRight");
+export const CloseIcon = glyph("X");
+export const HelpIcon = glyph("Help");
+export const GithubIcon = glyph("BrandGithub");
+export const CopyIcon = glyph("Copy");
+export const CheckIcon = glyph("Check");
+export const ChevronLeftIcon = glyph("ChevronLeft");
+export const ChevronRightIcon = glyph("ChevronRight");
+export const MagnifierIcon = glyph("Search");
+export const Share2Icon = glyph("Share2");
+export const ListIcon = glyph("List");
+export const CalendarIcon = glyph("Calendar");
+export const ClockIcon = glyph("Clock");
+export const MusicIcon = glyph("Music");
+export const StarIcon = glyph("Star");
+export const CrownIcon = glyph("Crown");
+export const CrossIcon = glyph("Cross");
+export const TypographyIcon = glyph("Typography");
+export const DiscordIcon = glyph("BrandDiscord");
+export const WifiOffIcon = glyph("WifiOff");
+export const PrinterIcon = glyph("Printer");
