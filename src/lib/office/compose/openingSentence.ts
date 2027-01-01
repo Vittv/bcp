@@ -1,3 +1,4 @@
+import { officeSections } from "../../content/offices";
 import type { OfficeItem, OfficeSection } from "../../content/types";
 import type { ComposedNode } from "../types";
 import { keepSeasonGroup } from "./collects";
@@ -96,6 +97,19 @@ export function composeOpeningSentence(
   return nodes;
 }
 
+function morningOpeningGroups(ctx: ComposeContext): SentenceGroup[] {
+  const morningId =
+    ctx.officeId === "evening-rite-two"
+      ? "morning-rite-two"
+      : ctx.officeId === "evening-rite-one"
+        ? "morning-rite-one"
+        : undefined;
+  if (!morningId) return [];
+  const section = officeSections(morningId).find(isOpeningSentenceSection);
+  if (!section) return [];
+  return sentenceGroups(section).groups;
+}
+
 // the sentence that renders with no override: the current season's first
 // sentence, or the first of the "At any Time" list when no season matches.
 export function suggestedOpeningText(
@@ -108,8 +122,16 @@ export function suggestedOpeningText(
       keepSeasonGroup(group.season, ctx) &&
       group.texts.length > 0,
   );
+  if (specific) return specific.texts[0];
+  const morningSpecific = morningOpeningGroups(ctx).find(
+    (group) =>
+      group.season !== "At any Time" &&
+      keepSeasonGroup(group.season, ctx) &&
+      group.texts.length > 0,
+  );
+  if (morningSpecific) return morningSpecific.texts[0];
   const anyTime = groups.find((group) => group.season === "At any Time");
-  return (specific ?? anyTime)?.texts[0];
+  return anyTime?.texts[0];
 }
 
 // the book directs a deacon or lay person to substitute the first person
