@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Platform, Text } from "react-native";
+import { feastBySlug } from "../../lib/calendar/feastsByTradition";
 import {
   sanctoraleBySlug,
   tokenizeSanctoraleMentions,
@@ -69,11 +70,13 @@ export function MentionedText({
 }) {
   const runs = useMemo(() => tokenizeSanctoraleMentions(text), [text]);
   // a slug links the whole run to its feast, whatever the printed title
-  const forced = slug ? sanctoraleBySlug(slug) : undefined;
-  if (forced) {
+  const forcedSlug = slug
+    ? (sanctoraleBySlug(slug)?.slug ?? (feastBySlug(slug) ? slug : undefined))
+    : undefined;
+  if (forcedSlug) {
     return (
       <MentionLink
-        slug={forced.slug}
+        slug={forcedSlug}
         text={text}
         todaySlug={todaySlug}
         collect={collect}

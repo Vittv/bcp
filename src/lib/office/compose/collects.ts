@@ -1,4 +1,5 @@
 import { resolve, sanctoraleBySlug, sundayOnOrBefore } from "../../calendar";
+import { feastBySlug } from "../../calendar/feastsByTradition";
 import type { CalendarDate, DolSlot } from "../../calendar/types";
 import { collectPassage } from "../../content";
 import type { CollectSection } from "../../content/types";
@@ -72,7 +73,15 @@ export function collectNode(ctx: ComposeContext): ComposedNode | undefined {
   );
   if (!passage) return undefined;
   // holy day collects carry the feast slug for the title link
-  const slug = found.section === "holy-days" ? ctx.litSlot.holyDay : undefined;
+  const specialSlug =
+    ctx.litSlot.day.kind === "special" ? ctx.litSlot.day.name : undefined;
+  const slug =
+    found.section === "holy-days"
+      ? ctx.litSlot.holyDay
+      : specialSlug &&
+          (feastBySlug(specialSlug) || sanctoraleBySlug(specialSlug))
+        ? specialSlug
+        : undefined;
   return { kind: "collect", passage, slug, appointment: found.appointment };
 }
 

@@ -5,7 +5,10 @@ import { usePalette } from "../../context/PaletteContext";
 import { useTheme } from "../../context/ThemeContext";
 import { feastBySlug } from "../../lib/calendar/feastsByTradition";
 import { seasonLabel } from "../../lib/calendar/observances";
-import { sanctoraleTitle } from "../../lib/calendar/sanctorale";
+import {
+  sanctoraleBySlug,
+  sanctoraleTitle,
+} from "../../lib/calendar/sanctorale";
 import { traditionForEdition } from "../../lib/calendar/tradition";
 import type { Season } from "../../lib/calendar/types";
 import { IS_MACOS_TAURI, IS_TAURI } from "../../lib/desktop";
@@ -42,10 +45,8 @@ type TopBarProps = {
   season: Season;
   daysUntilNext: number;
   nextSeason: string;
-  // the day's holy-day slug, if any; on such a day the countdown is
-  // replaced by the feast name so the feasts can be seen at a glance
-  // (clicking opens the saint modal)
-  holyDay?: string | null;
+  // the day's holy day for the active edition; linked only when a matching page exists
+  holyDay?: { label: string; slug?: string } | string | null;
   // resolved window-control style; undefined until the shell loads the choice
   windowControlStyle?: ResolvedWindowControlStyle;
 };
@@ -91,15 +92,20 @@ export function TopBar({
   // on a feast of a saint, the countdown gives way to the feast name so
   // the day's observance is visible at a glance; it's a single source of
   // truth (the office data), rendered nowhere else in the chrome
-  const holyDayFeast = holyDay ? feastBySlug(holyDay) : undefined;
+  const holyDaySlug =
+    typeof holyDay === "string" ? holyDay : (holyDay?.slug ?? undefined);
+  const holyDayFeast = holyDaySlug ? feastBySlug(holyDaySlug) : undefined;
   const holyDayTraditionObs = holyDayFeast?.observations.find(
     (o) => o.tradition === traditionForEdition(edition),
   );
-  const holyDayLabel = holyDay
-    ? (holyDayTraditionObs?.name ??
-      sanctoraleTitle(holyDay) ??
-      formatHolyDay(holyDay))
-    : null;
+  const holyDayLabel =
+    typeof holyDay === "string"
+      ? (holyDayTraditionObs?.name ??
+        sanctoraleTitle(holyDay) ??
+        formatHolyDay(holyDay))
+      : (holyDay?.label ?? null);
+  const holyDayOpenable =
+    !!holyDaySlug && (!!holyDayFeast || !!sanctoraleBySlug(holyDaySlug));
 
   return (
     <View
@@ -141,24 +147,33 @@ export function TopBar({
           <>
             <Text style={styles.countdownSep}>•</Text>
             {holyDayLabel ? (
-              <Pressable
-                style={({ hovered }) => [
-                  styles.countdown,
-                  hovered && styles.countdownHover,
-                ]}
-                onPress={() => holyDay && openSaint(holyDay)}
-                accessibilityRole="button"
-                accessibilityLabel={`Open ${holyDayLabel} in Holy Days`}
-                dataSet={wco ? WCO_STOP : IS_TAURI ? DRAG_DATA : undefined}
-              >
+              holyDayOpenable ? (
+                <Pressable
+                  style={({ hovered }) => [
+                    styles.countdown,
+                    hovered && styles.countdownHover,
+                  ]}
+                  onPress={() => holyDaySlug && openSaint(holyDaySlug)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${holyDayLabel} in Holy Days`}
+                  dataSet={wco ? WCO_STOP : IS_TAURI ? DRAG_DATA : undefined}
+                >
+                  <Text
+                    style={styles.countdownText}
+                    numberOfLines={1}
+                    dataSet={wco ? WCO_STOP : IS_TAURI ? DRAG_DATA : undefined}
+                  >
+                    {holyDayLabel}
+                  </Text>
+                </Pressable>
+              ) : (
                 <Text
                   style={styles.countdownText}
-                  numberOfLines={1}
-                  dataSet={wco ? WCO_STOP : IS_TAURI ? DRAG_DATA : undefined}
+                  dataSet={IS_TAURI ? DRAG_DATA : undefined}
                 >
                   {holyDayLabel}
                 </Text>
-              </Pressable>
+              )
             ) : (
               <Text
                 style={styles.countdownText}

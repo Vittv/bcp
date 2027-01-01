@@ -1,12 +1,15 @@
 import { sanctoraleBySlug } from "../content/bcp1979/sanctorale";
+import { feastBySlug } from "./feastsByTradition";
 
 const NAME_TO_SLUG: Record<string, string> = {
   "all saints": "all-saints",
   "all saints day": "all-saints",
   annunciation: "annunciation",
   "annunciation of our lady": "annunciation",
-  "circumcision of christ": "holy-name",
-  "circumcision of our lord": "holy-name",
+  "circumcision of christ": "circumcision-of-our-lord",
+  "circumcision of our lord": "circumcision-of-our-lord",
+  "the circumcision of christ": "circumcision-of-our-lord",
+  "the circumcision of our lord": "circumcision-of-our-lord",
   "conversion of saint paul": "conversion-of-st-paul",
   "conversion of st paul": "conversion-of-st-paul",
   epiphany: "epiphany",
@@ -74,12 +77,14 @@ function normalize(name: string): string {
 const DAY_KEY_TO_SLUG: Record<string, string> = {
   "all-saints": "all-saints",
   annunciation: "annunciation",
-  circumcision: "holy-name",
+  circumcision: "circumcision-of-our-lord",
   epiphany: "epiphany",
   "holy-cross": "holy-cross",
   "holy-innocents": "holy-innocents",
   innocents: "holy-innocents",
   "nativity-of-st-john-the-baptist": "nativity-of-st-john-the-baptist",
+  "octave-day":
+    "the-octave-day-of-christmas-and-circumcision-of-our-lord-being-new-year-s-day",
   presentation: "presentation",
   "st-andrew": "st-andrew",
   "st-barnabas": "st-barnabas",
@@ -102,6 +107,10 @@ const DAY_KEY_TO_SLUG: Record<string, string> = {
   visitation: "visitation",
 };
 
+function isOpenHolyDaySlug(slug: string): boolean {
+  return !!sanctoraleBySlug(slug) || !!feastBySlug(slug);
+}
+
 export function holyDaySlugForName(
   name: string | undefined,
 ): string | undefined {
@@ -109,14 +118,14 @@ export function holyDaySlugForName(
   const key = normalize(name);
   const slug = NAME_TO_SLUG[key] ?? DAY_KEY_TO_SLUG[name];
   if (!slug) return undefined;
-  return sanctoraleBySlug(slug) ? slug : undefined;
+  return isOpenHolyDaySlug(slug) ? slug : undefined;
 }
 
 export function holyDaySlugForKey(key: string | undefined): string | undefined {
   if (!key) return undefined;
   const slug = DAY_KEY_TO_SLUG[key];
   if (!slug) return undefined;
-  return sanctoraleBySlug(slug) ? slug : undefined;
+  return isOpenHolyDaySlug(slug) ? slug : undefined;
 }
 
 export function holyDayDisplayName(

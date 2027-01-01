@@ -422,10 +422,8 @@ export function composeBcp1662ieOffice(
     { kind: "section-heading", text: "The Collect", menu: "collect" },
   ];
   if (collect) {
-    const isHolyDayCollect =
-      holyDayName !== undefined && collect.name === holyDayName;
-    const holyDaySlug = isHolyDayCollect
-      ? holyDaySlugForName(holyDayName)
+    const holyDaySlug = holyDayName
+      ? (holyDaySlugForName(collect.name) ?? holyDaySlugForName(holyDayName))
       : undefined;
     collectNodes.push({
       kind: "text",

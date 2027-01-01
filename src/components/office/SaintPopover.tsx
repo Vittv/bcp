@@ -20,7 +20,7 @@ import {
   defineThemedStyles,
   useThemedStyles,
 } from "../../lib/theme/themedStyles";
-import { useReference } from "../../screens/reference/shared";
+import { setPendingReferencePick } from "../../screens/reference/shared/pending";
 import { AppModal } from "../shell/AppModal";
 import { FeastCard } from "./FeastCard";
 import { SanctoraleCard } from "./SanctoraleCard";
@@ -49,7 +49,6 @@ export function SaintPopoverProvider({ children }: { children: ReactNode }) {
   const styles = useThemedStyles(saintPopoverStyles);
   const [slug, setSlug] = useState<string | null>(null);
   const { navigateTo } = useNavigation();
-  const { setOpenSaint } = useReference();
   const { edition } = useEdition();
 
   const openSaint = useCallback((s: string) => setSlug(s), []);
@@ -57,9 +56,8 @@ export function SaintPopoverProvider({ children }: { children: ReactNode }) {
 
   const openInSaints = () => {
     if (!slug) return;
-    // the saints page opens the same saint through the pending-ref
-    // handshake mirrored in BibleProvider
-    setOpenSaint(slug);
+    // the saints page applies the pending pick on entry and updates the url
+    setPendingReferencePick({ saint: slug });
     setSlug(null);
     navigateTo({ page: "saints" });
   };
@@ -74,7 +72,7 @@ export function SaintPopoverProvider({ children }: { children: ReactNode }) {
   return (
     <SaintPopoverContext.Provider value={{ openSaint, close }}>
       {children}
-      {slug && entry ? (
+      {slug && (entry || feast) ? (
         <AppModal
           title={modalTitle}
           onClose={close}

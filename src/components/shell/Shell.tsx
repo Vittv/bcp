@@ -55,15 +55,21 @@ import {
 import {
   bcp1662CycleLabel,
   bcp1662ShortCycleLabel,
+  resolveBcp1662Observance,
 } from "../../lib/calendar/bcp1662";
 import {
   bcp1962CycleLabel,
   bcp1962ShortCycleLabel,
+  resolveBcp1962Observance,
 } from "../../lib/calendar/bcp1962";
 import {
   upcomingHolyDayForTradition,
   upcomingLesserFeastForTradition,
 } from "../../lib/calendar/feastsByTradition";
+import {
+  holyDaySlugForKey,
+  holyDaySlugForName,
+} from "../../lib/calendar/holyDaySlug";
 import { traditionForEdition } from "../../lib/calendar/tradition";
 import type { CalendarDate } from "../../lib/calendar/types";
 import { officeDocument as officeDocument1662 } from "../../lib/content/bcp1662";
@@ -814,8 +820,32 @@ export function Shell() {
   const season = seasonFor(today());
   const seasonColor = colorFor(today());
   const slot = resolve(today());
-  const todayHolyDay =
-    slot.holyDay ?? (slot.day.kind === "special" ? slot.day.name : null);
+  const todayHolyDay = (() => {
+    const now = today();
+    if (edition === "1979") {
+      return (
+        slot.holyDay ?? (slot.day.kind === "special" ? slot.day.name : null)
+      );
+    }
+    if (edition === "1662" || edition === "1662ie" || edition === "1928") {
+      const obs = resolveBcp1662Observance(now);
+      const name = obs.holyDay ?? obs.properHolyDayName;
+      if (!name) return null;
+      return { label: name, slug: holyDaySlugForName(name) };
+    }
+    if (edition === "1962") {
+      const obs = resolveBcp1962Observance(now);
+      const key = obs.dayKey;
+      if (!key) return null;
+      const slug = holyDaySlugForKey(key);
+      if (!slug) return null;
+      return {
+        label: key.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+        slug,
+      };
+    }
+    return slot.holyDay ?? (slot.day.kind === "special" ? slot.day.name : null);
+  })();
   const cycleLabel =
     edition === "1662ie" || edition === "1662"
       ? bcp1662CycleLabel(today())

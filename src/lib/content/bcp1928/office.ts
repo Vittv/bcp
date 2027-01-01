@@ -1171,7 +1171,7 @@ export async function composeBcp1928Office(
     section("creed", buildCreed(), "The Apostles' Creed"),
     section("prayers", buildPrayers(), "The Prayers"),
     section("suffrages", buildSuffrages(office), "Suffrages"),
-    section("collects", buildCollects(office, date), "The Collects"),
+    section("collects", buildCollects(office, date), "The Collect"),
     section("closing", buildClosing(office), "The Prayers and Thanksgivings"),
   ];
   const controls: Record<

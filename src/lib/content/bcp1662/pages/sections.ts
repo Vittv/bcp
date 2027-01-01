@@ -511,10 +511,9 @@ export const collectsSection: OfficeSectionBuilder = ({
   if (collectOfDay) {
     const holyDayName =
       source.observance.holyDay ?? source.observance.properHolyDayName;
-    const isHolyDayCollect =
-      holyDayName !== undefined && collectOfDay.name === holyDayName;
-    const holyDaySlug = isHolyDayCollect
-      ? holyDaySlugForName(holyDayName)
+    const holyDaySlug = holyDayName
+      ? (holyDaySlugForName(collectOfDay.name) ??
+        holyDaySlugForName(holyDayName))
       : undefined;
     const rubric = collectOfDay.name;
     collectNodes.push({
