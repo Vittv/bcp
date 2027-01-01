@@ -22,7 +22,7 @@ export function traditionForEdition(
 }
 
 export function isCalendarEdition(
-  value: string | null,
+  value: string | null | undefined,
 ): value is CalendarEdition {
   return (
     value === "1979" ||

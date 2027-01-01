@@ -159,7 +159,7 @@ export function Shell() {
     setMode,
     setTheme,
   } = useTheme();
-  const { edition } = useEdition();
+  const { edition, setEdition } = useEdition();
   const styles = useThemedStyles(shellStyles);
   const v = useThemeVar();
   const [printView, setPrintView] = useState(false);
@@ -522,6 +522,8 @@ export function Shell() {
     setCalendarDate,
     tab,
     setTab,
+    edition,
+    setEdition,
     modal,
     modalRef,
     setModal,
@@ -533,6 +535,15 @@ export function Shell() {
     setReading,
     scrollToTop,
   });
+
+  // edition changes (sidebar/settings) should update the URL
+  const prevEdition = useRef(edition);
+  useEffect(() => {
+    if (prevEdition.current === edition) return;
+    prevEdition.current = edition;
+    if (historyController?.isRestoring()) return;
+    historyController?.push({ edition });
+  }, [edition, historyController]);
 
   const handleTabChange = (t: TabId) => {
     followClock.current = false;
@@ -803,6 +814,8 @@ export function Shell() {
   const season = seasonFor(today());
   const seasonColor = colorFor(today());
   const slot = resolve(today());
+  const todayHolyDay =
+    slot.holyDay ?? (slot.day.kind === "special" ? slot.day.name : null);
   const cycleLabel =
     edition === "1662ie" || edition === "1662"
       ? bcp1662CycleLabel(today())
@@ -1185,7 +1198,7 @@ export function Shell() {
                             season={season}
                             daysUntilNext={daysUntilNext}
                             nextSeason={nextSeason}
-                            holyDay={slot.holyDay ?? null}
+                            holyDay={todayHolyDay}
                             windowControlStyle={resolvedWindowControlStyle}
                           />
                         )}
@@ -1626,7 +1639,7 @@ export function Shell() {
                       season={season}
                       daysUntilNext={daysUntilNext}
                       nextSeason={nextSeason}
-                      holyDay={slot.holyDay ?? null}
+                      holyDay={todayHolyDay}
                       windowControlStyle={resolvedWindowControlStyle}
                     />
                   )}
@@ -1879,6 +1892,7 @@ const shellStyles = defineThemedStyles({
   },
   contentWide: {
     maxWidth: "100%",
+    width: "100%",
     alignSelf: "stretch",
     padding: 0,
   },

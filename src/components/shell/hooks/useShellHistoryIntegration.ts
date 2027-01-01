@@ -1,7 +1,11 @@
 import { type MutableRefObject, useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
 import type { HistorySnapshot } from "../../../context/HistoryContext";
-import type { CalendarDate } from "../../../lib/calendar/types";
+import { isCalendarEdition } from "../../../lib/calendar/tradition";
+import type {
+  CalendarDate,
+  CalendarEdition,
+} from "../../../lib/calendar/types";
 import {
   createHistoryController,
   type HistoryController,
@@ -25,6 +29,8 @@ export function useShellHistoryIntegration(args: {
   setCalendarDate: (d: CalendarDate) => void;
   tab: TabId;
   setTab: (t: TabId) => void;
+  edition: CalendarEdition;
+  setEdition: (e: CalendarEdition) => void;
   modal: ModalType | null;
   modalRef: MutableRefObject<ModalType | null>;
   setModal: (m: ModalType | null) => void;
@@ -47,6 +53,8 @@ export function useShellHistoryIntegration(args: {
     setCalendarDate,
     tab,
     setTab,
+    edition,
+    setEdition,
     modal,
     modalRef,
     setModal,
@@ -92,6 +100,8 @@ export function useShellHistoryIntegration(args: {
   calendarDateRef.current = calendarDate;
   const tabRef = useRef(tab);
   tabRef.current = tab;
+  const editionRef = useRef(edition);
+  editionRef.current = edition;
 
   // web only: the JSON of the current top-of-history entry when it is the
   // drawer's own record (see the record effect below). kept so re-opening
@@ -157,6 +167,13 @@ export function useShellHistoryIntegration(args: {
       () => tabRef.current,
       (v) => setTab(v),
     );
+    const offEdition = historyController.register(
+      "edition",
+      () => editionRef.current,
+      (v) => {
+        if (isCalendarEdition(v)) setEdition(v);
+      },
+    );
     const offRestored = historyController.onRestored((_entry, changed) => {
       // a history navigation must never leave transient chrome open over a
       // different page: the mobile drawer closes, and any modal and office
@@ -189,6 +206,7 @@ export function useShellHistoryIntegration(args: {
         date: dateRef.current,
         lectionaryDate: lectionaryDateRef.current,
         calendarDate: calendarDateRef.current,
+        edition: editionRef.current,
       });
     syncUrl();
     const syncTimer = setTimeout(syncUrl, 0);
@@ -199,6 +217,7 @@ export function useShellHistoryIntegration(args: {
       offLectionaryDate();
       offCalendarDate();
       offTab();
+      offEdition();
       offRestored();
       historyController.stop();
     };
@@ -210,6 +229,7 @@ export function useShellHistoryIntegration(args: {
     setLectionaryDate,
     setCalendarDate,
     setTab,
+    setEdition,
     setModal,
     setSettingsSection,
     setMobileOpen,

@@ -62,6 +62,7 @@ const ROOTS = new Set([
   "sources",
   "install",
 ]);
+const EDITIONS = new Set(["1979", "1928", "1662", "1962", "1662ie"]);
 
 function fmtDate(d: CalendarDate): string {
   return (
@@ -113,6 +114,8 @@ export function getBasePath(pathname: string): string {
   const parts = raw ? raw.split("/") : [];
   let i = parts.findIndex((p) => ROOTS.has(p));
   if (i === -1) i = parts.length;
+  // an edition prefix sits between the real base path and the page root
+  if (i > 0 && EDITIONS.has(parts[i - 1])) i -= 1;
   const baseParts = parts.slice(0, i);
   return baseParts.length ? `/${baseParts.join("/")}` : "";
 }
@@ -120,13 +123,16 @@ export function getBasePath(pathname: string): string {
 export function parsePathUrl(pathname: string, search = ""): UrlState {
   const params = new URLSearchParams(search);
   const queryDate = parseIsoDate(params.get("date") ?? "") ?? undefined;
-  const edition = params.get("edition") ?? undefined;
+  const queryEdition = params.get("edition") ?? undefined;
   // SAFETY: query param is untrusted; consumers treat unknown pages as absent
   const queryPage = params.get("page") as UrlPage | null;
   const raw = pathname.replace(/^\/+|\/+$/g, "");
   const parts = raw ? raw.split("/") : [];
   let i = parts.findIndex((p) => ROOTS.has(p));
   if (i === -1) i = parts.length;
+  const pathEdition =
+    i > 0 && EDITIONS.has(parts[i - 1]) ? parts[i - 1] : undefined;
+  const edition = pathEdition ?? queryEdition;
   const seg = parts.slice(i);
   const head = seg[0];
   const tail = seg.slice(1).join("/");
@@ -223,6 +229,8 @@ export function buildPathForState(state: BuildUrlState): {
 } {
   const params = new URLSearchParams();
   let page = "";
+  const edition =
+    state.edition && EDITIONS.has(state.edition) ? state.edition : "";
 
   const isBiblePage =
     state.page === "old-testament" ||
@@ -272,5 +280,7 @@ export function buildPathForState(state: BuildUrlState): {
   }
   if (state.office) params.set("office", state.office.base);
   if (state.query) params.set("q", state.query);
-  return { pathname: `/${page}`, search: params.toString() };
+  const prefix = edition ? `/${edition}` : "";
+  const path = page ? `${prefix}/${page}` : prefix || "/";
+  return { pathname: path, search: params.toString() };
 }

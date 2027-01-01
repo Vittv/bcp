@@ -32,6 +32,7 @@ export type HistorySnapshot = {
   proverb: number | null;
   canticle: string | null;
   bible: { abbrev: string; chapter: number } | null;
+  edition?: string;
 };
 
 export type HistoryApi = {

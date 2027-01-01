@@ -7,6 +7,7 @@ import {
 } from "react";
 import { isCalendarEdition } from "../lib/calendar/tradition";
 import { type CalendarEdition, DEFAULT_EDITION } from "../lib/calendar/types";
+import { parsePathUrl } from "../lib/navigation/urlState";
 import { readStorageString, writeStorageString } from "../lib/storage";
 
 export type BcpEdition = CalendarEdition;
@@ -15,8 +16,11 @@ const STORAGE_KEY = "bcp-edition";
 
 function loadEdition(): BcpEdition {
   if (typeof window !== "undefined") {
-    const fromUrl = new URLSearchParams(window.location.search).get("edition");
-    if (isCalendarEdition(fromUrl)) return fromUrl;
+    const parsed = parsePathUrl(
+      window.location.pathname,
+      window.location.search,
+    );
+    if (isCalendarEdition(parsed.edition)) return parsed.edition;
   }
   const v = readStorageString(STORAGE_KEY);
   if (isCalendarEdition(v)) return v;
