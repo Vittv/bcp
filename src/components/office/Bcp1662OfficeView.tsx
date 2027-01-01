@@ -85,8 +85,9 @@ export function Bcp1662OfficeView({
           n.kind === "occasional",
       ) ?? [];
   // the rubric's five prayers include the General Thanksgiving, so it is the default
+  const defaultOccasionalSelection = "thanksgiving-general-thanksgiving";
   const [occasionalSelection, setOccasionalSelection] = useState(
-    "thanksgiving-general-thanksgiving",
+    defaultOccasionalSelection,
   );
   const defaultOccasionalValues = occasionalNodes
     .filter((n) => n.suggested)
@@ -104,11 +105,12 @@ export function Bcp1662OfficeView({
     occasionalSelection === "none" ||
     occasionalNodes.some((n) => n.id === occasionalSelection)
       ? occasionalSelection
-      : (defaultOccasionalValues[0] ?? "none");
+      : (defaultOccasionalValues[0] ?? defaultOccasionalSelection);
   const occasionalModified = resolvedOccasionalMulti
     ? activeOccasionalValues.length !== defaultOccasionalValues.length ||
       activeOccasionalValues.some((id) => !defaultOccasionalValues.includes(id))
-    : activeOccasionalSelection !== (defaultOccasionalValues[0] ?? "none");
+    : activeOccasionalSelection !==
+      (defaultOccasionalValues[0] ?? defaultOccasionalSelection);
   const [absolutionSelection, setAbsolutionSelection] = useState("no-priest");
   const [confessionLength, setConfessionLength] = useState<"short" | "long">(
     "long",
@@ -557,7 +559,11 @@ export function Bcp1662OfficeView({
                     accessibilityLabel="Creed"
                     onChange={(id) =>
                       setCreedOverride(
-                        id === "athanasian" ? "athanasian" : "apostles",
+                        id === creedSuggested
+                          ? null
+                          : id === "athanasian"
+                            ? "athanasian"
+                            : "apostles",
                       )
                     }
                   />
