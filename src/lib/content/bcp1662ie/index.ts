@@ -80,6 +80,13 @@ const DEFAULT_MISSION_PRAYER_IDS = new Set([
   "prayer-a-prayer-of-st-chrysostom",
 ]);
 
+function normalizeCollectText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
 // the printed titles are "Collect for Peace" and so on; the app uses the
 // book's ordinals as headings, as in the other editions
 const FIXED_COLLECT_TITLES: Record<string, string> = {
@@ -455,7 +462,12 @@ export function composeBcp1662ieOffice(
     const holyCollect =
       getBcp1662ieProperCollect(holyDayName) ??
       getBcp1662ProperCollect(holyDayName);
-    if (holyCollect) {
+    const sameText =
+      !!holyCollect &&
+      !!collect &&
+      normalizeCollectText(holyCollect.text) ===
+        normalizeCollectText(collect.text);
+    if (holyCollect && !sameText) {
       const holyDaySlug = holyDaySlugForName(holyDayName);
       collectNodes.push({
         kind: "text",

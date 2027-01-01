@@ -119,6 +119,33 @@ describe("bcp1662ie composition", () => {
     ]);
   });
 
+  it("does not duplicate the Circumcision collect on Jan 1 evening", async () => {
+    const doc = await composeBcp1662ieOfficeForDate(
+      { year: 2027, month: 1, day: 1 },
+      "evening",
+    );
+    const collectNodes = (
+      doc.sections.find((s) => s.key === "collects")?.nodes ?? []
+    ).flatMap((n) =>
+      n.kind === "text" && n.choiceGroup === "collect" ? [n] : [],
+    );
+    const dayCollects = collectNodes.filter(
+      (n) => n.choiceId === "collect-of-the-day",
+    );
+    expect(dayCollects).toHaveLength(1);
+    expect(dayCollects[0]?.choiceRubric).toBe("Circumcision of Christ");
+    expect(collectNodes.some((n) => n.choiceId === "holy-day-collect")).toBe(
+      false,
+    );
+    const normalized = collectNodes.map((n) =>
+      n.text
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim(),
+    );
+    expect(new Set(normalized).size).toBe(normalized.length);
+  });
+
   it("repeats the first Sunday of Advent collect through Advent", async () => {
     const doc = await composeBcp1662ieOfficeForDate(
       { year: 2026, month: 12, day: 10 },

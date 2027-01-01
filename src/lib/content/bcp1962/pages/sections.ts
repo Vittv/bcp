@@ -381,10 +381,14 @@ export const collectsSection: OfficeSectionBuilder = ({
       ? "THE SUNDAY AFTER CHRISTMAS DAY"
       : source.observance.season === "christmastide" &&
           date.month === 1 &&
-          date.day >= 2 &&
-          date.day <= 5
-        ? "THE SECOND SUNDAY AFTER CHRISTMAS DAY"
-        : null;
+          date.day === 1
+        ? "Circumcision of Christ"
+        : source.observance.season === "christmastide" &&
+            date.month === 1 &&
+            date.day >= 2 &&
+            date.day <= 5
+          ? "THE SECOND SUNDAY AFTER CHRISTMAS DAY"
+          : null;
   const collectOfDay = findBcp1962Collect([
     resolved.name,
     source.name,
@@ -437,7 +441,15 @@ export const collectsSection: OfficeSectionBuilder = ({
   const holyDayName = source.name;
   if (holyDaySlug && collectOfDay && holyDayName) {
     const holyCollect = findBcp1962Collect([holyDayName]);
-    if (holyCollect && holyCollect.text !== collectOfDay.text) {
+    const normalize = (text: string) =>
+      text
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    if (
+      holyCollect &&
+      normalize(holyCollect.text) !== normalize(collectOfDay.text)
+    ) {
       const displayName = titleCaseCollectName(holyDayName);
       collectNodes.push({
         kind: "text",

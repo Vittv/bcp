@@ -552,7 +552,16 @@ export const collectsSection: OfficeSectionBuilder = ({
     source.observance.holyDay ?? source.observance.properHolyDayName;
   if (holyDayName && collectOfDay?.name !== holyDayName) {
     const holyCollect = getBcp1662ProperCollect(holyDayName);
-    if (holyCollect) {
+    const normalize = (text: string) =>
+      text
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    const sameText =
+      !!holyCollect &&
+      !!collectOfDay &&
+      normalize(holyCollect.text) === normalize(collectOfDay.text);
+    if (holyCollect && !sameText) {
       const holyDaySlug = holyDaySlugForName(holyDayName);
       const displayName = holyDayName;
       collectNodes.push({

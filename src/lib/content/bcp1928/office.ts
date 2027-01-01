@@ -991,8 +991,7 @@ export function buildBcp1928CollectOfDayNodes(
 
   // 1928 octave rubrics (Propers): repeat feast collect daily throughout its octave/week.
   const inChristmasOctave =
-    (date.month === 12 && date.day >= 25) ||
-    (date.month === 1 && date.day === 1);
+    date.month === 12 && date.day >= 26 && date.day <= 31;
   if (
     inChristmasOctave &&
     collectName !== "Christmas Day" &&
