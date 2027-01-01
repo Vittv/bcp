@@ -98,10 +98,16 @@ const COLLECT_ORDINALS = [
 export function bcp1962SundayCollectName(
   observance: Bcp1962Observance,
 ): string | null {
+  if (observance.sectionId.startsWith("after-christmas")) {
+    return "THE SUNDAY AFTER CHRISTMAS DAY";
+  }
   const numbered = /^(advent|epiphany|lent|easter|trinity)-(\d+)$/.exec(
     observance.sectionId,
   );
   if (!numbered) return null;
+  if (numbered[1] === "easter" && numbered[2] === "1") {
+    return "THE OCTAVE DAY OF EASTER BEING THE SUNDAY AFTER EASTER DAY";
+  }
   const ordinal = COLLECT_ORDINALS[Number(numbered[2])] ?? numbered[2];
   const seasons: Record<string, string> = {
     advent: "IN ADVENT",

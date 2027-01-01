@@ -374,26 +374,27 @@ export const collectsSection: OfficeSectionBuilder = ({
   if (officeDef?.collectsRubric) {
     collectNodes.push({ kind: "rubric", text: officeDef.collectsRubric });
   }
+  const isChristmasSeason =
+    source.observance.season === "christmastide" ||
+    source.observance.season === "after-christmas";
   const christmasFallback =
-    source.observance.season === "christmastide" &&
-    date.month === 12 &&
-    date.day >= 26
+    isChristmasSeason && date.month === 12 && date.day >= 26
       ? "THE SUNDAY AFTER CHRISTMAS DAY"
-      : source.observance.season === "christmastide" &&
-          date.month === 1 &&
-          date.day === 1
+      : isChristmasSeason && date.month === 1 && date.day === 1
         ? "Circumcision of Christ"
-        : source.observance.season === "christmastide" &&
+        : isChristmasSeason &&
             date.month === 1 &&
             date.day >= 2 &&
             date.day <= 5
-          ? "THE SECOND SUNDAY AFTER CHRISTMAS DAY"
+          ? "THE SUNDAY AFTER CHRISTMAS DAY"
           : null;
+  const dayKeyName = source.observance.dayKey?.replace(/-/g, " ");
   const collectOfDay = findBcp1962Collect([
     resolved.name,
     source.name,
     bcp1962SundayCollectName(source.observance),
     christmasFallback,
+    dayKeyName,
     title,
   ]);
   if (collectOfDay) {
@@ -434,6 +435,15 @@ export const collectsSection: OfficeSectionBuilder = ({
         });
       }
     }
+  } else {
+    collectNodes.push({
+      kind: "text",
+      text: "Collect of the day is not available in the 1962 text.",
+      choiceGroup: "collect",
+      choiceId: "collect-of-the-day",
+      choiceLabel: "Collect of the Day",
+      choiceHeading: "The Collect of the Day",
+    });
   }
   const holyDaySlug =
     holyDaySlugForKey(source.observance.dayKey) ??

@@ -3,7 +3,11 @@
  * and lesson resolutions reuse the 1662 tables; every spoken line comes from
  * the licensed IE text in vendor/bcp1662ie. See that directory's PROVENANCE.md.
  */
-import { adventSunday, athanasianCreedDay } from "../../calendar/bcp1662";
+import {
+  adventSunday,
+  athanasianCreedDay,
+  resolveBcp1662Observance,
+} from "../../calendar/bcp1662";
 import { sundayOnOrBefore, toDays } from "../../calendar/date";
 import { feastsForEasterYear } from "../../calendar/feasts";
 import { holyDaySlugForName } from "../../calendar/holyDaySlug";
@@ -150,6 +154,29 @@ export function bcp1662ieCollectNameForDate(
   }
   if (!collect) {
     collect = getBcp1662ieProperCollectForDate(isoDate(sundayOnOrBefore(date)));
+  }
+  if (!collect) {
+    collect = candidates
+      .map((name) => {
+        const c = getBcp1662ProperCollect(name);
+        return c ? { name: c.name, date: "", text: c.text } : undefined;
+      })
+      .find((c) => c !== undefined);
+  }
+  if (!collect) {
+    const prevSunday = sundayOnOrBefore(date);
+    const sundayObs = resolveBcp1662Observance(prevSunday);
+    const sundayNames = [
+      sundayObs.holyDay,
+      sundayObs.properSundayName,
+      sundayObs.properHolyDayName,
+    ].filter((n): n is string => typeof n === "string" && n.length > 0);
+    collect = sundayNames
+      .map((name) => {
+        const c = getBcp1662ProperCollect(name);
+        return c ? { name: c.name, date: "", text: c.text } : undefined;
+      })
+      .find((c) => c !== undefined);
   }
   return collect?.name;
 }
@@ -416,6 +443,29 @@ export function composeBcp1662ieOffice(
   }
   if (!collect) {
     collect = getBcp1662ieProperCollectForDate(isoDate(sundayOnOrBefore(date)));
+  }
+  if (!collect) {
+    collect = candidates
+      .map((name) => {
+        const c = getBcp1662ProperCollect(name);
+        return c ? { name: c.name, date: "", text: c.text } : undefined;
+      })
+      .find((c) => c !== undefined);
+  }
+  if (!collect) {
+    const prevSunday = sundayOnOrBefore(date);
+    const sundayObs = resolveBcp1662Observance(prevSunday);
+    const sundayNames = [
+      sundayObs.holyDay,
+      sundayObs.properSundayName,
+      sundayObs.properHolyDayName,
+    ].filter((n): n is string => typeof n === "string" && n.length > 0);
+    collect = sundayNames
+      .map((name) => {
+        const c = getBcp1662ProperCollect(name);
+        return c ? { name: c.name, date: "", text: c.text } : undefined;
+      })
+      .find((c) => c !== undefined);
   }
 
   const collectNodes: Bcp1662OfficeNode[] = [
