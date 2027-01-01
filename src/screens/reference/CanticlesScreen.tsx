@@ -1,11 +1,14 @@
-import { memo, type ReactNode, useCallback, useMemo } from "react";
+import { memo, type ReactNode, useCallback, useEffect, useMemo } from "react";
 import { Text, View } from "react-native";
 import { useSubheading } from "../../components/office/contentHeadings";
 import { useEdition } from "../../context/EditionContext";
 import { usePalette } from "../../context/PaletteContext";
 import type { CanticleEntry, CanticleSource } from "../../lib/content/canticle";
 import { verseCount } from "../../lib/content/canticle";
-import { canticleSourceFor } from "../../lib/content/canticleSources";
+import {
+  canticleSourceFor,
+  resolveCanticleKeyForEdition,
+} from "../../lib/content/canticleSources";
 import { useThemedStyles } from "../../lib/theme/themedStyles";
 import {
   DetailPage,
@@ -18,13 +21,6 @@ import {
 } from "./shared";
 import { sharedStyles as styleDef } from "./styles";
 import { useIndexKeyboard } from "./useIndexKeyboard";
-
-function selectedEntry(
-  source: CanticleSource,
-  key: string | null,
-): CanticleEntry | undefined {
-  return source.byKey(key ?? source.list()[0]?.key ?? "");
-}
 
 function groupLabelFor(
   source: CanticleSource,
@@ -42,10 +38,16 @@ export function CanticlesScreen({
   fontScale: number;
   onScrollProgress?: (pct: number) => void;
 }) {
-  const { openCanticle } = useReference();
+  const { openCanticle, setOpenCanticle } = useReference();
   const { edition } = useEdition();
-  const source = canticleSourceFor(edition);
-  const key = openCanticle ?? source.list()[0]?.key ?? "";
+  const key = resolveCanticleKeyForEdition(edition, openCanticle) ?? "";
+
+  // keep the URL/state on a canticle key that exists in the current edition
+  useEffect(() => {
+    if (!openCanticle) return;
+    if (openCanticle === key) return;
+    if (key) setOpenCanticle(key);
+  }, [openCanticle, key, setOpenCanticle]);
   const styles = useThemedStyles(styleDef);
   if (isMobile) {
     return (
@@ -74,7 +76,8 @@ export function CanticlesBar({ leading }: { leading?: ReactNode }) {
   const source = canticleSourceFor(edition);
   const palette = usePalette();
   const styles = useThemedStyles(styleDef);
-  const entry = selectedEntry(source, openCanticle);
+  const key = resolveCanticleKeyForEdition(edition, openCanticle);
+  const entry = key ? source.byKey(key) : source.list()[0];
   if (!entry) return null;
   const verses = verseCount(entry);
   const group = groupLabelFor(source, entry.key);
