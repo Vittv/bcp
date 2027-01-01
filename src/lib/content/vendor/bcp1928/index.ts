@@ -4,7 +4,8 @@
  */
 import type { PsalmPassage } from "../../types";
 import canticlesData from "./office-text/canticles.min.json";
-import lectionary1945Data from "./office-text/lectionary-1945.json";
+import lectionary1928Data from "./lectionary/1928/lectionary.json";
+import lectionary1945Data from "./lectionary/1945/lectionary.json";
 import litanyData from "./office-text/litany.min.json";
 import officesData from "./office-text/offices.min.json";
 import propersData from "./office-text/propers.json";
@@ -75,12 +76,36 @@ export type Bcp1928LectionaryDay = {
   evening?: Bcp1928LectionaryLessons;
 };
 
+type Bcp1928LectionaryRecord = string[];
+
 export const BCP1928_LECTIONARY_1945 =
-  // SAFETY: provisional 1945 Daily Office lectionary extract; month/day rows only, verified shape by inspection.
+  // SAFETY: vendored 1945 lectionary data; records parsed from the 1945 PDF text extract, byDate preserved from prior extract.
   lectionary1945Data as {
-    meta: { edition: string; title: string; status?: string; source?: string; notes?: string[] };
+    meta: {
+      edition: string;
+      title: string;
+      status?: string;
+      source?: string;
+      notes?: string[];
+    };
     byDate: Record<string, Bcp1928LectionaryDay>;
-    named: Record<string, Bcp1928LectionaryDay>;
+    records?: Bcp1928LectionaryRecord[];
+    named?: Record<string, Bcp1928LectionaryDay>;
+  };
+
+export const BCP1928_LECTIONARY_1928 =
+  // SAFETY: vendored 1928 original lectionary data; partial named mapping extracted from the 1928 PDF.
+  lectionary1928Data as {
+    meta: {
+      edition: string;
+      title: string;
+      status?: string;
+      source?: string;
+      notes?: string[];
+    };
+    byDate: Record<string, Bcp1928LectionaryDay>;
+    records?: Bcp1928LectionaryRecord[];
+    named?: Record<string, Bcp1928LectionaryDay>;
   };
 
 const BCP1928_MONTHS = [

@@ -1,0 +1,4274 @@
+{
+  "meta": {
+    "edition": "1928",
+    "title": "1928 US BCP Daily Office Lectionary (1945 revision)",
+    "status": "structured from Justus/1945 PDF text extract; Sundays and Trinity-season weekdays mapped, needs printed-witness spot checks",
+    "source": "http://justus.anglican.org/resources/bcp/1928/Lectionary_1945.pdf",
+    "notes": [
+      "Restructured from pdftotext -layout extraction of the 1945 lectionary PDF (http://justus.anglican.org/resources/bcp/1928/Lectionary_1945.pdf).",
+      "Named keys use season-id:day form for resolver lookup (e.g. advent-1:sunday, lent-2:monday, trinity-5:sunday).",
+      "Trinity 1-26 and Sunday Next Before Advent Sunday rows were manually extracted from the PDF table.",
+      "Trinity-season weekday morning/evening rows were added from sequential PDF column parse (28 weeks, Mon-Sat) with manual fixes for wrapped continuations.",
+      "Some rows may contain minor PDF text-extraction artifacts and should be spot-checked against the printed 1945 lectionary."
+    ]
+  },
+  "byDate": {},
+  "named": {
+    "advent-1:sunday": {
+      "morning": {
+        "psalms": "50",
+        "first": "Malachi 3:1-6 & 4:4-6",
+        "second": "Luke 1:5-25"
+      },
+      "evening": {
+        "psalms": "48, 126",
+        "first": "Isaiah 62",
+        "second": "Matthew 25:1-13"
+      }
+    },
+    "advent-1:monday": {
+      "morning": {
+        "psalms": "1, 3",
+        "first": "Isaiah 1:1-9",
+        "second": "Mark 1:1-13"
+      },
+      "evening": {
+        "psalms": "4, 8",
+        "first": "Isaiah 1:10-20",
+        "second": "Revelation 3:14"
+      }
+    },
+    "advent-1:tuesday": {
+      "morning": {
+        "psalms": "7",
+        "first": "Isaiah 1:21-28",
+        "second": "Mark 1:14-28"
+      },
+      "evening": {
+        "psalms": "11, 12",
+        "first": "Isaiah 2:1-5",
+        "second": "Revelation 4"
+      }
+    },
+    "advent-1:wednesday": {
+      "morning": {
+        "psalms": "9",
+        "first": "Isaiah 2:6-19",
+        "second": "Mark 1:29-39"
+      },
+      "evening": {
+        "psalms": "15, 19",
+        "first": "Isaiah 3:1-3, 8-15",
+        "second": "Revelation 5"
+      }
+    },
+    "advent-1:thursday": {
+      "morning": {
+        "psalms": "10",
+        "first": "Isaiah 4:2",
+        "second": "Mark 1:40"
+      },
+      "evening": {
+        "psalms": "24, 30",
+        "first": "Isaiah 5:1-7",
+        "second": "Revelation 6:1-11"
+      }
+    },
+    "advent-1:friday": {
+      "morning": {
+        "psalms": "22",
+        "first": "Isaiah 5:8-29",
+        "second": "Mark 2:1-12"
+      },
+      "evening": {
+        "psalms": "6, 13",
+        "first": "Isaiah 6:1-11",
+        "second": "Revelation 7:1-4, 9-17"
+      }
+    },
+    "advent-1:saturday": {
+      "morning": {
+        "psalms": "28, 29",
+        "first": "Isaiah 7:1-9",
+        "second": "Mark 2:13-22"
+      },
+      "evening": {
+        "psalms": "27",
+        "first": "Isaiah 7:10-20",
+        "second": "Revelation 10"
+      }
+    },
+    "advent-2:sunday": {
+      "morning": {
+        "psalms": "25",
+        "first": "Isaiah 52:1-10",
+        "second": "Luke 1:26-56"
+      },
+      "evening": {
+        "psalms": "119:89-104",
+        "first": "Amos 3:1-8",
+        "second": "1 Thessalonians 2:1-13"
+      }
+    },
+    "advent-2:monday": {
+      "morning": {
+        "psalms": "33",
+        "first": "Isaiah 8:5-8, 11-20",
+        "second": "Mark 2:23-3:6"
+      },
+      "evening": {
+        "psalms": "42, 43",
+        "first": "Isaiah 9:8-17",
+        "second": "Revelation 11:15"
+      }
+    },
+    "advent-2:tuesday": {
+      "morning": {
+        "psalms": "48",
+        "first": "Isaiah 9:18-10:4",
+        "second": "Mark 3:7-19"
+      },
+      "evening": {
+        "psalms": "46, 47",
+        "first": "Isaiah 10:5-7, 13-21",
+        "second": "Revelation 12:1-12"
+      }
+    },
+    "advent-2:wednesday": {
+      "morning": {
+        "psalms": "50",
+        "first": "Isaiah 11:1-10",
+        "second": "Mark 3:20"
+      },
+      "evening": {
+        "psalms": "49",
+        "first": "Isaiah 10:33-11:9",
+        "second": "Revelation 12:13-13:10"
+      }
+    },
+    "advent-2:thursday": {
+      "morning": {
+        "psalms": "62, 63",
+        "first": "Isaiah 13:1-5, 17-22",
+        "second": "Mark 4:1-20"
+      },
+      "evening": {
+        "psalms": "75, 76",
+        "first": "Isaiah 11:10-12:6",
+        "second": "Revelation 14:1-13"
+      }
+    },
+    "advent-2:friday": {
+      "morning": {
+        "psalms": "73",
+        "first": "Isaiah 24:16b",
+        "second": "Mark 4:21-29"
+      },
+      "evening": {
+        "psalms": "79, 82",
+        "first": "Isaiah 13:6-13",
+        "second": "Revelation 18:1-10"
+      }
+    },
+    "advent-2:saturday": {
+      "morning": {
+        "psalms": "80",
+        "first": "Isaiah 28:1-1",
+        "second": "3 Mark 4:30"
+      },
+      "evening": {
+        "psalms": "9, 10",
+        "first": "Isaiah 28:1-13",
+        "second": "Revelation 18:11-24"
+      }
+    },
+    "advent-3:sunday": {
+      "morning": {
+        "psalms": "22:23 & 99",
+        "first": "Jeremiah 1:4-10, 17-19",
+        "second": "Luke 1:57"
+      },
+      "evening": {
+        "psalms": "132, 134",
+        "first": "Nahum 1:3-8, 15",
+        "second": "1 Corinthians 9:7-23"
+      }
+    },
+    "advent-3:monday": {
+      "morning": {
+        "psalms": "84",
+        "first": "Isaiah 29:1-4, 9-14",
+        "second": "Mark 5:1-20"
+      }
+    },
+    "advent-3:tuesday": {
+      "morning": {
+        "psalms": "90",
+        "first": "Isaiah 30:8-17",
+        "second": "Mark 5:21"
+      }
+    },
+    "advent-3:wednesday": {
+      "morning": {
+        "psalms": "1, 15",
+        "first": "Jeremiah 23:9-15",
+        "second": "Luke 12:35-48"
+      }
+    },
+    "advent-3:thursday": {
+      "morning": {
+        "psalms": "96",
+        "first": "Isaiah 32:1-4, 15-20",
+        "second": "Mark 6:1-6"
+      }
+    },
+    "advent-3:friday": {
+      "morning": {
+        "psalms": "40:1-16",
+        "first": "Jeremiah 23:23-32",
+        "second": "2 Corinthians 5:5"
+      }
+    },
+    "advent-3:saturday": {
+      "morning": {
+        "psalms": "42, 43",
+        "first": "Malachi 2:1-9",
+        "second": "Matthew 9:35-"
+      }
+    },
+    "advent-4:sunday": {
+      "morning": {
+        "psalms": "80",
+        "first": "Isaiah 40:1-11",
+        "second": "Luke 3:1-17"
+      },
+      "evening": {
+        "psalms": "33",
+        "first": "Isaiah 40:12-18, 21-31",
+        "second": "1 Thessalonians 3:7"
+      }
+    },
+    "advent-4:monday": {
+      "morning": {
+        "psalms": "116",
+        "first": "Isaiah 33:13",
+        "second": "Luke 1:5-25"
+      }
+    },
+    "advent-4:tuesday": {
+      "morning": {
+        "psalms": "130, 131",
+        "first": "Isaiah 25:1-9",
+        "second": "Luke 1:26-38"
+      }
+    },
+    "advent-4:wednesday": {
+      "morning": {
+        "psalms": "132",
+        "first": "Zechariah 8:1-8, 20-23",
+        "second": "Luke 1:39-45"
+      }
+    },
+    "advent-4:thursday": {
+      "morning": {
+        "psalms": "144",
+        "first": "2 Samuel 7:18",
+        "second": "Luke 1:46-56"
+      }
+    },
+    "advent-4:friday": {
+      "morning": {
+        "psalms": "147",
+        "first": "1 Samuel 2:1b-10",
+        "second": "Luke 1:57-66"
+      }
+    },
+    "christmas-eve:christmas-eve": {
+      "morning": {
+        "psalms": "50",
+        "first": "Baruch 4:36-5:9",
+        "second": "Luke 1:67"
+      },
+      "evening": {
+        "psalms": "111, 112",
+        "first": "Zechariah 2:10-13",
+        "second": "Revelation 1:1-8"
+      }
+    },
+    "christmas-day:christmas-day": {
+      "morning": {
+        "psalms": "89:1-30",
+        "first": "Isaiah 9:2-7",
+        "second": "Luke 2:1-20"
+      },
+      "evening": {
+        "psalms": "45",
+        "first": "Micah 4:1-5 & 5:2-4",
+        "second": "1 John 4:7-14"
+      }
+    },
+    "st-stephen:st-stephen": {
+      "morning": {
+        "psalms": "118",
+        "first": "2 Chron. 24:17-22",
+        "second": "Acts 6"
+      },
+      "evening": {
+        "psalms": "30, 31:1-6",
+        "first": "2 Chron. 24:15-22",
+        "second": "Acts 7:59-8:8"
+      }
+    },
+    "holy-innocents:holy-innocents": {
+      "morning": {
+        "psalms": "8, 26",
+        "first": "Jeremiah 31:1-6, 15-16",
+        "second": "Matthew 18:1-14"
+      },
+      "evening": {
+        "psalms": "19, 126",
+        "first": "Isaiah 54:1-13",
+        "second": "Mark 10:13-16, 23-31"
+      }
+    },
+    "sunday-after-christmas:sunday": {
+      "morning": {
+        "psalms": "145",
+        "first": "Isaiah 9:2-7",
+        "second": "Luke 2:1-20"
+      }
+    },
+    "circumcision:circumcision": {
+      "morning": {
+        "psalms": "103",
+        "first": "Deuteronomy 30:1-10",
+        "second": "Ephesians 2:11"
+      },
+      "evening": {
+        "psalms": "148, 150",
+        "first": "Deuteronomy 30:1-10",
+        "second": "Revelation 21:1-14, 22-27"
+      }
+    },
+    "second-sunday-after-christmas:sunday": {
+      "morning": {
+        "psalms": "65, 121",
+        "first": "Micah 4:1-5 & 5:2-4",
+        "second": "Luke 2:21-32"
+      }
+    },
+    "epiphany:epiphany": {
+      "morning": {
+        "psalms": "72, 97",
+        "first": "Isaiah 60:1-9",
+        "second": "Matthew 2:1-12"
+      },
+      "evening": {
+        "psalms": "29, 46",
+        "first": "Isaiah 49:13-23",
+        "second": "John 4:7-26"
+      }
+    },
+    "epiphany-1:sunday": {
+      "morning": {
+        "psalms": "72, 97",
+        "first": "Isaiah 60:1-9",
+        "second": "Matthew 2:1-12"
+      }
+    },
+    "epiphany-1:monday": {
+      "morning": {
+        "psalms": "1, 3",
+        "first": "Proverbs 1:7-19",
+        "second": "Ephesians 1"
+      }
+    },
+    "epiphany-1:tuesday": {
+      "morning": {
+        "psalms": "5",
+        "first": "Proverbs 2:1-9",
+        "second": "Ephesians 2:1-10"
+      }
+    },
+    "epiphany-1:wednesday": {
+      "morning": {
+        "psalms": "7",
+        "first": "Proverbs 3:1-7, 11-12",
+        "second": "Ephesians 2:11"
+      }
+    },
+    "epiphany-1:thursday": {
+      "morning": {
+        "psalms": "9",
+        "first": "Proverbs 3:13-20",
+        "second": "Ephesians 3:1-13"
+      }
+    },
+    "epiphany-1:friday": {
+      "morning": {
+        "psalms": "10",
+        "first": "Proverbs 3:27",
+        "second": "Ephesians 3:14"
+      }
+    },
+    "epiphany-1:saturday": {
+      "morning": {
+        "psalms": "16",
+        "first": "Proverbs 4:7-18",
+        "second": "Ephesians 4:1-16"
+      }
+    },
+    "epiphany-2-sunday:sunday": {
+      "morning": {
+        "psalms": "118",
+        "first": "Zechariah 8:1-8, 20-23",
+        "second": "1 Corinthians 12:12-"
+      }
+    },
+    "epiphany-2:epiphany": {
+      "morning": {
+        "psalms": "29, 99",
+        "first": "Exodus 34:29",
+        "second": "Mark 9:2-13"
+      }
+    },
+    "epiphany-2:monday": {
+      "morning": {
+        "psalms": "17",
+        "first": "Proverbs 4:20",
+        "second": "Ephesians 4:17"
+      }
+    },
+    "epiphany-2:tuesday": {
+      "morning": {
+        "psalms": "23, 24",
+        "first": "Proverbs 6:12-19",
+        "second": "Ephesians 5:1-14"
+      }
+    },
+    "epiphany-2:wednesday": {
+      "morning": {
+        "psalms": "28",
+        "first": "Proverbs 8:1-11",
+        "second": "Ephesians 5:15"
+      }
+    },
+    "epiphany-2:thursday": {
+      "morning": {
+        "psalms": "30",
+        "first": "Proverbs 8:12-20",
+        "second": "Ephesians 6"
+      }
+    },
+    "epiphany-2:friday": {
+      "morning": {
+        "psalms": "32",
+        "first": "Proverbs 8:22-35",
+        "second": "Philippians 1:1-11"
+      }
+    },
+    "epiphany-2:saturday": {
+      "morning": {
+        "psalms": "36",
+        "first": "Proverbs 9:1-6, 13-18",
+        "second": "Philippians 1:12-26"
+      }
+    },
+    "epiphany-3:sunday": {
+      "morning": {
+        "psalms": "42, 43",
+        "first": "Isaiah 41:8-10, 17-20",
+        "second": "John 4:1-14"
+      }
+    },
+    "epiphany-3:monday": {
+      "morning": {
+        "psalms": "39",
+        "first": "Proverbs10:12-14, 18-",
+        "second": "Philippians 1:27-2:11"
+      }
+    },
+    "epiphany-3:tuesday": {
+      "morning": {
+        "psalms": "41",
+        "first": "Proverbs 10:22-29",
+        "second": "Philippians 2:12-18"
+      }
+    },
+    "epiphany-3:wednesday": {
+      "morning": {
+        "psalms": "44",
+        "first": "Proverbs 11:9-14, 24-30",
+        "second": "Philippians 2:19"
+      }
+    },
+    "epiphany-3:thursday": {
+      "morning": {
+        "psalms": "45",
+        "first": "Proverbs 14:26",
+        "second": "Philippians 3:1-16"
+      }
+    },
+    "epiphany-3:friday": {
+      "morning": {
+        "psalms": "51",
+        "first": "Proverbs 15:16-23, 27-",
+        "second": "Philippians 3:17-4:3"
+      }
+    },
+    "epiphany-3:saturday": {
+      "morning": {
+        "psalms": "55",
+        "first": "Proverbs 16:25",
+        "second": "Philippians 4:4"
+      }
+    },
+    "epiphany-4:sunday": {
+      "morning": {
+        "psalms": "66",
+        "first": "Isaiah 61",
+        "second": "Luke 4:16-32"
+      }
+    },
+    "epiphany-4:monday": {
+      "morning": {
+        "psalms": "56, 60:1-5",
+        "first": "Proverbs 20:9-12, 17-22",
+        "second": "Colossians 1:1-17"
+      }
+    },
+    "epiphany-4:tuesday": {
+      "morning": {
+        "psalms": "61, 62",
+        "first": "Proverbs 21:21",
+        "second": "Colossians 1:18-2:5"
+      }
+    },
+    "epiphany-4:wednesday": {
+      "morning": {
+        "psalms": "63, 64",
+        "first": "Proverbs 22:1-6, 17-25",
+        "second": "Colossians 2:6-19"
+      }
+    },
+    "epiphany-4:thursday": {
+      "morning": {
+        "psalms": "68:1-19",
+        "first": "Proverbs 23:20-21, 29-",
+        "second": "Colossians 2:20-3:11"
+      }
+    },
+    "epiphany-4:friday": {
+      "morning": {
+        "psalms": "69:1-22",
+        "first": "Proverbs 24:23",
+        "second": "Colossians 3:12-17"
+      }
+    },
+    "epiphany-4:saturday": {
+      "morning": {
+        "psalms": "77",
+        "first": "Proverbs 25:11-15, 17-",
+        "second": "Colossians 3:18-4:6"
+      }
+    },
+    "epiphany-5:sunday": {
+      "morning": {
+        "psalms": "15, 85",
+        "first": "Ruth 1:1-17",
+        "second": "Colossians 3:5-11"
+      }
+    },
+    "epiphany-5:monday": {
+      "morning": {
+        "psalms": "79",
+        "first": "Proverbs 26:17",
+        "second": "1 Peter 1:1-12"
+      }
+    },
+    "epiphany-5:tuesday": {
+      "morning": {
+        "psalms": "82, 101",
+        "first": "Proverbs 27:1-6, 10-12",
+        "second": "1 Peter 1:13"
+      }
+    },
+    "epiphany-5:wednesday": {
+      "morning": {
+        "psalms": "86",
+        "first": "Proverbs 28:1-13",
+        "second": "1 Peter 2:1-10"
+      }
+    },
+    "epiphany-5:thursday": {
+      "morning": {
+        "psalms": "89:1-19",
+        "first": "Proverbs 29:11-25",
+        "second": "1 Peter 2:11-17"
+      }
+    },
+    "epiphany-5:friday": {
+      "morning": {
+        "psalms": "92",
+        "first": "Proverbs 30:4-9",
+        "second": "1 Peter 2:18"
+      }
+    },
+    "epiphany-5:saturday": {
+      "morning": {
+        "psalms": "97",
+        "first": "Proverbs 31:10",
+        "second": "1 Peter 3:1-12"
+      }
+    },
+    "epiphany-6-sunday:sunday": {
+      "morning": {
+        "psalms": "75, 138",
+        "first": "Isaiah 2:6-19",
+        "second": "Matthew 25:14-29"
+      }
+    },
+    "epiphany-6:epiphany": {
+      "morning": {
+        "psalms": "16",
+        "first": "18-23",
+        "second": ""
+      }
+    },
+    "epiphany-6:monday": {
+      "morning": {
+        "psalms": "99, 100",
+        "first": "Lamentations 1:1-6",
+        "second": "1 Peter 3:13"
+      }
+    },
+    "epiphany-6:tuesday": {
+      "morning": {
+        "psalms": "107:1-16",
+        "first": "Lamentations 1:15",
+        "second": "1 Peter 4:1-6"
+      }
+    },
+    "epiphany-6:wednesday": {
+      "morning": {
+        "psalms": "111, 112",
+        "first": "Lamentations 2:1-10",
+        "second": "1 Peter 4:7-11"
+      }
+    },
+    "epiphany-6:thursday": {
+      "morning": {
+        "psalms": "115",
+        "first": "Lamentations 4:1-6, 9",
+        "second": "1 Peter 4:12"
+      }
+    },
+    "epiphany-6:friday": {
+      "morning": {
+        "psalms": "106",
+        "first": "Lamentations 4:11-20",
+        "second": "1 Peter 5:1-7"
+      }
+    },
+    "epiphany-6:saturday": {
+      "morning": {
+        "psalms": "118",
+        "first": "Lamentations 5",
+        "second": "1 Peter 5:8"
+      }
+    },
+    "septuagesima:septuagesima": {
+      "morning": {
+        "psalms": "20, 121",
+        "first": "Joshua 1:1-9",
+        "second": "2 Timothy 2:1-13"
+      }
+    },
+    "septuagesima:monday": {
+      "morning": {
+        "psalms": "123, 127",
+        "first": "Genesis 1:1-19",
+        "second": "Mark 6:7-13"
+      }
+    },
+    "septuagesima:tuesday": {
+      "morning": {
+        "psalms": "135",
+        "first": "Genesis 1:20-2:3",
+        "second": "Mark 6:14-29"
+      }
+    },
+    "septuagesima:wednesday": {
+      "morning": {
+        "psalms": "137:1-6 & 140",
+        "first": "Genesis 2:4-9, 16-25",
+        "second": "Mark 6:30-44"
+      }
+    },
+    "septuagesima:thursday": {
+      "morning": {
+        "psalms": "141",
+        "first": "Genesis 3",
+        "second": "Mark 6:45"
+      }
+    },
+    "septuagesima:friday": {
+      "morning": {
+        "psalms": "143",
+        "first": "Genesis 4:1-16",
+        "second": "Mark 7:1-13"
+      }
+    },
+    "septuagesima:saturday": {
+      "morning": {
+        "psalms": "149",
+        "first": "Genesis 6:5-8, 13-22",
+        "second": "Mark 7:14-23"
+      }
+    },
+    "sexagesima:sexagesima": {
+      "morning": {
+        "psalms": "71",
+        "first": "Isaiah 50:4-10",
+        "second": "2 Corinthians 12:1-12"
+      }
+    },
+    "sexagesima:monday": {
+      "morning": {
+        "psalms": "2, 3",
+        "first": "Genesis 7:1, 7-10, 17-",
+        "second": "Mark 7:24"
+      }
+    },
+    "sexagesima:tuesday": {
+      "morning": {
+        "psalms": "5",
+        "first": "Genesis 8:6",
+        "second": "Mark 8:11-26"
+      }
+    },
+    "sexagesima:wednesday": {
+      "morning": {
+        "psalms": "7",
+        "first": "Genesis 9:8-17",
+        "second": "Mark 8:27-9:1"
+      }
+    },
+    "sexagesima:thursday": {
+      "morning": {
+        "psalms": "9",
+        "first": "Genesis 11:1-9",
+        "second": "Mark 9:2-13"
+      }
+    },
+    "sexagesima:friday": {
+      "morning": {
+        "psalms": "22",
+        "first": "Genesis 11:27-12:8",
+        "second": "Mark 9:14-29"
+      }
+    },
+    "sexagesima:saturday": {
+      "morning": {
+        "psalms": "16",
+        "first": "Genesis 13:2, 5-18",
+        "second": "Mark 9:30-37"
+      }
+    },
+    "quinquagesima:quinquagesima": {
+      "morning": {
+        "psalms": "103",
+        "first": "Wisdom 7:7-14",
+        "second": "John 15:1-17"
+      }
+    },
+    "quinquagesima:monday": {
+      "morning": {
+        "psalms": "18:1-20",
+        "first": "Genesis 18:1-16",
+        "second": "Mark 9:38"
+      }
+    },
+    "quinquagesima:tuesday": {
+      "morning": {
+        "psalms": "18:21-36",
+        "first": "Genesis 18:20",
+        "second": "Mark 10:1-16"
+      }
+    },
+    "ash-wednesday:wednesday": {
+      "morning": {
+        "psalms": "32, 143",
+        "first": "Isaiah 58:1-12",
+        "second": "Hebrews 12:1-14"
+      },
+      "evening": {
+        "psalms": "102, 130",
+        "first": "Jonah 3 & 4",
+        "second": "Luke 15:10"
+      }
+    },
+    "ash-wednesday:thursday": {
+      "morning": {
+        "psalms": "27",
+        "first": "Genesis 19:1-3, 12-",
+        "second": "1 Corinthians 1:1-17"
+      }
+    },
+    "ash-wednesday:friday": {
+      "morning": {
+        "psalms": "95 & 40:1-16",
+        "first": "Genesis 21:9-21",
+        "second": "1 Corinthians 1:18"
+      }
+    },
+    "ash-wednesday:saturday": {
+      "morning": {
+        "psalms": "28",
+        "first": "Genesis 22:1-14, 19",
+        "second": "1 Corinthians 2"
+      }
+    },
+    "lent-1:sunday": {
+      "morning": {
+        "psalms": "50",
+        "first": "Isaiah 58",
+        "second": "Matthew 6:1-18"
+      }
+    },
+    "lent-1:monday": {
+      "morning": {
+        "psalms": "36",
+        "first": "Genesis 24:1-27",
+        "second": "1 Corinthians 3:1-17"
+      }
+    },
+    "lent-1:tuesday": {
+      "morning": {
+        "psalms": "37:1-24",
+        "first": "Genesis 24:28-38",
+        "second": "1 Corinthians 3:18-4:5"
+      }
+    },
+    "lent-1:wednesday": {
+      "morning": {
+        "psalms": "26",
+        "first": "Ezekiel 2",
+        "second": "Matthew 9:1-13"
+      }
+    },
+    "lent-1:thursday": {
+      "morning": {
+        "psalms": "37:26",
+        "first": "Genesis 25:28",
+        "second": "1 Corinthians 4:6"
+      }
+    },
+    "lent-1:friday": {
+      "morning": {
+        "psalms": "95 & 84",
+        "first": "Ezekiel 34:1-16",
+        "second": "Matthew 10:24-33"
+      }
+    },
+    "lent-1:saturday": {
+      "morning": {
+        "psalms": "101",
+        "first": "Ezekiel 34:17-25",
+        "second": "2 Timothy 2:1-15"
+      }
+    },
+    "lent-2:sunday": {
+      "morning": {
+        "psalms": "",
+        "first": "",
+        "second": ""
+      }
+    },
+    "lent-2:monday": {
+      "morning": {
+        "psalms": "39",
+        "first": "Genesis 27:1-29",
+        "second": "1 Corinthians 5"
+      }
+    },
+    "lent-2:tuesday": {
+      "morning": {
+        "psalms": "41",
+        "first": "Genesis 27:30-40",
+        "second": "1 Corinthians 6:1-11"
+      }
+    },
+    "lent-2:wednesday": {
+      "morning": {
+        "psalms": "56",
+        "first": "Genesis 27:46-28:4",
+        "second": "1 Corinthians 6:12"
+      }
+    },
+    "lent-2:thursday": {
+      "morning": {
+        "psalms": "62",
+        "first": "Genesis 29:1-13, 18-20",
+        "second": "1 Corinthians 7:1-17"
+      }
+    },
+    "lent-2:friday": {
+      "morning": {
+        "psalms": "95 & 54,61",
+        "first": "Genesis 32:22-31",
+        "second": "1 Corinthians 8"
+      }
+    },
+    "lent-2:saturday": {
+      "morning": {
+        "psalms": "63",
+        "first": "Genesis 35:1-7, 16-20",
+        "second": "1 Corinthians 9:1-14"
+      }
+    },
+    "lent-3:sunday": {
+      "morning": {
+        "psalms": "25",
+        "first": "Deuteronomy 6:1-9, 20-25",
+        "second": "1 Corinthians 3"
+      }
+    },
+    "lent-3:monday": {
+      "morning": {
+        "psalms": "68:1-19",
+        "first": "Genesis 37:3-28, 36",
+        "second": "1 Corinthians 9:15"
+      }
+    },
+    "lent-3:tuesday": {
+      "morning": {
+        "psalms": "74",
+        "first": "Genesis 40",
+        "second": "1 Corinthians 10:1-13"
+      }
+    },
+    "lent-3:wednesday": {
+      "morning": {
+        "psalms": "75, 76",
+        "first": "Genesis 41:1a, 8, 14-24",
+        "second": "1 Corinthians 10:14-22"
+      }
+    },
+    "lent-3:thursday": {
+      "morning": {
+        "psalms": "85",
+        "first": "Genesis 41:25-40",
+        "second": "1 Corinthians 10:23-"
+      }
+    },
+    "lent-3:friday": {
+      "morning": {
+        "psalms": "95 & 79",
+        "first": "Genesis 42:1-26, 29a",
+        "second": "1 Corinthians 11:17"
+      }
+    },
+    "lent-3:saturday": {
+      "morning": {
+        "psalms": "89:1-19",
+        "first": "Genesis 43:1-5, 11-",
+        "second": "1 Corinthians 12:1-11"
+      }
+    },
+    "lent-4:sunday": {
+      "morning": {
+        "psalms": "147",
+        "first": "Exodus 16:4-15",
+        "second": "John 6:27-40"
+      }
+    },
+    "lent-4:monday": {
+      "morning": {
+        "psalms": "90",
+        "first": "Genesis 44",
+        "second": "1 Corinthians 12:12-"
+      }
+    },
+    "lent-4:tuesday": {
+      "morning": {
+        "psalms": "93, 96",
+        "first": "Genesis 45",
+        "second": "1 Corinthians 12:31b-"
+      }
+    },
+    "lent-4:wednesday": {
+      "morning": {
+        "psalms": "94",
+        "first": "Genesis 47:29-31 &",
+        "second": "1 Corinthians 14:1-12"
+      }
+    },
+    "lent-4:thursday": {
+      "morning": {
+        "psalms": "104",
+        "first": "Genesis 49:33-50:26",
+        "second": "1 Corinthians 14:13-25"
+      }
+    },
+    "lent-4:friday": {
+      "morning": {
+        "psalms": "95 & 102",
+        "first": "Exodus 1:8-14, 22",
+        "second": "1 Corinthians 14:26"
+      }
+    },
+    "lent-4:saturday": {
+      "morning": {
+        "psalms": "108:1-6 & 112",
+        "first": "Exodus 2:1-22",
+        "second": "1 Corinthians 15:1-11"
+      }
+    },
+    "lent-5:sunday": {
+      "morning": {
+        "psalms": "51",
+        "first": "Isaiah 1:10-20",
+        "second": "1 Peter 4:12"
+      }
+    },
+    "lent-5:monday": {
+      "morning": {
+        "psalms": "119:1-16",
+        "first": "Exodus 3:1-15",
+        "second": "1 Corinthians 15:12-19"
+      }
+    },
+    "lent-5:tuesday": {
+      "morning": {
+        "psalms": "123, 127",
+        "first": "Exodus 4:10-18",
+        "second": "1 Corinthians 15:20-34"
+      }
+    },
+    "lent-5:wednesday": {
+      "morning": {
+        "psalms": "128, 129",
+        "first": "Exodus 5:1-9, 19-",
+        "second": "1 Corinthians 15:35-49"
+      }
+    },
+    "lent-5:thursday": {
+      "morning": {
+        "psalms": "144",
+        "first": "Exodus 11:1-8",
+        "second": "1 Corinthians 15:50"
+      }
+    },
+    "lent-5:friday": {
+      "morning": {
+        "psalms": "95 & 141:1-4",
+        "first": "Exodus 12:21-28",
+        "second": "1 Corinthians 16:1-14"
+      }
+    },
+    "lent-5:saturday": {
+      "morning": {
+        "psalms": "147",
+        "first": "Exodus 12:29-39",
+        "second": "1 Corinthians 16:15"
+      }
+    },
+    "lent-6:sunday": {
+      "morning": {
+        "psalms": "24, 97",
+        "first": "Zechariah 9:9-12",
+        "second": "Mark 11:1-11"
+      }
+    },
+    "good-friday:friday": {
+      "morning": {
+        "psalms": "22, 40:1-16, 54",
+        "first": "Genesis 22:1-18",
+        "second": "John 18"
+      },
+      "evening": {
+        "psalms": "142, 143",
+        "first": "Lamentations 3:1, 14-33",
+        "second": "John 14:1-15"
+      }
+    },
+    "easter-even:easter-even": {
+      "morning": {
+        "psalms": "14, 16",
+        "first": "Hosea 5:8-6:6",
+        "second": "Romans 6:3-11"
+      },
+      "evening": {
+        "psalms": "30, 31:1-6",
+        "first": "Job 19:21-27a",
+        "second": "Romans 6:3-11"
+      }
+    },
+    "easter-monday:monday": {
+      "morning": {
+        "psalms": "2",
+        "first": "Isaiah 61:1-3, 10-1",
+        "second": "1 Luke 24:1-12"
+      }
+    },
+    "easter-week:tuesday": {
+      "morning": {
+        "psalms": "30",
+        "first": "Daniel 12:1-4, 13",
+        "second": "1 Thessalonians 4:13"
+      }
+    },
+    "easter-week:wednesday": {
+      "morning": {
+        "psalms": "97, 99",
+        "first": "Micah 7:7-9, 18-20 1 Timothy 6:11-19",
+        "second": ""
+      }
+    },
+    "easter-week:thursday": {
+      "morning": {
+        "psalms": "149, 150",
+        "first": "Ezekiel 37:1-14",
+        "second": "Philippians 3:7"
+      }
+    },
+    "easter-week:friday": {
+      "morning": {
+        "psalms": "124, 125, 126",
+        "first": "Isaiah 65:17",
+        "second": "Revelation 1:4-18"
+      }
+    },
+    "easter-week:saturday": {
+      "morning": {
+        "psalms": "145",
+        "first": "Isaiah 25:1-9",
+        "second": "Revelation 7:9"
+      }
+    },
+    "easter-1:sunday": {
+      "morning": {
+        "psalms": "66",
+        "first": "Wisdom 2:23-3:9",
+        "second": "Romans 1:1-12"
+      },
+      "evening": {
+        "psalms": "33",
+        "first": "Zephaniah 3:14",
+        "second": "John 20:19"
+      }
+    },
+    "easter-1:monday": {
+      "morning": {
+        "psalms": "1, 3",
+        "first": "Exodus 13:3-16",
+        "second": "Hebrews 1"
+      }
+    },
+    "easter-1:tuesday": {
+      "morning": {
+        "psalms": "5",
+        "first": "Exodus 13:17-14:4",
+        "second": "Hebrews 2:1-8"
+      }
+    },
+    "easter-1:wednesday": {
+      "morning": {
+        "psalms": "22:23",
+        "first": "Exodus 14:5-14, 19-",
+        "second": "Hebrews 2:9"
+      }
+    },
+    "easter-1:thursday": {
+      "morning": {
+        "psalms": "28",
+        "first": "Exodus 15:20",
+        "second": "Hebrews 3"
+      }
+    },
+    "easter-1:friday": {
+      "morning": {
+        "psalms": "40:1-16",
+        "first": "Exodus 16:1-7, 13b-",
+        "second": "Hebrews 4:1-13"
+      }
+    },
+    "easter-1:saturday": {
+      "morning": {
+        "psalms": "42, 43",
+        "first": "Exodus 17:1-7",
+        "second": "Hebrews 4:14-5:14"
+      }
+    },
+    "easter-2:sunday": {
+      "morning": {
+        "psalms": "23, 146",
+        "first": "Isaiah 40:1-11",
+        "second": "John 10:1-10"
+      },
+      "evening": {
+        "psalms": "145",
+        "first": "Ezekiel 34:11-16, 30-31",
+        "second": "John 21:1-19"
+      }
+    },
+    "easter-2:monday": {
+      "morning": {
+        "psalms": "49",
+        "first": "Exodus 17:8",
+        "second": "Hebrews 6:1-12"
+      }
+    },
+    "easter-2:tuesday": {
+      "morning": {
+        "psalms": "50",
+        "first": "Exodus 18:1-12",
+        "second": "Hebrews 6:13"
+      }
+    },
+    "easter-2:wednesday": {
+      "morning": {
+        "psalms": "63",
+        "first": "Exodus 18:13",
+        "second": "Hebrews 7:1-11"
+      }
+    },
+    "easter-2:thursday": {
+      "morning": {
+        "psalms": "66",
+        "first": "Exodus 19:1-7, 16-20",
+        "second": "Hebrews 7:12"
+      }
+    },
+    "easter-2:friday": {
+      "morning": {
+        "psalms": "51",
+        "first": "Exodus 20:1-21",
+        "second": "Hebrews 8"
+      }
+    },
+    "easter-2:saturday": {
+      "morning": {
+        "psalms": "72",
+        "first": "Exodus 24:1-11, 16-",
+        "second": "Hebrews 9:1-14"
+      }
+    },
+    "easter-3:sunday": {
+      "morning": {
+        "psalms": "36:5 & 138",
+        "first": "2 Samuel 12:15b-23",
+        "second": "John 14:1-14"
+      },
+      "evening": {
+        "psalms": "68:1-20",
+        "first": "Isaiah 26:12-16, 19",
+        "second": "2 Corinthians 5"
+      }
+    },
+    "easter-3:monday": {
+      "morning": {
+        "psalms": "85",
+        "first": "Exodus 25:1-11, 17-",
+        "second": "Hebrews 9:15"
+      }
+    },
+    "easter-3:tuesday": {
+      "morning": {
+        "psalms": "86",
+        "first": "Exodus 28:1-4, 29-38",
+        "second": "Hebrews 10:1-14"
+      }
+    },
+    "easter-3:wednesday": {
+      "morning": {
+        "psalms": "89:1-19",
+        "first": "Exodus 32:1-7, 15-20",
+        "second": "Hebrews 10:15-25"
+      }
+    },
+    "easter-3:thursday": {
+      "morning": {
+        "psalms": "91",
+        "first": "Exodus 32:21-24, 30-",
+        "second": "Hebrews 10:26"
+      }
+    },
+    "easter-3:friday": {
+      "morning": {
+        "psalms": "94",
+        "first": "Exodus 33:7",
+        "second": "Hebrews 11:1-16"
+      }
+    },
+    "easter-3:saturday": {
+      "morning": {
+        "psalms": "99, 100",
+        "first": "Exodus 34:1-10, 29-",
+        "second": "Hebrews 11:17-31"
+      }
+    },
+    "easter-4:sunday": {
+      "morning": {
+        "psalms": "116",
+        "first": "Job 19:21-27a",
+        "second": "John 12:44"
+      },
+      "evening": {
+        "psalms": "18:1-20",
+        "first": "Daniel 12:1-4, 13",
+        "second": "1 Thessalonians 4:13"
+      }
+    },
+    "easter-4:monday": {
+      "morning": {
+        "psalms": "110, 114",
+        "first": "Numbers 10:29",
+        "second": "Hebrews 11:32"
+      }
+    },
+    "easter-4:tuesday": {
+      "morning": {
+        "psalms": "124, 126",
+        "first": "Numbers 11:4-6, 10-15",
+        "second": "Hebrews 12:1-17"
+      }
+    },
+    "easter-4:wednesday": {
+      "morning": {
+        "psalms": "128, 129",
+        "first": "Numbers 12",
+        "second": "Hebrews 12:18"
+      }
+    },
+    "easter-4:thursday": {
+      "morning": {
+        "psalms": "132",
+        "first": "Numbers 13:17-26, 30- Hebrews 13:1-8",
+        "second": ""
+      }
+    },
+    "easter-4:friday": {
+      "morning": {
+        "psalms": "143",
+        "first": "Numbers 14:1-10",
+        "second": "Hebrews 13:9-16"
+      }
+    },
+    "easter-4:saturday": {
+      "morning": {
+        "psalms": "146, 149",
+        "first": "Numbers 14:11-25",
+        "second": "Hebrews 13:17"
+      }
+    },
+    "easter-5:sunday": {
+      "morning": {
+        "psalms": "65, 67",
+        "first": "Ezekiel 34:25",
+        "second": "Luke 11:1-13"
+      },
+      "evening": {
+        "psalms": "147",
+        "first": "Isaiah 48:12-21",
+        "second": "Revelation 5"
+      }
+    },
+    "easter-5:monday": {
+      "morning": {
+        "psalms": "104",
+        "first": "Deuteronomy 8:1-11, 17-20",
+        "second": "Matthew 6:5-15"
+      }
+    },
+    "easter-5:tuesday": {
+      "morning": {
+        "psalms": "80",
+        "first": "Deuteronomy 11:10-17",
+        "second": "Matthew 6:24"
+      }
+    },
+    "easter-5:wednesday": {
+      "morning": {
+        "psalms": "144",
+        "first": "Jeremiah 14:1-9",
+        "second": "1 John 5:5-15"
+      }
+    },
+    "ascension:ascension-day": {
+      "morning": {
+        "psalms": "96",
+        "first": "Daniel 7:9-10, 13-14",
+        "second": "Ephesians 4:1-16"
+      }
+    },
+    "ascension:friday": {
+      "morning": {
+        "psalms": "115",
+        "first": "Isaiah 35",
+        "second": "Revelation 21:9"
+      }
+    },
+    "ascension:saturday": {
+      "morning": {
+        "psalms": "81",
+        "first": "Zechariah 8:1-8, 20-23",
+        "second": "Revelation 22:1-17"
+      }
+    },
+    "ascension:monday": {
+      "morning": {
+        "psalms": "2",
+        "first": "1 Samuel 2:1b-10",
+        "second": "Revelation 5"
+      }
+    },
+    "ascension:tuesday": {
+      "morning": {
+        "psalms": "92",
+        "first": "2 Samuel 7:18",
+        "second": "Revelation 11:15"
+      }
+    },
+    "ascension:wednesday": {
+      "morning": {
+        "psalms": "21:1-6 & 23",
+        "first": "Isaiah 4:2",
+        "second": "Revelation 19:11-16"
+      }
+    },
+    "ascension:thursday": {
+      "morning": {
+        "psalms": "66",
+        "first": "2 Kings 2:1-15",
+        "second": "Revelation 21:1-8"
+      }
+    },
+    "whitsunday:sunday": {
+      "morning": {
+        "psalms": "68 or 18:1-20",
+        "first": "Wisdom 1:1-7",
+        "second": "John 4:19-26"
+      },
+      "evening": {
+        "psalms": "104",
+        "first": "Wisdom 7:22-8:1",
+        "second": "1 Corinthians 2"
+      }
+    },
+    "whit-monday:monday": {
+      "morning": {
+        "psalms": "139",
+        "first": "Wisdom 9:1-6",
+        "second": "1 Corinthians 3:9-17"
+      }
+    },
+    "whit-tuesday:tuesday": {
+      "morning": {
+        "psalms": "68:1-19",
+        "first": "Leviticus 19:26",
+        "second": "Philippians 1:12-26"
+      }
+    },
+    "whit-tuesday:wednesday": {
+      "morning": {
+        "psalms": "71",
+        "first": "Leviticus 20:1-8",
+        "second": "Philippians 1:27-2:18"
+      }
+    },
+    "whit-tuesday:thursday": {
+      "morning": {
+        "psalms": "74",
+        "first": "Leviticus 25:23-31",
+        "second": "Philippians 2:19"
+      }
+    },
+    "whit-tuesday:friday": {
+      "morning": {
+        "psalms": "69:1-22,30-37",
+        "first": "Leviticus 26:1-13",
+        "second": "Philippians 3"
+      }
+    },
+    "whit-tuesday:saturday": {
+      "morning": {
+        "psalms": "79",
+        "first": "Leviticus 26:27-42",
+        "second": "Philippians 4"
+      }
+    },
+    "whit-tuesday:monday": {
+      "morning": {
+        "psalms": "63,64",
+        "first": "Leviticus 19:1-2, 9-18",
+        "second": "Philippians 1:1-11"
+      }
+    },
+    "independence-day:independence-day": {
+      "morning": {
+        "psalms": "18:1-20",
+        "first": "Isaiah 26:1-4, 7-8, 12",
+        "second": "John 8:31-36"
+      }
+    },
+    "easter-day:easter-day": {
+      "evening": {
+        "psalms": "118",
+        "first": "Exodus 12:1-14",
+        "second": "Luke 24:13-35"
+      },
+      "morning": {
+        "psalms": "114, 118",
+        "first": "Exodus 14:5-15:2",
+        "second": "John 20:1-10"
+      }
+    },
+    "ascension-day:ascension-day": {
+      "morning": {
+        "psalms": "96",
+        "first": "Daniel 7:9-10, 13-14",
+        "second": "Ephesians 4:1-16"
+      },
+      "evening": {
+        "psalms": "24, 47",
+        "first": "Isaiah 33:5-6, 17, 20-22",
+        "second": "Hebrews 4:14-5:10"
+      }
+    },
+    "trinity-sunday:sunday": {
+      "morning": {
+        "psalms": "29, 99",
+        "first": "Isaiah 6:1-8",
+        "second": "1 Peter 1:1-12"
+      },
+      "evening": {
+        "psalms": "98, 100",
+        "first": "Ecclesiasticus 43:1-12, 27-33",
+        "second": "Ephesians 4:1-16"
+      }
+    },
+    "ash-wednesday:ash-wednesday": {
+      "evening": {
+        "psalms": "102, 130",
+        "first": "Jonah 3 & 4",
+        "second": "Luke 15:10"
+      },
+      "morning": {
+        "psalms": "32, 143",
+        "first": "Isaiah 58:1-12",
+        "second": "Hebrews 12:1-14"
+      }
+    },
+    "good-friday:good-friday": {
+      "evening": {
+        "psalms": "142, 143",
+        "first": "Lamentations 3:1, 14-33",
+        "second": "John 14:1-15"
+      },
+      "morning": {
+        "psalms": "22, 40:1-16, 54",
+        "first": "Genesis 22:1-18",
+        "second": "John 18"
+      }
+    },
+    "sunday-after-ascension:sunday": {
+      "evening": {
+        "psalms": "93, 96",
+        "first": "Wisdom 9",
+        "second": "Ephesians 1"
+      },
+      "morning": {
+        "psalms": "21:1-6 & 24",
+        "first": "Isaiah 33:5, 17, 20-22",
+        "second": "John 17"
+      }
+    },
+    "easter-day:sunday": {
+      "morning": {
+        "psalms": "114, 118",
+        "first": "Exodus 14:5-15:2",
+        "second": "John 20:1-10"
+      },
+      "evening": {
+        "psalms": "118",
+        "first": "Exodus 12:1-14",
+        "second": "Luke 24:13-35"
+      }
+    },
+    "easter-even:saturday": {
+      "morning": {
+        "psalms": "14, 16",
+        "first": "Hosea 5:8-6:6",
+        "second": "Romans 6:3-11"
+      },
+      "evening": {
+        "psalms": "30, 31:1-6",
+        "first": "Job 19:21-27a",
+        "second": "Romans 6:3-11"
+      }
+    },
+    "ascension-day:thursday": {
+      "morning": {
+        "psalms": "96",
+        "first": "Daniel 7:9-10, 13-14",
+        "second": "Ephesians 4:1-16"
+      },
+      "evening": {
+        "psalms": "24, 47",
+        "first": "Isaiah 33:5-6, 17, 20-22",
+        "second": "Hebrews 4:14-5:10"
+      }
+    },
+    "whitsunday:whitsunday": {
+      "morning": {
+        "psalms": "68 or 18:1-20",
+        "first": "Wisdom 1:1-7",
+        "second": "John 4:19-26"
+      },
+      "evening": {
+        "psalms": "104",
+        "first": "Wisdom 7:22-8:1",
+        "second": "1 Corinthians 2"
+      }
+    },
+    "trinity-sunday:trinity-sunday": {
+      "morning": {
+        "psalms": "29, 99",
+        "first": "Isaiah 6:1-8",
+        "second": "1 Peter 1:1-12"
+      }
+    },
+    "epiphany:sunday": {
+      "morning": {
+        "psalms": "72, 97",
+        "first": "Isaiah 60:1-9",
+        "second": "Matthew 2:1-12"
+      },
+      "evening": {
+        "psalms": "29, 46",
+        "first": "Isaiah 49:13-23",
+        "second": "John 4:7-26"
+      }
+    },
+    "trinity-1:sunday": {
+      "morning": {
+        "psalms": "73",
+        "first": "Jeremiah 23:23-32",
+        "second": "Matthew 7:13-14, 21-29"
+      },
+      "evening": {
+        "psalms": "119:33-48",
+        "first": "Deuteronomy 30:11",
+        "second": "John 13:1-17, 34-35"
+      }
+    },
+    "trinity-1": {
+      "morning": {
+        "psalms": "73",
+        "first": "Jeremiah 23:23-32",
+        "second": "Matthew 7:13-14, 21-29"
+      }
+    },
+    "trinity-2:sunday": {
+      "morning": {
+        "psalms": "15, 19",
+        "first": "Job 31:13-28",
+        "second": "1 Corinthians 13"
+      },
+      "evening": {
+        "psalms": "112, 113",
+        "first": "1 Samuel 20:1-7, 12-42",
+        "second": "1 Peter 1:17"
+      }
+    },
+    "trinity-2": {
+      "morning": {
+        "psalms": "15, 19",
+        "first": "Job 31:13-28",
+        "second": "1 Corinthians 13"
+      }
+    },
+    "trinity-3:sunday": {
+      "morning": {
+        "psalms": "145",
+        "first": "Jeremiah 31:1-14",
+        "second": "Matthew 9:9-13"
+      },
+      "evening": {
+        "psalms": "32, 36:5",
+        "first": "Jeremiah 23:1-8",
+        "second": "Luke 19:2-10"
+      }
+    },
+    "trinity-3": {
+      "morning": {
+        "psalms": "145",
+        "first": "Jeremiah 31:1-14",
+        "second": "Matthew 9:9-13"
+      }
+    },
+    "trinity-4:sunday": {
+      "morning": {
+        "psalms": "91",
+        "first": "Lamentations 3:22-33",
+        "second": "Matthew 10:24-39"
+      },
+      "evening": {
+        "psalms": "51",
+        "first": "Isaiah 29:9-15",
+        "second": "Matthew 15:1-20"
+      }
+    },
+    "trinity-4": {
+      "morning": {
+        "psalms": "91",
+        "first": "Lamentations 3:22-33",
+        "second": "Matthew 10:24-39"
+      }
+    },
+    "trinity-5:sunday": {
+      "morning": {
+        "psalms": "62, 63",
+        "first": "Ecclesiastes 2:1-11, 18-23",
+        "second": "Matthew 19:16"
+      },
+      "evening": {
+        "psalms": "66",
+        "first": "Proverbs 3:1-7, 11-12",
+        "second": "Luke 14:25"
+      }
+    },
+    "trinity-5": {
+      "morning": {
+        "psalms": "62, 63",
+        "first": "Ecclesiastes 2:1-11, 18-23",
+        "second": "Matthew 19:16"
+      }
+    },
+    "trinity-6:sunday": {
+      "morning": {
+        "psalms": "85",
+        "first": "2 Samuel 19:16-23",
+        "second": "Matthew 5:38"
+      },
+      "evening": {
+        "psalms": "57, 130",
+        "first": "Exodus 24:1-11, 16-18",
+        "second": "Hebrews 9:18"
+      }
+    },
+    "trinity-6": {
+      "morning": {
+        "psalms": "85",
+        "first": "2 Samuel 19:16-23",
+        "second": "Matthew 5:38"
+      }
+    },
+    "trinity-7:sunday": {
+      "morning": {
+        "psalms": "18:1-20",
+        "first": "Hosea 14",
+        "second": "Romans 6:12-18"
+      },
+      "evening": {
+        "psalms": "50",
+        "first": "Daniel 5:1-9, 13-30",
+        "second": "Romans 1:17-21, 28-32"
+      }
+    },
+    "trinity-7": {
+      "morning": {
+        "psalms": "18:1-20",
+        "first": "Hosea 14",
+        "second": "Romans 6:12-18"
+      }
+    },
+    "trinity-8:sunday": {
+      "morning": {
+        "psalms": "119:33-48",
+        "first": "Ecclesiasticus 1:18-27",
+        "second": "John 7:14-24"
+      },
+      "evening": {
+        "psalms": "25",
+        "first": "Ecclesiasticus 6:22",
+        "second": "Luke 10:38"
+      }
+    },
+    "trinity-8": {
+      "morning": {
+        "psalms": "119:33-48",
+        "first": "Ecclesiasticus 1:18-27",
+        "second": "John 7:14-24"
+      }
+    },
+    "trinity-9:sunday": {
+      "morning": {
+        "psalms": "115",
+        "first": "Ezekiel 14:1-11",
+        "second": "1 Thessalonians 4:1-12"
+      },
+      "evening": {
+        "psalms": "119:9-24",
+        "first": "Proverbs 4:1-4, 20-27",
+        "second": "Hebrews 12:1-13"
+      }
+    },
+    "trinity-9": {
+      "morning": {
+        "psalms": "115",
+        "first": "Ezekiel 14:1-11",
+        "second": "1 Thessalonians 4:1-12"
+      }
+    },
+    "trinity-10:sunday": {
+      "morning": {
+        "psalms": "145",
+        "first": "Ecclesiasticus 1:1-10",
+        "second": "John 8:25-36"
+      },
+      "evening": {
+        "psalms": "15, 46",
+        "first": "Isaiah 44:1-8, 21-23",
+        "second": "Romans 12:1-9"
+      }
+    },
+    "trinity-10": {
+      "morning": {
+        "psalms": "145",
+        "first": "Ecclesiasticus 1:1-10",
+        "second": "John 8:25-36"
+      }
+    },
+    "trinity-11:sunday": {
+      "morning": {
+        "psalms": "124, 125",
+        "first": "Isaiah 26:12-16, 19",
+        "second": "Romans 8:26"
+      },
+      "evening": {
+        "psalms": "68 or 123, 142",
+        "first": "Ecclesiasticus 35:10-19",
+        "second": "Mark 12:38"
+      }
+    },
+    "trinity-11": {
+      "morning": {
+        "psalms": "124, 125",
+        "first": "Isaiah 26:12-16, 19",
+        "second": "Romans 8:26"
+      }
+    },
+    "trinity-12:sunday": {
+      "morning": {
+        "psalms": "139",
+        "first": "Ecclesiasticus 15:11",
+        "second": "Philippians 2:12-18"
+      },
+      "evening": {
+        "psalms": "27",
+        "first": "Tobit 13:1b-5, 7-11",
+        "second": "Romans 15:14-21"
+      }
+    },
+    "trinity-12": {
+      "morning": {
+        "psalms": "139",
+        "first": "Ecclesiasticus 15:11",
+        "second": "Philippians 2:12-18"
+      }
+    },
+    "trinity-13:sunday": {
+      "morning": {
+        "psalms": "104",
+        "first": "Ecclesiasticus 17:1-15",
+        "second": "Mark 3:20-21, 31-35"
+      },
+      "evening": {
+        "psalms": "11, 12",
+        "first": "Deuteronomy 15:7-15",
+        "second": "Matthew 26:6-13"
+      }
+    },
+    "trinity-13": {
+      "morning": {
+        "psalms": "104",
+        "first": "Ecclesiasticus 17:1-15",
+        "second": "Mark 3:20-21, 31-35"
+      }
+    },
+    "trinity-14:sunday": {
+      "morning": {
+        "psalms": "19, 24",
+        "first": "Micah 6:1-8",
+        "second": "Philippians 4:4-13"
+      },
+      "evening": {
+        "psalms": "50",
+        "first": "Jeremiah 7:1-11",
+        "second": "Luke 13:18-30"
+      }
+    },
+    "trinity-14": {
+      "morning": {
+        "psalms": "19, 24",
+        "first": "Micah 6:1-8",
+        "second": "Philippians 4:4-13"
+      }
+    },
+    "trinity-15:sunday": {
+      "morning": {
+        "psalms": "49",
+        "first": "Ecclesiasticus 5:1-10",
+        "second": "Luke 12:13-21"
+      },
+      "evening": {
+        "psalms": "26, 128",
+        "first": "Ecclesiastes 5:8",
+        "second": "1 Timothy 6:1-10"
+      }
+    },
+    "trinity-15": {
+      "morning": {
+        "psalms": "49",
+        "first": "Ecclesiasticus 5:1-10",
+        "second": "Luke 12:13-21"
+      }
+    },
+    "trinity-16:sunday": {
+      "morning": {
+        "psalms": "116",
+        "first": "Isaiah 12",
+        "second": "John 11:21-44"
+      },
+      "evening": {
+        "psalms": "90",
+        "first": "Ezekiel 33:1-9",
+        "second": "Matthew 24:37"
+      }
+    },
+    "trinity-16": {
+      "morning": {
+        "psalms": "116",
+        "first": "Isaiah 12",
+        "second": "John 11:21-44"
+      }
+    },
+    "trinity-17:sunday": {
+      "morning": {
+        "psalms": "25",
+        "first": "Jeremiah 13:15-21",
+        "second": "Mark 10:35-45"
+      },
+      "evening": {
+        "psalms": "36:5 & 130",
+        "first": "Malachi 2:1-10",
+        "second": "Luke 13:10-17"
+      }
+    },
+    "trinity-17": {
+      "morning": {
+        "psalms": "25",
+        "first": "Jeremiah 13:15-21",
+        "second": "Mark 10:35-45"
+      }
+    },
+    "trinity-18:sunday": {
+      "morning": {
+        "psalms": "48, 112",
+        "first": "Proverbs 2:1-9",
+        "second": "1 Timothy 3:14-4:16"
+      },
+      "evening": {
+        "psalms": "147",
+        "first": "Deuteronomy 11:18-21, 26-28, 32",
+        "second": "Galatians 1:1-12"
+      }
+    },
+    "trinity-18": {
+      "morning": {
+        "psalms": "48, 112",
+        "first": "Proverbs 2:1-9",
+        "second": "1 Timothy 3:14-4:16"
+      }
+    },
+    "trinity-19:sunday": {
+      "morning": {
+        "psalms": "72",
+        "first": "Job 24:1-17",
+        "second": "Titus 2"
+      },
+      "evening": {
+        "psalms": "80",
+        "first": "Jeremiah 5:7-19",
+        "second": "2 Corinthians 13"
+      }
+    },
+    "trinity-19": {
+      "morning": {
+        "psalms": "72",
+        "first": "Job 24:1-17",
+        "second": "Titus 2"
+      }
+    },
+    "trinity-20:sunday": {
+      "morning": {
+        "psalms": "11, 12",
+        "first": "Malachi 2:14",
+        "second": "Matthew 19:3-9a, 13-15"
+      },
+      "evening": {
+        "psalms": "145",
+        "first": "Jeremiah 31:31-37",
+        "second": "John 13:31-35"
+      }
+    },
+    "trinity-20": {
+      "morning": {
+        "psalms": "11, 12",
+        "first": "Malachi 2:14",
+        "second": "Matthew 19:3-9a, 13-15"
+      }
+    },
+    "trinity-21:sunday": {
+      "morning": {
+        "psalms": "76, 121",
+        "first": "Isaiah 59:15b",
+        "second": "2 Corinthians 10:1-7, 17-18"
+      },
+      "evening": {
+        "psalms": "25",
+        "first": "Genesis 15:1-6",
+        "second": "Romans 4:1-8"
+      }
+    },
+    "trinity-21": {
+      "morning": {
+        "psalms": "76, 121",
+        "first": "Isaiah 59:15b",
+        "second": "2 Corinthians 10:1-7, 17-18"
+      }
+    },
+    "trinity-22:sunday": {
+      "morning": {
+        "psalms": "32, 43",
+        "first": "Ecclesiasticus 27:30-28:7",
+        "second": "Matthew 18:7-20"
+      },
+      "evening": {
+        "psalms": "51",
+        "first": "1 Kings 8:46-53",
+        "second": "Luke 7:36"
+      }
+    },
+    "trinity-22": {
+      "morning": {
+        "psalms": "32, 43",
+        "first": "Ecclesiasticus 27:30-28:7",
+        "second": "Matthew 18:7-20"
+      }
+    },
+    "trinity-23:sunday": {
+      "morning": {
+        "psalms": "33",
+        "first": "Jeremiah 29:1, 4-14",
+        "second": "Titus 3:1-8"
+      },
+      "evening": {
+        "psalms": "72",
+        "first": "Wisdom 6:1-11",
+        "second": "Matthew 22:15-22"
+      }
+    },
+    "trinity-23": {
+      "morning": {
+        "psalms": "33",
+        "first": "Jeremiah 29:1, 4-14",
+        "second": "Titus 3:1-8"
+      }
+    },
+    "trinity-24:sunday": {
+      "morning": {
+        "psalms": "66",
+        "first": "Malachi 3:13-4:3",
+        "second": "Luke 10:17-24"
+      },
+      "evening": {
+        "psalms": "139",
+        "first": "Deuteronomy 33:1-3, 26-29",
+        "second": "Jude 1-4, 17-25"
+      }
+    },
+    "trinity-24": {
+      "morning": {
+        "psalms": "66",
+        "first": "Malachi 3:13-4:3",
+        "second": "Luke 10:17-24"
+      }
+    },
+    "trinity-25:sunday": {
+      "morning": {
+        "psalms": "15, 85",
+        "first": "Ruth 1:1-17",
+        "second": "Colossians 3:5-11"
+      },
+      "evening": {
+        "psalms": "21, 22:23",
+        "first": "Joel 3:9-17",
+        "second": "Matthew 13:36-52"
+      }
+    },
+    "trinity-25": {
+      "morning": {
+        "psalms": "15, 85",
+        "first": "Ruth 1:1-17",
+        "second": "Colossians 3:5-11"
+      }
+    },
+    "trinity-26:sunday": {
+      "morning": {
+        "psalms": "75, 138",
+        "first": "Isaiah 2:6-19",
+        "second": "Matthew 25:14-29"
+      },
+      "evening": {
+        "psalms": "9",
+        "first": "Genesis 19:1-3, 12-17, 24-28",
+        "second": "Luke 17:20"
+      }
+    },
+    "trinity-26": {
+      "morning": {
+        "psalms": "75, 138",
+        "first": "Isaiah 2:6-19",
+        "second": "Matthew 25:14-29"
+      }
+    },
+    "sunday-next-before-advent:sunday": {
+      "morning": {
+        "psalms": "39",
+        "first": "Jeremiah 4:23",
+        "second": "Matthew 25:31"
+      },
+      "evening": {
+        "psalms": "90",
+        "first": "Ecclesiastes 11:9-12:8, 13-14",
+        "second": "Hebrews 13:1-21"
+      }
+    },
+    "sunday-next-before-advent": {
+      "morning": {
+        "psalms": "39",
+        "first": "Jeremiah 4:23",
+        "second": "Matthew 25:31"
+      },
+      "evening": {
+        "psalms": "90",
+        "first": "Ecclesiastes 11:9-12:8, 13-14",
+        "second": "Hebrews 13:1-21"
+      }
+    },
+    "sunday-next-before-advent:sunday-next-before-advent": {
+      "morning": {
+        "psalms": "39",
+        "first": "Jeremiah 4:23",
+        "second": "Matthew 25:31"
+      },
+      "evening": {
+        "psalms": "90",
+        "first": "Ecclesiastes 11:9-12:8, 13-14",
+        "second": "Hebrews 13:1-21"
+      }
+    },
+    "trinity-1:monday": {
+      "morning": {
+        "psalms": "2, 3",
+        "first": "Numbers 16:1-14",
+        "second": "Luke 1:1-25"
+      },
+      "evening": {
+        "psalms": "4, 8",
+        "first": "Ezra 1:1-8",
+        "second": "Acts 7:1-16"
+      }
+    },
+    "trinity-1:tuesday": {
+      "morning": {
+        "psalms": "5",
+        "first": "Numbers 16:15-35",
+        "second": "Luke 1:26-38"
+      },
+      "evening": {
+        "psalms": "16, 20",
+        "first": "Ezra 4:7,11-24",
+        "second": "Acts 7:17-34"
+      }
+    },
+    "trinity-1:wednesday": {
+      "morning": {
+        "psalms": "7",
+        "first": "Numbers 17:1-11",
+        "second": "Luke 1:39-56"
+      },
+      "evening": {
+        "psalms": "25",
+        "first": "Haggai 1:1-8, 12-15",
+        "second": "Acts 7:35-53"
+      }
+    },
+    "trinity-1:thursday": {
+      "morning": {
+        "psalms": "9",
+        "first": "Numbers 20:1-13",
+        "second": "Luke 1:57-66"
+      },
+      "evening": {
+        "psalms": "27",
+        "first": "Haggai 2:1-9",
+        "second": "Acts 7:54-8:4"
+      }
+    },
+    "trinity-1:friday": {
+      "morning": {
+        "psalms": "10",
+        "first": "Numbers 20:14",
+        "second": "Luke 1:67"
+      },
+      "evening": {
+        "psalms": "6, 26",
+        "first": "Zechariah 1:7-17",
+        "second": "Acts 8:5-25"
+      }
+    },
+    "trinity-1:saturday": {
+      "morning": {
+        "psalms": "13, 14",
+        "first": "Numbers 21:4-9",
+        "second": "Luke 2:1-20"
+      },
+      "evening": {
+        "psalms": "29, 30",
+        "first": "Zechariah 2",
+        "second": "Acts 8:26"
+      }
+    },
+    "trinity-2:monday": {
+      "morning": {
+        "psalms": "28",
+        "first": "Numbers 22:2-14",
+        "second": "Luke 2:21-40"
+      },
+      "evening": {
+        "psalms": "31",
+        "first": "Ezra 5:1-2,6-17",
+        "second": "Acts 9:1-19"
+      }
+    },
+    "trinity-2:tuesday": {
+      "morning": {
+        "psalms": "32",
+        "first": "Numbers 22:15-21, 36-40",
+        "second": "Luke 2:41"
+      },
+      "evening": {
+        "psalms": "33",
+        "first": "Ezra 6:1-12",
+        "second": "Acts 9:20-31"
+      }
+    },
+    "trinity-2:wednesday": {
+      "morning": {
+        "psalms": "37:1-24",
+        "first": "Numbers 22:41-23:12",
+        "second": "Luke 3:1-22"
+      },
+      "evening": {
+        "psalms": "34",
+        "first": "Ezra 6:13-18",
+        "second": "Acts 9:32"
+      }
+    },
+    "trinity-2:thursday": {
+      "morning": {
+        "psalms": "37:26",
+        "first": "Numbers 23:13-26",
+        "second": "Luke 4:1-13"
+      },
+      "evening": {
+        "psalms": "39",
+        "first": "Zechariah 7:8",
+        "second": "Acts 10:1-23"
+      }
+    },
+    "trinity-2:friday": {
+      "morning": {
+        "psalms": "40:1-16",
+        "first": "Numbers 23:27-24:13, 25",
+        "second": "Luke 4:14-30"
+      },
+      "evening": {
+        "psalms": "41, 54",
+        "first": "Zechariah 8:1-13",
+        "second": "Acts 10:24-33"
+      }
+    },
+    "trinity-2:saturday": {
+      "morning": {
+        "psalms": "73",
+        "first": "Deuteronomy 34",
+        "second": "Luke 4:31-41"
+      },
+      "evening": {
+        "psalms": "46, 47",
+        "first": "Zechariah 8:14",
+        "second": "Acts 10:34"
+      }
+    },
+    "trinity-3:monday": {
+      "morning": {
+        "psalms": "48",
+        "first": "Joshua 1",
+        "second": "Luke 4:42-5:11"
+      },
+      "evening": {
+        "psalms": "42, 43",
+        "first": "Ezra 7:1, 6-16, 25-28",
+        "second": "Acts 11:1-18"
+      }
+    },
+    "trinity-3:tuesday": {
+      "morning": {
+        "psalms": "49",
+        "first": "Joshua 3:1-6, 13-17",
+        "second": "Luke 5:12-26"
+      },
+      "evening": {
+        "psalms": "50",
+        "first": "Ezra 8:15a, 21-23, 31-36",
+        "second": "Acts 11:19"
+      }
+    },
+    "trinity-3:wednesday": {
+      "morning": {
+        "psalms": "57",
+        "first": "Joshua 4:1-8",
+        "second": "Luke 5:27"
+      },
+      "evening": {
+        "psalms": "61, 62",
+        "first": "Neh. 1",
+        "second": "Acts 12:1-24"
+      }
+    },
+    "trinity-3:thursday": {
+      "morning": {
+        "psalms": "63",
+        "first": "Joshua 6:1-7, 11",
+        "second": "Luke 6:1-11"
+      },
+      "evening": {
+        "psalms": "65",
+        "first": "Neh. 2:1-8",
+        "second": "Acts 12:25-13:12"
+      }
+    },
+    "trinity-3:friday": {
+      "morning": {
+        "psalms": "71",
+        "first": "Joshua 14:6",
+        "second": "Luke 6:12-26"
+      },
+      "evening": {
+        "psalms": "77",
+        "first": "Neh. 2:9",
+        "second": "Acts 13:13-25"
+      }
+    },
+    "trinity-3:saturday": {
+      "morning": {
+        "psalms": "73",
+        "first": "Joshua 23:1-3, 11-16",
+        "second": "Luke 6:27-38"
+      },
+      "evening": {
+        "psalms": "66",
+        "first": "Neh. 4:6",
+        "second": "Acts 13:26-43"
+      }
+    },
+    "trinity-4:monday": {
+      "morning": {
+        "psalms": "86",
+        "first": "Judges 5:1-18",
+        "second": "Luke 6:39"
+      },
+      "evening": {
+        "psalms": "84, 85",
+        "first": "Neh. 5:1-13",
+        "second": "Acts 13:44-14:7"
+      }
+    },
+    "trinity-4:tuesday": {
+      "morning": {
+        "psalms": "89:1-19",
+        "first": "Judges 5:19",
+        "second": "Luke 7:1-10"
+      },
+      "evening": {
+        "psalms": "90",
+        "first": "Neh. 8:1-3, 5-6, 9-12",
+        "second": "Acts 14:8-18"
+      }
+    },
+    "trinity-4:wednesday": {
+      "morning": {
+        "psalms": "92",
+        "first": "Judges 6:1, 11-16",
+        "second": "Luke 7:11-17"
+      },
+      "evening": {
+        "psalms": "104",
+        "first": "Neh. 9:5-15",
+        "second": "Acts 14:19"
+      }
+    },
+    "trinity-4:thursday": {
+      "morning": {
+        "psalms": "94",
+        "first": "Judges 7:1-8",
+        "second": "Luke 7:18-35"
+      },
+      "evening": {
+        "psalms": "111, 114",
+        "first": "Neh. 9:32",
+        "second": "Acts 15:1-12"
+      }
+    },
+    "trinity-4:friday": {
+      "morning": {
+        "psalms": "102",
+        "first": "Judges 7:16",
+        "second": "Luke 7:36"
+      },
+      "evening": {
+        "psalms": "116",
+        "first": "Neh. 13:15-22",
+        "second": "Acts 15:13-21"
+      }
+    },
+    "trinity-4:saturday": {
+      "morning": {
+        "psalms": "107:1-16",
+        "first": "Judges 10:17, 11:29-40",
+        "second": "Luke 8:1-15"
+      },
+      "evening": {
+        "psalms": "93, 99",
+        "first": "1 Maccabees 1:1, 7-15",
+        "second": "Acts 15:22-35"
+      }
+    },
+    "trinity-5:monday": {
+      "morning": {
+        "psalms": "119:49-64",
+        "first": "Judges 13:2-14, 24",
+        "second": "Luke 8:16-25"
+      },
+      "evening": {
+        "psalms": "119:65-80 & 117",
+        "first": "1 Maccabees 1:41-53",
+        "second": "Acts 15:36-16:5"
+      }
+    },
+    "trinity-5:tuesday": {
+      "morning": {
+        "psalms": "123, 124",
+        "first": "Judges 16:4-14",
+        "second": "Luke 8:26-39"
+      },
+      "evening": {
+        "psalms": "126, 127, 130",
+        "first": "1 Maccabees 1:54",
+        "second": "Acts 16:6-15"
+      }
+    },
+    "trinity-5:wednesday": {
+      "morning": {
+        "psalms": "125, 138",
+        "first": "Judges 16:15-22",
+        "second": "Luke 8:40"
+      },
+      "evening": {
+        "psalms": "132, 134",
+        "first": "1 Maccabees 2:1-14",
+        "second": "Acts 16:16-24"
+      }
+    },
+    "trinity-5:thursday": {
+      "morning": {
+        "psalms": "136",
+        "first": "Judges 16:23",
+        "second": "Luke 9:1-17"
+      },
+      "evening": {
+        "psalms": "144",
+        "first": "1 Maccabees 2:15-30",
+        "second": "Acts 16:25"
+      }
+    },
+    "trinity-5:friday": {
+      "morning": {
+        "psalms": "142, 143",
+        "first": "Ruth 1:1-14",
+        "second": "Luke 9:18-27"
+      },
+      "evening": {
+        "psalms": "145",
+        "first": "1 Maccabees 2:31-43",
+        "second": "Acts 17:1-15"
+      }
+    },
+    "trinity-5:saturday": {
+      "morning": {
+        "psalms": "147",
+        "first": "Ruth 1:15",
+        "second": "Luke 9:28-45"
+      },
+      "evening": {
+        "psalms": "148, 150",
+        "first": "1 Maccabees 2:49-52,",
+        "second": "Acts 17:16"
+      }
+    },
+    "trinity-6:monday": {
+      "morning": {
+        "psalms": "11, 12",
+        "first": "Ruth 2:1-13",
+        "second": "Luke 9:46"
+      },
+      "evening": {
+        "psalms": "8, 19",
+        "first": "1 Maccabees 3:1-9",
+        "second": "Acts 18:1-11"
+      }
+    },
+    "trinity-6:tuesday": {
+      "morning": {
+        "psalms": "17",
+        "first": "Ruth 2:14",
+        "second": "Luke 10:1-24"
+      },
+      "evening": {
+        "psalms": "13, 14",
+        "first": "1 Maccabees 3:42-54",
+        "second": "Acts 18:12-23"
+      }
+    },
+    "trinity-6:wednesday": {
+      "morning": {
+        "psalms": "20, 21:1-6",
+        "first": "Ruth 3:1-13",
+        "second": "Luke 10:25-37"
+      },
+      "evening": {
+        "psalms": "27",
+        "first": "1 Maccabees 4:36-51",
+        "second": "Acts 18:24-19:7"
+      }
+    },
+    "trinity-6:thursday": {
+      "morning": {
+        "psalms": "25",
+        "first": "Ruth 4:1-8",
+        "second": "Luke 10:38-"
+      },
+      "evening": {
+        "psalms": "30, 31:1-6",
+        "first": "1 Maccabees 4:52",
+        "second": "Acts 19:8-20"
+      }
+    },
+    "trinity-6:friday": {
+      "morning": {
+        "psalms": "26",
+        "first": "Ruth 4:9-17",
+        "second": "Luke 11:14-28"
+      },
+      "evening": {
+        "psalms": "32, 36:5",
+        "first": "Daniel 1:1-7, 17-21",
+        "second": "Acts 19:21"
+      }
+    },
+    "trinity-6:saturday": {
+      "morning": {
+        "psalms": "28",
+        "first": "1 Samuel 1:1-11",
+        "second": "Luke 11:29-36"
+      },
+      "evening": {
+        "psalms": "47, 48",
+        "first": "Daniel 2:1-6, 10-13",
+        "second": "Acts 20:1-16"
+      }
+    },
+    "trinity-7:monday": {
+      "morning": {
+        "psalms": "39",
+        "first": "1 Samuel 1:12-20",
+        "second": "Luke 11:37"
+      },
+      "evening": {
+        "psalms": "42, 43",
+        "first": "Daniel 2:14-24",
+        "second": "Acts 20:17"
+      }
+    },
+    "trinity-7:tuesday": {
+      "morning": {
+        "psalms": "45",
+        "first": "1 Samuel 1:21-28, 2:11",
+        "second": "Luke 12:1-12"
+      },
+      "evening": {
+        "psalms": "49",
+        "first": "Daniel 2:25-35",
+        "second": "Acts 21:1-14"
+      }
+    },
+    "trinity-7:wednesday": {
+      "morning": {
+        "psalms": "56",
+        "first": "1 Samuel 2:18-26",
+        "second": "Luke 12:13-21"
+      },
+      "evening": {
+        "psalms": "62, 63",
+        "first": "Daniel 2:36-45",
+        "second": "Acts 21:15-26"
+      }
+    },
+    "trinity-7:thursday": {
+      "morning": {
+        "psalms": "65",
+        "first": "1 Samuel 3:1-18",
+        "second": "Luke 12:22-34"
+      },
+      "evening": {
+        "psalms": "66",
+        "first": "Daniel 3:1-7",
+        "second": "Acts 21:27-36"
+      }
+    },
+    "trinity-7:friday": {
+      "morning": {
+        "psalms": "69:1-22,30-37",
+        "first": "1 Samuel 4:1b-11",
+        "second": "Luke 12:35-48"
+      },
+      "evening": {
+        "psalms": "71",
+        "first": "Daniel 3:8-18",
+        "second": "Acts 21:37-22:16"
+      }
+    },
+    "trinity-7:saturday": {
+      "morning": {
+        "psalms": "72",
+        "first": "1 Samuel 4:12",
+        "second": "Luke 12:49"
+      },
+      "evening": {
+        "psalms": "15, 46",
+        "first": "Daniel 3:19",
+        "second": "Acts 22:17-29"
+      }
+    },
+    "trinity-8:monday": {
+      "morning": {
+        "psalms": "75, 76",
+        "first": "1 Samuel 8:4",
+        "second": "Luke 13:1-9"
+      },
+      "evening": {
+        "psalms": "73",
+        "first": "Daniel 4:4-5, 10-18",
+        "second": "Acts 22:30-23:11"
+      }
+    },
+    "trinity-8:tuesday": {
+      "morning": {
+        "psalms": "77",
+        "first": "1 Samuel 9:1-10",
+        "second": "Luke 13:10-21"
+      },
+      "evening": {
+        "psalms": "74",
+        "first": "Daniel 4:19-27",
+        "second": "Acts 23:12-24"
+      }
+    },
+    "trinity-8:wednesday": {
+      "morning": {
+        "psalms": "80",
+        "first": "1 Samuel 9:11-21",
+        "second": "Luke 13:22"
+      },
+      "evening": {
+        "psalms": "81",
+        "first": "Daniel 4:28",
+        "second": "Acts 23:25-24:9"
+      }
+    },
+    "trinity-8:thursday": {
+      "morning": {
+        "psalms": "85",
+        "first": "1 Samuel 9:22",
+        "second": "Luke 14:1-14"
+      },
+      "evening": {
+        "psalms": "89:1-19",
+        "first": "Daniel 5:1-9",
+        "second": "Acts 24:10-23"
+      }
+    },
+    "trinity-8:friday": {
+      "morning": {
+        "psalms": "86",
+        "first": "1 Samuel 10:1-11",
+        "second": "Luke 14:15-24"
+      },
+      "evening": {
+        "psalms": "91",
+        "first": "Daniel 5:10-16",
+        "second": "Acts 24:24-25:12"
+      }
+    },
+    "trinity-8:saturday": {
+      "morning": {
+        "psalms": "90",
+        "first": "1 Samuel 10:17",
+        "second": "Luke 14:25"
+      },
+      "evening": {
+        "psalms": "96, 98",
+        "first": "Daniel 5:17-30",
+        "second": "Acts 25:13"
+      }
+    },
+    "trinity-9:monday": {
+      "morning": {
+        "psalms": "104",
+        "first": "1 Samuel 11:1-13",
+        "second": "Luke 15:1-10"
+      },
+      "evening": {
+        "psalms": "116",
+        "first": "Daniel 6:1-8",
+        "second": "Acts 26:1-23"
+      }
+    },
+    "trinity-9:tuesday": {
+      "morning": {
+        "psalms": "111, 114",
+        "first": "1 Samuel 11:14-12:5",
+        "second": "Luke 15:11"
+      },
+      "evening": {
+        "psalms": "118",
+        "first": "Daniel 6:9-15",
+        "second": "Acts 26:24-27:8"
+      }
+    },
+    "trinity-9:wednesday": {
+      "morning": {
+        "psalms": "119:81-96",
+        "first": "1 Samuel 12:19",
+        "second": "Luke 16:1-18"
+      },
+      "evening": {
+        "psalms": "119:97-112 & 117",
+        "first": "Daniel 6:16-23, 25-27",
+        "second": "Acts 27:9-26"
+      }
+    },
+    "trinity-9:thursday": {
+      "morning": {
+        "psalms": "128, 129",
+        "first": "1 Samuel 15:1-9",
+        "second": "Luke 16:19"
+      },
+      "evening": {
+        "psalms": "132, 134",
+        "first": "Esther 2:5-8, 17-23",
+        "second": "Acts 27:27"
+      }
+    },
+    "trinity-9:friday": {
+      "morning": {
+        "psalms": "139",
+        "first": "1 Samuel 15:10-23",
+        "second": "Luke 17:1-10"
+      },
+      "evening": {
+        "psalms": "138, 146",
+        "first": "Esther 3:1-12",
+        "second": "Acts 28:1-15"
+      }
+    },
+    "trinity-9:saturday": {
+      "morning": {
+        "psalms": "145",
+        "first": "1 Samuel 15:24-34",
+        "second": "Luke 17:11-19"
+      },
+      "evening": {
+        "psalms": "147",
+        "first": "Esther 4:1, 5-17",
+        "second": "Acts 28:16"
+      }
+    },
+    "trinity-10:monday": {
+      "morning": {
+        "psalms": "2, 3",
+        "first": "1 Samuel 16:1-13",
+        "second": "Luke 17:20"
+      },
+      "evening": {
+        "psalms": "4, 8",
+        "first": "Esther 5",
+        "second": "Romans 1:1-17"
+      }
+    },
+    "trinity-10:tuesday": {
+      "morning": {
+        "psalms": "5",
+        "first": "1 Samuel 16:14",
+        "second": "Luke 18:1-14"
+      },
+      "evening": {
+        "psalms": "16, 20",
+        "first": "Esther 6",
+        "second": "Romans 2:1-16"
+      }
+    },
+    "trinity-10:wednesday": {
+      "morning": {
+        "psalms": "9",
+        "first": "1 Samuel 17:1-11",
+        "second": "Luke 18:15-30"
+      },
+      "evening": {
+        "psalms": "19, 23",
+        "first": "Esther 7",
+        "second": "Romans 2:17"
+      }
+    },
+    "trinity-10:thursday": {
+      "morning": {
+        "psalms": "10",
+        "first": "1 Samuel 17:17-27",
+        "second": "Luke 18:31"
+      },
+      "evening": {
+        "psalms": "21:1-6 & 24",
+        "first": "Micah 1:1-7a",
+        "second": "Romans 3:1-20"
+      }
+    },
+    "trinity-10:friday": {
+      "morning": {
+        "psalms": "22",
+        "first": "1 Samuel 17:28-40",
+        "second": "Luke 19:1-10"
+      },
+      "evening": {
+        "psalms": "25",
+        "first": "Micah 2",
+        "second": "Romans 3:21"
+      }
+    },
+    "trinity-10:saturday": {
+      "morning": {
+        "psalms": "18:1-20",
+        "first": "1 Samuel 17:41-51",
+        "second": "Luke 19:11-28"
+      },
+      "evening": {
+        "psalms": "84",
+        "first": "Micah 3:1-8",
+        "second": "Romans 4:1-12"
+      }
+    },
+    "trinity-11:monday": {
+      "morning": {
+        "psalms": "40:1-16",
+        "first": "1 Samuel 18:1-9",
+        "second": "Luke 19:29-40"
+      },
+      "evening": {
+        "psalms": "37:1-24",
+        "first": "Micah 4:1-8",
+        "second": "Romans 4:13"
+      }
+    },
+    "trinity-11:tuesday": {
+      "morning": {
+        "psalms": "41",
+        "first": "1 Samuel 20:1-7, 12-23",
+        "second": "Luke 19:47-20:8"
+      },
+      "evening": {
+        "psalms": "37:26",
+        "first": "Micah 4:9-5:1",
+        "second": "Romans 5"
+      }
+    },
+    "trinity-11:wednesday": {
+      "morning": {
+        "psalms": "44",
+        "first": "1 Samuel 20:24-39",
+        "second": "Luke 20:9-26"
+      },
+      "evening": {
+        "psalms": "39",
+        "first": "Micah 6:1-8",
+        "second": "Romans 6"
+      }
+    },
+    "trinity-11:thursday": {
+      "morning": {
+        "psalms": "49",
+        "first": "1 Samuel 22:6",
+        "second": "Luke 20:27-40"
+      },
+      "evening": {
+        "psalms": "50",
+        "first": "Micah 6:9",
+        "second": "Romans 7:1-13"
+      }
+    },
+    "trinity-11:friday": {
+      "morning": {
+        "psalms": "51",
+        "first": "1 Samuel 23:7-18",
+        "second": "Luke 20:41-21:4"
+      },
+      "evening": {
+        "psalms": "54, 57",
+        "first": "Micah 7:1-9",
+        "second": "Romans 7:14"
+      }
+    },
+    "trinity-11:saturday": {
+      "morning": {
+        "psalms": "66",
+        "first": "1 Samuel 28:3-19",
+        "second": "Luke 21:5-19"
+      },
+      "evening": {
+        "psalms": "65, 67",
+        "first": "Micah 7:14",
+        "second": "Romans 8:1-17"
+      }
+    },
+    "trinity-12:monday": {
+      "morning": {
+        "psalms": "71",
+        "first": "1 Samuel 31",
+        "second": "Luke 21:20"
+      },
+      "evening": {
+        "psalms": "77",
+        "first": "Nahum 1:3-8, 15",
+        "second": "Romans 8:18-27"
+      }
+    },
+    "trinity-12:tuesday": {
+      "morning": {
+        "psalms": "73",
+        "first": "2 Samuel 1:1-16",
+        "second": "Luke 22:1-13"
+      },
+      "evening": {
+        "psalms": "78",
+        "first": "Nahum 2",
+        "second": "Romans 8:28"
+      }
+    },
+    "trinity-12:wednesday": {
+      "morning": {
+        "psalms": "87, 101",
+        "first": "2 Samuel 1:17",
+        "second": "Luke 22:14-30"
+      },
+      "evening": {
+        "psalms": "85, 98",
+        "first": "Nahum 3",
+        "second": "Romans 9:1-5, 14-24, 30-33"
+      }
+    },
+    "trinity-12:thursday": {
+      "morning": {
+        "psalms": "92",
+        "first": "2 Samuel 4:1, 5, 7-12",
+        "second": "Luke 22:31-46"
+      },
+      "evening": {
+        "psalms": "90",
+        "first": "Habakkuk 1:2-4, 12-2:4",
+        "second": "Romans 10"
+      }
+    },
+    "trinity-12:friday": {
+      "morning": {
+        "psalms": "94",
+        "first": "2 Samuel 5:1-10",
+        "second": "Luke 22:47-62"
+      },
+      "evening": {
+        "psalms": "103",
+        "first": "Habakkuk 2:9-14, 19-20",
+        "second": "Romans 11:1-21"
+      }
+    },
+    "trinity-12:saturday": {
+      "morning": {
+        "psalms": "96",
+        "first": "2 Samuel 6:1-11",
+        "second": "Luke 22:63-"
+      },
+      "evening": {
+        "psalms": "112, 113",
+        "first": "Habakkuk 3:2-6, 10-13,",
+        "second": "Romans 11:22"
+      }
+    },
+    "trinity-13:monday": {
+      "morning": {
+        "psalms": "107:1-16",
+        "first": "2 Samuel 6:12-15, 17-",
+        "second": "Luke 23:13-25"
+      },
+      "evening": {
+        "psalms": "111, 114",
+        "first": "Zephaniah 1:2-3, 7, 14-18",
+        "second": "Romans 12"
+      }
+    },
+    "trinity-13:tuesday": {
+      "morning": {
+        "psalms": "115",
+        "first": "2 Samuel 7:1-11, 16-17",
+        "second": "Luke 23:26-38"
+      },
+      "evening": {
+        "psalms": "116",
+        "first": "Zephaniah 3:1-8",
+        "second": "Romans 13"
+      }
+    },
+    "trinity-13:wednesday": {
+      "morning": {
+        "psalms": "125, 127, 130",
+        "first": "2 Samuel 7:18",
+        "second": "Luke 23:39-49"
+      },
+      "evening": {
+        "psalms": "121, 123, 124",
+        "first": "Zephaniah 3:9",
+        "second": "Romans 14:1-12"
+      }
+    },
+    "trinity-13:thursday": {
+      "morning": {
+        "psalms": "137:1-6 & 138",
+        "first": "2 Samuel 9:1-9, 13",
+        "second": "Luke 23:50-24:12"
+      },
+      "evening": {
+        "psalms": "144",
+        "first": "Ecclesiasticus 1:1-10",
+        "second": "Romans 14:13"
+      }
+    },
+    "trinity-13:friday": {
+      "morning": {
+        "psalms": "142, 143",
+        "first": "2 Samuel 11:1-13",
+        "second": "Luke 24:13-35"
+      },
+      "evening": {
+        "psalms": "145",
+        "first": "Ecclesiasticus 1:11-20,26-27",
+        "second": "Romans 15:1-16"
+      }
+    },
+    "trinity-13:saturday": {
+      "morning": {
+        "psalms": "147",
+        "first": "2 Samuel 11:14",
+        "second": "Luke 24:36"
+      },
+      "evening": {
+        "psalms": "148, 150",
+        "first": "Ecclesiasticus 2",
+        "second": "Romans 15:17"
+      }
+    },
+    "trinity-14:monday": {
+      "morning": {
+        "psalms": "7",
+        "first": "2 Samuel 12:1-10, 13-",
+        "second": "2 Corinthians 1"
+      },
+      "evening": {
+        "psalms": "4, 8",
+        "first": "Ecclesiasticus 3:17",
+        "second": "Matthew 1:18"
+      }
+    },
+    "trinity-14:tuesday": {
+      "morning": {
+        "psalms": "16",
+        "first": "2 Samuel 12:15b-23",
+        "second": "2 Corinthians 2"
+      },
+      "evening": {
+        "psalms": "13, 14",
+        "first": "Ecclesiasticus 4:1-18",
+        "second": "Matthew 2:1-12"
+      }
+    },
+    "trinity-14:wednesday": {
+      "morning": {
+        "psalms": "17",
+        "first": "2 Samuel 15:1-12",
+        "second": "2 Corinthians 3"
+      },
+      "evening": {
+        "psalms": "18:1-20",
+        "first": "Ecclesiasticus 4:20-5:7",
+        "second": "Matthew 2:13"
+      }
+    },
+    "trinity-14:thursday": {
+      "morning": {
+        "psalms": "25",
+        "first": "2 Samuel 15:13-29",
+        "second": "2 Corinthians 4"
+      },
+      "evening": {
+        "psalms": "27",
+        "first": "Ecclesiasticus 15:11",
+        "second": "Matthew 3"
+      }
+    },
+    "trinity-14:friday": {
+      "morning": {
+        "psalms": "32",
+        "first": "2 Samuel 15:30-16:4",
+        "second": "2 Corinthians 5:1-10"
+      },
+      "evening": {
+        "psalms": "22",
+        "first": "Ecclesiasticus 16:17",
+        "second": "Matthew 4:1-11"
+      }
+    },
+    "trinity-14:saturday": {
+      "morning": {
+        "psalms": "31",
+        "first": "2 Samuel 16:5-19",
+        "second": "2 Corinthians 5:11"
+      },
+      "evening": {
+        "psalms": "29, 30",
+        "first": "Ecclesiasticus 19:4-18",
+        "second": "Matthew 4:12"
+      }
+    },
+    "trinity-15:monday": {
+      "morning": {
+        "psalms": "39",
+        "first": "2 Samuel 16:23-17:14",
+        "second": "2 Corinthians 6:1-10"
+      },
+      "evening": {
+        "psalms": "33",
+        "first": "Ecclesiasticus 19:20",
+        "second": "Matthew 5:1-16"
+      }
+    },
+    "trinity-15:tuesday": {
+      "morning": {
+        "psalms": "40:1-16",
+        "first": "2 Samuel 17:15-23",
+        "second": "2 Corinthians 6:11-7:1"
+      },
+      "evening": {
+        "psalms": "36:5 & 47",
+        "first": "Ecclesiasticus 20:9-20",
+        "second": "Matthew 5:17-26"
+      }
+    },
+    "trinity-15:wednesday": {
+      "morning": {
+        "psalms": "45",
+        "first": "2 Samuel 18:1-17",
+        "second": "2 Corinthians 7:2"
+      },
+      "evening": {
+        "psalms": "62, 63",
+        "first": "Ecclesiasticus 24:1-9, 18-22",
+        "second": "Matthew 5:27-37"
+      }
+    },
+    "trinity-15:thursday": {
+      "morning": {
+        "psalms": "56",
+        "first": "2 Samuel 18:19",
+        "second": "2 Corinthians 8:1-15"
+      },
+      "evening": {
+        "psalms": "66",
+        "first": "Ecclesiasticus 28:13",
+        "second": "Matthew 5:38"
+      }
+    },
+    "trinity-15:friday": {
+      "morning": {
+        "psalms": "69:1-22,30-37",
+        "first": "2 Samuel 19:1-10",
+        "second": "2 Corinthians 8:16"
+      },
+      "evening": {
+        "psalms": "51",
+        "first": "Ecclesiasticus 31:12-18,",
+        "second": "Matthew 6:1-18"
+      }
+    },
+    "trinity-15:saturday": {
+      "morning": {
+        "psalms": "68:1-19",
+        "first": "2 Samuel 19:11-23",
+        "second": "2 Corinthians 9"
+      },
+      "evening": {
+        "psalms": "67, 93",
+        "first": "Ecclesiasticus 34:1-8",
+        "second": "Matthew 6:19"
+      }
+    },
+    "trinity-16:monday": {
+      "morning": {
+        "psalms": "75",
+        "first": "2 Samuel 19:24-39",
+        "second": "2 Corinthians 10"
+      },
+      "evening": {
+        "psalms": "71",
+        "first": "Ecclesiasticus 34:18-35:3",
+        "second": "Matthew 7:1-12"
+      }
+    },
+    "trinity-16:tuesday": {
+      "morning": {
+        "psalms": "76",
+        "first": "2 Samuel 23:8-17",
+        "second": "2 Corinthians 11:1-15"
+      },
+      "evening": {
+        "psalms": "72",
+        "first": "Ecclesiasticus 36:1-17",
+        "second": "Matthew 7:13"
+      }
+    },
+    "trinity-16:wednesday": {
+      "morning": {
+        "psalms": "77",
+        "first": "2 Samuel 24:1, 10-25",
+        "second": "2 Corinthians 11:16"
+      },
+      "evening": {
+        "psalms": "73",
+        "first": "Ecclesiasticus 37:6-15",
+        "second": "Matthew 8:1-13"
+      }
+    },
+    "trinity-16:thursday": {
+      "morning": {
+        "psalms": "81",
+        "first": "1 Kings 2:1-4, 10-12",
+        "second": "2 Corinthians 12:1-13"
+      },
+      "evening": {
+        "psalms": "80",
+        "first": "Ecclesiasticus 38:24",
+        "second": "Matthew 8:14-27"
+      }
+    },
+    "trinity-16:friday": {
+      "morning": {
+        "psalms": "85",
+        "first": "1 Kings 3:4-15",
+        "second": "2 Corinthians 12:14"
+      },
+      "evening": {
+        "psalms": "89:1-19",
+        "first": "Ecclesiasticus 42:15-21",
+        "second": "Matthew 8:28-9:8"
+      }
+    },
+    "trinity-16:saturday": {
+      "morning": {
+        "psalms": "92",
+        "first": "1 Kings 3:16",
+        "second": "2 Corinthians 13"
+      },
+      "evening": {
+        "psalms": "46, 96",
+        "first": "Ecclesiasticus 43:1-12",
+        "second": "Matthew 9:9-17"
+      }
+    },
+    "trinity-17:monday": {
+      "morning": {
+        "psalms": "103",
+        "first": "1 Kings 8:1-11",
+        "second": "1 Thessalonians 1"
+      },
+      "evening": {
+        "psalms": "104",
+        "first": "Ecclesiasticus 43:13-19",
+        "second": "Matthew 9:18-35"
+      }
+    },
+    "trinity-17:tuesday": {
+      "morning": {
+        "psalms": "118",
+        "first": "1 Kings 8:12-21",
+        "second": "1 Thessalonians 2:1-13"
+      },
+      "evening": {
+        "psalms": "111, 113",
+        "first": "Ecclesiasticus 43:20",
+        "second": "Matthew 9:36-10:15"
+      }
+    },
+    "trinity-17:wednesday": {
+      "morning": {
+        "psalms": "119:113-128",
+        "first": "1 Kings 8:22-30",
+        "second": "1 Thessalonians 2:17- 3:13"
+      },
+      "evening": {
+        "psalms": "119:129-",
+        "first": "Ecclesiasticus 44:1-15",
+        "second": "Matthew 10:16-31"
+      }
+    },
+    "trinity-17:thursday": {
+      "morning": {
+        "psalms": "126, 128",
+        "first": "1 Kings 8:54-63",
+        "second": "1 Thessalonians 4:1-12"
+      },
+      "evening": {
+        "psalms": "121, 122, 138",
+        "first": "Job 1:1-12",
+        "second": "Matthew 10:32-11:1"
+      }
+    },
+    "trinity-17:friday": {
+      "morning": {
+        "psalms": "102",
+        "first": "1 Kings 9:1-9",
+        "second": "1 Thessalonians 4:13"
+      },
+      "evening": {
+        "psalms": "139",
+        "first": "Job 1:13",
+        "second": "Matthew 11:2-19"
+      }
+    },
+    "trinity-17:saturday": {
+      "morning": {
+        "psalms": "143, 149",
+        "first": "1 Kings 11:26-31",
+        "second": "1 Thessalonians 5:1-11"
+      },
+      "evening": {
+        "psalms": "97, 98",
+        "first": "Job 2",
+        "second": "Matthew 11:20"
+      }
+    },
+    "trinity-18:monday": {
+      "morning": {
+        "psalms": "18:1-20",
+        "first": "1 Kings 12:1-11",
+        "second": "1 Thessalonians 5:12"
+      },
+      "evening": {
+        "psalms": "7",
+        "first": "Job 3:1-10, 13-20",
+        "second": "Matthew 12:1-13"
+      }
+    },
+    "trinity-18:tuesday": {
+      "morning": {
+        "psalms": "20, 23",
+        "first": "1 Kings 12:12-20",
+        "second": "2 Thessalonians 1"
+      },
+      "evening": {
+        "psalms": "11, 12",
+        "first": "Job 4:12",
+        "second": "Matthew 12:14-30"
+      }
+    },
+    "trinity-18:wednesday": {
+      "morning": {
+        "psalms": "21:1-6 & 28",
+        "first": "1 Kings 12:25",
+        "second": "2 Thessalonians 2:1-12"
+      },
+      "evening": {
+        "psalms": "29, 30",
+        "first": "Job 5:8-18",
+        "second": "Matthew 12:31"
+      }
+    },
+    "trinity-18:thursday": {
+      "morning": {
+        "psalms": "27",
+        "first": "1 Kings 16:29",
+        "second": "2 Thessalonians 2:13- 3:5"
+      },
+      "evening": {
+        "psalms": "31",
+        "first": "Job 10:1-9, 12-18",
+        "second": "Matthew 13:1-23"
+      }
+    },
+    "trinity-18:friday": {
+      "morning": {
+        "psalms": "37:1-24",
+        "first": "1 Kings 17:1-16",
+        "second": "2 Thessalonians 3:6"
+      },
+      "evening": {
+        "psalms": "22",
+        "first": "Job 11:7",
+        "second": "Matthew 13:24-30,"
+      }
+    },
+    "trinity-18:saturday": {
+      "morning": {
+        "psalms": "37:26",
+        "first": "1 Kings 17:17",
+        "second": "James 1:1-11"
+      },
+      "evening": {
+        "psalms": "145",
+        "first": "Job 12:1-10",
+        "second": "Matthew 13:31-35,"
+      }
+    },
+    "trinity-19:monday": {
+      "morning": {
+        "psalms": "41",
+        "first": "1 Kings 18:1-15",
+        "second": "James 1:12-21"
+      },
+      "evening": {
+        "psalms": "33",
+        "first": "Job 12:13-22",
+        "second": "Matthew 13:53-14:12"
+      }
+    },
+    "trinity-19:tuesday": {
+      "morning": {
+        "psalms": "42, 43",
+        "first": "1 Kings 18:16-24",
+        "second": "James 1:22"
+      },
+      "evening": {
+        "psalms": "39",
+        "first": "Job 14:1-14",
+        "second": "Matthew 14:13-21"
+      }
+    },
+    "trinity-19:wednesday": {
+      "morning": {
+        "psalms": "44",
+        "first": "1 Kings 18:25-30",
+        "second": "James 2:1-13"
+      },
+      "evening": {
+        "psalms": "50",
+        "first": "Job 18:5-7, 14-21",
+        "second": "Matthew 14:22"
+      }
+    },
+    "trinity-19:thursday": {
+      "morning": {
+        "psalms": "49",
+        "first": "1 Kings 19:1-8",
+        "second": "James 2:14"
+      },
+      "evening": {
+        "psalms": "73",
+        "first": "Job 21:7-20, 29-33",
+        "second": "Matthew 15:1-20"
+      }
+    },
+    "trinity-19:friday": {
+      "morning": {
+        "psalms": "51",
+        "first": "1 Kings 19:9",
+        "second": "James 3"
+      },
+      "evening": {
+        "psalms": "85, 86",
+        "first": "Job 24:1-4, 12-20",
+        "second": "Matthew 15:21"
+      }
+    },
+    "trinity-19:saturday": {
+      "morning": {
+        "psalms": "71",
+        "first": "1 Kings 21:1-10",
+        "second": "James 4:1-12"
+      },
+      "evening": {
+        "psalms": "98",
+        "first": "Job 25:2-6 & 26:6-14",
+        "second": "Matthew 16:1-12"
+      }
+    },
+    "trinity-20:monday": {
+      "morning": {
+        "psalms": "89:1-19",
+        "first": "1 Kings 21:11-22",
+        "second": "James 4:13-"
+      },
+      "evening": {
+        "psalms": "92",
+        "first": "Job 28:12",
+        "second": "Matthew 16:13"
+      }
+    },
+    "trinity-20:tuesday": {
+      "morning": {
+        "psalms": "90",
+        "first": "1 Kings 22:1-12",
+        "second": "James 5:12"
+      },
+      "evening": {
+        "psalms": "104",
+        "first": "Job 38:1-11, 16-18",
+        "second": "Matthew 17:1-13"
+      }
+    },
+    "trinity-20:wednesday": {
+      "morning": {
+        "psalms": "94",
+        "first": "1 Kings 22:13-28",
+        "second": "1 Timothy 1:1-11"
+      },
+      "evening": {
+        "psalms": "113, 114",
+        "first": "Job 38:19-30",
+        "second": "Matthew 17:14"
+      }
+    },
+    "trinity-20:thursday": {
+      "morning": {
+        "psalms": "100, 110",
+        "first": "1 Kings 22:29-40",
+        "second": "1 Timothy 1:12"
+      },
+      "evening": {
+        "psalms": "116",
+        "first": "Job 38:31-38",
+        "second": "Matthew 18:1-14"
+      }
+    },
+    "trinity-20:friday": {
+      "morning": {
+        "psalms": "119:145-160",
+        "first": "2 Kings 1:2-8, 17a",
+        "second": "1 Timothy 2:1-10"
+      },
+      "evening": {
+        "psalms": "119:161-176",
+        "first": "Job 39:19",
+        "second": "Matthew 18:15"
+      }
+    },
+    "trinity-20:saturday": {
+      "morning": {
+        "psalms": "120, 122, 123",
+        "first": "2 Kings 2:1-15",
+        "second": "1 Timothy 3:1-13"
+      },
+      "evening": {
+        "psalms": "144",
+        "first": "Job 42:1-9",
+        "second": "Matthew 19:1-15"
+      }
+    },
+    "trinity-21:monday": {
+      "morning": {
+        "psalms": "124, 128",
+        "first": "2 Kings 4:8-17",
+        "second": "1 Timothy 3:14-4:5"
+      },
+      "evening": {
+        "psalms": "131, 133, 134",
+        "first": "Ecclesiastes 1:2-11",
+        "second": "Matthew 19:16"
+      }
+    },
+    "trinity-21:tuesday": {
+      "morning": {
+        "psalms": "125, 126",
+        "first": "2 Kings 4:18-25a",
+        "second": "1 Timothy 4:6"
+      },
+      "evening": {
+        "psalms": "132",
+        "first": "Ecclesiastes 2:1-11",
+        "second": "Matthew 20:1-16"
+      }
+    },
+    "trinity-21:wednesday": {
+      "morning": {
+        "psalms": "127, 130",
+        "first": "2 Kings 4:25b-37",
+        "second": "1 Timothy 5:1-16"
+      },
+      "evening": {
+        "psalms": "135",
+        "first": "Ecclesiastes 2:18",
+        "second": "Matthew 20:17"
+      }
+    },
+    "trinity-21:thursday": {
+      "morning": {
+        "psalms": "141:1-4 & 142",
+        "first": "2 Kings 5:1-8",
+        "second": "1 Timothy 5:17"
+      },
+      "evening": {
+        "psalms": "137:1-6 & 138",
+        "first": "Ecclesiastes 3:1-2, 9-15",
+        "second": "Matthew 21:1-16"
+      }
+    },
+    "trinity-21:friday": {
+      "morning": {
+        "psalms": "143",
+        "first": "2 Kings 5:9-19",
+        "second": "1 Timothy 6:1-11"
+      },
+      "evening": {
+        "psalms": "139",
+        "first": "Ecclesiastes 3:16",
+        "second": "Matthew 21:17-32"
+      }
+    },
+    "trinity-21:saturday": {
+      "morning": {
+        "psalms": "149",
+        "first": "2 Kings 5:20",
+        "second": "1 Timothy 6:12"
+      },
+      "evening": {
+        "psalms": "19, 46",
+        "first": "Ecclesiastes 5:1-7",
+        "second": "Matthew 21:33"
+      }
+    },
+    "trinity-22:monday": {
+      "morning": {
+        "psalms": "2, 3",
+        "first": "2 Kings 6:8-14",
+        "second": "2 Timothy 1:1-14"
+      },
+      "evening": {
+        "psalms": "4, 8",
+        "first": "Ecclesiastes 5:8",
+        "second": "Matthew 22:15-33"
+      }
+    },
+    "trinity-22:tuesday": {
+      "morning": {
+        "psalms": "5",
+        "first": "2 Kings 6:15-23",
+        "second": "2 Timothy 1:15-2:13"
+      },
+      "evening": {
+        "psalms": "11, 12",
+        "first": "Ecclesiastes 6:1-2, 7-12",
+        "second": "Matthew 22:34"
+      }
+    },
+    "trinity-22:wednesday": {
+      "morning": {
+        "psalms": "9",
+        "first": "2 Kings 9:1-6, 10b-",
+        "second": "2 Timothy 2:14"
+      },
+      "evening": {
+        "psalms": "13, 14",
+        "first": "Ecclesiastes 8:12-9:1",
+        "second": "Matthew 23:1-12"
+      }
+    },
+    "trinity-22:thursday": {
+      "morning": {
+        "psalms": "10",
+        "first": "2 Kings 9:17-28",
+        "second": "2 Timothy 3"
+      },
+      "evening": {
+        "psalms": "16, 17",
+        "first": "Ecclesiastes 9:11",
+        "second": "Matthew 23:13-23"
+      }
+    },
+    "trinity-22:friday": {
+      "morning": {
+        "psalms": "22",
+        "first": "2 Kings 9:30",
+        "second": "2 Timothy 4:1-8"
+      },
+      "evening": {
+        "psalms": "6, 26",
+        "first": "Ecclesiastes 11",
+        "second": "Matthew 23:25"
+      }
+    },
+    "trinity-22:saturday": {
+      "morning": {
+        "psalms": "21:1-6 & 23",
+        "first": "2 Kings 11:1-4,9-16",
+        "second": "2 Timothy 4:9"
+      },
+      "evening": {
+        "psalms": "18:1-20",
+        "first": "Ecclesiastes 12",
+        "second": "Matthew 24:1-14"
+      }
+    },
+    "trinity-23:monday": {
+      "morning": {
+        "psalms": "18:21-36",
+        "first": "2 Kings 17:6-8, 12-",
+        "second": "Titus 1"
+      },
+      "evening": {
+        "psalms": "20, 24",
+        "first": "Deuteronomy 4:1-9",
+        "second": "Matthew 24:15-28"
+      }
+    },
+    "trinity-23:tuesday": {
+      "morning": {
+        "psalms": "25",
+        "first": "2 Kings 21:1-3,10-",
+        "second": "Titus 2"
+      },
+      "evening": {
+        "psalms": "29, 36:5",
+        "first": "Deuteronomy 4:15-24",
+        "second": "Matthew 24:29-41"
+      }
+    },
+    "trinity-23:wednesday": {
+      "morning": {
+        "psalms": "28",
+        "first": "2 Kings 22:3-13",
+        "second": "Titus 3"
+      },
+      "evening": {
+        "psalms": "34",
+        "first": "Deuteronomy 4:25-31",
+        "second": "Matthew 24:42"
+      }
+    },
+    "trinity-23:thursday": {
+      "morning": {
+        "psalms": "30",
+        "first": "2 Kings 22:14",
+        "second": "Philemon"
+      },
+      "evening": {
+        "psalms": "37:1-24",
+        "first": "Deuteronomy 4:32-40",
+        "second": "Matthew 25:1-13"
+      }
+    },
+    "trinity-23:friday": {
+      "morning": {
+        "psalms": "40:1-16",
+        "first": "2 Kings 23:1-4,11-",
+        "second": "2 John"
+      },
+      "evening": {
+        "psalms": "37:26",
+        "first": "Deuteronomy 5:1-21",
+        "second": "Matthew 25:14-30"
+      }
+    },
+    "trinity-23:saturday": {
+      "morning": {
+        "psalms": "31",
+        "first": "2 Kings 23:24-30",
+        "second": "3 John"
+      },
+      "evening": {
+        "psalms": "27",
+        "first": "Deuteronomy 5:22",
+        "second": "Matthew 25:31"
+      }
+    },
+    "trinity-24:monday": {
+      "morning": {
+        "psalms": "41",
+        "first": "Jeremiah 35:1-11",
+        "second": "Colossians 1:1-17"
+      },
+      "evening": {
+        "psalms": "42, 43",
+        "first": "Deuteronomy 6:1-9",
+        "second": "Matthew 26:1-16"
+      }
+    },
+    "trinity-24:tuesday": {
+      "morning": {
+        "psalms": "44",
+        "first": "Jeremiah 35:12",
+        "second": "Colossians 1:18-2:5"
+      },
+      "evening": {
+        "psalms": "46, 85",
+        "first": "Deuteronomy 6:10-16, 20-25",
+        "second": "Matthew 26:17-30"
+      }
+    },
+    "trinity-24:wednesday": {
+      "morning": {
+        "psalms": "50",
+        "first": "Jeremiah 36:1-8",
+        "second": "Colossians 2:6-19"
+      },
+      "evening": {
+        "psalms": "47, 48",
+        "first": "Deuteronomy 7:6-13",
+        "second": "Matthew 26:31-46"
+      }
+    },
+    "trinity-24:thursday": {
+      "morning": {
+        "psalms": "52, 53",
+        "first": "Jeremiah 36:11-19",
+        "second": "Colossians 2:20-3:11"
+      },
+      "evening": {
+        "psalms": "49",
+        "first": "Deuteronomy 8:1-10",
+        "second": "Matthew 26:47-56"
+      }
+    },
+    "trinity-24:friday": {
+      "morning": {
+        "psalms": "54, 61",
+        "first": "Jeremiah 36:20-26",
+        "second": "Colossians 3:12-17"
+      },
+      "evening": {
+        "psalms": "51",
+        "first": "Deuteronomy 8:11",
+        "second": "Matthew 26:57"
+      }
+    },
+    "trinity-24:saturday": {
+      "morning": {
+        "psalms": "55",
+        "first": "2 Kings 25:8-11,22",
+        "second": "Colossians 3:18-4:6"
+      },
+      "evening": {
+        "psalms": "93, 98",
+        "first": "Deuteronomy 9:7-17, 25-29",
+        "second": "Matthew 27:1-10"
+      }
+    },
+    "trinity-25:monday": {
+      "morning": {
+        "psalms": "63,64",
+        "first": "Leviticus 19:1-2, 9-18",
+        "second": "Philippians 1:1-11"
+      },
+      "evening": {
+        "psalms": "56, 57",
+        "first": "Deuteronomy 10:12",
+        "second": "Matthew 27:11-26"
+      }
+    },
+    "trinity-25:tuesday": {
+      "morning": {
+        "psalms": "68:1-19",
+        "first": "Leviticus 19:26",
+        "second": "Philippians 1:12-26"
+      },
+      "evening": {
+        "psalms": "67, 84",
+        "first": "Deuteronomy 13:1-11",
+        "second": "Matthew 27:27-44"
+      }
+    },
+    "trinity-25:wednesday": {
+      "morning": {
+        "psalms": "71",
+        "first": "Leviticus 20:1-8",
+        "second": "Philippians 1:27-2:18"
+      },
+      "evening": {
+        "psalms": "72",
+        "first": "Deuteronomy 15:7-15",
+        "second": "Matthew 27:45-56"
+      }
+    },
+    "trinity-25:thursday": {
+      "morning": {
+        "psalms": "74",
+        "first": "Leviticus 25:23-31",
+        "second": "Philippians 2:19"
+      },
+      "evening": {
+        "psalms": "77",
+        "first": "Deuteronomy 17:14",
+        "second": "Matthew 27:57"
+      }
+    },
+    "trinity-25:friday": {
+      "morning": {
+        "psalms": "69:1-22,30-37",
+        "first": "Leviticus 26:1-13",
+        "second": "Philippians 3"
+      },
+      "evening": {
+        "psalms": "80",
+        "first": "Deuteronomy 18:15",
+        "second": "Matthew 28:1-10"
+      }
+    },
+    "trinity-25:saturday": {
+      "morning": {
+        "psalms": "79",
+        "first": "Leviticus 26:27-42",
+        "second": "Philippians 4"
+      },
+      "evening": {
+        "psalms": "65",
+        "first": "Deuteronomy 19:11",
+        "second": "Matthew 28:11"
+      }
+    },
+    "trinity-26:monday": {
+      "morning": {
+        "psalms": "81",
+        "first": "Obadiah 1-9",
+        "second": "1 Peter 1:1-12"
+      },
+      "evening": {
+        "psalms": "90",
+        "first": "Deuteronomy 24:10-18",
+        "second": "1 Thessalonians 1"
+      }
+    },
+    "trinity-26:tuesday": {
+      "morning": {
+        "psalms": "82, 101",
+        "first": "Obadiah 10",
+        "second": "1 Peter 1:13"
+      },
+      "evening": {
+        "psalms": "91",
+        "first": "Deuteronomy 25:1-3, 13-16",
+        "second": "1 Thessalonians 2:1-16"
+      }
+    },
+    "trinity-26:wednesday": {
+      "morning": {
+        "psalms": "86",
+        "first": "Malachi 1:6-11",
+        "second": "1 Peter 2:1-10"
+      },
+      "evening": {
+        "psalms": "92",
+        "first": "Deuteronomy 26:1-11",
+        "second": "1 Thessalonians 2:17-3:13"
+      }
+    },
+    "trinity-26:thursday": {
+      "morning": {
+        "psalms": "94",
+        "first": "Malachi 2:1-10",
+        "second": "1 Peter 2:11-17"
+      },
+      "evening": {
+        "psalms": "103",
+        "first": "Deuteronomy 28:1-14",
+        "second": "1 Thessalonians 4:1-12"
+      }
+    },
+    "trinity-26:friday": {
+      "morning": {
+        "psalms": "88",
+        "first": "Malachi 3:1-15",
+        "second": "1 Peter 2:18"
+      },
+      "evening": {
+        "psalms": "102",
+        "first": "Deuteronomy 29:2, 9-21",
+        "second": "1 Thessalonians 4:13"
+      }
+    },
+    "trinity-26:saturday": {
+      "morning": {
+        "psalms": "104",
+        "first": "Malachi 3:16-4:6",
+        "second": "1 Peter 3:1-12"
+      },
+      "evening": {
+        "psalms": "145",
+        "first": "Deuteronomy 30:11",
+        "second": "1 Thessalonians 5:1-11"
+      }
+    },
+    "trinity-27:monday": {
+      "morning": {
+        "psalms": "105",
+        "first": "Lamentations 1:1-6",
+        "second": "1 Peter 3:13"
+      },
+      "evening": {
+        "psalms": "107",
+        "first": "Wisdom 1:1-7",
+        "second": "1 Thessalonians 5:12"
+      }
+    },
+    "trinity-27:tuesday": {
+      "morning": {
+        "psalms": "106",
+        "first": "Lamentations 1:15",
+        "second": "1 Peter 4:1-6"
+      },
+      "evening": {
+        "psalms": "111, 112",
+        "first": "Wisdom 6:1-11",
+        "second": "2 Thessalonians 1"
+      }
+    },
+    "trinity-27:wednesday": {
+      "morning": {
+        "psalms": "113, 114",
+        "first": "Lamentations 2:1-10",
+        "second": "1 Peter 4:7-11"
+      },
+      "evening": {
+        "psalms": "118",
+        "first": "Wisdom 6:12-21",
+        "second": "2 Thessalonians 2:1-12"
+      }
+    },
+    "trinity-27:thursday": {
+      "morning": {
+        "psalms": "115",
+        "first": "Lamentations 4:1-6, 9",
+        "second": "1 Peter 4:12"
+      },
+      "evening": {
+        "psalms": "121, 122",
+        "first": "Wisdom 7:7-14",
+        "second": "2 Thessalonians 2:13-3:5"
+      }
+    },
+    "trinity-27:friday": {
+      "morning": {
+        "psalms": "116, 117",
+        "first": "Lamentations 4:11-20",
+        "second": "1 Peter 5:1-7"
+      },
+      "evening": {
+        "psalms": "125, 126, 127",
+        "first": "Wisdom 7:15-22a",
+        "second": "2 Thessalonians 3:6"
+      }
+    },
+    "trinity-27:saturday": {
+      "morning": {
+        "psalms": "120, 123",
+        "first": "Lamentations 5",
+        "second": "1 Peter 5:8"
+      },
+      "evening": {
+        "psalms": "99, 100",
+        "first": "Wisdom 7:22-8:1",
+        "second": "Jude"
+      }
+    },
+    "trinity-28:monday": {
+      "morning": {
+        "psalms": "124, 128",
+        "first": "Joel 1:13",
+        "second": "2 Peter 1:1-11"
+      },
+      "evening": {
+        "psalms": "131, 133, 134",
+        "first": "Wisdom 9:1-4, 9-11",
+        "second": "Revelation 1:1-8"
+      }
+    },
+    "trinity-28:tuesday": {
+      "morning": {
+        "psalms": "129, 130",
+        "first": "Joel 2:1-11",
+        "second": "2 Peter 1:12"
+      },
+      "evening": {
+        "psalms": "132",
+        "first": "Wisdom 9:13",
+        "second": "Revelation 1:9"
+      }
+    },
+    "trinity-28:wednesday": {
+      "morning": {
+        "psalms": "136",
+        "first": "Joel 2:12-19",
+        "second": "2 Peter 2:1-10a"
+      },
+      "evening": {
+        "psalms": "139",
+        "first": "Wisdom 10:1-4, 15-21",
+        "second": "Revelation 2:1-11"
+      }
+    },
+    "trinity-28:thursday": {
+      "morning": {
+        "psalms": "137:1-6 & 138",
+        "first": "Joel 2:21",
+        "second": "2 Peter 2:10b"
+      },
+      "evening": {
+        "psalms": "140, 141:1-4",
+        "first": "Wisdom 11:21-12:2",
+        "second": "Revelation 2:12-17"
+      }
+    },
+    "trinity-28:friday": {
+      "morning": {
+        "psalms": "142, 143",
+        "first": "Joel 3:1-8",
+        "second": "2 Peter 3:1-10"
+      },
+      "evening": {
+        "psalms": "144",
+        "first": "Wisdom 12:12-19",
+        "second": "Revelation 3:1-6"
+      }
+    },
+    "trinity-28:saturday": {
+      "morning": {
+        "psalms": "146, 149",
+        "first": "Joel 3:9-17",
+        "second": "2 Peter 3:11"
+      },
+      "evening": {
+        "psalms": "148, 150",
+        "first": "Wisdom 13:1-9",
+        "second": "Revelation 3:7-13"
+      }
+    },
+    "date:12-29": {
+      "morning": {
+        "psalms": "27",
+        "first": "Isaiah 56:1-8",
+        "second": "1 John 1"
+      },
+      "evening": {
+        "psalms": "20, 21:1-6",
+        "first": "Isaiah 57:13-end",
+        "second": "Hebrews 1"
+      }
+    },
+    "date:12-30": {
+      "morning": {
+        "psalms": "33",
+        "first": "Isaiah 59:1-3, 15b-21",
+        "second": "1 John 2:1-17"
+      },
+      "evening": {
+        "psalms": "111, 112",
+        "first": "Isaiah 60:13-end",
+        "second": "Hebrews 2"
+      }
+    },
+    "date:12-31": {
+      "morning": {
+        "psalms": "147",
+        "first": "Isaiah 62",
+        "second": "1 John 2:18-end"
+      },
+      "evening": {
+        "psalms": "90, 150",
+        "first": "Deuteronomy 10:12-11:1",
+        "second": "Hebrews 3"
+      }
+    },
+    "date:01-02": {
+      "morning": {
+        "psalms": "37:26-end",
+        "first": "Isaiah 63:7-14",
+        "second": "1 John 3:1-11"
+      },
+      "evening": {
+        "psalms": "2, 110",
+        "first": "Isaiah 63:15-64:1",
+        "second": "Hebrews 4:1-13"
+      }
+    },
+    "date:01-03": {
+      "morning": {
+        "psalms": "66",
+        "first": "Isaiah 64:4-end",
+        "second": "1 John 3:13-end"
+      },
+      "evening": {
+        "psalms": "34",
+        "first": "Isaiah 65:8-16",
+        "second": "Hebrews 4:14-5:14"
+      }
+    },
+    "date:01-04": {
+      "morning": {
+        "psalms": "92",
+        "first": "Isaiah 65:17-end",
+        "second": "1 John 4"
+      },
+      "evening": {
+        "psalms": "91",
+        "first": "Isaiah 66:1-2, 5-13",
+        "second": "Hebrews 6:1-12"
+      }
+    }
+  }
+}

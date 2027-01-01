@@ -16,8 +16,8 @@ Reference note: Justus Anglican copyright note, http://justus.anglican.org/resou
 | --- | --- |
 | Title | The Book of Common Prayer (1928, Protestant Episcopal Church in the USA) |
 | URL | http://justus.anglican.org/resources/bcp/1928/BCP_1928.htm |
-| Method | TBD (extract from structured Justus HTML/text and verify against scanned/printed witness) |
-| Lectionary variant | TBD (1928 original and/or 1945 revision; must be explicit) |
+| Method | Extract from structured Justus HTML/text and verify against scanned/printed witness |
+| Lectionary variant | 1945 Daily Office Lectionary revision (PDF) wired as the active 1928-office lectionary; original 1928 one-year lectionary vendored as named/date data in code but not wired in settings (provisional, see gaps) |
 
 ## Cross-check sources (planned)
 
@@ -30,8 +30,10 @@ Reference note: Justus Anglican copyright note, http://justus.anglican.org/resou
 | --- | --- | --- |
 | `office-text/offices.json` | Morning/Evening Prayer opening sentences and core fixed prayers (confession, absolution, Lord's Prayer, Gloria, Apostles' Creed, general thanksgiving, Chrysostom, grace, peace/grace/aid collects, civil/clergy/all-conditions prayers) | partial, work in progress |
 | `office-text/canticles.json` | Core MP/EP canticles (Te Deum, Benedictus es, Benedicite, Benedictus, Jubilate, Magnificat, Cantate Domino, Nunc Dimittis, Deus misereatur) | partial, work in progress |
-| `office-text/litany.json` | The Litany (main litany lines; Penitential Office not included) | partial, rough parse, work in progress |
+| `office-text/litany.json` | The Litany (main litany lines; Penitential Office not included) | cleaned re-vendor pass from Justus HTML; still needs printed-witness verification |
 | `psalter.json` | 1928 Psalter (Coverdale tradition, 150 psalms) auto-extracted from Justus Psalms1-3 HTML | improved rough extraction, needs cleanup/verification (footnote markers and some verse splits remain) |
+| `lectionary/1945/lectionary.json` | 1945 Daily Office Lectionary (Psalms and Lessons for the Christian Year) structured as season/day named entries | restructured from Justus 1945 PDF text extract; wired as the 1928 Daily Office lectionary (default) |
+| `lectionary/1928/lectionary.json` | Original 1928 Daily Office Lectionary (one-year table) named/date map | TSV-extracted and manually verified row-by-row from Justus 1928 PDF; substantially complete but provisional and not wired in UI (1945 remains wired) |
 
 Every table should have a minified twin when complete.
 
@@ -39,3 +41,4 @@ Every table should have a minified twin when complete.
 
 - 1928 is a one-year daily office lectionary, distinct from the 1979 two-year DOL.
 - The 1945 lectionary revision changed appointed psalms/lessons while the 1928 prayer book remained in use; any vendored lectionary must identify which form it represents.
+- 1928 original lectionary gaps (intentional/source-driven): Christmas Eve, Epiphany Eve, and Ascension Eve have no daily-office lesson rows in the 1928 table; Trinity 25/26 Sundays are rubric-only ("Use Lessons omitted from the Sundays after Epiphany") and are resolved only when that rubric applies; a few refs were normalized from garbled Justus PDF/TSV tokens and still need printed-witness spot checks. The 1928 original option is kept in code/data but not wired in settings (1945 is wired).

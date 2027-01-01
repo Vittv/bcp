@@ -8,27 +8,19 @@ const RESPONSES = new Set([
   "good lord, deliver us.",
   "we beseech thee to hear us, good lord.",
   "son of god, we beseech thee to hear us.",
-  "o lamb of god, who takest away the sins of the world;",
   "grant us thy peace.",
   "o christ, hear us.",
   "lord, have mercy upon us.",
   "christ, have mercy upon us.",
   "o lord, arise, help us, and deliver us for thy name's sake.",
   "o lord, arise, help us, and deliver us for thine honour.",
-  "glory be to the father, and to the son, and to the holy ghost;",
   "as it was in the beginning, is now, and ever shall be, world without end. amen.",
-  "from our enemies defend us, o christ.",
   "graciously look upon our afflictions.",
-  "with pity behold the sorrows of our hearts.",
   "mercifully forgive the sins of thy people.",
-  "favourably with mercy hear our prayers.",
   "o son of david, have mercy upon us.",
-  "both now and ever vouchsafe to hear us, o christ.",
   "graciously hear us, o christ; graciously hear us, o lord christ.",
-  "o lord, let thy mercy be showed upon us;",
   "as we do put our trust in thee.",
   "neither reward us according to our iniquities.",
-  "o lord, deal not with us according to our sins.",
 ]);
 
 function isResponse(text: string): boolean {
@@ -179,7 +171,7 @@ export function composeBcp1928Litany(date: CalendarDate): LitanyDoc {
       continue;
     }
 
-    // merge drop-cap fragments from the rough vendored text
+    // merge drop-cap fragments from rough vendored text
     if (text === "REMEMBER" || text === "FROM" || text === "WE") {
       const next = lines[i + 1]?.text?.trim() ?? "";
       if (next) {
@@ -193,6 +185,14 @@ export function composeBcp1928Litany(date: CalendarDate): LitanyDoc {
         i++;
         continue;
       }
+    }
+    if (
+      /^remember not, lord, our offences/i.test(text) ||
+      /^from all evil and mischief/i.test(text) ||
+      /^we sinners do beseech thee/i.test(text)
+    ) {
+      nodes.push({ kind: "text", text, dropCap: true, speaker: "minister" });
+      continue;
     }
 
     // collects/prayers: drop cap, no minister speaker

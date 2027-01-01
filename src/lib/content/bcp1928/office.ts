@@ -1,5 +1,5 @@
 import { seasonFor } from "../../calendar";
-import { addDays, weekday } from "../../calendar/date";
+import { addDays, diffDays, weekday } from "../../calendar/date";
 import { gregorianEaster } from "../../calendar/easter";
 import { holyDaySlugForName } from "../../calendar/holyDaySlug";
 import type { CalendarDate } from "../../calendar/types";
@@ -13,6 +13,7 @@ import type {
 import type { Bcp1928Office } from "../vendor/bcp1928";
 import {
   BCP1928_CANTICLES,
+  BCP1928_LECTIONARY_1928,
   BCP1928_LECTIONARY_1945,
   BCP1928_OFFICE_TEXT,
   getBcp1928CollectByName,
@@ -264,14 +265,22 @@ function buildInvitatory(
     rubric(
       "Then shall follow a Portion of the PSALMS, according to the Use of this Church. And at the end of every Psalm, and likewise at the end of the Venite, Benedicite, Jubilate, Benedictus, Cantate Domino, Bonum est confiteri, Deus misereatur, Benedic, anima mea, MAY be sung or said the Gloria Patri.",
     ),
+    rubric(
+      "Then shall be said or sung the following Canticle; except on those days for which other Canticles are appointed; and except also, that Psalm 95 may be used in this place.",
+    ),
   ];
+  nodes.push(
+    rubric(
+      "But Note, That on Ash Wednesday and Good Friday the Venite may be omitted.",
+    ),
+  );
   nodes.push(heading(invitatory.name));
   nodes.push(text(invitatory.text, { dropCap: false }));
   if (invitatory.antiphons?.length) {
     const suggested = invitatoryAntiphonId(date);
     nodes.push({
       kind: "rubric",
-      text: "Then shall be said or sung the following Antiphons.",
+      text: "On the days hereafter named, here may be sung or said,",
       choiceAnchorFor: "invitatory-antiphon",
     });
     for (const antiphon of invitatory.antiphons) {
@@ -321,32 +330,259 @@ function buildPsalms(
   return nodes;
 }
 
-const BCP1928_FIXED_NAMES: Record<string, string> = {
-  "1-1": "CIRCUMCISION",
-  "1-5": "Epiphany Eve",
-  "1-6": "EPIPHANY",
-  "12-24": "Christmas Eve",
-  "12-25": "CHRISTMAS DAY",
-  "12-26": "ST. STEPHEN",
-  "12-27": "ST. JOHN EVANGELIST",
-  "12-28": "HOLY INNOCENTS",
+type Bcp1928LessonSlot = { psalms?: string; first?: string; second?: string };
+type Bcp1928LessonDay = {
+  morning?: Bcp1928LessonSlot;
+  evening?: Bcp1928LessonSlot;
 };
+
+function bcp1928NamedLesson(
+  name: string,
+  office: Bcp1928Office,
+  lectionary: "1945" | "1928",
+) {
+  const source =
+    lectionary === "1928" ? BCP1928_LECTIONARY_1928 : BCP1928_LECTIONARY_1945;
+  // SAFETY: vendored lectionary named entries are static objects with morning/evening lesson slots.
+  const namedMap = (source.named ?? {}) as Record<string, Bcp1928LessonDay>;
+  const named = namedMap[name];
+  if (named?.[office]?.first || named?.[office]?.second) return named[office];
+  return undefined;
+}
+
+function bcp1928TrinitySunday(year: number): CalendarDate {
+  return addDays(gregorianEaster(year), 56);
+}
+
+function dayKey(date: CalendarDate): string {
+  const names = [
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+  ] as const;
+  return names[weekday(date)] ?? "sunday";
+}
+
+function bcp1928SeasonBlockId(date: CalendarDate): string | undefined {
+  const easter = gregorianEaster(date.year);
+  const adv1 = adventSunday(date.year);
+  const christmas = { year: date.year, month: 12, day: 25 };
+  const epiphany = { year: date.year, month: 1, day: 6 };
+  const ash = addDays(easter, -46);
+
+  // fixed / named days
+  if (sameDay(date, { year: date.year, month: 12, day: 24 }))
+    return "christmas-eve";
+  if (sameDay(date, christmas)) return "christmas-day";
+  if (sameDay(date, { year: date.year, month: 12, day: 26 }))
+    return "st-stephen";
+  if (sameDay(date, { year: date.year, month: 12, day: 27 })) return "st-john";
+  if (sameDay(date, { year: date.year, month: 12, day: 28 }))
+    return "holy-innocents";
+  if (sameDay(date, { year: date.year, month: 1, day: 1 }))
+    return "circumcision";
+  if (sameDay(date, { year: date.year, month: 1, day: 5 }))
+    return "epiphany-eve";
+  if (sameDay(date, epiphany)) return "epiphany";
+  if (sameDay(date, ash)) return "ash-wednesday";
+  if (sameDay(date, addDays(easter, -2))) return "good-friday";
+  if (sameDay(date, addDays(easter, -1))) return "easter-even";
+  if (sameDay(date, easter)) return "easter-day";
+  if (sameDay(date, addDays(easter, 1))) return "easter-monday";
+  if (sameDay(date, addDays(easter, 2))) return "easter-tuesday";
+  if (sameDay(date, addDays(easter, 39))) return "ascension-day";
+  if (sameDay(date, addDays(easter, 49))) return "whitsunday";
+  if (sameDay(date, addDays(easter, 50))) return "whit-monday";
+  if (sameDay(date, addDays(easter, 51))) return "whit-tuesday";
+
+  // advent
+  if (onOrAfter(date, adv1) && before(date, christmas)) {
+    const n = Math.floor(diffDays(date, adv1) / 7) + 1;
+    if (n >= 1 && n <= 4) return `advent-${n}`;
+  }
+
+  // sundays after christmas
+  if (date.month === 12 && date.day >= 26 && date.day <= 31) {
+    if (weekday(date) === 0) return "sunday-after-christmas";
+  }
+  if (date.month === 1 && date.day >= 2 && date.day <= 5) {
+    if (weekday(date) === 0) return "second-sunday-after-christmas";
+  }
+
+  // epiphany season
+  const epiphanySunday1 = sundayOnOrAfter({
+    year: date.year,
+    month: 1,
+    day: 7,
+  });
+  // weekdays after epiphany before first sunday after epiphany
+  if (after(date, epiphany) && before(date, epiphanySunday1)) {
+    return "epiphany";
+  }
+  if (onOrAfter(date, epiphanySunday1) && before(date, addDays(ash, -21))) {
+    const n = Math.floor(diffDays(date, epiphanySunday1) / 7) + 1;
+    if (n >= 1 && n <= 6) return `epiphany-${n}`;
+  }
+
+  // pre-lent
+  const septuagesima = addDays(easter, -63);
+  if (onOrAfter(date, septuagesima) && before(date, addDays(septuagesima, 7)))
+    return "septuagesima";
+  const sexagesima = addDays(easter, -56);
+  if (onOrAfter(date, sexagesima) && before(date, addDays(sexagesima, 7)))
+    return "sexagesima";
+  const quinquagesima = addDays(easter, -49);
+  if (onOrAfter(date, quinquagesima) && before(date, ash))
+    return "quinquagesima";
+
+  // lent (after ash wednesday)
+  if (onOrAfter(date, addDays(ash, 1)) && before(date, addDays(easter, -6))) {
+    const lent1 = addDays(easter, -42); // first sunday in lent
+    if (before(date, lent1)) return "ash-wednesday"; // remaining ash week
+    const n = Math.floor(diffDays(date, lent1) / 7) + 1;
+    if (n >= 1 && n <= 6) return `lent-${n}`;
+  }
+
+  // holy week before good friday
+  if (
+    onOrAfter(date, addDays(easter, -6)) &&
+    before(date, addDays(easter, -2))
+  ) {
+    return "lent-6";
+  }
+  if (sameDay(date, addDays(easter, -1))) return "easter-even";
+
+  // easter week (monday/tuesday then wed-sat)
+  if (sameDay(date, addDays(easter, 1))) return "easter-monday";
+  if (sameDay(date, addDays(easter, 2))) return "easter-tuesday";
+  if (onOrAfter(date, addDays(easter, 3)) && before(date, addDays(easter, 7)))
+    return "easter-week";
+
+  // easter season
+  const easter1 = addDays(easter, 7);
+  if (onOrAfter(date, easter1) && before(date, addDays(easter, 42))) {
+    const n = Math.floor(diffDays(date, easter1) / 7) + 1;
+    if (n >= 1 && n <= 5) return `easter-${n}`;
+  }
+
+  // ascensiontide
+  const ascensionDay = addDays(easter, 39);
+  if (sameDay(date, ascensionDay)) return "ascension-day";
+  if (onOrAfter(date, addDays(easter, 40)) && before(date, addDays(easter, 42)))
+    return "ascension";
+  if (onOrAfter(date, addDays(easter, 42)) && before(date, addDays(easter, 49)))
+    return "sunday-after-ascension";
+
+  // whitsunday week
+  if (sameDay(date, addDays(easter, 49))) return "whitsunday";
+  if (sameDay(date, addDays(easter, 50))) return "whit-monday";
+  if (sameDay(date, addDays(easter, 51))) return "whit-tuesday";
+
+  // trinity season
+  const trinity = bcp1928TrinitySunday(date.year);
+  if (sameDay(date, trinity)) return "trinity-sunday";
+  // sunday next before advent
+  if (sameDay(date, addDays(adv1, -7))) return "sunday-next-before-advent";
+  if (onOrAfter(date, addDays(easter, 52)) && before(date, addDays(trinity, 7)))
+    return "trinity-1";
+  if (onOrAfter(date, addDays(trinity, 7)) && before(date, adv1)) {
+    const n = Math.floor(diffDays(date, trinity) / 7);
+    if (n >= 1 && n <= 27) return `trinity-${n}`;
+  }
+
+  return undefined;
+}
+
+function bcp1928EpiphanySundayCount(year: number): number {
+  const ash = addDays(gregorianEaster(year), -46);
+  const epiphanySunday1 = sundayOnOrAfter({ year, month: 1, day: 7 });
+  let n = 0;
+  for (let i = 0; i < 6; i++) {
+    const d = addDays(epiphanySunday1, i * 7);
+    if (before(d, addDays(ash, -21))) n++;
+  }
+  return n;
+}
 
 function resolveBcp1928LessonDay(
   date: CalendarDate,
   office: Bcp1928Office,
   lectionary: "1945" | "1928",
 ) {
-  if (lectionary !== "1945") return undefined;
-  const byDate = getBcp1928DailyLessons(date.month, date.day);
-  if (byDate?.[office]?.first || byDate?.[office]?.second)
-    return byDate[office];
-  const fixed = BCP1928_FIXED_NAMES[`${date.month}-${date.day}`];
-  if (fixed) {
-    const named = BCP1928_LECTIONARY_1945.named[fixed];
-    if (named?.[office]?.first || named?.[office]?.second) return named[office];
+  if (lectionary === "1945") {
+    const byDate = getBcp1928DailyLessons(date.month, date.day);
+    if (byDate?.[office]?.first || byDate?.[office]?.second)
+      return byDate[office];
   }
-  return byDate?.[office];
+  // fixed calendar-date rows (e.g. Dec 29-31, Jan 2-5)
+  {
+    const mm = String(date.month).padStart(2, "0");
+    const dd = String(date.day).padStart(2, "0");
+    const byDateKey = bcp1928NamedLesson(
+      `date:${mm}-${dd}`,
+      office,
+      lectionary,
+    );
+    if (byDateKey) return byDateKey;
+  }
+  const blockId = bcp1928SeasonBlockId(date);
+  // eves have no daily-office lesson rows in the 1928 lectionary table
+  if (
+    lectionary === "1928" &&
+    (blockId === "christmas-eve" ||
+      blockId === "epiphany-eve" ||
+      blockId === "ascension-eve")
+  ) {
+    return undefined;
+  }
+  if (blockId) {
+    const day = dayKey(date);
+    const candidates = [`${blockId}:${day}`, `${blockId}:${blockId}`];
+    // aliases for naming differences between resolver ids and vendored keys
+    if (blockId === "st-john")
+      candidates.push(
+        `st-john-evangelist:${day}`,
+        "st-john-evangelist:st-john-evangelist",
+      );
+    if (blockId === "sunday-after-christmas")
+      candidates.push("christmas-1:sunday");
+    if (blockId === "second-sunday-after-christmas")
+      candidates.push("christmas-2:sunday");
+    if (blockId === "whit-monday") candidates.push("whitsun-week:monday");
+    if (blockId === "whit-tuesday") candidates.push("whitsun-week:tuesday");
+    if (blockId === "easter-monday") candidates.push("easter-week:monday");
+    if (blockId === "easter-tuesday") candidates.push("easter-week:tuesday");
+    if (blockId === "trinity-1") candidates.push(`whitsun-week:${day}`);
+    if (blockId === "easter-week") candidates.push(`easter-1:${day}`);
+    if (blockId === "ascension") candidates.push(`ascension-day:${day}`);
+    if (blockId === "sunday-after-ascension")
+      candidates.push(`ascension-1:${day}`, `ascension-1:sunday`);
+    if (blockId === "lent-6") candidates.push(`holy-week:${day}`);
+    // Trinity 25/26 Sundays: use lessons omitted from Sundays after Epiphany
+    if (
+      (blockId === "trinity-25" || blockId === "trinity-26") &&
+      day === "sunday"
+    ) {
+      const n = blockId === "trinity-25" ? 5 : 6;
+      const epCount = bcp1928EpiphanySundayCount(date.year);
+      if (n > epCount) {
+        candidates.push(`epiphany-${n}:sunday`);
+      }
+    }
+    for (const key of candidates) {
+      const named = bcp1928NamedLesson(key, office, lectionary);
+      if (named) return named;
+    }
+  }
+  if (lectionary === "1945") {
+    const byDate = getBcp1928DailyLessons(date.month, date.day);
+    return byDate?.[office];
+  }
+  return undefined;
 }
 
 async function buildLessons(
@@ -367,7 +603,10 @@ async function buildLessons(
 
   const nodes: OfficeDocumentNode[] = [
     rubric(
-      "Then shall be read the First Lesson, according to the Table or Calendar.",
+      "Here shall be read the First Lesson, according to the Table or Calendar.",
+    ),
+    rubric(
+      "And Note, That before every Lesson, the Minister shall say, Here beginneth such a Chapter [or Verse of such a Chapter] of such a Book; and after every Lesson, Here endeth the First [or the Second] Lesson.",
     ),
   ];
   if (resolved[0]) {
@@ -385,24 +624,26 @@ async function buildLessons(
     nodes.push(
       rubric(
         lectionary === "1928"
-          ? "The appointed First Lesson is not yet wired for the 1928 original lectionary."
+          ? "The appointed First Lesson is not available in the 1928 original lectionary data."
           : "The appointed First Lesson is not yet wired to the 1928 lectionary.",
       ),
     );
   }
   nodes.push(
+    rubric("Here shall be said or sung the following Hymn."),
     rubric(
-      "And after that, shall be said or sung the following Hymn, or one of the Canticles appointed at the end of this Office.",
+      "But, Note, That on any day when the Holy Communion is immediately to follow, the Minister at his discretion, after any one of the following Canticles of Morning or Evening Prayer has been said or sung, may pass at once to the Communion Service.",
     ),
   );
   const choices = CANTICLE_CHOICES[office];
   choices.first.forEach((id, i) => {
+    if (i > 0) nodes.push(rubric("Or this Canticle."));
     const node = canticleNode(id, "first", i === 0);
     if (node) nodes.push(node);
   });
   nodes.push(
     rubric(
-      "Then shall be read the Second Lesson, according to the Table or Calendar.",
+      "Then shall be read, in like manner, the Second Lesson, according to the Table or Calendar.",
     ),
   );
   if (resolved[1]) {
@@ -420,17 +661,16 @@ async function buildLessons(
     nodes.push(
       rubric(
         lectionary === "1928"
-          ? "The appointed Second Lesson is not yet wired for the 1928 original lectionary."
+          ? "The appointed Second Lesson is not available in the 1928 original lectionary data."
           : "The appointed Second Lesson is not yet wired to the 1928 lectionary.",
       ),
     );
   }
   nodes.push(
-    rubric(
-      "And after that, shall be said or sung the following, or one of the Canticles appointed at the end of this Office.",
-    ),
+    rubric("And after that shall be sung or said the Hymn following."),
   );
   choices.second.forEach((id, i) => {
+    if (i > 0) nodes.push(rubric("Or this."));
     const node = canticleNode(id, "second", i === 0);
     if (node) nodes.push(node);
   });
@@ -441,34 +681,34 @@ function buildCreed(): OfficeDocumentNode[] {
   const common = BCP1928_OFFICE_TEXT.common;
   return [
     rubric(
-      "Then shall be said the Apostles' Creed by the Minister and the People, standing.",
+      "Then shall be said the Apostles' Creed by the Minister and the People, standing. And any Churches may, instead of the words, He descended into hell, use the words, He went into the place of departed spirits, which are considered as words of the same meaning in the Creed.",
     ),
     text(common.apostlesCreed),
   ];
 }
 
-function buildPrayers(office: Bcp1928Office): OfficeDocumentNode[] {
-  const officeDef = BCP1928_OFFICE_TEXT.offices[office];
+function buildPrayers(): OfficeDocumentNode[] {
   const common = BCP1928_OFFICE_TEXT.common;
-  const nodes: OfficeDocumentNode[] = [];
-  nodes.push(
+  return [
+    text("The Lord be with you.", { speaker: "minister" }),
+    text("And with thy spirit.", { speaker: "people" }),
+    text("Let us pray.", { speaker: "minister" }),
     rubric(
       "Here, if it hath not already been said, shall follow the Lord's Prayer.",
     ),
-  );
-  nodes.push(heading("The Lord's Prayer"));
-  nodes.push(
+    heading("The Lord's Prayer"),
     text(common.lordsPrayer, {
       lordsPrayer: true,
       lordsPrayerFirst: true,
       lordsPrayerLast: true,
       dropCap: true,
     }),
-  );
-  for (const v of officeDef.suffrages) {
-    nodes.push(text(v.text, { speaker: v.speaker }));
-  }
-  return nodes;
+  ];
+}
+
+function buildSuffrages(office: Bcp1928Office): OfficeDocumentNode[] {
+  const officeDef = BCP1928_OFFICE_TEXT.offices[office];
+  return officeDef.suffrages.map((v) => text(v.text, { speaker: v.speaker }));
 }
 
 function sundayOnOrBefore(d: CalendarDate): CalendarDate {
@@ -481,17 +721,18 @@ function sundayOnOrAfter(d: CalendarDate): CalendarDate {
 function sameDay(a: CalendarDate, b: CalendarDate): boolean {
   return a.year === b.year && a.month === b.month && a.day === b.day;
 }
-function dateNum(d: CalendarDate): number {
-  return d.year * 10000 + d.month * 100 + d.day;
-}
 function before(a: CalendarDate, b: CalendarDate): boolean {
-  return dateNum(a) < dateNum(b);
+  return (
+    a.year < b.year ||
+    (a.year === b.year &&
+      (a.month < b.month || (a.month === b.month && a.day < b.day)))
+  );
 }
 function after(a: CalendarDate, b: CalendarDate): boolean {
-  return dateNum(a) > dateNum(b);
+  return before(b, a);
 }
 function onOrAfter(a: CalendarDate, b: CalendarDate): boolean {
-  return dateNum(a) >= dateNum(b);
+  return !before(a, b);
 }
 function adventSunday(year: number): CalendarDate {
   const nov27 = { year, month: 11, day: 27 };
@@ -740,10 +981,59 @@ export function buildBcp1928CollectOfDayNodes(
     extraCollectNames.push("Christmas Day (Second Celebration)");
   }
 
-  // 1928 rubric: advent 1 collect repeated every day in advent after the other collects
   const season = seasonFor(date);
+  const easter = gregorianEaster(date.year);
+
+  // 1928 rubric: advent 1 collect repeated every day in advent after the other collects
   if (season === "advent" && collectName !== "The First Sunday in Advent") {
     extraCollectNames.push("The First Sunday in Advent");
+  }
+
+  // 1928 octave rubrics (Propers): repeat feast collect daily throughout its octave/week.
+  const inChristmasOctave =
+    (date.month === 12 && date.day >= 25) ||
+    (date.month === 1 && date.day === 1);
+  if (
+    inChristmasOctave &&
+    collectName !== "Christmas Day" &&
+    collectName !== "The First Sunday after Christmas Day"
+  ) {
+    extraCollectNames.push("Christmas Day");
+  }
+  if (
+    date.month === 1 &&
+    date.day >= 7 &&
+    date.day <= 13 &&
+    collectName !== "The Epiphany"
+  ) {
+    extraCollectNames.push("The Epiphany");
+  }
+  // Easter Week: Easter Day through Saturday after Easter
+  if (onOrAfter(date, addDays(easter, 1)) && before(date, addDays(easter, 7))) {
+    if (collectName !== "Easter Day") extraCollectNames.push("Easter Day");
+  }
+  // Ascension octave
+  const ascension = addDays(easter, 39);
+  if (
+    onOrAfter(date, addDays(ascension, 1)) &&
+    before(date, addDays(ascension, 8))
+  ) {
+    if (collectName !== "The Ascension Day")
+      extraCollectNames.push("The Ascension Day");
+  }
+  // Whitsun week
+  const whitsun = addDays(easter, 49);
+  if (
+    onOrAfter(date, addDays(whitsun, 1)) &&
+    before(date, addDays(whitsun, 7))
+  ) {
+    if (collectName !== "Pentecost, commonly called Whitsunday")
+      extraCollectNames.push("Pentecost, commonly called Whitsunday");
+  }
+  // All Saints octave
+  if (date.month === 11 && date.day >= 2 && date.day <= 8) {
+    if (collectName !== "All Saints’ Day")
+      extraCollectNames.push("All Saints’ Day");
   }
   for (const name of extraCollectNames) {
     const extra = getBcp1928CollectByName(name);
@@ -845,6 +1135,13 @@ function buildClosing(office: Bcp1928Office): OfficeDocumentNode[] {
       citation: common.grace.citation,
     }),
   );
+  nodes.push(
+    rubric(
+      office === "morning"
+        ? "Here endeth the Order of Morning Prayer."
+        : "Here endeth the Order of Evening Prayer.",
+    ),
+  );
   return nodes;
 }
 
@@ -873,8 +1170,9 @@ export async function composeBcp1928Office(
       "The Lessons",
     ),
     section("creed", buildCreed(), "The Apostles' Creed"),
-    section("suffrages", buildPrayers(office), "The Prayers"),
-    section("collects", buildCollects(office, date), "The Collect"),
+    section("prayers", buildPrayers(), "The Prayers"),
+    section("suffrages", buildSuffrages(office), "Suffrages"),
+    section("collects", buildCollects(office, date), "The Collects"),
     section("closing", buildClosing(office), "The Prayers and Thanksgivings"),
   ];
   const controls: Record<
@@ -913,8 +1211,8 @@ export async function composeBcp1928Office(
     controls,
     notes: [
       lectionary === "1945"
-        ? "1928 office text is partial; 1945 daily-lectionary lessons are wired for extracted month/day rows only (calendar/movable-day resolution pending)."
-        : "1928 office text is partial; 1928 original lectionary is not vendored/wired yet (toggle is in place).",
+        ? "1928 office text is partial; 1945 daily-office lectionary is wired for mapped season/day rows and needs spot checks."
+        : "1928 office text is partial; original 1928 daily-office lectionary is wired but incomplete and needs row-by-row verification.",
     ],
   });
 }
