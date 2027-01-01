@@ -1,4 +1,5 @@
 import { resolveBcp1662Observance } from "../../calendar/bcp1662";
+import { sundayOnOrBefore } from "../../calendar/date";
 import type { CalendarDate } from "../../calendar/types";
 import type { Bcp1662LessonPair, Bcp1662Office } from "../vendor/bcp1662";
 import {
@@ -6,6 +7,7 @@ import {
   bcp1662MonthFromNumber,
   composeBcp1662Day,
   getBcp1662HolyDayProperLessons,
+  getBcp1662ProperCollect,
   getBcp1662ProperPsalms,
 } from "../vendor/bcp1662";
 import type { Bcp1662ComposedDate, Bcp1662ResolvedLessons } from "./types";
@@ -156,4 +158,36 @@ export function getBcp1662LessonsForDate(
     return { lessons: composed.daily.entry[office], source: "daily" };
   }
   return undefined;
+}
+
+export function bcp1662CollectNameForDate(
+  date: CalendarDate,
+): string | undefined {
+  const observance = resolveBcp1662Observance(date);
+  const candidates = [observance.holyDay, observance.properSundayName].filter(
+    (n): n is string => typeof n === "string" && n.length > 0,
+  );
+  let collect = candidates
+    .map((name) => {
+      const c = getBcp1662ProperCollect(name);
+      return c ? c.name : undefined;
+    })
+    .find((c) => c !== undefined);
+  if (!collect) {
+    const prevSunday = sundayOnOrBefore(date);
+    const sundayObs = resolveBcp1662Observance(prevSunday);
+    // prefer the Sunday collect when borrowing from a previous Sunday; a holy
+    // day on that Sunday belonged to that day, not to the following weekdays
+    const sundayCandidates = [
+      sundayObs.properSundayName,
+      sundayObs.holyDay,
+    ].filter((n): n is string => typeof n === "string" && n.length > 0);
+    collect = sundayCandidates
+      .map((name) => {
+        const c = getBcp1662ProperCollect(name);
+        return c ? c.name : undefined;
+      })
+      .find((c) => c !== undefined);
+  }
+  return collect;
 }

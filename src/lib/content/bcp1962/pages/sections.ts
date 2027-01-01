@@ -374,10 +374,22 @@ export const collectsSection: OfficeSectionBuilder = ({
   if (officeDef?.collectsRubric) {
     collectNodes.push({ kind: "rubric", text: officeDef.collectsRubric });
   }
+  const christmasFallback =
+    source.observance.season === "christmastide" &&
+    date.month === 12 &&
+    date.day >= 26
+      ? "THE SUNDAY AFTER CHRISTMAS DAY"
+      : source.observance.season === "christmastide" &&
+          date.month === 1 &&
+          date.day >= 2 &&
+          date.day <= 5
+        ? "THE SECOND SUNDAY AFTER CHRISTMAS DAY"
+        : null;
   const collectOfDay = findBcp1962Collect([
     resolved.name,
     source.name,
     bcp1962SundayCollectName(source.observance),
+    christmasFallback,
     title,
   ]);
   if (collectOfDay) {

@@ -106,6 +106,47 @@ function isInAdventSeason(date: CalendarDate): boolean {
   return d >= a && d < christmas;
 }
 
+export function bcp1662ieCollectNameForDate(
+  date: CalendarDate,
+): string | undefined {
+  const composed = composeBcp1662ForDate(date);
+  const holyDayName =
+    composed.observance.holyDay ?? composed.observance.properHolyDayName;
+  const candidates = [
+    composed.observance.holyDay,
+    composed.observance.properSundayName,
+  ].filter((n): n is string => typeof n === "string" && n.length > 0);
+  let collect = candidates
+    .map((name) => getBcp1662ieProperCollect(name))
+    .find((c) => c !== undefined);
+  if (!collect) {
+    const byDate = getBcp1662ieProperCollectForDate(isoDate(date));
+    const holyDay1662 =
+      holyDayName === undefined
+        ? undefined
+        : (getBcp1662ieProperCollect(holyDayName) ??
+          (() => {
+            const c = getBcp1662ProperCollect(holyDayName);
+            return c ? { name: c.name, date: "", text: c.text } : undefined;
+          })());
+    const byDateIsSunday = /sunday/i.test(byDate?.name ?? "");
+    if (
+      holyDay1662 &&
+      byDateIsSunday &&
+      holyDayName &&
+      !/sunday/i.test(holyDayName)
+    ) {
+      collect = holyDay1662;
+    } else {
+      collect = byDate ?? holyDay1662 ?? undefined;
+    }
+  }
+  if (!collect) {
+    collect = getBcp1662ieProperCollectForDate(isoDate(sundayOnOrBefore(date)));
+  }
+  return collect?.name;
+}
+
 /** Resolve IE appointments and lessons. The appointed tables are the 1662 ones. */
 export function resolveBcp1662ieOfficeForDate(
   date: CalendarDate,

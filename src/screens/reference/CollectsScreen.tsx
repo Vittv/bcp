@@ -12,7 +12,6 @@ import { usePalette } from "../../context/PaletteContext";
 import { collectPassage } from "../../lib/content/collects";
 import {
   editionCollectPassage,
-  firstCollectForEdition,
   type OlderEdition,
   searchEditionCollects,
 } from "../../lib/content/collectsEdition";
@@ -38,6 +37,7 @@ import {
   SplitPane,
   useReference,
 } from "./shared";
+import { defaultCollect } from "./shared/model";
 import { sharedStyles as styleDef } from "./styles";
 import { useIndexKeyboard } from "./useIndexKeyboard";
 
@@ -89,24 +89,33 @@ function collectMetaLabel(section: string, title: string): string {
 }
 
 function isOlderEdition(edition: string): edition is OlderEdition {
-  return edition === "1662ie" || edition === "1662" || edition === "1962";
+  return (
+    edition === "1662ie" ||
+    edition === "1662" ||
+    edition === "1928" ||
+    edition === "1962"
+  );
 }
 
 // a selection restored from history or the palette may belong to another
-// edition; fall back to that edition's first collect so the pane never renders
-// a title that the current corpus cannot resolve.
+// edition; fall back to the current day's collect (or first) so the pane never
+// renders a title that the current corpus cannot resolve.
 export function effectiveCollectSelection(
   edition: string,
   selected: CollectSel | null | undefined,
 ): CollectSel {
   if (isOlderEdition(edition)) {
-    const fallback = firstCollectForEdition(edition);
+    const fallback = defaultCollect(edition);
     return selected &&
       editionCollectPassage(edition, selected.section, selected.title)
       ? selected
       : fallback;
   }
-  return selected ?? FIRST_COLLECT;
+  const fallback = edition === "1979" ? defaultCollect("1979") : FIRST_COLLECT;
+  return selected &&
+    collectPassage("traditional", selected.section, selected.title)
+    ? selected
+    : fallback;
 }
 
 export function CollectsScreen({

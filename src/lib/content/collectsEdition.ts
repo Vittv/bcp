@@ -1,5 +1,6 @@
 import { BCP1662_PROPER_COLLECTS } from "./bcp1662";
 import { BCP1662IE_PROPER_COLLECTS } from "./bcp1662ie";
+import { BCP1928_PROPERS } from "./bcp1928";
 import { BCP1962_PROPER_COLLECTS } from "./bcp1962";
 import type { CollectSection } from "./types";
 
@@ -90,6 +91,7 @@ function sourceFor(
 ): Array<{ name: string; text: string }> {
   if (edition === "1662ie") return BCP1662IE_PROPER_COLLECTS.collects;
   if (edition === "1662") return BCP1662_PROPER_COLLECTS.collects;
+  if (edition === "1928") return BCP1928_PROPERS.collects;
   if (edition === "1962") return BCP1962_PROPER_COLLECTS.collects;
   return [];
 }
@@ -119,6 +121,28 @@ export function firstCollectForEdition(edition: OlderEdition): {
   const first = collectsForEdition(edition)[0];
   if (first) return { section: first.section, title: first.title };
   return { section: "church-year", title: "" };
+}
+
+export function collectFromVendorName(
+  edition: OlderEdition,
+  name: string | undefined,
+): { section: CollectSection; title: string } | undefined {
+  if (!name) return undefined;
+  const needle = name.trim().toLowerCase();
+  const all = collectsForEdition(edition);
+  const exact = all.find((c) => c.title.toLowerCase() === needle);
+  if (exact) return { section: exact.section, title: exact.title };
+  const reverse = all.filter((c) => c.title.toLowerCase().includes(needle));
+  if (reverse.length > 0) {
+    const best = reverse.sort((a, b) => a.title.length - b.title.length)[0];
+    return { section: best.section, title: best.title };
+  }
+  const contained = all.filter((c) => needle.includes(c.title.toLowerCase()));
+  if (contained.length > 0) {
+    const best = contained.sort((a, b) => b.title.length - a.title.length)[0];
+    return { section: best.section, title: best.title };
+  }
+  return undefined;
 }
 
 export function searchEditionCollects(

@@ -10,7 +10,18 @@ import type {
   CalendarDate,
   CalendarEdition,
 } from "../../../lib/calendar/types";
-import { firstCollectForEdition } from "../../../lib/content/collectsEdition";
+import { bcp1662CollectNameForDate } from "../../../lib/content/bcp1662/date";
+import { bcp1662ieCollectNameForDate } from "../../../lib/content/bcp1662ie";
+import { bcp1928CollectName } from "../../../lib/content/bcp1928/office";
+import {
+  bcp1962SundayCollectName,
+  composeBcp1962ForDate,
+  findBcp1962Collect,
+} from "../../../lib/content/bcp1962/date";
+import {
+  collectFromVendorName,
+  firstCollectForEdition,
+} from "../../../lib/content/collectsEdition";
 import type { CollectSection, OfficeId } from "../../../lib/content/types";
 import { collectForDate } from "../../../lib/office/compose/collects";
 import type { OfficeRite } from "../../../lib/office/types";
@@ -22,8 +33,53 @@ export type { OfficeRite };
 // first hit of the full list, i.e. traditional · church-year
 export const FIRST_COLLECT = searchCollects("")[0];
 
+function addDays(date: CalendarDate, days: number): CalendarDate {
+  const d = new Date(Date.UTC(date.year, date.month - 1, date.day + days));
+  return {
+    year: d.getUTCFullYear(),
+    month: d.getUTCMonth() + 1,
+    day: d.getUTCDate(),
+  };
+}
+
+function collectForOlderEdition(
+  edition: Exclude<CalendarEdition, "1979">,
+  date: CalendarDate,
+): CollectSel | undefined {
+  if (edition === "1928") {
+    const name = bcp1928CollectName(date);
+    return collectFromVendorName("1928", name);
+  }
+  if (edition === "1962") {
+    const composed = composeBcp1962ForDate(date);
+    const christmasFallback =
+      composed.observance.season === "christmastide" &&
+      date.month === 12 &&
+      date.day >= 26
+        ? "THE SUNDAY AFTER CHRISTMAS DAY"
+        : composed.observance.season === "christmastide" &&
+            date.month === 1 &&
+            date.day >= 2 &&
+            date.day <= 5
+          ? "THE SECOND SUNDAY AFTER CHRISTMAS DAY"
+          : null;
+    const found = findBcp1962Collect([
+      bcp1962SundayCollectName(composed.observance),
+      christmasFallback,
+    ]);
+    return collectFromVendorName("1962", found?.name);
+  }
+  if (edition === "1662") {
+    return collectFromVendorName("1662", bcp1662CollectNameForDate(date));
+  }
+  if (edition === "1662ie") {
+    return collectFromVendorName("1662ie", bcp1662ieCollectNameForDate(date));
+  }
+  return undefined;
+}
+
 // open on today's proper collect when one can be resolved, otherwise the
-// first collect for the edition
+// nearest upcoming collect for the edition
 export function defaultCollect(edition: CalendarEdition): CollectSel {
   const d = today();
   if (edition === "1979") {
@@ -31,7 +87,19 @@ export function defaultCollect(edition: CalendarEdition): CollectSel {
     if (found) return { section: found.section, title: found.title };
     return FIRST_COLLECT;
   }
-  return firstCollectForEdition(edition);
+  if (
+    edition === "1662" ||
+    edition === "1662ie" ||
+    edition === "1928" ||
+    edition === "1962"
+  ) {
+    for (let i = 0; i < 8; i++) {
+      const found = collectForOlderEdition(edition, addDays(d, i));
+      if (found) return found;
+    }
+    return firstCollectForEdition(edition);
+  }
+  return FIRST_COLLECT;
 }
 
 // the saint the desktop pane shows before anything is picked: the first
