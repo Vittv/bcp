@@ -15,7 +15,16 @@ import {
   useThemedStyles,
   useThemeVar,
 } from "../../lib/theme/themedStyles";
-import { type FaceDef, faceStack } from "../../lib/typography/faces";
+import {
+  type FaceDef,
+  faceStack,
+  isSystemFontId,
+  systemFaceDef,
+} from "../../lib/typography/faces";
+import {
+  detectSystemFonts,
+  getCachedSystemFonts,
+} from "../../lib/typography/systemFonts";
 import { registerEsc } from "../shell/AppModal";
 import { Chevron } from "../shell/Chevron";
 import { CloseIcon } from "../shell/Icon";
@@ -58,16 +67,51 @@ export function FontPicker({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [highlight, setHighlight] = useState<string | null>(null);
+  const [systemFonts, setSystemFonts] =
+    useState<FaceDef[]>(getCachedSystemFonts);
 
-  const current = options.find((option) => option.id === value);
+  // detect installed fonts when the picker opens (user gesture for permission)
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void detectSystemFonts().then((faces) => {
+      if (!cancelled) setSystemFonts(faces);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  // bundled options first, then installed system fonts not already represented
+  const allOptions = useMemo(() => {
+    const seen = new Set<string>();
+    for (const option of options) {
+      seen.add(option.label.toLowerCase());
+    }
+    const extra = systemFonts.filter((face) => {
+      const key = face.label.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return [...options, ...extra];
+  }, [options, systemFonts]);
+
+  const current =
+    allOptions.find((option) => option.id === value) ??
+    (isSystemFontId(value)
+      ? systemFaceDef(value.slice("sys:".length))
+      : undefined);
 
   // rendering and navigation share this order, matching what the eye reads
   const flat = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return needle
-      ? options.filter((option) => option.label.toLowerCase().includes(needle))
-      : options;
-  }, [options, query]);
+      ? allOptions.filter((option) =>
+          option.label.toLowerCase().includes(needle),
+        )
+      : allOptions;
+  }, [allOptions, query]);
 
   useEffect(() => {
     if (!open) return;
@@ -163,32 +207,39 @@ export function FontPicker({
           ) : null}
         </View>
         <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
-          {flat.map((face) => {
+          {flat.map((face, index) => {
             const selected = face.id === value;
+            const prev = flat[index - 1];
+            const showInstalledLabel =
+              isSystemFontId(face.id) && !(prev && isSystemFontId(prev.id));
             return (
-              <Pressable
-                key={face.id}
-                onHoverIn={() => setHighlight(face.id)}
-                onPress={() => pick(face.id)}
-                style={({ hovered }) => [
-                  styles.row,
-                  (hovered || face.id === highlight) && styles.rowHover,
-                  selected && styles.rowSelected,
-                ]}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-              >
-                <Text
-                  style={[
-                    styles.rowText,
-                    { fontFamily: faceStack(face) },
-                    selected && styles.rowTextSelected,
+              <View key={face.id}>
+                {showInstalledLabel ? (
+                  <Text style={styles.sectionLabel}>Installed fonts</Text>
+                ) : null}
+                <Pressable
+                  onHoverIn={() => setHighlight(face.id)}
+                  onPress={() => pick(face.id)}
+                  style={({ hovered }) => [
+                    styles.row,
+                    (hovered || face.id === highlight) && styles.rowHover,
+                    selected && styles.rowSelected,
                   ]}
-                  numberOfLines={1}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
                 >
-                  {face.label}
-                </Text>
-              </Pressable>
+                  <Text
+                    style={[
+                      styles.rowText,
+                      { fontFamily: faceStack(face) },
+                      selected && styles.rowTextSelected,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {face.label}
+                  </Text>
+                </Pressable>
+              </View>
             );
           })}
           {flat.length === 0 ? (
@@ -485,6 +536,21 @@ const fontPickerStyles = defineThemedStyles({
   rowTextSelected: {
     color: "var(--accent)",
     fontWeight: "600",
+  },
+  sectionLabel: {
+    fontFamily: CHROME_FONT,
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: "600",
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
+    color: "var(--text-secondary)",
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 4,
+    marginTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: "var(--border)",
   },
   note: {
     fontFamily: CHROME_FONT,

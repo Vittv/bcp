@@ -12,6 +12,7 @@ import {
   faceHasRole,
   faceStack,
   headingStack,
+  isSystemFontId,
   readingStack,
 } from "../typography/faces";
 import {
@@ -158,7 +159,7 @@ export function applyTokens(tokens: ThemeTokens, resolved: ResolvedTheme) {
     }
     @keyframes bcp-edition-list-in {
       from { opacity: 0; max-height: 0; }
-      to { opacity: 1; max-height: 100px; }
+      to { opacity: 1; max-height: 200px; }
     }
     [data-bcp-menu] {
       animation: bcp-menu-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -170,7 +171,7 @@ export function applyTokens(tokens: ThemeTokens, resolved: ResolvedTheme) {
     }
     [data-bcp-edition-list] {
       overflow: hidden;
-      animation: bcp-edition-list-in 100ms cubic-bezier(0.2, 0, 0, 1);
+      animation: bcp-edition-list-in 160ms cubic-bezier(0.2, 0, 0, 1);
     }
     [data-bcp-edition-backdrop] { animation: bcp-fade-in 120ms ease-out; }
     /* the size readout pops when its value changes, so the number carries
@@ -306,14 +307,22 @@ export function fontVarsFor(
     "reading",
     FACES[DEFAULT_READING_FONT],
   );
+  // system-installed fonts have no bundled alias/size-adjust registration, so
+  // reference the real family name directly.
+  const readingFace = (register: "body" | "semibold" | "italic") =>
+    isSystemFontId(reading.id)
+      ? faceStack(reading, register)
+      : readingStack(reading, register);
   return {
     "--chrome-font": faceStack(iface, "body"),
-    "--heading-font": headingStack(heading, "body"),
+    "--heading-font": isSystemFontId(heading.id)
+      ? faceStack(heading, "body")
+      : headingStack(heading, "body"),
     "--subheading-font": faceStack(subheading, "semibold"),
     "--minheading-font": faceStack(minheading, "semibold"),
-    "--reading-font": readingStack(reading, "body"),
-    "--reading-font-semibold": readingStack(reading, "semibold"),
-    "--reading-font-italic": readingStack(reading, "italic"),
+    "--reading-font": readingFace("body"),
+    "--reading-font-semibold": readingFace("semibold"),
+    "--reading-font-italic": readingFace("italic"),
   };
 }
 
