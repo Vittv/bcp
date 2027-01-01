@@ -283,7 +283,6 @@ export function Shell() {
     resetChoicesDaily,
     customizationFor,
     lectionaryForEdition,
-    bcp1928Lectionary,
   } = useOfficeSettings();
   const [savedShell] = useState(() => loadShellState());
   const shellStale = !savedShell || isShellStateStale(savedShell);
@@ -797,7 +796,6 @@ export function Shell() {
     tab,
     date,
     lectionaryEdition,
-    bcp1928Lectionary,
   });
   // the app's season context (top bar and status bar) always reflects the
   // real current date, never a date a page happened to be scrolled to; only

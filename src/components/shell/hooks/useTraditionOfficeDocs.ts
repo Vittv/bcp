@@ -24,14 +24,12 @@ export function useTraditionOfficeDocs({
   tab,
   date,
   lectionaryEdition,
-  bcp1928Lectionary = "1945",
 }: {
   edition: BcpEdition;
   page: string;
   tab: TabId;
   date: CalendarDate;
   lectionaryEdition?: BcpEdition;
-  bcp1928Lectionary?: "1945" | "1928";
 }) {
   const [bcp1662TodayDoc, setBcp1662TodayDoc] =
     useState<Bcp1662ComposedOffice | null>(null);
@@ -135,7 +133,8 @@ export function useTraditionOfficeDocs({
     let cancelled = false;
     setBcp1928TodayDoc(null);
     setBcp1928TodayLoading(true);
-    void composeBcp1928OfficeForDate(date, tab, bcp1928Lectionary)
+    // 1928 original lectionary is vendored but provisional (incomplete/rubric gaps); wire 1945 only for now
+    void composeBcp1928OfficeForDate(date, tab, "1945")
       .then((doc) => {
         if (!cancelled) setBcp1928TodayDoc(doc);
       })
@@ -148,7 +147,7 @@ export function useTraditionOfficeDocs({
     return () => {
       cancelled = true;
     };
-  }, [edition, page, tab, date, bcp1928Lectionary]);
+  }, [edition, page, tab, date]);
 
   return {
     bcp1662TodayDoc,
