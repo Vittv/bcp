@@ -1,9 +1,5 @@
 import { CHROME_FONT } from "../../lib/fonts";
-import {
-  CONTROL_HOVER,
-  CONTROL_PRESS,
-  CONTROL_TRANSITION,
-} from "../../lib/theme/motion";
+import { CONTROL_PRESS, CONTROL_TRANSITION } from "../../lib/theme/motion";
 import { bareHoverFill } from "../../lib/theme/surfaceTone";
 import { defineThemedStyles } from "../../lib/theme/themedStyles";
 
@@ -135,10 +131,7 @@ export const sidebarStyles = defineThemedStyles({
   navItemHover: {
     // same hover step as the toolbar buttons on the chrome rail
     backgroundColor: CHROME_STEP,
-    // scale, not padding: the row grows over its neighbours without moving them
-    ...CONTROL_HOVER,
     borderRadius: 8,
-    zIndex: 1,
   },
   navItemPressed: {
     ...CONTROL_PRESS,
