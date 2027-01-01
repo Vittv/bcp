@@ -22,7 +22,7 @@ jobs:
       - name: Typecheck
         run: bunx tsc --noEmit
       - name: Test
-        run: bun test src/
+        run: bun test src/ tools/usfm/
       - name: Version sync
         run: bun run check:sync
       - name: Changelog sync

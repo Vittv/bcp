@@ -129,6 +129,120 @@ describe("buildPathForState", () => {
   });
 });
 
+describe("edition-prefixed routes", () => {
+  test("parses edition prefix on daily office", () => {
+    expect(parsePathUrl("/1979/daily-office/morning")).toEqual({
+      page: "today",
+      tab: "morning",
+      edition: "1979",
+    });
+  });
+
+  test("parses edition prefix on canticle route", () => {
+    expect(parsePathUrl("/1979/canticles/te-deum")).toEqual({
+      page: "canticles",
+      canticle: "te-deum",
+      edition: "1979",
+    });
+  });
+
+  test("parses edition prefix on dated lectionary route", () => {
+    expect(parsePathUrl("/1662/lectionary/2026-12-25")).toEqual({
+      page: "lectionary",
+      lectionaryDate: { year: 2026, month: 12, day: 25 },
+      edition: "1662",
+    });
+  });
+
+  test("keeps legacy unprefixed routes working", () => {
+    expect(parsePathUrl("/daily-office/evening", "?date=2026-03-25")).toEqual({
+      page: "today",
+      tab: "evening",
+      date: { year: 2026, month: 3, day: 25 },
+    });
+    expect(parsePathUrl("/canticles/te-deum")).toEqual({
+      page: "canticles",
+      canticle: "te-deum",
+    });
+  });
+
+  test("falls back to query edition when path has no prefix", () => {
+    expect(parsePathUrl("/daily-office/morning", "?edition=1928")).toEqual({
+      page: "today",
+      tab: "morning",
+      edition: "1928",
+    });
+  });
+
+  test("prefers path edition over query edition", () => {
+    expect(parsePathUrl("/1979/daily-office/morning", "?edition=1928")).toEqual(
+      {
+        page: "today",
+        tab: "morning",
+        edition: "1979",
+      },
+    );
+  });
+});
+
+describe("buildPathForState edition prefix", () => {
+  test("builds edition-prefixed daily office path", () => {
+    expect(
+      buildPathForState({ page: "today", tab: "morning", edition: "1979" }),
+    ).toEqual({
+      pathname: "/1979/daily-office/morning",
+      search: "",
+    });
+  });
+
+  test("builds edition-prefixed canticle path", () => {
+    expect(
+      buildPathForState({
+        page: "canticles",
+        canticle: "te-deum",
+        edition: "1979",
+      }),
+    ).toEqual({
+      pathname: "/1979/canticles/te-deum",
+      search: "",
+    });
+  });
+
+  test("omits unknown edition prefix", () => {
+    expect(
+      buildPathForState({ page: "today", tab: "morning", edition: "bogus" }),
+    ).toEqual({
+      pathname: "/daily-office/morning",
+      search: "",
+    });
+  });
+
+  test("round-trips edition-prefixed routes", () => {
+    const cases: Array<Parameters<typeof buildPathForState>[0]> = [
+      { page: "today", tab: "evening", edition: "1928" },
+      {
+        page: "lectionary",
+        lectionaryDate: { year: 2026, month: 3, day: 25 },
+        edition: "1662",
+      },
+      { page: "psalms", psalm: 23, edition: "1979" },
+      { page: "psalter", psalterDay: 12, edition: "1962" },
+      {
+        page: "new-testament",
+        bible: { abbrev: "1 Cor", chapter: 13 },
+        edition: "1662ie",
+      },
+    ];
+    for (const state of cases) {
+      const built = buildPathForState(state);
+      const parsed = parsePathUrl(built.pathname, built.search);
+      // SAFETY: test cases use known UrlPage values; assertion narrows BuildUrlState's string type
+      expect(parsed.page).toBe(state.page as typeof parsed.page);
+      expect(parsed.edition).toBe(state.edition ?? undefined);
+    }
+  });
+});
+
 describe("parseBibleRefTail", () => {
   test("parses numbered books", () => {
     expect(parseBibleRefTail("1cor13")).toEqual({

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import type { CalendarEdition } from "../../calendar/types";
-import { canticleSourceFor } from "../canticleSources";
+import {
+  canticleSourceFor,
+  resolveCanticleKeyForEdition,
+} from "../canticleSources";
 
 const EDITIONS: CalendarEdition[] = ["1979", "1662", "1662ie", "1962"];
 
@@ -45,5 +48,25 @@ describe("canticle sources", () => {
     const groups = source.groups?.() ?? [];
     expect(groups.map((g) => g.label)).toEqual(["Traditional", "Contemporary"]);
     expect(groups.flatMap((g) => g.keys)).toHaveLength(source.list().length);
+  });
+
+  it("resolves canticle keys across editions and url slugs", () => {
+    expect(resolveCanticleKeyForEdition("1979", "te-deum")).toBe("7");
+    expect(resolveCanticleKeyForEdition("1979", "te_deum")).toBe("7");
+    expect(resolveCanticleKeyForEdition("1979", "we-praise-thee")).toBe("7");
+    expect(resolveCanticleKeyForEdition("1979", "4")).toBe("4");
+    expect(
+      canticleSourceFor("1979").byKey(
+        resolveCanticleKeyForEdition("1979", "te-deum") ?? "",
+      )?.title,
+    ).toBe("We Praise Thee");
+
+    expect(resolveCanticleKeyForEdition("1662", "7")).toBe("te-deum");
+    expect(resolveCanticleKeyForEdition("1928", "te-deum")).toBe("te_deum");
+  });
+
+  it("falls back to the first canticle for unknown keys", () => {
+    expect(resolveCanticleKeyForEdition("1979", "nonexistent")).toBe("1");
+    expect(resolveCanticleKeyForEdition("1979", undefined)).toBe("1");
   });
 });
