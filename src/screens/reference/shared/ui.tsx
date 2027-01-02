@@ -251,7 +251,11 @@ export function PickerButton({
       accessibilityRole="button"
       accessibilityLabel={`Change ${label}`}
     >
-      <ListIcon size={13} color={v("var(--text-secondary)")} />
+      <ListIcon
+        size={13}
+        strokeWidth={2.5}
+        color={v("var(--text-secondary)")}
+      />
       <Text numberOfLines={1} ellipsizeMode="tail" style={styles.pickerText}>
         {label}
       </Text>

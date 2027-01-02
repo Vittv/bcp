@@ -1,8 +1,10 @@
+import { useRef, useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 
 import { useEdition } from "../../context/EditionContext";
 import { usePalette } from "../../context/PaletteContext";
 import { useTheme } from "../../context/ThemeContext";
+
 import { feastBySlug } from "../../lib/calendar/feastsByTradition";
 import { seasonLabel } from "../../lib/calendar/observances";
 import {
@@ -26,7 +28,13 @@ import {
 import { HOTKEY_MOD } from "../../screens/reference/shared";
 import { Dropdown, DropdownItem } from "../dropdown";
 import { useSaintPopover } from "../office/SaintPopover";
-import { MagnifierIcon, MoonIcon, SunIcon, SystemIcon } from "./Icon";
+import {
+  MagnifierIcon,
+  MoonIcon,
+  Share2Icon,
+  SunIcon,
+  SystemIcon,
+} from "./Icon";
 import { Tooltip } from "./Tooltip";
 import {
   DRAG_DATA,
@@ -66,6 +74,8 @@ export function TopBar({
   const { openSaint } = useSaintPopover();
   const palette = usePalette();
   const wco = useWindowControlsOverlay();
+  const shareRef = useRef<View>(null);
+  const [shareCopied, setShareCopied] = useState(false);
 
   // the same ladder the Settings slider steps through, shown in px
   const sizeLabel = `${fontPx}px`;
@@ -219,6 +229,45 @@ export function TopBar({
         style={styles.controls}
         dataSet={wco ? WCO_STOP : IS_TAURI ? DRAG_DATA : undefined}
       >
+        <Pressable
+          ref={shareRef}
+          dataSet={{ bcpBtn: "" }}
+          style={({ hovered, pressed }) => [
+            styles.searchBtn,
+            hovered && !pressed && styles.hover,
+            pressed && styles.pressed,
+          ]}
+          onPress={() => {
+            const url =
+              typeof window !== "undefined" ? window.location.href : "";
+            if (url) {
+              void navigator.clipboard?.writeText(url);
+              setShareCopied(true);
+              setTimeout(() => setShareCopied(false), 1500);
+            }
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Share current page link"
+        >
+          {({ hovered, pressed }) => (
+            <>
+              <Share2Icon
+                size={15}
+                color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
+              />
+              {shareCopied ? (
+                <Tooltip label="Copied" visible anchorRef={shareRef} />
+              ) : hovered ? (
+                <Tooltip
+                  label="Share current page link"
+                  placement="below"
+                  visible={!pressed}
+                  anchorRef={shareRef}
+                />
+              ) : null}
+            </>
+          )}
+        </Pressable>
         <Pressable
           dataSet={{ bcpBtn: "" }}
           style={({ hovered, pressed }) => [

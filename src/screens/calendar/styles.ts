@@ -17,6 +17,7 @@ export const calendarStyles = defineThemedStyles({
     height: 30,
     borderBottomWidth: 1,
     borderBottomColor: "var(--border)",
+    backgroundColor: "var(--chrome)",
     position: "relative",
     flexDirection: "row",
     alignItems: "center",
@@ -39,7 +40,7 @@ export const calendarStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   arrowBtnHover: {
-    backgroundColor: "var(--chrome)",
+    backgroundColor: "var(--chrome-hover)",
   },
   todayBtn: {
     position: "absolute",
@@ -52,7 +53,7 @@ export const calendarStyles = defineThemedStyles({
     ...CONTROL_TRANSITION,
   },
   todayBtnHover: {
-    backgroundColor: "var(--chrome)",
+    backgroundColor: "var(--chrome-hover)",
   },
   todayText: {
     fontFamily: CHROME_FONT,

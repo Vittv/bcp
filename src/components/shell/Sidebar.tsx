@@ -24,7 +24,6 @@ import {
   HelpIcon,
   InfoIcon,
   SettingsIcon,
-  Share2Icon,
   SidebarIcon,
 } from "./Icon";
 import {
@@ -129,8 +128,6 @@ export function Sidebar({
   const [hoveredEdition, setHoveredEdition] = useState<string | null>(null);
   const [narrowFooter, setNarrowFooter] = useState(true);
   const hideBtnRef = useRef<View>(null);
-  const shareSidebarRef = useRef<View>(null);
-  const [shareCopied, setShareCopied] = useState(false);
 
   useEffect(() => {
     if (!editionOpen) {
@@ -173,6 +170,7 @@ export function Sidebar({
             <>
               <SidebarIcon
                 size={14}
+                open
                 color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
               />
               <Tooltip
@@ -206,43 +204,6 @@ export function Sidebar({
         >
           {(color) => <HelpIcon size={14} color={color} />}
         </ToolButton>
-        <Pressable
-          ref={shareSidebarRef}
-          dataSet={{ bcpBtn: "" }}
-          style={({ hovered }) => [
-            styles.toolBtn,
-            hovered && styles.toolBtnHover,
-          ]}
-          onPress={() => {
-            const url =
-              typeof window !== "undefined" ? window.location.href : "";
-            if (url) {
-              void navigator.clipboard?.writeText(url);
-              setShareCopied(true);
-              setTimeout(() => setShareCopied(false), 1500);
-            }
-          }}
-          accessibilityLabel="Share current page link"
-          accessibilityRole="button"
-        >
-          {({ hovered }) => (
-            <>
-              <Share2Icon
-                size={14}
-                color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
-              />
-              {shareCopied ? (
-                <Tooltip label="Copied" visible anchorRef={shareSidebarRef} />
-              ) : hovered ? (
-                <Tooltip
-                  label="Share current page link"
-                  visible
-                  anchorRef={shareSidebarRef}
-                />
-              ) : null}
-            </>
-          )}
-        </Pressable>
       </View>
       <View style={styles.bodyWrap}>
         {toc && tocOpen ? (

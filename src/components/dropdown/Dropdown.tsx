@@ -23,6 +23,7 @@ import {
 const IS_WEB = Platform.OS === "web";
 
 import {
+  bareHoverFill,
   chipFill,
   chipHover,
   useSurfaceTone,
@@ -85,6 +86,7 @@ export function Dropdown({
   const tone = useSurfaceTone();
   const fill = chipFill(tone);
   const hover = chipHover(tone);
+  const bareHover = bareHoverFill(tone);
   const notifyParent = useContext(MenuAnchorContext);
   const fitContainer = useContext(FitContainerContext);
   const rootRef = useRef<View>(null);
@@ -209,7 +211,9 @@ export function Dropdown({
               (variant === "inline"
                 ? styles.triggerInlineHover
                 : plain
-                  ? styles.triggerPlainHover
+                  ? bareHover
+                    ? { backgroundColor: bareHover }
+                    : styles.triggerPlainHover
                   : hover
                     ? { backgroundColor: hover }
                     : styles.triggerHover),

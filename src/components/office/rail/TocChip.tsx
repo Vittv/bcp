@@ -7,7 +7,7 @@ import {
   useSurfaceTone,
 } from "../../../lib/theme/surfaceTone";
 import { useThemedStyles, useThemeVar } from "../../../lib/theme/themedStyles";
-import { TocIcon } from "../../shell/Icon";
+import { PanelRightIcon } from "../../shell/Icon";
 import { Tooltip } from "../../shell/Tooltip";
 import { railStyles } from "./railStyles";
 
@@ -61,8 +61,9 @@ export function TocChip({
     >
       {({ hovered }) => (
         <>
-          <TocIcon
+          <PanelRightIcon
             size={14}
+            open={open}
             color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
           />
           <Tooltip

@@ -88,8 +88,66 @@ export const BookmarkIcon = glyph("Bookmark");
 export const BibleIcon = glyph("Bible");
 export const DesktopIcon = glyph("DeviceLaptop");
 export const InfoIcon = glyph("InfoCircle");
-export const SidebarIcon = glyph("LayoutSidebar");
-export const TocIcon = glyph("LayoutSidebarRight");
+export function SidebarIcon({
+  size = 16,
+  strokeWidth = 2,
+  color,
+  style,
+  open = true,
+}: IconProps & { open?: boolean }) {
+  const chipW = open ? 6 : 3.5;
+  return icon(size, strokeWidth, color, style, [
+    createElement("rect", {
+      x: 0.5,
+      y: 3,
+      width: 23,
+      height: 18,
+      rx: 4.5,
+      key: 0,
+    }),
+    createElement("rect", {
+      x: 3,
+      y: 5.5,
+      width: chipW,
+      height: 13,
+      rx: 1.25,
+      fill: "currentColor",
+      stroke: "none",
+      key: 1,
+    }),
+  ]);
+}
+export function PanelRightIcon({
+  size = 16,
+  strokeWidth = 2,
+  color,
+  style,
+  open = true,
+}: IconProps & { open?: boolean }) {
+  const chipW = open ? 6 : 3.5;
+  return icon(size, strokeWidth, color, style, [
+    createElement("rect", {
+      x: 0.5,
+      y: 3,
+      width: 23,
+      height: 18,
+      rx: 4.5,
+      key: 0,
+    }),
+    createElement("rect", {
+      x: 20.5 - chipW,
+      y: 5.5,
+      width: chipW,
+      height: 13,
+      rx: 1.25,
+      fill: "currentColor",
+      stroke: "none",
+      key: 1,
+    }),
+  ]);
+}
+
+export const TocIcon = glyph("List");
 export const CloseIcon = glyph("X");
 export const HelpIcon = glyph("Help");
 export const GithubIcon = glyph("BrandGithub");
