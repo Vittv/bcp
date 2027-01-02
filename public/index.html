@@ -273,6 +273,15 @@
           min-height: 0 !important;
           overflow: visible !important;
         }
+        [data-print-view="1"],
+        [data-print-view="1"] > div:not([data-print-hide="1"]),
+        [data-print-view="1"] > div:not([data-print-hide="1"]) > div {
+          height: auto !important;
+          min-height: 0 !important;
+          max-height: none !important;
+          overflow: visible !important;
+          position: static !important;
+        }
         #root,
         #root > div:not([data-print-view]),
         #root > div:not([data-print-view]) > div,
@@ -289,8 +298,7 @@
         }
         #app-splash,
         .bcp-sidebar-in,
-        .bcp-drawer,
-        #root > div > :first-child:not([data-print-view="1"]) {
+        .bcp-drawer {
           display: none !important;
         }
         [role="button"]:not([aria-label^="Canticle after"]):not([aria-label^="Canticle after"]),
