@@ -135,7 +135,10 @@ export function useShellHistoryIntegration(args: {
     if (modal) return;
     if (!historyController || !drawerRecord.current) return;
     const top = JSON.stringify(window.history.state ?? null) ?? null;
-    if (top !== drawerRecord.current) return;
+    if (top !== drawerRecord.current) {
+      drawerRecord.current = null;
+      return;
+    }
     drawerRecord.current = null;
     window.history.back();
   }, [mobileOpen, modal, historyController]);
@@ -174,11 +177,11 @@ export function useShellHistoryIntegration(args: {
         if (isCalendarEdition(v)) setEdition(v);
       },
     );
-    const offRestored = historyController.onRestored((_entry, changed) => {
+    const offRestored = historyController.onRestored((entry, changed) => {
       // a history navigation must never leave transient chrome open over a
-      // different page: the mobile drawer closes, and any modal and office
-      // reading clear. a pop that changes no snapshot field undoes a
-      // transient step instead, so the reading and scroll stay put
+      // different page: the mobile drawer closes, and any modal clears. a pop
+      // that changes no snapshot field undoes a transient step instead, so the
+      // reading and scroll stay put
       if (!changed) {
         if (modalRef.current) {
           setModal(null);
@@ -189,12 +192,18 @@ export function useShellHistoryIntegration(args: {
         drawerRecord.current = null;
         return;
       }
+      // SAFETY: restore entries are partial history snapshots keyed by registered field names
+      const restoredPage = (entry as { page?: unknown }).page;
+      const pageChanged =
+        restoredPage !== undefined && restoredPage !== pageRef.current;
       drawerRecord.current = null;
       setMobileOpen(false);
       setModal(null);
       setSettingsSection(null);
-      setReading(null);
-      scrollToTop();
+      if (pageChanged) {
+        setReading(null);
+        scrollToTop();
+      }
     });
     historyController.start();
     // sync the initial URL once all fields are registered; the timeout

@@ -429,28 +429,6 @@ export function Shell() {
     schedule();
     return () => clearTimeout(timer);
   }, []);
-  // the office rolls forward at each daypart boundary, the way the date rolls
-  // at midnight; a tab the reader picked holds until the next boundary
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    const schedule = () => {
-      const { minutes } = nextOfficeChange(new Date(), edition, devotions);
-      timer = setTimeout(
-        () => {
-          if (followClock.current) {
-            setTab(
-              officeForHourByEdition(edition, new Date().getHours(), devotions),
-            );
-          }
-          followClock.current = true;
-          schedule();
-        },
-        minutes * 60_000 + 1000,
-      );
-    };
-    schedule();
-    return () => clearTimeout(timer);
-  }, [edition, devotions]);
   // increments on every navigation (including re-entering the same
   // page), so reference searches reset each time a page is entered
   const [navKey, setNavKey] = useState(0);
@@ -551,6 +529,33 @@ export function Shell() {
     if (historyController?.isRestoring()) return;
     historyController?.push({ edition });
   }, [edition, historyController]);
+
+  // the office rolls forward at each daypart boundary, the way the date rolls
+  // at midnight; a tab the reader picked holds until the next boundary
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      const { minutes } = nextOfficeChange(new Date(), edition, devotions);
+      timer = setTimeout(
+        () => {
+          if (followClock.current) {
+            const nextTab = officeForHourByEdition(
+              edition,
+              new Date().getHours(),
+              devotions,
+            );
+            setTab(nextTab);
+            historyController?.replace({ tab: nextTab });
+          }
+          followClock.current = true;
+          schedule();
+        },
+        minutes * 60_000 + 1000,
+      );
+    };
+    schedule();
+    return () => clearTimeout(timer);
+  }, [edition, devotions, historyController]);
 
   const handleTabChange = (t: TabId) => {
     followClock.current = false;
@@ -1617,7 +1622,9 @@ export function Shell() {
                                                 "The Order for Compline",
                                               litany: "The Litany",
                                             }[tab] ?? "")
-                                          : document.officeName
+                                          : page === "today"
+                                            ? document.officeName
+                                            : ""
                                 }
                                 reading={
                                   isReferencePage(page)

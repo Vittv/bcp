@@ -319,8 +319,17 @@ export function ReferenceProvider({
   });
 
   useEffect(() => {
+    const ownsReading =
+      page === "psalms" ||
+      page === "psalter" ||
+      page === "collects" ||
+      page === "saints" ||
+      page === "lesser-feasts" ||
+      page === "proverbs" ||
+      page === "canticles";
+    if (!ownsReading) return;
     onReadingChange(readingLabel);
-  }, [readingLabel, onReadingChange]);
+  }, [page, readingLabel, onReadingChange]);
 
   // the search query is per-entry: navigating into any page (even the
   // same one again) starts a fresh, empty search. navKey bumps on every
