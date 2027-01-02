@@ -194,6 +194,7 @@ export type ContentContext = {
   fontScale: number;
   reportScroll: (pct: number) => void;
   toggleZen: () => void;
+  lordsPrayerStyle: "default" | "traditional" | "contemporary";
 };
 
 export function renderContent(ctx: ContentContext): ReactNode {
@@ -224,6 +225,7 @@ export function renderContent(ctx: ContentContext): ReactNode {
     fontScale,
     reportScroll,
     toggleZen,
+    lordsPrayerStyle,
   } = ctx;
 
   switch (page) {
@@ -231,7 +233,7 @@ export function renderContent(ctx: ContentContext): ReactNode {
       if (edition === "1979" && tab === "litany") {
         return (
           <LitanyView
-            doc={composeBcp1979Litany(date)}
+            doc={composeBcp1979Litany(date, { lordsPrayerStyle })}
             edition="1979"
             showRubrics={showRubrics}
             showSpeakers={showSpeakers}
@@ -245,6 +247,7 @@ export function renderContent(ctx: ContentContext): ReactNode {
               composeBcp1962FamilyPrayer(
                 tab === "litany" ? "morning" : tab,
                 date,
+                lordsPrayerStyle,
               ),
             )}
             showRubrics={showRubrics}
@@ -256,7 +259,7 @@ export function renderContent(ctx: ContentContext): ReactNode {
         if (tab === "litany") {
           return (
             <Bcp1962LitanyView
-              doc={composeBcp1962Litany(date)}
+              doc={composeBcp1962Litany(date, { lordsPrayerStyle })}
               showRubrics={showRubrics}
               showSpeakers={showSpeakers}
             />
@@ -267,8 +270,8 @@ export function renderContent(ctx: ContentContext): ReactNode {
             <Bcp1962OfficeView
               doc={officeDocument1962(
                 tab === "noonday"
-                  ? composeBcp1962Noonday(date)
-                  : composeBcp1962Compline(date),
+                  ? composeBcp1962Noonday(date, lordsPrayerStyle)
+                  : composeBcp1962Compline(date, lordsPrayerStyle),
               )}
               showRubrics={showRubrics}
               showSpeakers={showSpeakers}
@@ -341,7 +344,7 @@ export function renderContent(ctx: ContentContext): ReactNode {
         }
         return (
           <Bcp1928OfficeView
-            doc={composeBcp1928FamilyPrayer(tab, date)}
+            doc={composeBcp1928FamilyPrayer(tab, date, lordsPrayerStyle)}
             showRubrics={showRubrics}
             showSpeakers={showSpeakers}
           />
@@ -351,7 +354,7 @@ export function renderContent(ctx: ContentContext): ReactNode {
         if (tab === "litany") {
           return (
             <LitanyView
-              doc={composeBcp1928Litany(date)}
+              doc={composeBcp1928Litany(date, { lordsPrayerStyle })}
               edition="1928"
               showRubrics={showRubrics}
               showSpeakers={showSpeakers}

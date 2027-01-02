@@ -8,7 +8,12 @@ import { feastsForEasterYear } from "../../../calendar/feasts";
 import { holyDaySlugForName } from "../../../calendar/holyDaySlug";
 import { easterYear, seasonFor } from "../../../calendar/season";
 import type { CalendarDate } from "../../../calendar/types";
-import { lordsPrayerLines } from "../../lordPrayer";
+import {
+  type LordsPrayerStyle,
+  lordsPrayerForm,
+  lordsPrayerLines,
+  lordsPrayerTextForForm,
+} from "../../lordPrayer";
 import type { Bcp1662Office } from "../../vendor/bcp1662";
 import {
   BCP1662_OFFICE_TEXT,
@@ -36,6 +41,7 @@ export type OfficeSectionContext = {
   resolved: Bcp1662ResolvedOffice;
   officeDef: ReturnType<typeof getBcp1662OfficeText>;
   title?: string;
+  lordsPrayerStyle?: LordsPrayerStyle;
 };
 
 export type OfficeSectionBuilder = (
@@ -79,6 +85,7 @@ export const openingSection: OfficeSectionBuilder = ({
   source,
   resolved,
   officeDef,
+  lordsPrayerStyle,
 }) => {
   const openingNodes: Bcp1662OfficeNode[] = [];
   const sentences = BCP1662_OFFICE_TEXT.common.openingSentences ?? [];
@@ -171,10 +178,24 @@ export const openingSection: OfficeSectionBuilder = ({
       "Then the Minister shall kneel, and say the Lord's Prayer with an audible voice; the people also kneeling, and repeating it with him.",
   });
   openingNodes.push({ kind: "heading", text: "The Lord's Prayer" });
-  for (const line of lordsPrayerLines(
+  const openingPrayer =
     BCP1662_OFFICE_TEXT.common.lords_prayer_opening ??
-      BCP1662_OFFICE_TEXT.common.lords_prayer,
-  )) {
+    BCP1662_OFFICE_TEXT.common.lords_prayer ??
+    "";
+  const openingForm = lordsPrayerForm(
+    lordsPrayerStyle ?? "default",
+    "traditional",
+  );
+  const openingText =
+    openingForm === "traditional"
+      ? openingPrayer
+      : lordsPrayerTextForForm("contemporary", {
+          doxology:
+            /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+              openingPrayer,
+            ),
+        });
+  for (const line of lordsPrayerLines(openingText)) {
     openingNodes.push({ kind: "text", text: line });
   }
 
@@ -420,7 +441,10 @@ export const creedSection: OfficeSectionBuilder = ({
   };
 };
 
-export const prayersSection: OfficeSectionBuilder = ({ officeDef }) => {
+export const prayersSection: OfficeSectionBuilder = ({
+  officeDef,
+  lordsPrayerStyle,
+}) => {
   const prayersNodes: Bcp1662OfficeNode[] = [];
   if (officeDef?.prayersRubric) {
     prayersNodes.push({ kind: "rubric", text: officeDef.prayersRubric });
@@ -437,9 +461,18 @@ export const prayersSection: OfficeSectionBuilder = ({ officeDef }) => {
       "Then the Minister, Clerks, and people shall say the Lord's Prayer with a loud voice.",
   });
   prayersNodes.push({ kind: "heading", text: "The Lord's Prayer" });
-  for (const line of lordsPrayerLines(
-    BCP1662_OFFICE_TEXT.common.lords_prayer,
-  )) {
+  const prayer = BCP1662_OFFICE_TEXT.common.lords_prayer ?? "";
+  const form = lordsPrayerForm(lordsPrayerStyle ?? "default", "traditional");
+  const text =
+    form === "traditional"
+      ? prayer
+      : lordsPrayerTextForForm("contemporary", {
+          doxology:
+            /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+              prayer,
+            ),
+        });
+  for (const line of lordsPrayerLines(text)) {
     prayersNodes.push({ kind: "text", text: line });
   }
   if (BCP1662_OFFICE_TEXT.common.suffrages?.length) {

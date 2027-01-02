@@ -15,6 +15,7 @@ import {
   type Bcp1962ComposedOffice,
   composeBcp1962OfficeForDate,
 } from "../../../lib/content/bcp1962";
+import type { LordsPrayerStyle } from "../../../lib/content/lordPrayer";
 import type { EditionOfficeDocument } from "../../../lib/content/officeDocument";
 import type { TabId } from "../model/officeTabUtils";
 
@@ -24,12 +25,14 @@ export function useTraditionOfficeDocs({
   tab,
   date,
   lectionaryEdition,
+  lordsPrayerStyle,
 }: {
   edition: BcpEdition;
   page: string;
   tab: TabId;
   date: CalendarDate;
   lectionaryEdition?: BcpEdition;
+  lordsPrayerStyle?: LordsPrayerStyle;
 }) {
   const [bcp1662TodayDoc, setBcp1662TodayDoc] =
     useState<Bcp1662ComposedOffice | null>(null);
@@ -48,7 +51,7 @@ export function useTraditionOfficeDocs({
   useEffect(() => {
     if (edition !== "1662" || page !== "today") return;
     if (tab === "litany") {
-      setBcp1662TodayDoc(composeBcp1662Litany(date));
+      setBcp1662TodayDoc(composeBcp1662Litany(date, { lordsPrayerStyle }));
       setBcp1662TodayLoading(false);
       return;
     }
@@ -59,7 +62,13 @@ export function useTraditionOfficeDocs({
     }
     let cancelled = false;
     setBcp1662TodayLoading(true);
-    void composeBcp1662OfficeForDate(date, tab, undefined, lectionaryEdition)
+    void composeBcp1662OfficeForDate(
+      date,
+      tab,
+      undefined,
+      lectionaryEdition,
+      lordsPrayerStyle,
+    )
       .then((doc) => {
         if (!cancelled) setBcp1662TodayDoc(doc);
       })
@@ -72,7 +81,7 @@ export function useTraditionOfficeDocs({
     return () => {
       cancelled = true;
     };
-  }, [edition, page, tab, date, lectionaryEdition]);
+  }, [edition, page, tab, date, lectionaryEdition, lordsPrayerStyle]);
 
   useEffect(() => {
     if (edition !== "1662ie" || page !== "today") return;
@@ -83,7 +92,13 @@ export function useTraditionOfficeDocs({
     }
     let cancelled = false;
     setBcp1662ieTodayLoading(true);
-    void composeBcp1662ieOfficeForDate(date, tab, undefined, lectionaryEdition)
+    void composeBcp1662ieOfficeForDate(
+      date,
+      tab,
+      undefined,
+      lectionaryEdition,
+      lordsPrayerStyle,
+    )
       .then((doc) => {
         if (!cancelled) setBcp1662ieTodayDoc(doc);
       })
@@ -96,7 +111,7 @@ export function useTraditionOfficeDocs({
     return () => {
       cancelled = true;
     };
-  }, [edition, page, tab, date, lectionaryEdition]);
+  }, [edition, page, tab, date, lectionaryEdition, lordsPrayerStyle]);
 
   useEffect(() => {
     if (edition !== "1962" || page !== "today") return;
@@ -108,7 +123,13 @@ export function useTraditionOfficeDocs({
     let cancelled = false;
     setBcp1962TodayDoc(null);
     setBcp1962TodayLoading(true);
-    void composeBcp1962OfficeForDate(date, tab, undefined, lectionaryEdition)
+    void composeBcp1962OfficeForDate(
+      date,
+      tab,
+      undefined,
+      lectionaryEdition,
+      lordsPrayerStyle,
+    )
       .then((doc) => {
         if (!cancelled) setBcp1962TodayDoc(doc);
       })
@@ -121,7 +142,7 @@ export function useTraditionOfficeDocs({
     return () => {
       cancelled = true;
     };
-  }, [edition, page, tab, date, lectionaryEdition]);
+  }, [edition, page, tab, date, lectionaryEdition, lordsPrayerStyle]);
 
   useEffect(() => {
     if (edition !== "1928" || page !== "today") return;
@@ -134,7 +155,7 @@ export function useTraditionOfficeDocs({
     setBcp1928TodayDoc(null);
     setBcp1928TodayLoading(true);
     // 1928 original lectionary is vendored but provisional (incomplete/rubric gaps); wire 1945 only for now
-    void composeBcp1928OfficeForDate(date, tab, "1945")
+    void composeBcp1928OfficeForDate(date, tab, "1945", lordsPrayerStyle)
       .then((doc) => {
         if (!cancelled) setBcp1928TodayDoc(doc);
       })
@@ -147,7 +168,7 @@ export function useTraditionOfficeDocs({
     return () => {
       cancelled = true;
     };
-  }, [edition, page, tab, date]);
+  }, [edition, page, tab, date, lordsPrayerStyle]);
 
   return {
     bcp1662TodayDoc,

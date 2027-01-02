@@ -19,6 +19,7 @@ import {
   customizationFor as customizationForState,
   DEFAULT_BCP1928_LECTIONARY,
   DEFAULT_DEVOTIONS,
+  DEFAULT_LORDS_PRAYER,
   DEFAULT_RESET_CHOICES_DAILY,
   DEFAULT_RITE,
   DEFAULT_RUBRICS,
@@ -30,16 +31,19 @@ import {
   KEY_SECTIONS,
   KEY_SPEAKERS,
   type LectionaryOverrides,
+  type LordsPrayerStyle,
   lectionaryForEdition as lectionaryForEditionState,
   loadBcp1928Lectionary,
   loadBoolean,
   loadCustomizations,
   loadLectionaryOverrides,
+  loadLordsPrayerStyle,
   loadRite,
   persistBcp1928Lectionary,
   persistBoolean,
   persistCustomizations,
   persistLectionaryOverrides,
+  persistLordsPrayerStyle,
   persistRite,
   removeOfficeCustomization,
   type ToggleUpdate,
@@ -62,6 +66,7 @@ type OfficeSettingsValue = {
   resetChoicesDaily: boolean;
   lectionaryOverrides: LectionaryOverrides;
   bcp1928Lectionary: Bcp1928Lectionary;
+  lordsPrayerStyle: LordsPrayerStyle;
   customizations: OfficeCustomizations;
   setShowRubrics: (update: ToggleUpdate) => void;
   setShowSpeakers: (update: ToggleUpdate) => void;
@@ -72,6 +77,7 @@ type OfficeSettingsValue = {
   lectionaryForEdition: (edition: BcpEdition) => BcpEdition;
   setLectionaryForEdition: (edition: BcpEdition, value: BcpEdition) => void;
   setBcp1928Lectionary: (v: Bcp1928Lectionary) => void;
+  setLordsPrayerStyle: (v: LordsPrayerStyle) => void;
   customizationFor: (officeId: OfficeId) => OfficeCustomization;
   setOfficeChoice: (
     officeId: OfficeId,
@@ -89,6 +95,7 @@ const Ctx = createContext<OfficeSettingsValue>({
   resetChoicesDaily: DEFAULT_RESET_CHOICES_DAILY,
   lectionaryOverrides: {},
   bcp1928Lectionary: DEFAULT_BCP1928_LECTIONARY,
+  lordsPrayerStyle: DEFAULT_LORDS_PRAYER,
   customizations: {},
   setShowRubrics: () => {},
   setShowSpeakers: () => {},
@@ -99,6 +106,7 @@ const Ctx = createContext<OfficeSettingsValue>({
   lectionaryForEdition: (edition) => edition,
   setLectionaryForEdition: () => {},
   setBcp1928Lectionary: () => {},
+  setLordsPrayerStyle: () => {},
   customizationFor: () => EMPTY_CUSTOMIZATION,
   setOfficeChoice: () => {},
   resetOffice: () => {},
@@ -127,6 +135,8 @@ export function OfficeSettingsProvider({ children }: { children: ReactNode }) {
   const [bcp1928Lectionary, setBcp1928LectionaryState] = useState(
     loadBcp1928Lectionary,
   );
+  const [lordsPrayerStyle, setLordsPrayerStyleState] =
+    useState(loadLordsPrayerStyle);
   const [customizations, setCustomizations] =
     useState<OfficeCustomizations>(loadCustomizations);
 
@@ -207,6 +217,10 @@ export function OfficeSettingsProvider({ children }: { children: ReactNode }) {
     setBcp1928LectionaryState(v);
     persistBcp1928Lectionary(v);
   }, []);
+  const setLordsPrayerStyle = useCallback((v: LordsPrayerStyle) => {
+    setLordsPrayerStyleState(v);
+    persistLordsPrayerStyle(v);
+  }, []);
   const customizationFor = useCallback(
     (officeId: OfficeId) => customizationForState(customizations, officeId),
     [customizations],
@@ -241,6 +255,7 @@ export function OfficeSettingsProvider({ children }: { children: ReactNode }) {
         resetChoicesDaily,
         lectionaryOverrides,
         bcp1928Lectionary,
+        lordsPrayerStyle,
         customizations,
         setShowRubrics,
         setShowSpeakers,
@@ -251,6 +266,7 @@ export function OfficeSettingsProvider({ children }: { children: ReactNode }) {
         lectionaryForEdition,
         setLectionaryForEdition,
         setBcp1928Lectionary,
+        setLordsPrayerStyle,
         customizationFor,
         setOfficeChoice,
         resetOffice,

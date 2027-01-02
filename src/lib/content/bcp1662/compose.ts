@@ -16,6 +16,7 @@ export function composeBcp1662Office(
   office: Bcp1662Office,
   resolved: Bcp1662ResolvedOffice,
   composed?: Bcp1662ComposedDate,
+  lordsPrayerStyle?: import("../lordPrayer").LordsPrayerStyle,
 ): Bcp1662ComposedOffice {
   const source = composed ?? composeBcp1662ForDate(date);
   const page = DAILY_OFFICE_PAGES[office];
@@ -33,7 +34,16 @@ export function composeBcp1662Office(
     observance: source.observance,
     title,
     sections: DAILY_OFFICE_SECTIONS.map((build) =>
-      build({ date, office, page, source, resolved, officeDef, title }),
+      build({
+        date,
+        office,
+        page,
+        source,
+        resolved,
+        officeDef,
+        title,
+        lordsPrayerStyle,
+      }),
     ),
     notes: [...new Set([...source.notes, ...resolved.notes])],
   };

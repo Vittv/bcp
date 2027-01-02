@@ -25,6 +25,7 @@ import {
 } from "../OfficeSectionHighlight";
 import {
   CanticleControl,
+  LordsPrayerControl,
   MenuView,
   PsalmCycleControl,
   SectionControl,
@@ -52,6 +53,7 @@ function railControlNode(
   document: OfficeDocument | undefined,
   control: RailControl,
 ): ReactNode {
+  if (control.kind === "lords-prayer") return <LordsPrayerControl />;
   if (!document) return null;
   switch (control.kind) {
     case "section":

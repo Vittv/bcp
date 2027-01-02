@@ -25,7 +25,12 @@ import {
 import type { ScriptureSettings } from "../bible";
 import type { LitanyDoc, LitanyNode } from "../litany";
 import { lordsPrayerNodes } from "../litany";
-import { lordsPrayerLines } from "../lordPrayer";
+import {
+  type LordsPrayerStyle,
+  lordsPrayerForm,
+  lordsPrayerLines,
+  lordsPrayerTextForForm,
+} from "../lordPrayer";
 import type { Bcp1662Office } from "../vendor/bcp1662";
 import { getBcp1662ProperCollect } from "../vendor/bcp1662";
 import {
@@ -196,6 +201,7 @@ export function composeBcp1662ieOffice(
   office: Bcp1662ieOffice,
   resolved: Bcp1662ieResolvedOffice,
   composed = composeBcp1662ForDate(date),
+  lordsPrayerStyle?: LordsPrayerStyle,
 ): Bcp1662ieComposedOffice {
   const common = BCP1662IE_OFFICES.common;
   const officeDef = getBcp1662ieOfficeText(office);
@@ -249,7 +255,21 @@ export function composeBcp1662ieOffice(
   });
   openingNodes.push({ kind: "section-heading", text: "The Prayers" });
   openingNodes.push({ kind: "heading", text: "The Lord's Prayer" });
-  for (const line of lordsPrayerLines(common.lords_prayer)) {
+  const openingPrayer = common.lords_prayer ?? "";
+  const openingForm = lordsPrayerForm(
+    lordsPrayerStyle ?? "default",
+    "traditional",
+  );
+  const openingText =
+    openingForm === "traditional"
+      ? openingPrayer
+      : lordsPrayerTextForForm("contemporary", {
+          doxology:
+            /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+              openingPrayer,
+            ),
+        });
+  for (const line of lordsPrayerLines(openingText)) {
     openingNodes.push({ kind: "text", text: line });
   }
   for (const v of officeDef?.openingVersicles ?? []) {
@@ -396,9 +416,18 @@ export function composeBcp1662ieOffice(
     prayersNodes.push({ kind: "text", text: v.text, speaker: v.speaker });
   }
   prayersNodes.push({ kind: "heading", text: "The Lord's Prayer" });
-  for (const line of lordsPrayerLines(
-    common.lords_prayer_opening ?? common.lords_prayer,
-  )) {
+  const prayer = common.lords_prayer_opening ?? common.lords_prayer ?? "";
+  const form = lordsPrayerForm(lordsPrayerStyle ?? "default", "traditional");
+  const prayerText =
+    form === "traditional"
+      ? prayer
+      : lordsPrayerTextForForm("contemporary", {
+          doxology:
+            /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+              prayer,
+            ),
+        });
+  for (const line of lordsPrayerLines(prayerText)) {
     prayersNodes.push({ kind: "text", text: line });
   }
   // the IE prints no separate rule here; the heading is an app aid, as in the
@@ -636,7 +665,10 @@ const LITANY_HEADINGS: Array<{ title: string; at: (text: string) => boolean }> =
   ];
 
 /** compose the IE Litany as a standalone office of fixed text. */
-export function composeBcp1662ieLitany(date: CalendarDate): Bcp1662ieLitanyDoc {
+export function composeBcp1662ieLitany(
+  date: CalendarDate,
+  opts?: { lordsPrayerStyle?: LordsPrayerStyle },
+): Bcp1662ieLitanyDoc {
   const nodes: LitanyNode[] = [];
   const addedHeadings = new Set<string>();
   for (const line of BCP1662IE_LITANY.lines) {
@@ -647,7 +679,31 @@ export function composeBcp1662ieLitany(date: CalendarDate): Bcp1662ieLitanyDoc {
       }
     }
     if (line.text.startsWith("Our Father, who art in heaven")) {
-      nodes.push(...lordsPrayerNodes(line.text));
+      const style = opts?.lordsPrayerStyle ?? "default";
+      if (style === "default") {
+        nodes.push(...lordsPrayerNodes(line.text));
+      } else {
+        const form = lordsPrayerForm(style, "traditional");
+        const prayerText =
+          form === "traditional"
+            ? line.text
+            : lordsPrayerTextForForm("contemporary", {
+                doxology:
+                  /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+                    line.text,
+                  ),
+              });
+        nodes.push(
+          ...lordsPrayerLines(prayerText).map((part, i, arr) => ({
+            kind: "text" as const,
+            text: part,
+            dropCap: i === 0,
+            lordsPrayer: true,
+            lordsPrayerFirst: i === 0,
+            lordsPrayerLast: i === arr.length - 1,
+          })),
+        );
+      }
     } else if (
       line.text.startsWith("We humbly beseech thee, O Father, mercifully")
     ) {
@@ -692,6 +748,7 @@ export async function composeBcp1662ieOfficeForDate(
   office: Bcp1662ieOffice,
   settings: ScriptureSettings = DEFAULT_BCP1662_SCRIPTURE_SETTINGS,
   lectionaryEdition?: import("../../calendar/types").CalendarEdition,
+  lordsPrayerStyle?: LordsPrayerStyle,
 ): Promise<Bcp1662ieComposedOffice> {
   const composed = composeBcp1662ForDate(date);
   const resolved = await resolveBcp1662ieOfficeForDate(date, office, settings);
@@ -704,7 +761,13 @@ export async function composeBcp1662ieOfficeForDate(
     settings,
     lectionaryEdition,
   );
-  const doc = composeBcp1662ieOffice(date, office, overridden, composed);
+  const doc = composeBcp1662ieOffice(
+    date,
+    office,
+    overridden,
+    composed,
+    lordsPrayerStyle,
+  );
   const marked = mark1662LectionarySource(doc, lectionaryEdition);
   return { ...marked, edition: "1662ie" };
 }

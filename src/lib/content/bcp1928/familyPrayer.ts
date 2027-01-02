@@ -1,5 +1,10 @@
 import type { CalendarDate } from "../../calendar/types";
 import { assignEditionTokens } from "../../office/editionTokens";
+import {
+  type LordsPrayerStyle,
+  lordsPrayerForm,
+  lordsPrayerTextForForm,
+} from "../lordPrayer";
 import type {
   EditionOfficeDocument,
   EditionOfficeSection,
@@ -23,14 +28,27 @@ const DATA = familyPrayerData as {
   "family-evening-1928": FamilyOffice;
 };
 
-function itemNodes(item: FamilyItem): OfficeDocumentNode[] {
+function itemNodes(
+  item: FamilyItem,
+  lordsPrayerStyle: LordsPrayerStyle = "default",
+): OfficeDocumentNode[] {
   if (item.kind === "rubric" && item.text) {
     return [{ kind: "rubric", text: item.text }];
   }
   if (item.kind === "text" && item.text) {
     const isLordsPrayer = item.text.startsWith("OUR Father, who art in heaven");
     if (isLordsPrayer) {
-      const text = item.text.replace(/^OUR\s+Father/i, "Our Father");
+      const original = item.text.replace(/^OUR\s+Father/i, "Our Father");
+      const form = lordsPrayerForm(lordsPrayerStyle, "traditional");
+      const text =
+        form === "traditional"
+          ? original
+          : lordsPrayerTextForForm("contemporary", {
+              doxology:
+                /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+                  original,
+                ),
+            });
       return [
         { kind: "heading", text: "The Lord's Prayer" },
         {
@@ -63,6 +81,7 @@ function markForm(
 function composeFamilyOffice(
   office: "morning" | "evening",
   date: CalendarDate,
+  lordsPrayerStyle: LordsPrayerStyle = "default",
 ): EditionOfficeDocument {
   const key =
     office === "morning" ? "family-morning-1928" : "family-evening-1928";
@@ -76,7 +95,7 @@ function composeFamilyOffice(
     const target = isShorter ? shortNodes : longNodes;
     const nodes: OfficeDocumentNode[] = [];
     for (const item of sec.items) {
-      const built = itemNodes(item);
+      const built = itemNodes(item, lordsPrayerStyle);
       nodes.push(...built);
       const last = built[built.length - 1];
       if (
@@ -129,6 +148,7 @@ function composeFamilyOffice(
 export function composeBcp1928FamilyPrayer(
   office: "morning" | "evening",
   date: CalendarDate,
+  lordsPrayerStyle: LordsPrayerStyle = "default",
 ): EditionOfficeDocument {
-  return composeFamilyOffice(office, date);
+  return composeFamilyOffice(office, date, lordsPrayerStyle);
 }

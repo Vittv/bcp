@@ -5,6 +5,11 @@ import {
   holyDaySlugForName,
 } from "../../../calendar/holyDaySlug";
 import type { CalendarDate } from "../../../calendar/types";
+import {
+  type LordsPrayerStyle,
+  lordsPrayerForm,
+  lordsPrayerTextForForm,
+} from "../../lordPrayer";
 import type { Bcp1962Office } from "../../vendor/bcp1962";
 import {
   type BCP1962_OFFICE_TEXT,
@@ -35,6 +40,7 @@ export type OfficeSectionContext = {
   common: typeof BCP1962_OFFICE_TEXT.common;
   officeName: string;
   title?: string;
+  lordsPrayerStyle?: LordsPrayerStyle;
 };
 
 export type OfficeSectionBuilder = (
@@ -80,6 +86,7 @@ export const openingSection: OfficeSectionBuilder = ({
   source,
   officeDef,
   common,
+  lordsPrayerStyle,
 }) => {
   const openingNodes: Bcp1962OfficeNode[] = [];
   if (officeDef?.openingRubric) {
@@ -161,11 +168,21 @@ export const openingSection: OfficeSectionBuilder = ({
     });
   }
   openingNodes.push({ kind: "heading", text: "The Lord's Prayer" });
-  openingNodes.push(
-    ...officeLordPrayerNodes(
-      common.lords_prayer_opening ?? common.lords_prayer,
-    ),
+  const openingPrayer = common.lords_prayer_opening ?? common.lords_prayer;
+  const openingForm = lordsPrayerForm(
+    lordsPrayerStyle ?? "default",
+    "traditional",
   );
+  const openingText =
+    openingForm === "traditional"
+      ? openingPrayer
+      : lordsPrayerTextForForm("contemporary", {
+          doxology:
+            /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+              openingPrayer,
+            ),
+        });
+  openingNodes.push(...officeLordPrayerNodes(openingText));
   if (officeDef?.openingVersiclesRubric) {
     openingNodes.push({
       kind: "rubric",
@@ -324,7 +341,11 @@ export const creedSection: OfficeSectionBuilder = ({ officeDef, common }) => {
   return { key: "creed", heading: "The Creed", nodes: creedNodes };
 };
 
-export const prayersSection: OfficeSectionBuilder = ({ officeDef, common }) => {
+export const prayersSection: OfficeSectionBuilder = ({
+  officeDef,
+  common,
+  lordsPrayerStyle,
+}) => {
   const prayersNodes: Bcp1962OfficeNode[] = [];
   if (officeDef?.prayersRubric) {
     prayersNodes.push({ kind: "rubric", text: officeDef.prayersRubric });
@@ -337,7 +358,18 @@ export const prayersSection: OfficeSectionBuilder = ({ officeDef, common }) => {
     text: "The Lord's Prayer",
     spaced: true,
   });
-  prayersNodes.push(...officeLordPrayerNodes(common.lords_prayer));
+  const prayer = common.lords_prayer;
+  const form = lordsPrayerForm(lordsPrayerStyle ?? "default", "traditional");
+  const prayerText =
+    form === "traditional"
+      ? prayer
+      : lordsPrayerTextForForm("contemporary", {
+          doxology:
+            /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+              prayer,
+            ),
+        });
+  prayersNodes.push(...officeLordPrayerNodes(prayerText));
   if (officeDef?.suffragesRubric) {
     prayersNodes.push({ kind: "rubric", text: officeDef.suffragesRubric });
   }

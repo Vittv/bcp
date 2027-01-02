@@ -1,4 +1,9 @@
 import type { CalendarDate } from "../../calendar/types";
+import {
+  type LordsPrayerStyle,
+  lordsPrayerForm,
+  lordsPrayerTextForForm,
+} from "../lordPrayer";
 import { BCP1962_OFFICE_TEXT, getBcp1962Litany } from "../vendor/bcp1962";
 import {
   bcp1962SundayCollectName,
@@ -18,7 +23,7 @@ function lordsPrayerNodes(text: string): Array<{
 }> {
   const lines = text
     .split(
-      /(?<=\.)\s+(?=Give us this day)|(?<=[.;])\s+(?=And lead us not)|(?<=[.;])\s+(?=For thine is the kingdom)/,
+      /(?<=\.)\s+(?=Give us (?:this day|today))|(?<=[.;])\s+(?=(?:And lead us not|Save us from the time of trial))|(?<=[.;])\s+(?=For (?:thine is the kingdom|the kingdom, the power))/,
     )
     .map((line) => line.trim())
     .filter(Boolean);
@@ -33,7 +38,10 @@ function lordsPrayerNodes(text: string): Array<{
 }
 
 /** compose the 1962 Litany as a standalone office of rubrics and spoken lines. */
-export function composeBcp1962Litany(date: CalendarDate): Bcp1962LitanyDoc {
+export function composeBcp1962Litany(
+  date: CalendarDate,
+  opts?: { lordsPrayerStyle?: LordsPrayerStyle },
+): Bcp1962LitanyDoc {
   const lines = getBcp1962Litany().lines;
   const source = composeBcp1962ForDate(date);
   const collectOfDay = findBcp1962Collect([
@@ -136,7 +144,18 @@ export function composeBcp1962Litany(date: CalendarDate): Bcp1962LitanyDoc {
         line.kind === "text" &&
         line.text.startsWith("Our Father who art in heaven")
       ) {
-        return lordsPrayerNodes(line.text).map((node) => ({
+        const style = opts?.lordsPrayerStyle ?? "default";
+        const form = lordsPrayerForm(style, "traditional");
+        const prayerText =
+          form === "traditional"
+            ? line.text
+            : lordsPrayerTextForForm("contemporary", {
+                doxology:
+                  /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+                    line.text,
+                  ),
+              });
+        return lordsPrayerNodes(prayerText).map((node) => ({
           ...node,
           speaker: undefined,
         }));

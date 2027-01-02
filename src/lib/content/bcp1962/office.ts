@@ -1,6 +1,7 @@
 import type { CalendarDate } from "../../calendar/types";
 
 import type { ScriptureSettings } from "../bible";
+import type { LordsPrayerStyle } from "../lordPrayer";
 import type { Bcp1962Office } from "../vendor/bcp1962";
 import {
   BCP1962_OFFICE_TEXT,
@@ -69,6 +70,7 @@ export function composeBcp1962Office(
   office: Bcp1962Office,
   resolved: Bcp1962ResolvedOffice,
   composed?: Bcp1962ComposedDate,
+  lordsPrayerStyle?: LordsPrayerStyle,
 ): Bcp1962ComposedOffice {
   const source = composed ?? composeBcp1962ForDate(date);
   const page = DAILY_OFFICE_PAGES[office];
@@ -93,6 +95,7 @@ export function composeBcp1962Office(
         common,
         officeName,
         title,
+        lordsPrayerStyle,
       }),
     ),
     notes: [...new Set([...source.notes, ...resolved.notes])],
@@ -104,6 +107,7 @@ export async function composeBcp1962OfficeForDate(
   office: Bcp1962Office,
   settings: ScriptureSettings = DEFAULT_BCP1962_SCRIPTURE_SETTINGS,
   lectionaryEdition?: import("../../calendar/types").CalendarEdition,
+  lordsPrayerStyle?: LordsPrayerStyle,
 ): Promise<Bcp1962ComposedOffice> {
   const composed = composeBcp1962ForDate(date);
   const resolved = await resolveBcp1962OfficeForDate(date, office, settings);
@@ -114,7 +118,13 @@ export async function composeBcp1962OfficeForDate(
     settings,
     lectionaryEdition,
   );
-  const doc = composeBcp1962Office(date, office, overridden, composed);
+  const doc = composeBcp1962Office(
+    date,
+    office,
+    overridden,
+    composed,
+    lordsPrayerStyle,
+  );
   return mark1962LectionarySource(doc, lectionaryEdition);
 }
 

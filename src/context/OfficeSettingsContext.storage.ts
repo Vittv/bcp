@@ -26,10 +26,14 @@ export const KEY_CUSTOMIZATIONS = "office:customizations:v1";
 export const KEY_LECTIONARY_OVERRIDES = "lectionaryOverrides";
 export const KEY_RESET_CHOICES_DAILY = "office:reset-choices-daily";
 export const KEY_BCP1928_LECTIONARY = "bcp1928:lectionary";
+export const KEY_LORDS_PRAYER = "lords-prayer-style";
 export const DEFAULT_RESET_CHOICES_DAILY = true;
 
 export type Bcp1928Lectionary = "1945" | "1928";
 export const DEFAULT_BCP1928_LECTIONARY: Bcp1928Lectionary = "1945";
+
+export type LordsPrayerStyle = "default" | "traditional" | "contemporary";
+export const DEFAULT_LORDS_PRAYER: LordsPrayerStyle = "default";
 
 // the printed book always carries rubrics and speakers, so a reader with no
 // stored preference starts with both shown; an explicit off survives
@@ -69,6 +73,16 @@ export function loadBcp1928Lectionary(): Bcp1928Lectionary {
 
 export function persistBcp1928Lectionary(v: Bcp1928Lectionary): void {
   writeStorageString(KEY_BCP1928_LECTIONARY, v);
+}
+
+export function loadLordsPrayerStyle(): LordsPrayerStyle {
+  const v = readStorageString(KEY_LORDS_PRAYER);
+  if (v === "default" || v === "traditional" || v === "contemporary") return v;
+  return DEFAULT_LORDS_PRAYER;
+}
+
+export function persistLordsPrayerStyle(v: LordsPrayerStyle): void {
+  writeStorageString(KEY_LORDS_PRAYER, v);
 }
 
 const EDITIONS = new Set(["1979", "1928", "1662", "1962", "1662ie"]);

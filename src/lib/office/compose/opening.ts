@@ -1,4 +1,9 @@
 import { weekday } from "../../calendar";
+import {
+  defaultLordsPrayerForm,
+  lordsPrayerForm,
+  lordsPrayerLinesForForm,
+} from "../../content/lordPrayer";
 import type { OfficeSection, PsalmPassage } from "../../content/types";
 import type { ComposedNode } from "../types";
 import { keepOccasionalCollect, keepSeasonGroup } from "./collects";
@@ -73,6 +78,39 @@ export function composeOpening(
       inOption = false;
       inCollectMenu = false;
       inPrayerMenu = false;
+
+      if (/^the lord'?s prayer$/i.test(item.text)) {
+        if (keep) {
+          const node = convert(item, ctx.prefs);
+          if (node) nodes.push(node);
+        }
+        idx++;
+        const original: string[] = [];
+        while (idx < items.length && items[idx].kind === "text") {
+          original.push(items[idx].text);
+          idx++;
+        }
+        if (keep) {
+          const style = ctx.prefs.lordsPrayerStyle ?? "default";
+          const lines =
+            style === "default"
+              ? original
+              : lordsPrayerLinesForForm(
+                  lordsPrayerForm(style, defaultLordsPrayerForm(ctx.officeId)),
+                  {
+                    doxology: original.some((line) =>
+                      /for th(e|ine) (is the )?kingdom|the kingdom, the power/i.test(
+                        line,
+                      ),
+                    ),
+                  },
+                );
+          for (const line of lines) {
+            nodes.push({ kind: "text", text: line });
+          }
+        }
+        continue;
+      }
 
       // daily-devotions single reading: the "A Reading" heading carries the
       // lesson citation, followed by the BCP-printed passage text which we

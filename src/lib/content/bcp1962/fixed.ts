@@ -1,5 +1,10 @@
 import type { CalendarDate } from "../../calendar/types";
 import {
+  type LordsPrayerStyle,
+  lordsPrayerForm,
+  lordsPrayerTextForForm,
+} from "../lordPrayer";
+import {
   BCP1962_OFFICE_TEXT,
   getBcp1962Compline,
   getBcp1962FamilyPrayer,
@@ -56,6 +61,7 @@ const MIDDAY_SCRIPTURE_CITATIONS: Record<number, string> = {
 export function composeBcp1962FixedOffice(
   office: "noonday" | "compline",
   date: CalendarDate,
+  lordsPrayerStyle?: LordsPrayerStyle,
 ): Bcp1962ComposedOffice {
   const source =
     office === "noonday" ? getBcp1962MidDayOffice() : getBcp1962Compline();
@@ -160,9 +166,20 @@ export function composeBcp1962FixedOffice(
           entry.kind === "text" &&
           entry.text.startsWith("Our Father who art in heaven")
         ) {
+          const style = lordsPrayerStyle ?? "default";
+          const form = lordsPrayerForm(style, "traditional");
+          const lp =
+            form === "traditional"
+              ? entry.text
+              : lordsPrayerTextForForm("contemporary", {
+                  doxology:
+                    /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+                      entry.text,
+                    ),
+                });
           return [
             { kind: "heading", text: "The Lord's Prayer" },
-            ...officeLordPrayerNodes(entry.text),
+            ...officeLordPrayerNodes(lp),
           ];
         }
         if (entry.kind === "text" && entry.text.startsWith("Anthem. ")) {
@@ -245,9 +262,20 @@ export function composeBcp1962FixedOffice(
           return [];
         }
         if (i === 1 && entry.kind === "text") {
+          const style = lordsPrayerStyle ?? "default";
+          const form = lordsPrayerForm(style, "traditional");
+          const lp =
+            form === "traditional"
+              ? entry.text
+              : lordsPrayerTextForForm("contemporary", {
+                  doxology:
+                    /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+                      entry.text,
+                    ),
+                });
           return [
             { kind: "heading", text: "The Lord's Prayer" },
-            ...officeLordPrayerNodes(entry.text),
+            ...officeLordPrayerNodes(lp),
           ];
         }
         if (i === source.lines.length - 1 && entry.kind === "text") {
@@ -301,7 +329,18 @@ export function composeBcp1962FixedOffice(
         entry.kind === "text" &&
         entry.text.startsWith("Our Father who art in heaven")
       ) {
-        return officeLordPrayerNodes(entry.text);
+        const style = lordsPrayerStyle ?? "default";
+        const form = lordsPrayerForm(style, "traditional");
+        const lp =
+          form === "traditional"
+            ? entry.text
+            : lordsPrayerTextForForm("contemporary", {
+                doxology:
+                  /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+                    entry.text,
+                  ),
+              });
+        return officeLordPrayerNodes(lp);
       }
       return [
         {
@@ -329,14 +368,16 @@ export function composeBcp1962FixedOffice(
 
 export function composeBcp1962Noonday(
   date: CalendarDate,
+  lordsPrayerStyle?: LordsPrayerStyle,
 ): Bcp1962ComposedOffice {
-  return composeBcp1962FixedOffice("noonday", date);
+  return composeBcp1962FixedOffice("noonday", date, lordsPrayerStyle);
 }
 
 export function composeBcp1962Compline(
   date: CalendarDate,
+  lordsPrayerStyle?: LordsPrayerStyle,
 ): Bcp1962ComposedOffice {
-  return composeBcp1962FixedOffice("compline", date);
+  return composeBcp1962FixedOffice("compline", date, lordsPrayerStyle);
 }
 
 /**
@@ -347,6 +388,7 @@ export function composeBcp1962Compline(
 export function composeBcp1962FamilyPrayer(
   tab: Bcp1962OfficeId,
   date: CalendarDate,
+  lordsPrayerStyle?: LordsPrayerStyle,
 ): Bcp1962ComposedOffice {
   const form = tab === "morning" || tab === "noonday" ? "morning" : "evening";
   const lines = getBcp1962FamilyPrayer(form);
@@ -421,9 +463,20 @@ export function composeBcp1962FamilyPrayer(
         return [{ kind: "text", text: entry.text, citation: graceCitation }];
       }
       if (entry.text.startsWith("Our Father who art in heaven")) {
+        const style = lordsPrayerStyle ?? "default";
+        const form = lordsPrayerForm(style, "traditional");
+        const lp =
+          form === "traditional"
+            ? entry.text
+            : lordsPrayerTextForForm("contemporary", {
+                doxology:
+                  /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+                    entry.text,
+                  ),
+              });
         return [
           { kind: "heading", text: "The Lord's Prayer" },
-          ...officeLordPrayerNodes(entry.text),
+          ...officeLordPrayerNodes(lp),
         ];
       }
       if (entry.text.startsWith("WE will lay us down")) {

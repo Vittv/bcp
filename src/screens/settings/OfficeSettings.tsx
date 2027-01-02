@@ -38,6 +38,12 @@ const RITE_OPTIONS = [
   { id: "Two" as const, label: "Rite II" },
 ];
 
+const LORDS_PRAYER_OPTIONS = [
+  { id: "default" as const, label: "Book default" },
+  { id: "traditional" as const, label: "Traditional" },
+  { id: "contemporary" as const, label: "Contemporary" },
+];
+
 export function OfficeSettingsPanel({
   showRubrics,
   setShowRubrics,
@@ -57,6 +63,8 @@ export function OfficeSettingsPanel({
     setLectionaryForEdition,
     resetChoicesDaily,
     setResetChoicesDaily,
+    lordsPrayerStyle,
+    setLordsPrayerStyle,
   } = useOfficeSettings();
 
   const editionOptions = EDITIONS.map((id) => ({
@@ -174,6 +182,14 @@ export function OfficeSettingsPanel({
           <Text style={styles.groupLabel}>Global</Text>
         </View>
         <View style={styles.fontGroup}>
+          <SelectRow
+            label="The Lord's Prayer"
+            description="Language used for the Lord's Prayer across offices. Book default follows each office."
+            value={lordsPrayerStyle}
+            options={LORDS_PRAYER_OPTIONS}
+            onChange={setLordsPrayerStyle}
+          />
+          <View style={styles.fontGroupDivider} />
           <InlineToggleRow
             label="Reset choices daily"
             value={resetChoicesDaily}

@@ -1,5 +1,10 @@
 import type { CalendarDate } from "../../calendar/types";
 import type { LitanyDoc, LitanyNode } from "../bcp1979/litany";
+import {
+  type LordsPrayerStyle,
+  lordsPrayerForm,
+  lordsPrayerTextForForm,
+} from "../lordPrayer";
 import litanyData from "../vendor/bcp1928/office-text/litany.min.json";
 
 const RESPONSES = new Set([
@@ -30,7 +35,7 @@ function isResponse(text: string): boolean {
 function lordsPrayerNodes(text: string): LitanyNode[] {
   const lines = text
     .split(
-      /(?<=\.)\s+(?=Give us this day)|(?<=[.;])\s+(?=And lead us not)|(?<=[.;])\s+(?=For thine is the kingdom)/,
+      /(?<=\.)\s+(?=Give us (?:this day|today))|(?<=[.;])\s+(?=(?:And lead us not|Save us from the time of trial))|(?<=[.;])\s+(?=For (?:thine is the kingdom|the kingdom, the power))/,
     )
     .map((line) => line.trim())
     .filter(Boolean);
@@ -54,7 +59,10 @@ function isCollectStart(text: string): boolean {
 }
 
 /** structure the vendored 1928 litany lines for the shared litany renderer. */
-export function composeBcp1928Litany(date: CalendarDate): LitanyDoc {
+export function composeBcp1928Litany(
+  date: CalendarDate,
+  opts?: { lordsPrayerStyle?: LordsPrayerStyle },
+): LitanyDoc {
   // SAFETY: litany.min.json is vendored static data with the expected line shape.
   const lines = litanyData.lines as LitanyNode[];
 
@@ -135,7 +143,18 @@ export function composeBcp1928Litany(date: CalendarDate): LitanyDoc {
         i++;
         if (lower.includes("amen.")) break;
       }
-      nodes.push(...lordsPrayerNodes(lp));
+      const style = opts?.lordsPrayerStyle ?? "default";
+      const form = lordsPrayerForm(style, "traditional");
+      const prayerText =
+        form === "traditional"
+          ? lp
+          : lordsPrayerTextForForm("contemporary", {
+              doxology:
+                /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+                  lp,
+                ),
+            });
+      nodes.push(...lordsPrayerNodes(prayerText));
       continue;
     }
 

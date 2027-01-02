@@ -17,6 +17,8 @@ export type OfficeRite = "One" | "Two";
 
 export type InvitatoryChoice = "venite" | "jubilate" | "pascha" | "phos";
 
+export type LordsPrayerStyle = "default" | "traditional" | "contemporary";
+
 export type OfficePrefs = {
   rite: OfficeRite;
   collectRite: "traditional" | "contemporary";
@@ -30,6 +32,8 @@ export type OfficePrefs = {
   fullText?: boolean;
   // override the lectionary source for lessons/psalms/collects
   lectionaryEdition?: CalendarEdition;
+  // global Lord's Prayer language; "default" follows the office's own book form
+  lordsPrayerStyle?: LordsPrayerStyle;
 };
 
 export const DEFAULT_PREFS: OfficePrefs = {

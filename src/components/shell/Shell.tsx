@@ -289,6 +289,7 @@ export function Shell() {
     resetChoicesDaily,
     customizationFor,
     lectionaryForEdition,
+    lordsPrayerStyle,
   } = useOfficeSettings();
   const [savedShell] = useState(() => loadShellState());
   const shellStale = !savedShell || isShellStateStale(savedShell);
@@ -796,6 +797,7 @@ export function Shell() {
     showRubrics,
     customization: customizationFor(officeId),
     lectionaryEdition,
+    lordsPrayerStyle,
   });
 
   const {
@@ -813,6 +815,7 @@ export function Shell() {
     tab,
     date,
     lectionaryEdition,
+    lordsPrayerStyle,
   });
   // the app's season context (top bar and status bar) always reflects the
   // real current date, never a date a page happened to be scrolled to; only
@@ -823,9 +826,14 @@ export function Shell() {
   const todayHolyDay = (() => {
     const now = today();
     if (edition === "1979") {
-      return (
-        slot.holyDay ?? (slot.day.kind === "special" ? slot.day.name : null)
-      );
+      if (slot.holyDay) return slot.holyDay;
+      if (
+        slot.day.kind === "special" &&
+        !/^[a-z]{3}-\d+$/.test(slot.day.name)
+      ) {
+        return slot.day.name;
+      }
+      return null;
     }
     if (edition === "1662" || edition === "1662ie" || edition === "1928") {
       const obs = resolveBcp1662Observance(now);
@@ -966,6 +974,7 @@ export function Shell() {
             >
               <SidebarIcon
                 size={14}
+                open={false}
                 color={hovered ? v("var(--text)") : v("var(--text-secondary)")}
               />
             </View>
@@ -1007,33 +1016,44 @@ export function Shell() {
     if (page !== "today") return null;
     if (tab === "litany") {
       // 1962's devotions mode prints family prayers in the litany tab
-      if (edition === "1979") return litanyOutline(composeBcp1979Litany(date));
+      if (edition === "1979")
+        return litanyOutline(composeBcp1979Litany(date, { lordsPrayerStyle }));
       if (edition === "1962")
-        return devotions ? null : litanyOutline(composeBcp1962Litany(date));
+        return devotions
+          ? null
+          : litanyOutline(composeBcp1962Litany(date, { lordsPrayerStyle }));
       if (edition === "1662ie")
-        return litanyOutline(composeBcp1662ieLitany(date));
-      if (edition === "1928") return litanyOutline(composeBcp1928Litany(date));
+        return litanyOutline(
+          composeBcp1662ieLitany(date, { lordsPrayerStyle }),
+        );
+      if (edition === "1928")
+        return litanyOutline(composeBcp1928Litany(date, { lordsPrayerStyle }));
       // 1662 composes the Litany as a regular office document below
     }
     if (edition === "1979") return document;
     // 1962 devotions print Family Prayers, not the daily office
     if (edition === "1962" && devotions) {
       return officeDocument1962(
-        composeBcp1962FamilyPrayer(tab === "litany" ? "morning" : tab, date),
+        composeBcp1962FamilyPrayer(
+          tab === "litany" ? "morning" : tab,
+          date,
+          lordsPrayerStyle,
+        ),
       );
     }
     if (edition === "1928" && devotions) {
       return composeBcp1928FamilyPrayer(
         tab === "evening" ? "evening" : "morning",
         date,
+        lordsPrayerStyle,
       );
     }
     // the short offices are composed directly, not by the tradition hook
     if (edition === "1962" && (tab === "noonday" || tab === "compline")) {
       return officeDocument1962(
         tab === "noonday"
-          ? composeBcp1962Noonday(date)
-          : composeBcp1962Compline(date),
+          ? composeBcp1962Noonday(date, lordsPrayerStyle)
+          : composeBcp1962Compline(date, lordsPrayerStyle),
       );
     }
     if (edition === "1662")
@@ -1076,6 +1096,7 @@ export function Shell() {
     bcp1662ieTodayDoc,
     bcp1962TodayDoc,
     bcp1928TodayDoc,
+    lordsPrayerStyle,
   ]);
   // only the 1979 office has live pickers the rail can open; the Litany
   // outlines are read-only
@@ -1127,6 +1148,7 @@ export function Shell() {
     fontScale,
     reportScroll,
     toggleZen,
+    lordsPrayerStyle,
   });
 
   if (printView) {

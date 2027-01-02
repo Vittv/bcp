@@ -282,6 +282,25 @@ export function PsalmCycleControl({ officeId }: { officeId: OfficeId }) {
   );
 }
 
+export function LordsPrayerControl() {
+  const { lordsPrayerStyle, setLordsPrayerStyle } = useOfficeSettings();
+  return (
+    <Segmented
+      value={lordsPrayerStyle === "default" ? "" : lordsPrayerStyle}
+      options={[
+        { id: "traditional", label: "Trad" },
+        { id: "contemporary", label: "Cont" },
+      ]}
+      accessibilityLabel="The Lord's Prayer"
+      onChange={(id) =>
+        setLordsPrayerStyle(
+          id === "contemporary" ? "contemporary" : "traditional",
+        )
+      }
+    />
+  );
+}
+
 // the Readings picker: the day's full set restores the default (a missing
 // stored key), then the one- and two-reading subsets. a day without a
 // gospel shows a disabled row where the gospel choices would sit

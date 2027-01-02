@@ -68,7 +68,8 @@ export type RailControl =
   | { kind: "menu"; menu: MenuKey }
   | { kind: "canticle"; slot: 1 | 2; caption: string }
   | { kind: "choice"; anchor: string; caption: string }
-  | { kind: "psalm-cycle" };
+  | { kind: "psalm-cycle" }
+  | { kind: "lords-prayer" };
 
 // the DOM id OfficeSectionList pins on each section wrapper, kept for
 // sections that never received a token
@@ -102,6 +103,8 @@ export function railControlKey(control: RailControl): string {
       return `choice:${control.anchor}`;
     case "psalm-cycle":
       return "psalm-cycle";
+    case "lords-prayer":
+      return "lords-prayer";
   }
 }
 
@@ -144,6 +147,7 @@ export function controlMatchesAnchor(
       );
     case "section":
     case "psalm-cycle":
+    case "lords-prayer":
       return false;
   }
 }
@@ -276,6 +280,12 @@ export function railEntries(document: RailOutlineSource): OfficeRailEntry[] {
       ) {
         entry.controls.push(control);
       }
+    }
+    if (
+      token === TOKEN.lordsPrayer &&
+      !entry.controls.some((c) => c.kind === "lords-prayer")
+    ) {
+      entry.controls.push({ kind: "lords-prayer" });
     }
     return entry;
   };

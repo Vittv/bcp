@@ -1,10 +1,16 @@
 import { resolveBcp1662Observance } from "../../calendar/bcp1662";
 import type { CalendarDate } from "../../calendar/types";
 import type { Bcp1662ComposedOffice, Bcp1662OfficeNode } from "../bcp1662";
+import {
+  type LordsPrayerStyle,
+  lordsPrayerForm,
+  lordsPrayerTextForForm,
+} from "../lordPrayer";
 import { getBcp1662Litany } from "../vendor/bcp1662";
 
 export function composeBcp1662Litany(
   date: CalendarDate,
+  opts?: { lordsPrayerStyle?: LordsPrayerStyle },
 ): Bcp1662ComposedOffice {
   const litany = getBcp1662Litany();
   const nodes: Bcp1662OfficeNode[] = [];
@@ -33,7 +39,18 @@ export function composeBcp1662Litany(
         citation: "2 Corinthians 13. 14.",
       });
     } else if (line.text.startsWith("Our Father which art in heaven")) {
-      nodes.push({ kind: "text", text: line.text, dropCap: true });
+      const style = opts?.lordsPrayerStyle ?? "default";
+      const form = lordsPrayerForm(style, "traditional");
+      const text =
+        form === "traditional"
+          ? line.text
+          : lordsPrayerTextForForm("contemporary", {
+              doxology:
+                /for th(e|ine) is the kingdom|kingdom, the power, and the glory/i.test(
+                  line.text,
+                ),
+            });
+      nodes.push({ kind: "text", text, dropCap: true });
     } else if (
       line.text.startsWith("We humbly beseech thee, O Father, mercifully")
     ) {

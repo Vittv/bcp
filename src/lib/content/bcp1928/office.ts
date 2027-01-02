@@ -5,6 +5,11 @@ import { holyDaySlugForName } from "../../calendar/holyDaySlug";
 import type { CalendarDate } from "../../calendar/types";
 import { assignEditionTokens } from "../../office/editionTokens";
 import { resolveLessonPassages } from "../lessonPassages";
+import {
+  type LordsPrayerStyle,
+  lordsPrayerForm,
+  lordsPrayerTextForForm,
+} from "../lordPrayer";
 import type {
   EditionOfficeDocument,
   EditionOfficeSection,
@@ -138,6 +143,7 @@ function openingControls(office: Bcp1928Office, date: CalendarDate) {
 function buildOpening(
   office: Bcp1928Office,
   date: CalendarDate,
+  lordsPrayerStyle?: LordsPrayerStyle,
 ): OfficeDocumentNode[] {
   const officeDef = BCP1928_OFFICE_TEXT.offices[office];
   const common = BCP1928_OFFICE_TEXT.common;
@@ -186,8 +192,13 @@ function buildOpening(
   nodes.push(text(common.absolution, { dropCap: true }));
   nodes.push(sectionHeading("The Prayers"));
   nodes.push(heading("The Lord's Prayer"));
+  const lpForm = lordsPrayerForm(lordsPrayerStyle ?? "default", "traditional");
+  const lpText =
+    lpForm === "traditional"
+      ? common.lordsPrayer
+      : lordsPrayerTextForForm("contemporary", { doxology: true });
   nodes.push(
-    text(common.lordsPrayer, {
+    text(lpText, {
       lordsPrayer: true,
       lordsPrayerFirst: true,
       lordsPrayerLast: true,
@@ -687,8 +698,15 @@ function buildCreed(): OfficeDocumentNode[] {
   ];
 }
 
-function buildPrayers(): OfficeDocumentNode[] {
+function buildPrayers(
+  lordsPrayerStyle?: LordsPrayerStyle,
+): OfficeDocumentNode[] {
   const common = BCP1928_OFFICE_TEXT.common;
+  const lpForm = lordsPrayerForm(lordsPrayerStyle ?? "default", "traditional");
+  const lpText =
+    lpForm === "traditional"
+      ? common.lordsPrayer
+      : lordsPrayerTextForForm("contemporary", { doxology: true });
   return [
     text("The Lord be with you.", { speaker: "minister" }),
     text("And with thy spirit.", { speaker: "people" }),
@@ -697,7 +715,7 @@ function buildPrayers(): OfficeDocumentNode[] {
       "Here, if it hath not already been said, shall follow the Lord's Prayer.",
     ),
     heading("The Lord's Prayer"),
-    text(common.lordsPrayer, {
+    text(lpText, {
       lordsPrayer: true,
       lordsPrayerFirst: true,
       lordsPrayerLast: true,
@@ -1148,12 +1166,13 @@ export async function composeBcp1928Office(
   date: CalendarDate,
   office: Bcp1928Office,
   lectionary: "1945" | "1928" = "1945",
+  lordsPrayerStyle?: LordsPrayerStyle,
 ): Promise<EditionOfficeDocument> {
   const officeDef = BCP1928_OFFICE_TEXT.offices[office];
   const invitatoryNodes = buildInvitatory(office, date);
   const psalmNodes = buildPsalms(office, date);
   const sections: EditionOfficeSection[] = [
-    section("opening", buildOpening(office, date)),
+    section("opening", buildOpening(office, date, lordsPrayerStyle)),
     ...(invitatoryNodes.length > 0
       ? [
           section(
@@ -1169,7 +1188,7 @@ export async function composeBcp1928Office(
       "The Lessons",
     ),
     section("creed", buildCreed(), "The Apostles' Creed"),
-    section("prayers", buildPrayers(), "The Prayers"),
+    section("prayers", buildPrayers(lordsPrayerStyle), "The Prayers"),
     section("suffrages", buildSuffrages(office), "Suffrages"),
     section("collects", buildCollects(office, date), "The Collect"),
     section("closing", buildClosing(office), "The Prayers and Thanksgivings"),
@@ -1220,8 +1239,9 @@ export async function composeBcp1928OfficeForDate(
   date: CalendarDate,
   office: Bcp1928Office,
   lectionary: "1945" | "1928" = "1945",
+  lordsPrayerStyle?: LordsPrayerStyle,
 ): Promise<EditionOfficeDocument> {
-  return composeBcp1928Office(date, office, lectionary);
+  return composeBcp1928Office(date, office, lectionary, lordsPrayerStyle);
 }
 
 export { BCP1928_OFFICE_TEXT };

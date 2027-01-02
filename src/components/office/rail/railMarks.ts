@@ -33,6 +33,9 @@ export function controlChoices(
       return [control.slot === 1 ? "canticle1" : "canticle2"];
     case "psalm-cycle":
       return ["psalmCycle"];
+    case "lords-prayer":
+      // global setting, not an office-local customization
+      return [];
     case "choice":
       // the hosted pickers name their slot by anchor
       switch (control.anchor) {

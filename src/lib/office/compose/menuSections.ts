@@ -1,3 +1,8 @@
+import {
+  defaultLordsPrayerForm,
+  lordsPrayerForm,
+  lordsPrayerLinesForForm,
+} from "../../content/lordPrayer";
 import type {
   OfficeItem,
   OfficeSection,
@@ -222,6 +227,35 @@ export function composeMenuSection(
         item.text.startsWith("Lord, you now have set your servant free")
       ) {
         nodes.push({ kind: "heading", text: "Nunc dimittis" });
+      }
+      if (item.kind === "heading" && /^the lord'?s prayer$/i.test(item.text)) {
+        const node = convert(item, prefs);
+        if (node) nodes.push(node);
+        const original: string[] = [];
+        let j = i + 1;
+        while (j < items.length && items[j].kind === "text") {
+          original.push(items[j].text);
+          j++;
+        }
+        const style = ctx.prefs.lordsPrayerStyle ?? "default";
+        const lines =
+          style === "default"
+            ? original
+            : lordsPrayerLinesForForm(
+                lordsPrayerForm(style, defaultLordsPrayerForm(ctx.officeId)),
+                {
+                  doxology: original.some((line) =>
+                    /for th(e|ine) (is the )?kingdom|the kingdom, the power/i.test(
+                      line,
+                    ),
+                  ),
+                },
+              );
+        for (const line of lines) {
+          nodes.push({ kind: "text", text: line });
+        }
+        i = j - 1;
+        continue;
       }
       const node = convert(item, prefs);
       if (node) nodes.push(node);
