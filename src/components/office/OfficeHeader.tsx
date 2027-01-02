@@ -105,7 +105,7 @@ export function OfficeHeader({
       {/* the day's proper title belongs to the name, not to the metadata row */}
       {title ? <Text style={styles.subheadingTitle}>{title}</Text> : null}
       <View style={styles.rule} />
-      <View style={styles.dateRow}>
+      <View style={styles.dateRow} nativeID="office-header-date">
         <Text style={[styles.seasonLabel, { color: seasonColor }]}>
           {seasonLabel(seasonFor(date), edition)}
         </Text>
